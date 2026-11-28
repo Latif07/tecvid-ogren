@@ -57,7 +57,11 @@ EKRAN.meetings = function () {
     ${l.length ? `<input type="search" id="mtSearch" class="not-ara" placeholder="${t('Toplantılarda ara…')}">
     ${l.map((r, i) => { const n = Object.values(r.att).filter(v => v === 'p').length, dec = r.decisions.filter(d => d.text.trim());
       return `<button class="kart mt-liste" data-git="meetingEdit|${r.id}" data-hay="${esc(hay(r))}"><b>${esc(meetingDateTR(r.date))}${i === 0 ? ` · ${t('Son toplantı')}` : ''}</b><small class="soluk">${t('Katılan: {0} / {1}', n, MEETING.roles.length)} · ${t('{0} karar', dec.length)}</small>${dec.slice(0, 2).map(d => `<span class="mt-ozet">• ${esc(d.text.length > 80 ? d.text.slice(0, 80) + '…' : d.text)}</span>`).join('')}</button>`; }).join('')}`
-      : `<p class="soluk">${t('Henüz toplantı yok.')}</p>`}</main>`;
+      : `<p class="soluk">${t('Henüz toplantı yok.')}</p>`}
+    <h3>${t('Yedek')}</h3><p class="soluk">${t('Tutanaklar yalnız bu telefonda durur. Yedek dosyasını WhatsApp, e-posta ya da Drive\'a gönder; telefon değişirse buradan geri yükle.')}</p>
+    <div class="satir sola"><button class="btn ikincil" id="mtBackup">${t('Yedekle')}</button><label class="btn ikincil">${t('Yedekten geri yükle')}<input type="file" accept=".json,application/json" id="mtRestore" hidden></label></div></main>`;
+  $('#mtBackup').onclick = meetingBackup;
+  $('#mtRestore').onchange = e => { const f = e.target.files[0]; if (f) meetingRestore(f); e.target.value = ''; };
   $('#mtNew').onclick = () => git('meetingEdit', meetingNew().id);
   app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const [rid, i] = b.dataset.done.split('|'), r = meetingFind(rid); if (r && r.decisions[+i]) { r.decisions[+i].done = true; meetingSave(); ciz(); } });
   const q = $('#mtSearch'); if (q) q.oninput = () => { const k = q.value.trim().toLocaleLowerCase('tr'); app.querySelectorAll('[data-hay]').forEach(c => { c.hidden = !!k && !c.dataset.hay.includes(k); }); };
@@ -211,3 +215,34 @@ async function meetingSyncReminders(ask) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') meetingQueueSync(false); });
 meetingQueueSync(false);
+
+// ------------------------------------------------------------ backup / restore (one JSON file)
+async function meetingBackup() {
+  try {
+    const name = `toplanti-yedek-${localDateKey(new Date())}.json`, blob = new Blob([JSON.stringify({ app: 'tecvid-meetings', v: 1, data: MEETING })], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') throw e; } }
+    else { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast(t('Yedek indirildi.')); }
+  } catch (e) { toast(t('Yedek alınamadı.')); }
+}
+// Merge by meeting id: meetings already on this phone are kept as they are, missing ones are added.
+// Roles, title and logo come from the backup only when this phone has no meetings yet (fresh install).
+function meetingMerge(data) {
+  const str = v => typeof v === 'string' ? v : '', list = v => Array.isArray(v) ? v : [];
+  const had = new Set(MEETING.reports.map(r => r.id)), fresh = !MEETING.reports.length; let added = 0;
+  for (const r of list(data.reports)) {
+    if (!r || typeof r.id !== 'string' || had.has(r.id)) continue;
+    MEETING.reports.push({ id: r.id, date: str(r.date), lesson: str(r.lesson), agendaTitle: str(r.agendaTitle), att: r.att && typeof r.att === 'object' ? Object.fromEntries(Object.entries(r.att).filter(([, v]) => v === 'p' || v === 'a')) : {},
+      agenda: list(r.agenda).map(str), decisions: list(r.decisions).map(d => ({ text: str(d && d.text), owner: str(d && d.owner), due: str(d && d.due), done: !!(d && d.done) })), infos: list(r.infos).map(d => ({ text: str(d && d.text), owner: str(d && d.owner) })) }); added++;
+  }
+  if (fresh) {
+    const roles = list(data.roles).filter(x => x && typeof x.id === 'string').map(x => ({ id: x.id, role: str(x.role), person: str(x.person) }));
+    if (roles.length) MEETING.roles = roles; if (str(data.title)) MEETING.title = data.title; if (str(data.lessonLabel)) MEETING.lessonLabel = data.lessonLabel; if (/^data:image\//.test(str(data.logo))) MEETING.logo = data.logo;
+  }
+  return added;
+}
+async function meetingRestore(file) {
+  try {
+    const j = JSON.parse(await file.text()); if (!j || j.app !== 'tecvid-meetings' || !j.data) throw new Error('format');
+    const added = meetingMerge(j.data); meetingSave(); toast(t('{0} toplantı geri yüklendi.', added)); ciz();
+  } catch (e) { toast(t('Bu dosya bir toplantı yedeği değil.')); }
+}

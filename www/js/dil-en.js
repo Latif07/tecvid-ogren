@@ -1967,5 +1967,12 @@ window.__EN_SOZLUK = {
  "{0} gün gecikti": "{0} days overdue",
  "{0} gün kaldı": "{0} days left",
  "Bugün son gün": "Last day today",
- "Yarın son gün": "Last day tomorrow"
+ "Yarın son gün": "Last day tomorrow",
+ "Tutanaklar yalnız bu telefonda durur. Yedek dosyasını WhatsApp, e-posta ya da Drive'a gönder; telefon değişirse buradan geri yükle.": "Minutes are stored only on this phone. Send the backup file via WhatsApp, email or Drive; restore it here if you change phones.",
+ "Yedekle": "Back up",
+ "Yedekten geri yükle": "Restore from backup",
+ "Yedek indirildi.": "Backup downloaded.",
+ "Yedek alınamadı.": "Couldn't create the backup.",
+ "{0} toplantı geri yüklendi.": "{0} meetings restored.",
+ "Bu dosya bir toplantı yedeği değil.": "This file is not a meeting backup."
 };

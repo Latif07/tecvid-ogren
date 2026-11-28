@@ -84,6 +84,20 @@ const EKRANLAR = [
     kontrol('toplantı kararları: son tarihe göre sıralı, 2 bildirim, yapıldı olunca bildirim kalkar', m.acik[0] === 'Kermes hazırlığı' && m.plan === 2 && m.panel && m.sonra.plan === 0 && !m.sonra.acik.includes('Kermes hazırlığı'), JSON.stringify(m));
   } catch (e) { kontrol('toplantı kararları', false, e.message.split('\n')[0]); }
 
+  // Toplantı yedeği: yedeği al, her şeyi sil (yeni telefon), geri yükle; toplantı, karar ve görevler geri gelir; ikinci yüklemede çift kayıt olmaz
+  try {
+    const y = await sayfa.evaluate(async () => {
+      const r = meetingNew(); r.decisions = [{ text: 'Yedek karar', owner: 'SYK', due: '2030-01-05', done: false }]; MEETING.roles[0].person = 'Yedek Kişi'; meetingSave();
+      const yedek = { app: 'tecvid-meetings', v: 1, data: JSON.parse(JSON.stringify(MEETING)) };
+      MEETING.reports = []; MEETING.roles = [{ id: 'x', role: 'Boş', person: '' }]; meetingSave();
+      const f = () => new File([JSON.stringify(yedek)], 'y.json', { type: 'application/json' });
+      await meetingRestore(f()); const bir = MEETING.reports.length; await meetingRestore(f());
+      let kotu = false; try { await meetingRestore(new File(['{"a":1}'], 'k.json')); } catch (e) { kotu = true; }
+      return { bir, iki: MEETING.reports.length, karar: MEETING.reports.some(x => x.decisions[0] && x.decisions[0].due === '2030-01-05'), kisi: MEETING.roles[0].person, kotu };
+    });
+    kontrol('toplantı yedeği: geri yükleme eksiksiz, ikinci yükleme çift kayıt açmaz', y.iki === y.bir && y.bir >= 1 && y.karar && y.kisi === 'Yedek Kişi' && !y.kotu, JSON.stringify(y));
+  } catch (e) { kontrol('toplantı yedeği', false, e.message.split('\n')[0]); }
+
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {
     const once = hatalar.length;
