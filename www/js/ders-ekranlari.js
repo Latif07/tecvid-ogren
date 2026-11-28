@@ -226,7 +226,7 @@
     const sonuc = sonucKutu || $('#mhSonuc');
     if (MH_KAYIT) { MH_KAYIT.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-    let O; try { O = await okumaHazirla(); } catch (e) { return toast(e.message); }
+    let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
     let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     stopAudio();
     const parca = [], rec = new MediaRecorder(akis); MH_KAYIT = rec;
@@ -512,7 +512,7 @@
     ok.onclick = async () => {
       if (MESK.kayit) { MESK.kayit.state !== 'inactive' && MESK.kayit.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-      let O; try { O = await okumaHazirla(); } catch (e) { return toast(e.message); }
+      let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
       let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
       if (ses) { ses.pause(); ses = null; }
       const parca = [], rec = new MediaRecorder(akis); MESK.kayit = rec;
@@ -613,7 +613,7 @@
     } else if (a.tur === 'sinav') { GUNLUK_ADIM = { i, ekran: 'sinavGiris' }; navigateTo('sinavGiris', a.id); }
     else if (a.tur === 'ders') { GUNLUK_ADIM = { i, ekran: 'ders' }; navigateTo('ders', a.id); }
     else if (a.tur === 'ezber') { GUNLUK_ADIM = { i, ekran: 'ezber' }; navigateTo('ezber'); }
-    else if (a.tur === 'kuran') { GUNLUK_ADIM = { i, ekran: 'sayfa' }; const son = KO().son; navigateTo('sayfa', son ? son.p : S.sonSayfa || 1, son && son.n ? son.n + ':' + son.a : ''); }
+    else if (a.tur === 'kuran') { GUNLUK_ADIM = { i, ekran: 'sayfa' }; const son = quranState().son; navigateTo('sayfa', son ? son.p : S.sonSayfa || 1, son && son.n ? son.n + ':' + son.a : ''); }
   }
   // ders / sayfa / ezber ekranının üstüne "günlük ders" şeridi
   function gunlukSerit(ad) {

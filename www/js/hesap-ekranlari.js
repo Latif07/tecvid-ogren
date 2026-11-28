@@ -34,9 +34,9 @@
   }
   EKRAN.hocamiBul = function (kariEkrani) {
     // Artık Kâri ekranının "Sesime göre bul" sekmesi; eski bağlantılar da oraya gider
-    if (!kariEkrani) { KARI_SEKMEDE = false; screenStack[screenStack.length - 1] = ['kariSec', ['bul']]; return renderScreen(); }
+    if (!kariEkrani) { RECITER_IN_TAB = false; screenStack[screenStack.length - 1] = ['kariSec', ['bul']]; return renderScreen(); }
     const son = S.hocaBul, mucevved = !!(S.ayar.hbMucevved);
-    app.innerHTML = `${KARI_SEKMEDE ? pageHeader(t('Kur\'an')) : pageHeader(t('Kâri (hoca sesi)'))}<main>${KARI_SEKMEDE ? quranTabs('kuranDinle') : ''}${kariUst('bul')}
+    app.innerHTML = `${RECITER_IN_TAB ? pageHeader(t('Kur\'an')) : pageHeader(t('Kâri (hoca sesi)'))}<main>${RECITER_IN_TAB ? quranTabs('kuranDinle') : ''}${reciterHeader('bul')}
       <article class="kart"><p>${t('Fâtiha\'yı baştan sona oku; sesinin perdesine ve okuma hızına en yakın 3 kâriyi bulalım. Kendi perdende okuyan bir kâriyi dinleyip taklit etmek daha kolaydır.')}</p>
         <p class="soluk kucukyazi">${t('Bu öneri yalnız sesin perdesine ve hızına göredir; okuyuşun ya da kârinin güzelliği hakkında bir hüküm değildir.')}</p>
         <p class="soluk kucukyazi">🔒 ${t('Kaydın telefonda ölçülür, hiçbir yere gönderilmez ve saklanmaz.')}</p></article>
@@ -46,7 +46,7 @@
       <div id="hbSonuc"></div>
       <label class="hb-secenek"><input type="checkbox" id="hbMuc" ${mucevved ? 'checked' : ''}> ${t('Mücevved (makamlı) kayıtları da kat')}</label>
     </main>`;
-    kariSekmeBagla();
+    bindReciterTab();
     const metin = () => { const x = SURAH(1); if (!x) return; const yer = $('#hbMetin'); if (yer) yer.innerHTML = x.ayet.map((a, i) => `${esc(a)} <span class="ayet-no">﴿${(i + 1).toLocaleString('ar-EG')}﴾</span>`).join(' '); };
     if (SURAH(1)) metin(); else loadSurah(1).then(metin).catch(() => { });
     const goster = () => {
@@ -263,7 +263,7 @@
     const basliklar = isChildProfile()
       ? [t('Harf Yolculuğu seni bekliyor'), t('Bugün bir durak, bir yıldız'), t('Bugün Kur\'an\'a 5 dakika ayır')]
       : [siradaki ? t('Bugünkü dersin: {0}', siradaki.ad) : t('Bugün bir sûre dinle ve oku'), t('Bugün Kur\'an\'a 10 dakika ayır'),
-        vade ? t('Tekrar zamanı: {0} soru seni bekliyor', vade) : t('Bir ayet oku, bir kural öğren'), ezVade ? t('Ezber tekrarın seni bekliyor') : t('Bugün bir ayet ezberle')].concat(KO().hedef ? [t('Bugünkü Kur\'an okuman: {0} sayfa', KO().hedef)] : []);
+        vade ? t('Tekrar zamanı: {0} soru seni bekliyor', vade) : t('Bir ayet oku, bir kural öğren'), ezVade ? t('Ezber tekrarın seni bekliyor') : t('Bugün bir ayet ezberle')].concat(quranState().hedef ? [t('Bugünkü Kur\'an okuman: {0} sayfa', quranState().hedef)] : []);
     const sozler = hatirlatmaSozleri(), soz = sozler[i % Math.max(1, sozler.length)];
     const en = DIL === 'en', yazi = soz && (en ? soz.en : soz.tr), kun = soz && (en ? soz.ken : soz.ktr);
     // içinde tırnak olan (ör. “Rabbim, ilmimi artır!”) metin ikinci kez tırnağa alınmaz; "…" âyetin bir kısmı olduğunu gösterir, korunur
@@ -370,7 +370,7 @@
   async function svOkut(btn, r) {
     if (SVO.kayit) { SVO.kayit.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-    let O; try { O = await okumaHazirla(); } catch (e) { return toast(e.message); }
+    let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
     let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     const kutu = $('#svOkuSonuc'), parca = [], rec = new MediaRecorder(akis); SVO.kayit = rec; O.modelAc().catch(() => { });
     btn.textContent = t('⏹ Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor'); kutu.innerHTML = `<p class="soluk">${t('🎙️ Dinliyorum… Ayeti oku, bitince "Bitir"e dokun.')}</p>`;
@@ -702,7 +702,7 @@
     d.onclick = kapat; setTimeout(kapat, kisa ? 1000 : 2600);
   }
   // Çocuk modu (cocuk.js) bağlanır
-  const COCUK = window.CocukModu ? window.CocukModu({ EKRAN, git: navigateTo, anaSayfa: homePage, ust: pageHeader, kaydet: saveState, bugun: isoToday, seriGuncelle: updateStreak, toast, S: () => S, profil: AKTIF, ciz: () => renderScreen(), ekranDegistir: switchScreen, buyugeGec: s_ => buyugeGec(s_), sureSes: n => sureSesDurum(n), ayetCal: (r, btn, bitince) => cal(ayahUrl(r), btn, ayahUrl(r, RECITERS[0].klasor), bitince), odevler: () => childHomework(), sure: n => SURAH(n), sureYukle: n => loadSurah(n), kelimeCal: (r, w, btn) => cal(wordUrl(r, w), btn), ayetOku: async (n, a, blob) => (await okumaHazirla()).ayetRaporu(n, a, blob) }) : null;
+  const COCUK = window.CocukModu ? window.CocukModu({ EKRAN, git: navigateTo, anaSayfa: homePage, ust: pageHeader, kaydet: saveState, bugun: isoToday, seriGuncelle: updateStreak, toast, S: () => S, profil: AKTIF, ciz: () => renderScreen(), ekranDegistir: switchScreen, buyugeGec: s_ => buyugeGec(s_), sureSes: n => sureSesDurum(n), ayetCal: (r, btn, bitince) => cal(ayahUrl(r), btn, ayahUrl(r, RECITERS[0].klasor), bitince), odevler: () => childHomework(), sure: n => SURAH(n), sureYukle: n => loadSurah(n), kelimeCal: (r, w, btn) => cal(wordUrl(r, w), btn), ayetOku: async (n, a, blob) => (await prepareReading()).ayetRaporu(n, a, blob) }) : null;
   // ------------------------------------------------------------ MEŞK MODU (özel: Ayarlar'dan açılır)
   // Geleneksel meşk: hoca parça parça okur, öğrenci tekrar eder, hata düzeltilir; parça yeterince doğru
   // okununca sonrakine geçilir, sonunda ayetin tamamı birlikte okunur.

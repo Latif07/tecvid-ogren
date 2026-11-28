@@ -16,12 +16,12 @@ const ANA_HIZLI = {
   kartlar: [IKON.kart, 'Hap kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], mufredat: [IKON.liste, 'Müfredat'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
 };
 function anaHizliHedef(id) {
-  const k = KO(), s = k.son || {};
+  const k = quranState(), s = k.son || {};
   if (id === 'kaldim') return `sayfa|${S.sonSayfa || (s.p || 1)}${s.n ? '|' + s.n + ':' + s.a : ''}`;
   return id;   // diğerleri ekran adıdır (git(ad))
 }
 function anaTurOtomatik() {
-  const k = KO(), okudu = !!(k.son && k.son.n) || Object.keys(k.gun || {}).length > 0 || Object.keys(k.ay || {}).length > 0;
+  const k = quranState(), okudu = !!(k.son && k.son.n) || Object.keys(k.gun || {}).length > 0 || Object.keys(k.ay || {}).length > 0;
   if (!isPassed('e1') && !okudu) return 'sifirdan';
   return okudu ? 'kuran' : 'harf';
 }
@@ -33,7 +33,7 @@ function anaDuzen() {
   return { tur: anaTur(), sira, gizli, hizli };
 }
 function anaKartHTML(id, c) {
-  const k = KO(), s = k.son || {};
+  const k = quranState(), s = k.son || {};
   switch (id) {
     case 'hadis': return `<section class="hadis-kart"><p class="ar" dir="rtl" lang="ar">${HADIS_AR}</p><p>${hadisMetni()} <small>${hadisKaynak()}</small></p></section>`;
     case 'gunluk': return gunlukKarti() + yarimKarti();
@@ -42,7 +42,7 @@ function anaKartHTML(id, c) {
       <button class="btn" data-git="tekrarBasla">${t('Başla')}</button></section>` : '';
     case 'satirlar': return `<div class="bolumler ana-satirlar">
       <button class="bolum" data-git="mufredat"><span class="halka kucuk" style="--p:${Math.round(c.gecilen / c.toplam * 100)}"><b>${c.gecilen}/${c.toplam}</b></span><span class="bad"><small>${c.siradaki ? t('Sıradaki: ') + esc(c.siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</small>${t('Müfredat')}</span><span class="rozet">›</span></button>
-      <button class="bolum" data-git="notlar"><span class="ikon">${IKON.not}</span><span class="bad"><small>${notlar().length + k.imler.length ? t('{0} kayıt', notlar().length + k.imler.length) : t('Yer imleri ve notlar')}</small>${t('Notlarım')}</span></button>
+      <button class="bolum" data-git="notlar"><span class="ikon">${IKON.not}</span><span class="bad"><small>${notesList().length + k.imler.length ? t('{0} kayıt', notesList().length + k.imler.length) : t('Yer imleri ve notlar')}</small>${t('Notlarım')}</span></button>
       <button class="bolum" data-git="ilerleme"><span class="ikon">${IKON.grafik}</span><span class="bad"><small>${S.seri.gun ? t('🔥 {0} günlük seri', S.seri.gun) : t('Gelişimin')}</small>${t('İlerleme')}</span><span class="rozet">›</span></button></div>`;
     case 'soru': return gununSorusuKarti();
     case 'elifba': {
@@ -52,7 +52,7 @@ function anaKartHTML(id, c) {
         <button class="btn" data-git="elifba">${ok ? t('▶ Devam et') : t('▶ Başla')}</button></section>`;
     }
     case 'kuran': return `<section class="kart ana-ozel ana-kuran"><div><h2><span class="ana-ik-satir">${IKON.kuran}</span>${t('Kur\'an')}</h2><p class="soluk">${s.n ? t('Kaldığın yer: {0} {1}. ayet · Sayfa {2}', esc(surahNumberName(s.n)), s.a, s.p || S.sonSayfa || 1) : t('Okumaya başla: Fâtiha')}</p>
-      <small class="soluk">${t('Bugün {0}/{1} sayfa', koBugun(), k.hedef || 0)}</small></div>
+      <small class="soluk">${t('Bugün {0}/{1} sayfa', readerToday(), k.hedef || 0)}</small></div>
       <button class="btn" data-git="${s.n ? anaHizliHedef('kaldim') : 'sayfa|1'}">${s.n ? t('▶ Kaldığım yerden oku') : t('▶ Oku')}</button></section>`;
     case 'hizli': return `<div class="ana-hizli" role="navigation" aria-label="${t('Hızlı erişim')}">${c.hizli.map(h => `<button class="ana-hizli-oge" data-git="${esc(anaHizliHedef(h))}"><span class="ana-ik" aria-hidden="true">${ANA_HIZLI[h][0]}</span><small>${esc(t(ANA_HIZLI[h][1]))}</small></button>`).join('')}</div>`;
     case 'hizliAyar': {

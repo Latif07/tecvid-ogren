@@ -175,14 +175,14 @@
   function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); window.scrollTo(0, 0); }
   function renderScreen() {
     if (recorder) stopRecording();
-    if (typeof OKU_KAYIT !== 'undefined' && OKU_KAYIT.r && OKU_KAYIT.r.state !== 'inactive') { const r = OKU_KAYIT.r; r.onstop = () => { try { r.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r.stop(); OKU_KAYIT.r = null; }
+    if (typeof READING_RECORDS !== 'undefined' && READING_RECORDS.r && READING_RECORDS.r.state !== 'inactive') { const r = READING_RECORDS.r; r.onstop = () => { try { r.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r.stop(); READING_RECORDS.r = null; }
     const [ad, arg] = screenStack[screenStack.length - 1];
     // Ekran değişince sûrenin "tamamını dinle" çalması dursun
     const anahtar = ad + '|' + JSON.stringify(arg);
     document.querySelectorAll('.ko-menu').forEach(x => x.remove());
     if (koSure && anahtar !== renderScreen.son) { koSure.iptal = true; koSure = null; if (ses) { ses.pause(); ses = null; } }
     if (ad !== 'sayfa') clearTimeout(EKRAN.sayfa && EKRAN.sayfa._zaman);
-    if (sureCalma && anahtar !== renderScreen.son) { sureCalma.iptal = true; sureCalma = null; if (ses) { ses.pause(); ses = null; } }
+    if (surahPlayback && anahtar !== renderScreen.son) { surahPlayback.iptal = true; surahPlayback = null; if (ses) { ses.pause(); ses = null; } }
     if (anahtar !== renderScreen.son && window.Konfeti) window.Konfeti.durdur();
     if (anahtar !== renderScreen.son && window.Sesli) window.Sesli.sus();
     if (anahtar !== renderScreen.son) { if (ses) stopAudio(); else releaseButton(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); }
@@ -461,7 +461,7 @@
       const hk = i > 0 && i === u.sayfalar.length - 1 && (u.sorular || []).length ? quickCheckQuestion(u, i) : null;
       const hkSay = hikayeKartlar(u).length;
       const hikayeGir = `<button class="ders-ince hikaye-gir" data-git="hikaye|${id}|0"><span>${u.ikon} ${t('Kısa anlatım')} · ${t('{0} kart, ~{1} dk', hkSay, Math.max(1, Math.round(hkSay / 3)))}</span><b>›</b></button>`;
-      icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${durakIsik(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${notBul('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? durakLejant() : ''}${mahrecHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
+      icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${durakIsik(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? durakLejant() : ''}${mahrecHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
         ${hk ? `<section class="kart hizli-kontrol"><p class="hk-baslik">${t('🎯 Kendini dene')} <small class="soluk">· ${t('Dersi bitirmeden')}</small></p><p><b>${hk.soru}</b></p><div class="secenekler">${hk.secenek.map((x, j) => `<button class="secenek" data-hk="${j}">${metin(x)}</button>`).join('')}</div><div id="hkSonuc"></div></section>` : ''}
         <div class="satir">
           <button class="btn ikincil" data-sayfa="${i - 1}" ${i === 0 ? 'disabled' : ''}>${t('‹ Önceki')}</button>
@@ -511,7 +511,7 @@
     }
     app.querySelectorAll('[data-sayfa]').forEach(b => b.onclick = () => { EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[id] = +b.dataset.sayfa; renderScreen(); window.scrollTo(0, 0); });
     if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset').forEach(x => arSesBagla(x, id));
-    if (sekme === 'ders' && u.sayfalar && u.sayfalar.length) { const si_ = Math.min(+(EKRAN.ders._sayfa && EKRAN.ders._sayfa[id]) || 0, u.sayfalar.length - 1); mahrecBagla(id, si_); const nb_ = $('#dersNot'); if (nb_) nb_.onclick = () => notPenceresi('ders', id + ':' + si_); }
+    if (sekme === 'ders' && u.sayfalar && u.sayfalar.length) { const si_ = Math.min(+(EKRAN.ders._sayfa && EKRAN.ders._sayfa[id]) || 0, u.sayfalar.length - 1); mahrecBagla(id, si_); const nb_ = $('#dersNot'); if (nb_) nb_.onclick = () => noteDialog('ders', id + ':' + si_); }
     const la = $('#lejantAc'); if (la) la.onclick = () => { if (!S.ayar.renkli) { S.ayar.renkli = true; saveState(); renderScreen(); return; } const l = $('#lejant'); l.hidden = !l.hidden; };
   };
 
