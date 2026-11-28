@@ -12,7 +12,7 @@ function meetingLoad() {
   return { title: 'ŞYK TOPLANTI RAPORU', lessonLabel: 'Rıdvan Dersi', logo: '', roles: MEETING_DEFAULT_ROLES.map((role, i) => ({ id: 'r' + (i + 1), role, person: '' })), reports: [] };
 }
 let MEETING = meetingLoad();
-function meetingSave() { MEETING.dirty = true; try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } meetingQueueSync(false); }
+function meetingSave() { if (!MEETING.dirty) MEETING.dirtySince = Date.now(); MEETING.dirty = true; try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } meetingQueueSync(false); }
 const meetingFind = id => MEETING.reports.find(r => r.id === id);
 const meetingDateTR = k => String(k || '').split('-').reverse().join('.');
 function meetingNew() {
@@ -63,7 +63,7 @@ EKRAN.meetings = function () {
     <div class="satir sola"><button class="btn ikincil" id="mtBackup">${t('Yedekle')}</button><label class="btn ikincil">${t('Yedekten geri yükle')}<input type="file" accept=".json,application/json" id="mtRestore" hidden></label></div></main>`;
   $('#mtBackup').onclick = meetingBackup; if ($('#mtWarnBackup')) $('#mtWarnBackup').onclick = meetingBackup;
   $('#mtRestore').onchange = e => { const f = e.target.files[0]; if (f) meetingRestore(f); e.target.value = ''; };
-  $('#mtNew').onclick = () => git('meetingEdit', meetingNew().id);
+  $('#mtNew').onclick = () => { meetingQueueSync(true); git('meetingEdit', meetingNew().id); };
   app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const [rid, i] = b.dataset.done.split('|'), r = meetingFind(rid); if (r && r.decisions[+i]) { r.decisions[+i].done = true; meetingSave(); ciz(); } });
   const q = $('#mtSearch'); if (q) q.oninput = () => { const k = q.value.trim().toLocaleLowerCase('tr'); app.querySelectorAll('[data-hay]').forEach(c => { c.hidden = !!k && !c.dataset.hay.includes(k); }); };
 };
@@ -195,7 +195,7 @@ async function meetingSharePdf(r) {
 // Ids 7200–7299 are reserved for meeting reminders. All of them are cancelled and re-created on every change, app open and return to the app.
 const MEETING_NOTIF_BASE = 7200, MEETING_NOTIF_MAX = 100;
 let meetingSyncTimer = null;
-function meetingQueueSync(ask) { clearTimeout(meetingSyncTimer); meetingSyncTimer = setTimeout(() => meetingSyncReminders(ask), 800); }
+function meetingQueueSync(ask) { clearTimeout(meetingSyncTimer); meetingSyncTimer = setTimeout(async () => { await meetingSyncReminders(ask); await meetingSyncBackupReminder(ask); }, 800); }
 async function meetingSyncReminders(ask) {
   const ln = window.capEklenti && window.capEklenti('LocalNotifications'); if (!ln) return false;
   try {
@@ -214,17 +214,29 @@ async function meetingSyncReminders(ask) {
     return true;
   } catch (e) { return false; }
 }
+// One reminder (id 7300) 24 hours after the first change that has no backup yet; cancelled once a backup is made
+const MEETING_BACKUP_NOTIF = 7300;
+async function meetingSyncBackupReminder(ask) {
+  const ln = window.capEklenti && window.capEklenti('LocalNotifications'); if (!ln) return;
+  try {
+    await ln.cancel({ notifications: [{ id: MEETING_BACKUP_NOTIF }] });
+    if (!MEETING.dirty || !MEETING.dirtySince || !MEETING.reports.length) return;
+    const at = new Date(MEETING.dirtySince + 24 * 3600 * 1000); if (at.getTime() <= Date.now() + 60000) return;
+    let perm = await ln.checkPermissions(); if (perm.display !== 'granted' && ask) perm = await ln.requestPermissions(); if (perm.display !== 'granted') return;
+    await ln.schedule({ notifications: [{ id: MEETING_BACKUP_NOTIF, title: t('Toplantı yedeği'), body: t('Son değişikliklerin yedeği alınmadı. Yedeklemek için dokun.'), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { git: 'meetings' } }] });
+  } catch (e) { }
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') meetingQueueSync(false); });
 meetingQueueSync(false);
 
 // ------------------------------------------------------------ backup / restore (one JSON file)
 async function meetingBackup() {
   try {
-    const name = `toplanti-yedek-${localDateKey(new Date())}.json`, blob = new Blob([JSON.stringify({ app: 'tecvid-meetings', v: 1, data: Object.assign({}, MEETING, { dirty: undefined, lastBackup: undefined }) })], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
+    const name = `toplanti-yedek-${localDateKey(new Date())}.json`, blob = new Blob([JSON.stringify({ app: 'tecvid-meetings', v: 1, data: Object.assign({}, MEETING, { dirty: undefined, dirtySince: undefined, lastBackup: undefined }) })], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
     let done = true;   // a cancelled share sheet does not count as a backup
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') throw e; done = false; } }
     else { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast(t('Yedek indirildi.')); }
-    if (done) { MEETING.lastBackup = Date.now(); MEETING.dirty = false; try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { } if (location && document.querySelector('#mtBackup')) ciz(); }
+    if (done) { MEETING.lastBackup = Date.now(); MEETING.dirty = false; meetingQueueSync(false); try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { } if (location && document.querySelector('#mtBackup')) ciz(); }
   } catch (e) { toast(t('Yedek alınamadı.')); }
 }
 // Merge by meeting id: meetings already on this phone are kept as they are, missing ones are added.

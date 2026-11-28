@@ -108,6 +108,19 @@ const EKRANLAR = [
     kontrol('toplantı yedek uyarısı: değişiklikte çıkar, yedekten sonra kalkar', u.once && !u.sonra && u.dirty === false && u.tarih, JSON.stringify(u));
   } catch (e) { kontrol('toplantı yedek uyarısı', false, e.message.split('\n')[0]); }
 
+  // Yedek bildirimi: yedeklenmemiş değişiklikten 24 saat sonrası için bir bildirim kurulur, yedek alınınca iptal edilir
+  try {
+    const b = await sayfa.evaluate(async () => {
+      const kayit = { schedule: [], cancel: [] }, eski = window.capEklenti;
+      window.capEklenti = ad => ad === 'LocalNotifications' ? { cancel: async o => { kayit.cancel.push(...o.notifications.map(n => n.id)); }, checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async o => { kayit.schedule.push(...o.notifications); } } : eski(ad);
+      MEETING.dirty = false; MEETING.dirtySince = 0; meetingNew(); await meetingSyncBackupReminder(false);
+      const n = kayit.schedule.find(x => x.id === 7300), saat = n ? Math.round((n.schedule.at.getTime() - MEETING.dirtySince) / 3600000) : -1;
+      kayit.schedule.length = 0; MEETING.dirty = false; await meetingSyncBackupReminder(false);
+      window.capEklenti = eski; return { saat, yedekSonra: kayit.schedule.length };
+    });
+    kontrol('toplantı yedek bildirimi: değişiklikten 24 saat sonra, yedekten sonra kurulmaz', b.saat === 24 && b.yedekSonra === 0, JSON.stringify(b));
+  } catch (e) { kontrol('toplantı yedek bildirimi', false, e.message.split('\n')[0]); }
+
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {
     const once = hatalar.length;

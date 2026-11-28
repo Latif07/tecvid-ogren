@@ -1977,5 +1977,7 @@ window.__EN_SOZLUK = {
  "Bu dosya bir toplantı yedeği değil.": "This file is not a meeting backup.",
  "Son yedek: {0}. Sonrasında değişiklik yaptın.": "Last backup: {0}. You've made changes since.",
  "Henüz yedek almadın.": "You haven't made a backup yet.",
- "Şimdi yedekle": "Back up now"
+ "Şimdi yedekle": "Back up now",
+ "Toplantı yedeği": "Meeting backup",
+ "Son değişikliklerin yedeği alınmadı. Yedeklemek için dokun.": "Your latest changes haven't been backed up. Tap to back up."
 };
