@@ -1816,3 +1816,18 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 
 .c-aile-kart .c-dinle { font-size: .9rem; padding: 6px 12px; white-space: nowrap; }
 .c-tanis .c-aile { padding-bottom: 72px; }
+
+/* Book path (child): page label and letter-forms rows */
+.c-kitap-sayfa { margin: 0; text-align: center; }
+.c-formlar { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.c-kitap-sekil .c-sekiller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+/* Book path (adult) */
+.kt-ornekler { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+.kt-ornekler > div { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border: 1.5px solid var(--cizgi); border-radius: 14px; background: var(--bg); }
+.kt-ornekler .ar.buyuk, .kt-sekiller .ar.buyuk { font-size: calc(2.4rem * var(--ar-olcek, 1)); line-height: 1.5; }
+.kt-formlar { display: grid; gap: 8px; margin: 12px 0; } .kt-sekiller { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; padding: 8px; border: 1.5px solid var(--cizgi); border-radius: 14px; background: var(--bg); }
+.kt-sekiller small { display: block; color: var(--soluk); }
+.kt-soru { font-size: 1.1rem; } .kt-goster { text-align: center; margin: 8px 0; } .kt-goster .ar.dev { font-size: calc(3.2rem * var(--ar-olcek, 1)); }
+.kt-secenekler { display: grid; gap: 8px; margin-top: 10px; } .kt-secenekler .secenek .ar { font-size: calc(1.8rem * var(--ar-olcek, 1)); }
+.kt-grup { margin: 8px 0 14px; }

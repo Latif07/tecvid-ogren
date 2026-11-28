@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.80';
+  const SURUM = '1.0.81';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.81', t: '2026-11-29', sa: '01:21', l: [
+      'Elif-Ba kitabı yolu: kitabın 12–24. sayfaları (üstün, esre, ötre, bitişik yazılış, elif/ye/vav ile uzatma, cezm, şedde, iki üstün/esre/ötre tenvin) her sayfa için ders metni, örnekler ve sayfa testiyle eklendi',
+      'Büyükler: Elif-Ba odak ekranında "Elif-Ba kitabı" bölümü; sayfayı oku, testi çöz (6 sorudan en az 5 doğru), geçilen sayfa kaydolur',
+      'Çocuklar: Hareke Adası kitap sırasına göre yeniden dizildi; her sayfa bir durak (tanıtım + sayfa testi)',
+    ] },
     { s: '1.0.80', t: '2026-11-29', sa: '01:01', l: [
       'Çocuk Harf Adası yenilendi: 29 ayrı harf durağı yerine 12 "harf ailesi" (ا ب ت ث · ج ح خ · د ذ · ر ز …). Her durakta benzer harfler birlikte tanıtılır, adları dinlenir, sonra oyunlar ve mini sınav gelir; harita çok kısaldı',
       'Eski ilerleme korunur: eski harf duraklarını bitirmiş çocuğun ilgili ailesi bitmiş sayılır, kazandığı yıldızlar silinmez; hocanın eski harf ödevleri de ilgili aileye gider',

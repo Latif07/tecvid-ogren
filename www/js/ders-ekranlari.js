@@ -745,10 +745,12 @@
       <button class="btn genis c-btn" id="ebDevam">${ok ? t('▶ Devam et') : t('▶ Başla')}</button>
       <div class="satir sola">${window.HARFKART ? `<button class="lejant-ac" data-git="harfKartlari">🔤 ${t('Harf kartları')}</button>` : ''}<button class="lejant-ac" data-git="ebAlistirma">✍️ ${t('Alıştırma')}</button><button class="lejant-ac" data-git="testler">${t('Testler')}</button></div>
       <div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ad)} · ${a.i + 1}<small class="soluk"> ${esc(a.ozet)}</small></span></button>`).join('')}</div>
+      ${window.ELIFBA_BOOK && typeof bookSectionHTML === 'function' ? bookSectionHTML() : ''}
       <button class="btn genis ikincil" id="ebAna">${t('Ana uygulamaya dön')}</button></main>`;
     const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; navigateTo('ders', a.id); };
     app.querySelectorAll('[data-eb]').forEach(x => x.onclick = () => git_(+x.dataset.eb));
     document.getElementById('ebDevam').onclick = () => git_(sira < 0 ? 0 : sira);
+    app.querySelectorAll('[data-kt]').forEach(x => x.onclick = () => navigateTo('kitapSayfa', x.dataset.kt));
     document.getElementById('ebAna').onclick = homePage;
   };
 

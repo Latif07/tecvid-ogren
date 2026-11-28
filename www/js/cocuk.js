@@ -368,9 +368,15 @@
     const AILE = [['ا', 'ب', 'ت', 'ث'], ['ج', 'ح', 'خ'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق'], ['ك', 'ل'], ['م', 'ن'], ['و', 'ه', 'لا', 'ي']];
     AILE[AILE.length - 1].push(...HARF.filter(h => !AILE.flat().includes(h)));   // safety: any letter not listed goes to the last family
     AILE.forEach((L, i) => DURAK.push({ id: 'f' + i, ada: 'harf', tur: 'aile', harfler: L, ad: L.map(adi).join(' · '), ikon: L.join(' ') }));
-    [[0, 'k1'], [1, 'k2'], [2, 'k3']].forEach(([i, id]) => DURAK.push({ id, ada: 'hareke', tur: 'hareke', h: i, ad: HAREKE_AD[i], ikon: 'بَ بِ بُ'.split(' ')[i] }));
+    [[0, 'k1'], [1, 'k2'], [2, 'k3']].forEach(([i, id]) => DURAK.push({ id, ada: 'hareke', tur: 'hareke', h: i, page: 12 + i, ad: HAREKE_AD[i], ikon: 'بَ بِ بُ'.split(' ')[i] }));
+    // Book path: one station per Elif-Ba book page (rule + examples + page test), in book order: marks (pp. 12–15), long vowels (16–19), sukun and shadda (20–21), tanwin (22–24)
+    const BOOK = window.ELIFBA_BOOK || { PAGES: [], questions: () => [], examples: () => [] };
+    const bookDurak = id => { const p = BOOK.PAGES.find(x => x.id === id); if (p) DURAK.push({ id: p.id, ada: 'hareke', tur: 'kitap', page: p.page, ad: p.title(), ikon: p.icon, book: p }); };
+    ['p15', 'p16', 'p17', 'p18', 'p19'].forEach(bookDurak);
+    [['o2', 'cezm', t('Cezm (tutar)'), 'بَتْ', 20], ['o5', 'sedde', t('Şedde'), 'بَّ', 21]].forEach(([id, k, ad, ik, page]) => DURAK.push({ id, ada: 'hareke', tur: 'okuma', k, ad, ikon: ik, page }));
+    ['p22', 'p23', 'p24'].forEach(bookDurak);
     DURAK.push({ id: 'k4', ada: 'hareke', tur: 'hareke', h: -1, ad: t('Karışık'), ikon: 'بَ بِ بُ' });
-    [['o1', 'hece', t('Hece'), 'بَتَ'], ['o2', 'cezm', t('Cezm'), 'بَتْ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o5', 'sedde', t('Şedde'), 'بَّ'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ'], ['o6', 'karma', t('Büyük tekrar'), '🏆']]
+    [['o1', 'hece', t('Hece'), 'بَتَ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ'], ['o6', 'karma', t('Büyük tekrar'), '🏆']]
       .forEach(([id, k, ad, ik]) => DURAK.push({ id, ada: 'okuma', tur: 'okuma', k, ad, ikon: ik }));
     // Sûreler Adası: namazda en çok okunan kısa sûreler
     const SR = n => (window.SURELER || []).find(x => x.n === n) || (api.sure ? api.sure(n) : null);
@@ -563,6 +569,8 @@
         const i = () => d.h >= 0 ? d.h : rnd(3);
         const turler = kk ? ['yer', 'yer', 'yer', 'yer'] : (d.h >= 0 ? ['yer', 'yer', 'oku', 'oku', 'bul', 'bul'] : ['yer', 'okuV', 'okuV', 'okuV', 'bulV', 'bulV']);
         q = turler.map(x => harekeSorusu(x, i()));
+      } else if (d.tur === 'kitap') {
+        q = BOOK.questions(d.book, kk ? 4 : 6);
       } else if (d.tur === 'sure') {
         const turler = kk ? ['dinleA', 'dinleA', 'dinleA'] : ['sira', 'eksik', 'dinleA', 'sira', 'eksik', 'dinleA'];
         q = turler.map(x => sureSorusu(d.n, x, kk ? 2 : 3));
@@ -615,6 +623,12 @@
     api.durakBaslat = durakBaslat;
 
     function tanisHTML(d) {
+      if (d.tur === 'kitap') {
+        const p = d.book, ex = BOOK.examples(p);
+        const kartlar = p.kind === 'forms' ? ex.map(e => `<div class="c-kitap-sekil"><div class="c-sekiller">${e.forms.map(([k, f]) => `<div>${ar(f, 'buyuk')}<small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div></div>`).join('')
+          : ex.map(e => `<div>${ar(e.ar, 'buyuk')}<b>${esc(e.read)}</b></div>`).join('');
+        return `<div class="c-tanis"><p class="kucukyazi soluk c-kitap-sayfa">${t('Kitap · sayfa {0}', p.page)}</p><h2>${esc(p.title())}</h2><p>${p.rule()}</p><div class="c-ornekler ${p.kind === 'forms' ? 'c-formlar' : ''}">${kartlar}</div></div>`;
+      }
       if (d.tur === 'aile') {
         const kart = h => { const b = BILGI[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
           return `<div class="c-aile-kart">${ar(h, 'dev')}<b>${esc(adi(h))}</b><small>${nokta}</small>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(adi(h))}">🗣️ ${t('Adını duy')}</button>`}</div>`; };

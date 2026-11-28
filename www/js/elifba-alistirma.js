@@ -83,3 +83,61 @@ function renderAlphabetMatch() {
   });
   const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; if (EBA.i < EBA.sorular.length) alphabetMatchType(); renderScreen(); };
 }
+
+// ---------------------------------------------------------------- Elif-Ba book path (adult): one screen per book page
+// Progress is kept in S.ilerleme['kitap-<page id>'] = { en, deneme, gecti }, so it syncs like the other lessons.
+const BOOK_PASS_RATIO = 0.8;
+const bookProgressKey = id => 'kitap-' + id;
+const bookPageDone = id => !!(S.ilerleme[bookProgressKey(id)] && S.ilerleme[bookProgressKey(id)].gecti);
+let bookRun = null;   // running page test: { id, q, i, dogru, cevap }
+window.ELIFBA_BOOK.run = () => bookRun;
+const bookExamplesHTML = p => {
+  const ex = ELIFBA_BOOK.examples(p);
+  if (p.kind === 'forms') return `<div class="kt-formlar">${ex.map(e => `<div class="kt-sekiller">${e.forms.map(([k, f]) => `<div><span class="ar buyuk" lang="ar">${f}</span><small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="kt-ornekler">${ex.map(e => `<div><span class="ar buyuk" lang="ar">${e.ar}</span><b>${esc(e.read)}</b></div>`).join('')}</div>`;
+};
+function bookSectionHTML() {
+  const L = ELIFBA_BOOK.PAGES, done = L.filter(p => bookPageDone(p.id)).length;
+  return `<h2 class="baslik">${t('Elif-Ba kitabı')} <small class="soluk">${done}/${L.length}</small></h2>` + ELIFBA_BOOK.GROUPS.map(([g, ad]) => `<div class="kt-grup"><p class="kucukyazi soluk">${t(ad)}</p><div class="gunluk-adimlar">${L.filter(p => p.group === g).map(p => `<button class="gunluk-adim ${bookPageDone(p.id) ? 'bitti' : ''}" data-kt="${p.id}"><span class="gunluk-no">${bookPageDone(p.id) ? '✓' : p.page}</span><span>${esc(p.title())}<small class="soluk"> · ${t('sayfa {0}', p.page)}</small></span></button>`).join('')}</div></div>`).join('');
+}
+EKRAN.kitapSayfa = function (id, test) {
+  const p = ELIFBA_BOOK.PAGES.find(x => x.id === id); if (!p) return EKRAN.elifba();
+  if (test) return bookTestScreen(p);
+  const pr = S.ilerleme[bookProgressKey(id)], sonraki = ELIFBA_BOOK.PAGES[ELIFBA_BOOK.PAGES.indexOf(p) + 1];
+  app.innerHTML = `${pageHeader(esc(p.title()))}<main class="kitap-sayfa">
+    <p class="soluk kucukyazi">${t('Kitap · sayfa {0}', p.page)}</p>
+    <article class="kart"><p>${p.rule()}</p>${bookExamplesHTML(p)}<p class="soluk kucukyazi">${t('Önce kendin oku, sonra okunuşa bak.')}</p></article>
+    ${pr && pr.gecti ? `<p><span class="rozet ok">✓ ${t('Geçtin')} · ${percentString(pr.en)}</span></p>` : ''}
+    <button class="btn genis c-btn" id="ktTest">${t('Sayfa testini çöz')}</button>
+    ${sonraki ? `<button class="btn genis ikincil" id="ktSonraki">${t('Sonraki sayfa ›')}</button>` : ''}
+    <button class="btn genis ikincil" id="ktGeri">${t('Elif-Ba')}</button></main>`;
+  $('#ktTest').onclick = () => { bookRun = null; navigateTo('kitapSayfa', id, true); };
+  const sn = $('#ktSonraki'); if (sn) sn.onclick = () => { screenStack[screenStack.length - 1] = ['kitapSayfa', [sonraki.id]]; renderScreen(); window.scrollTo(0, 0); };
+  $('#ktGeri').onclick = () => navigateTo('elifba');
+};
+function bookTestScreen(p) {
+  if (!bookRun || bookRun.id !== p.id) bookRun = { id: p.id, q: ELIFBA_BOOK.questions(p, 6), i: 0, dogru: 0, cevap: null };
+  const R = bookRun, q = R.q[R.i], n = R.q.length;
+  if (!q) {   // result
+    const oran = R.dogru / n, gecti = oran >= BOOK_PASS_RATIO, pr = S.ilerleme[bookProgressKey(p.id)] = S.ilerleme[bookProgressKey(p.id)] || { en: 0, deneme: 0 };
+    if (!R.kaydedildi) { R.kaydedildi = true; pr.deneme++; pr.en = Math.max(pr.en || 0, Math.round(oran * 100)); if (gecti) pr.gecti = true; saveState(); if (typeof updateStreak === 'function') updateStreak(); }
+    const sonraki = ELIFBA_BOOK.PAGES[ELIFBA_BOOK.PAGES.indexOf(p) + 1];
+    app.innerHTML = `${pageHeader(esc(p.title()))}<main class="kitap-sayfa"><article class="kart ortala"><h2>${gecti ? t('Maşallah! Geçtin 🎉') : t('Bir daha deneyelim')}</h2><p>${t('{0} / {1} doğru', R.dogru, n)}</p>
+      ${gecti ? '' : `<p class="soluk">${t('Geçmek için en az {0} doğru gerekir. Sayfayı bir daha oku, sonra testi tekrar çöz.', Math.ceil(n * BOOK_PASS_RATIO))}</p>`}</article>
+      ${gecti && sonraki ? `<button class="btn genis c-btn" id="ktSonraki">${t('Sonraki sayfa ›')}</button>` : ''}
+      <button class="btn genis ${gecti ? 'ikincil' : 'c-btn'}" id="ktTekrar">${t('Testi tekrar çöz')}</button>
+      <button class="btn genis ikincil" id="ktSayfa">${t('Sayfaya dön')}</button></main>`;
+    const sn = $('#ktSonraki'); if (sn) sn.onclick = () => { bookRun = null; screenStack[screenStack.length - 1] = ['kitapSayfa', [sonraki.id]]; renderScreen(); window.scrollTo(0, 0); };
+    $('#ktTekrar').onclick = () => { bookRun = null; renderScreen(); };
+    $('#ktSayfa').onclick = () => { bookRun = null; screenStack[screenStack.length - 1] = ['kitapSayfa', [p.id]]; renderScreen(); };
+    return;
+  }
+  const cevaplandi = R.cevap != null;
+  app.innerHTML = `${pageHeader(esc(p.title()))}<main class="kitap-sayfa">
+    <div class="ilerleme"><div style="width:${Math.round(R.i / n * 100)}%"></div></div><p class="soluk kucukyazi">${t('Soru {0} / {1}', R.i + 1, n)}</p>
+    <article class="kart"><p class="kt-soru"><b>${q.soru}</b></p>${q.goster ? `<div class="kt-goster">${q.goster}</div>` : ''}
+      <div class="kt-secenekler">${q.secenek.map((s, i) => `<button class="secenek ${cevaplandi ? (s === q.dogru ? 'dogru' : i === R.cevap ? 'yanlis' : '') : ''}" data-bi="${i}" ${cevaplandi ? 'disabled' : ''}>${q.arSec ? `<span class="ar" lang="ar">${s}</span>` : esc(s)}</button>`).join('')}</div></article>
+    ${cevaplandi ? `<button class="btn genis c-btn" id="ktIleri">${R.i + 1 >= n ? t('Sonucu gör') : t('Sonraki soru ›')}</button>` : ''}</main>`;
+  app.querySelectorAll('[data-bi]').forEach(b => b.onclick = () => { R.cevap = +b.dataset.bi; if (q.secenek[R.cevap] === q.dogru) R.dogru++; renderScreen(); });
+  const il = $('#ktIleri'); if (il) il.onclick = () => { R.i++; R.cevap = null; renderScreen(); window.scrollTo(0, 0); };
+}
