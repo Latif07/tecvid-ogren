@@ -12,7 +12,7 @@ function meetingLoad() {
   return { title: 'ŞYK TOPLANTI RAPORU', lessonLabel: 'Rıdvan Dersi', logo: '', roles: MEETING_DEFAULT_ROLES.map((role, i) => ({ id: 'r' + (i + 1), role, person: '' })), reports: [] };
 }
 let MEETING = meetingLoad();
-function meetingSave() { try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } meetingQueueSync(false); }
+function meetingSave() { MEETING.dirty = true; try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } meetingQueueSync(false); }
 const meetingFind = id => MEETING.reports.find(r => r.id === id);
 const meetingDateTR = k => String(k || '').split('-').reverse().join('.');
 function meetingNew() {
@@ -51,6 +51,7 @@ EKRAN.meetings = function () {
   const hay = r => [r.date, meetingDateTR(r.date), r.lesson, r.agendaTitle, ...r.agenda, ...r.decisions.map(d => d.text + ' ' + d.owner), ...r.infos.map(d => d.text + ' ' + d.owner)].join(' ').toLocaleLowerCase('tr');
   app.innerHTML = `${ust(t('Toplantı tutanağı'))}<main>
     <p class="soluk">${t('Haftalık toplantıda yoklama al, gündem ve kararları yaz. Tutanaklar burada saklanır; istediğinde PDF olarak paylaşırsın. Veriler bu telefonda kalır.')}</p>
+    ${MEETING.reports.length && MEETING.dirty ? `<p class="mt-uyari">⚠️ ${MEETING.lastBackup ? t('Son yedek: {0}. Sonrasında değişiklik yaptın.', meetingDateTR(localDateKey(new Date(MEETING.lastBackup)))) : t('Henüz yedek almadın.')} <button class="link" id="mtWarnBackup">${t('Şimdi yedekle')}</button></p>` : ''}
     <div class="satir sola"><button class="btn" id="mtNew">＋ ${t('Yeni toplantı')}</button><button class="btn ikincil" data-git="meetingSetup">${t('Görevler ve logo')}</button></div>
     ${open.length ? `<h3>${t('Açık kararlar')} (${open.length})</h3><p class="soluk">${t('Son tarihi yaklaşan kararlar için bildirim gelir (bir gün önce ve gününde saat 09:00).')}</p>${open.map(({ r, d }) => { const dl = meetingDueLabel(d.due); return `<div class="mt-open ${dl.cls}"><button class="mt-mark" data-done="${r.id}|${r.decisions.indexOf(d)}" aria-label="${t('Yapıldı')}">☐</button><button class="mt-open-metin" data-git="meetingEdit|${r.id}"><span>${esc(d.text.length > 110 ? d.text.slice(0, 110) + '…' : d.text)}</span><small>${esc([d.owner, dl.text].filter(Boolean).join(' · '))}</small></button></div>`; }).join('')}` : ''}
     <h3>${t('Geçmiş toplantılar')}</h3>
@@ -60,7 +61,7 @@ EKRAN.meetings = function () {
       : `<p class="soluk">${t('Henüz toplantı yok.')}</p>`}
     <h3>${t('Yedek')}</h3><p class="soluk">${t('Tutanaklar yalnız bu telefonda durur. Yedek dosyasını WhatsApp, e-posta ya da Drive\'a gönder; telefon değişirse buradan geri yükle.')}</p>
     <div class="satir sola"><button class="btn ikincil" id="mtBackup">${t('Yedekle')}</button><label class="btn ikincil">${t('Yedekten geri yükle')}<input type="file" accept=".json,application/json" id="mtRestore" hidden></label></div></main>`;
-  $('#mtBackup').onclick = meetingBackup;
+  $('#mtBackup').onclick = meetingBackup; if ($('#mtWarnBackup')) $('#mtWarnBackup').onclick = meetingBackup;
   $('#mtRestore').onchange = e => { const f = e.target.files[0]; if (f) meetingRestore(f); e.target.value = ''; };
   $('#mtNew').onclick = () => git('meetingEdit', meetingNew().id);
   app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const [rid, i] = b.dataset.done.split('|'), r = meetingFind(rid); if (r && r.decisions[+i]) { r.decisions[+i].done = true; meetingSave(); ciz(); } });
@@ -219,9 +220,11 @@ meetingQueueSync(false);
 // ------------------------------------------------------------ backup / restore (one JSON file)
 async function meetingBackup() {
   try {
-    const name = `toplanti-yedek-${localDateKey(new Date())}.json`, blob = new Blob([JSON.stringify({ app: 'tecvid-meetings', v: 1, data: MEETING })], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') throw e; } }
+    const name = `toplanti-yedek-${localDateKey(new Date())}.json`, blob = new Blob([JSON.stringify({ app: 'tecvid-meetings', v: 1, data: Object.assign({}, MEETING, { dirty: undefined, lastBackup: undefined }) })], { type: 'application/json' }), file = new File([blob], name, { type: 'application/json' });
+    let done = true;   // a cancelled share sheet does not count as a backup
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') throw e; done = false; } }
     else { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast(t('Yedek indirildi.')); }
+    if (done) { MEETING.lastBackup = Date.now(); MEETING.dirty = false; try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { } if (location && document.querySelector('#mtBackup')) ciz(); }
   } catch (e) { toast(t('Yedek alınamadı.')); }
 }
 // Merge by meeting id: meetings already on this phone are kept as they are, missing ones are added.

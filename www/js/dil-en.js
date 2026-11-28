@@ -1974,5 +1974,8 @@ window.__EN_SOZLUK = {
  "Yedek indirildi.": "Backup downloaded.",
  "Yedek alınamadı.": "Couldn't create the backup.",
  "{0} toplantı geri yüklendi.": "{0} meetings restored.",
- "Bu dosya bir toplantı yedeği değil.": "This file is not a meeting backup."
+ "Bu dosya bir toplantı yedeği değil.": "This file is not a meeting backup.",
+ "Son yedek: {0}. Sonrasında değişiklik yaptın.": "Last backup: {0}. You've made changes since.",
+ "Henüz yedek almadın.": "You haven't made a backup yet.",
+ "Şimdi yedekle": "Back up now"
 };

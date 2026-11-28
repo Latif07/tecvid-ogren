@@ -1823,3 +1823,4 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .mt-open { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
 .mt-open .mt-mark { flex: 0 0 44px; } .mt-open-metin { flex: 1; text-align: left; background: none; border: 0; padding: 0; color: var(--metin); font: inherit; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
 .mt-open-metin small { color: var(--soluk); } .mt-open.gec .mt-open-metin small, .mt-open.bugun .mt-open-metin small { color: #c0392b; font-weight: 600; } .mt-open.yakin .mt-open-metin small { color: #d9822b; font-weight: 600; }
+.mt-uyari { background: rgba(217,130,43,.15); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }

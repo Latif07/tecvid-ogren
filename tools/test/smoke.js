@@ -98,6 +98,16 @@ const EKRANLAR = [
     kontrol('toplantı yedeği: geri yükleme eksiksiz, ikinci yükleme çift kayıt açmaz', y.iki === y.bir && y.bir >= 1 && y.karar && y.kisi === 'Yedek Kişi' && !y.kotu, JSON.stringify(y));
   } catch (e) { kontrol('toplantı yedeği', false, e.message.split('\n')[0]); }
 
+  // Yedek uyarısı: değişiklik varken uyarı çıkar, yedek alınca kalkar (paylaşım yoksa indirme yolu)
+  try {
+    const u = await sayfa.evaluate(async () => {
+      meetingNew(); const T = window.__TECVID; T.git('meetings'); await new Promise(c => setTimeout(c, 100));
+      const once = !!document.querySelector('#mtWarnBackup'); await meetingBackup(); await new Promise(c => setTimeout(c, 100));
+      return { once, sonra: !!document.querySelector('#mtWarnBackup'), dirty: MEETING.dirty, tarih: !!MEETING.lastBackup };
+    });
+    kontrol('toplantı yedek uyarısı: değişiklikte çıkar, yedekten sonra kalkar', u.once && !u.sonra && u.dirty === false && u.tarih, JSON.stringify(u));
+  } catch (e) { kontrol('toplantı yedek uyarısı', false, e.message.split('\n')[0]); }
+
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {
     const once = hatalar.length;
