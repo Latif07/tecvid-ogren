@@ -13,7 +13,7 @@
     const puanli = S.gecmis.filter(h => h.tur !== 'alistirma').slice(-20);
     const ok = S.okuma || [];
     const dk = {}; if (isChildProfile() && S.cocuk && S.cocuk.d) Object.entries(S.cocuk.d).forEach(([id, v]) => { if (v && v.y) dk[id] = v.y; });
-    return { dk, gizli: !!S.ayar.siralamaGizli, cocuk: isChildProfile(), yildiz: isChildProfile() && COCUK ? COCUK.toplamYildiz() : 0, ez, gecilen: U.filter(u => isPassed(u.id)).length, toplam: U.length, b, son, seri: S.seri.gun || 0, seriSon: S.seri.son || '', test: S.gecmis.length, tekrar: dueItems().length,
+    return { dk, gizli: !!S.ayar.siralamaGizli, cocuk: isChildProfile(), yildiz: isChildProfile() && CHILD_MODE ? CHILD_MODE.toplamYildiz() : 0, ez, gecilen: U.filter(u => isPassed(u.id)).length, toplam: U.length, b, son, seri: S.seri.gun || 0, seriSon: S.seri.son || '', test: S.gecmis.length, tekrar: dueItems().length,
       ort: puanli.length ? Math.round(puanli.reduce((s, h) => s + h.yuzde, 0) / puanli.length) : null, ezAyet: Object.values(S.ezber || {}).reduce((s, e) => s + (e.a || 0), 0),
       ok: [ok.length, ok.filter(x => !x.j && !x.k).length], ko: recentReadingDays(7), zaman: Date.now() };
   }
@@ -179,7 +179,7 @@
 
   const ISLAND_NAMES = { harf: t('Harf Adası'), hareke: t('Hareke Adası'), okuma: t('Okuma Adası'), sure: t('Sûreler Adası') };
   const stationLabel = d => `${ISLAND_NAMES[d.ada] || ''} · ${d.ad}${d.tur === 'harf' ? ' (' + d.harf + ')' : ''}`;
-  const homeworkName = birim => { if (String(birim).startsWith('d:')) { const d = COCUK && COCUK.DURAK.find(x => x.id === birim.slice(2)); return d ? '🧒 ' + stationLabel(d) : birim; } const u = unitById(birim); return u ? u.ikon + ' ' + u.ad : birim; };
+  const homeworkName = birim => { if (String(birim).startsWith('d:')) { const d = CHILD_MODE && CHILD_MODE.DURAK.find(x => x.id === birim.slice(2)); return d ? '🧒 ' + stationLabel(d) : birim; } const u = unitById(birim); return u ? u.ikon + ' ' + u.ad : birim; };
   const homeworkDone = (birim, z) => String(birim).startsWith('d:') ? !!(z.dk && z.dk[birim.slice(2)]) : !!(z.b && z.b[birim] && z.b[birim][1]);
   // Yazdırılabilir sınıf raporu (tarayıcıda Yazdır/PDF; telefonda metin olarak paylaş)
   EKRAN.sinifRapor = function (kod) {
@@ -238,7 +238,7 @@
         <article class="kart form"><h2>${t('📌 Ödev ver')}</h2>
           <label>${t('Bölüm')}<select id="odevBirim" style="display:block;width:100%;margin-top:6px;padding:10px"><option value="">${t('— ödev yok —')}</option>
             <optgroup label="${t('📘 Tecvid bölümleri')}">${U.map(u => `<option value="${u.id}" ${o.birim === u.id ? 'selected' : ''}>${u.ikon} ${u.ara ? '' : lessonList.indexOf(u) + '. '}${esc(u.ad)}</option>`).join('')}</optgroup>
-            ${COCUK ? `<optgroup label="${t('🧒 Harf Yolculuğu (çocuk profilleri)')}">${COCUK.DURAK.map(d => `<option value="d:${d.id}" ${o.birim === 'd:' + d.id ? 'selected' : ''}>${esc(stationLabel(d))}</option>`).join('')}</optgroup>` : ''}</select></label>
+            ${CHILD_MODE ? `<optgroup label="${t('🧒 Harf Yolculuğu (çocuk profilleri)')}">${CHILD_MODE.DURAK.map(d => `<option value="d:${d.id}" ${o.birim === 'd:' + d.id ? 'selected' : ''}>${esc(stationLabel(d))}</option>`).join('')}</optgroup>` : ''}</select></label>
           <label>${t('Son gün (isteğe bağlı)')}<input id="odevSon" type="date" value="${esc(o.son || '')}"></label>
           <label>${t('Not (isteğe bağlı)')}<input id="odevNot" maxlength="200" value="${esc(o.not || '')}" placeholder="${t('ör. Örnekleri 3 kez dinleyin')}"></label>
           <label class="anahtar-satir" id="topluSatir" hidden><input type="checkbox" id="odevToplu"> <span id="topluYazi"></span></label>
@@ -753,7 +753,7 @@
     const OKU = (window.OKUNUS || {})[DIL === 'en' ? 'en' : 'tr'] || {}, okunusVar = !!OKU[`${n}:1`], e = memoState(n);
     const ayetHTML = a => {
       const r = `${n}:${a}`; let ofs = 0;
-      const kel = x.ayet[a - 1].split(' ').map((w, wi) => { const ic = durakIsik(wordHTML(r, w, ofs)); ofs += w.length + 1; return `<span class="kelime" data-ses="${wordUrl(r, wi + 1)}">${ic}</span>`; }).join(' ');
+      const kel = x.ayet[a - 1].split(' ').map((w, wi) => { const ic = pauseLight(wordHTML(r, w, ofs)); ofs += w.length + 1; return `<span class="kelime" data-ses="${wordUrl(r, wi + 1)}">${ic}</span>`; }).join(' ');
       const meal = selectedMeals().map(k => [k, (mealData(k, n) || [])[a - 1]]).filter(z => z[1]);
       return `<div class="ez-ayet tk-ayet ${a < bas || a > bit ? 'tk-disari' : ''}" id="ayet-${a}" data-a="${a}"><div class="ayet" dir="rtl" lang="ar">${kel} <span class="ayet-no ayet-no-ses" role="button" tabindex="0" data-ses="${ayahUrl(r)}" data-yedek="${ayahUrl(r, RECITERS[0].klasor)}" aria-label="${t('Ayeti dinle')}">﴿${a.toLocaleString('ar-EG')}﴾</span></div>${OKU[r] ? `<p class="okunus">${esc(OKU[r])}</p>` : ''}${meal.map(([k, m]) => `<p class="ko-meal">${esc(m)}${meal.length > 1 ? ` <small class="soluk">· ${esc(k.ad)}</small>` : ''}</p>`).join('')}<div class="rapor-kutu" id="rapor-${a}" hidden></div></div>`;
     };

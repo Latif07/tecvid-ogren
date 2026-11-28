@@ -171,7 +171,7 @@
   function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); window.scrollTo(0, 0); }
   function goBack() { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); window.scrollTo(0, 0); }
   const homeRoot = () => isChildProfile() ? 'cocuk' : 'ana';
-  function homePage() { practiceSession = null; GUNLUK_ADIM = null; screenStack = [[homeRoot(), []]]; renderScreen(); window.scrollTo(0, 0); }
+  function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); window.scrollTo(0, 0); }
   function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); window.scrollTo(0, 0); }
   function renderScreen() {
     if (recorder) stopRecording();
@@ -186,11 +186,11 @@
     if (anahtar !== renderScreen.son && window.Konfeti) window.Konfeti.durdur();
     if (anahtar !== renderScreen.son && window.Sesli) window.Sesli.sus();
     if (anahtar !== renderScreen.son) { if (ses) stopAudio(); else releaseButton(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); }
-    if (anahtar !== renderScreen.son && MESK.kayit) { const r_ = MESK.kayit; MESK.kayit = null; r_.onstop = () => { try { r_.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r_.state !== 'inactive' && r_.stop(); }
+    if (anahtar !== renderScreen.son && MESHK_STATE.kayit) { const r_ = MESHK_STATE.kayit; MESHK_STATE.kayit = null; r_.onstop = () => { try { r_.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r_.state !== 'inactive' && r_.stop(); }
     if (anahtar !== renderScreen.son) document.querySelectorAll('.sozluk-pencere').forEach(x => x.remove());   // sözlük penceresi ekranla birlikte kapanır
     renderScreen.son = anahtar;
     EKRAN[ad](...arg);
-    gunlukSerit(ad);
+    dailyStrip(ad);
     bottomNav(ad);
   }
   // ------------------------------------------------------------ alt sekme çubuğu (bölümler)
@@ -247,7 +247,7 @@
     app.querySelectorAll('[data-sekme-git]').forEach(b => b.onclick = async () => {
       if (b.classList.contains('aktif') && b.dataset.sekmeGit === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (isChildProfile() && b.dataset.sekmeGit === 'profil' && !(await window.ebeveynKilidi())) return;   // büyükler bölümü kilitli
-      GUNLUK_ADIM = null; screenStack = [[b.dataset.sekmeGit, []]]; renderScreen(); window.scrollTo(0, 0);
+      DAILY_STEPS = null; screenStack = [[b.dataset.sekmeGit, []]]; renderScreen(); window.scrollTo(0, 0);
     });
   }
   window.addEventListener('popstate', () => { goBack(); history.pushState(null, ''); });
@@ -322,7 +322,7 @@
   function tajweedPage(baslik, katla) {
     const gecilen = U.filter(u => isPassed(u.id)).length, siradaki = U.find(u => !isPassed(u.id));
     const kutu = (git_, ik, ad) => `<button class="tecvid-kutu" data-git="${git_}"><span>${ik}</span>${ad}</button>`;
-    const beginnerTecvid = katla && anaTur() === 'sifirdan' && !isPassed('e1');   // complete beginners: tajweed sections stay folded until Elif-Ba is done
+    const beginnerTecvid = katla && homeType() === 'sifirdan' && !isPassed('e1');   // complete beginners: tajweed sections stay folded until Elif-Ba is done
     app.innerHTML = `${pageHeader(baslik)}<main>
       <p class="soluk tecvid-ozet">${t('{0} / {1} bölüm geçildi', gecilen, U.length)}</p>
       <button class="ders-ince eb-giris" data-git="elifba"><span>${IKON.filiz} ${t('Elif-Ba odak modu: sıfırdan, adım adım')}</span><b>›</b></button>
@@ -334,7 +334,7 @@
         ${kutu('kuralAra', IKON.ara, t('Kural ara'))}
       </nav>
       ${beginnerTecvid ? `<details class="kart tecvid-hepsi"><summary><b>${t('Tüm tecvid bölümleri')}</b> <small class="soluk">${t('Elif-Ba\'dan sonra')}</small></summary>` : ''}
-      ${GRUPLAR.map(([ad, idler]) => { const l = idler.map(unitById).filter(Boolean), g = l.filter(u => isPassed(u.id)).length, simdi = siradaki && idler.includes(siradaki.id);
+      ${SECTION_GROUPS.map(([ad, idler]) => { const l = idler.map(unitById).filter(Boolean), g = l.filter(u => isPassed(u.id)).length, simdi = siradaki && idler.includes(siradaki.id);
         return `<details class="kart bolum-grup ${simdi ? 'simdi' : ''}" data-grup-ad="${esc(ad)}" ${(EKRAN.tecvid._acik ? EKRAN.tecvid._acik.has(ad) : simdi) ? 'open' : ''}><summary><span class="bad"><b>${ad}</b>${simdi ? `<small>${t('Şu an buradasın')}</small>` : ''}</span><span class="${g === l.length ? 'yesil' : 'soluk'} kucukyazi">${g} / ${l.length}${g === l.length ? ' ✓' : ''}</span></summary>
           ${idler.includes('m1') ? letterCardsEntry() : ''}<div class="bolumler">${sectionList(l)}</div></details>`; }).join('')}
       <p class="soluk kucukyazi">${t('🔒 Kilitli bölümleri de açabilirsin: konuyu biliyorsan doğrudan testine gir, {0} alınca bölüm açılır.', percentString(PASS_RATIO))}</p>${beginnerTecvid ? '</details>' : ''}
@@ -368,25 +368,25 @@
     const siradaki = U.find(u => !isPassed(u.id));
     const k = B() && B().kullanici();
     const hesapUyari = B() && B().hazir && !k && !S.hesapUyariKapali;
-    app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? hesapResmi(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
+    app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
       <main>
         <p class="selam"><b>${AKTIF().ad ? t('Selâmün aleyküm, {0}', esc(AKTIF().ad)) : t('Selâmün aleyküm')}</b><small>${greetingByTime()} · ${new Date().toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></p>
-        ${tanitimKarti()}${installCard()}${reminderCard()}${haftaOzetKarti()}
+        ${introCard()}${installCard()}${reminderCard()}${weeklySummaryCard()}
         <div id="odevYer"></div>
         ${homeStreakCard()}${homeSpecialDayCard()}
-        ${anaKartlari({ gecilen, toplam, siradaki, vade })}
+        ${homeCards({ gecilen, toplam, siradaki, vade })}
         ${hesapUyari ? `<section class="kart hesap-uyari" style="margin-top:14px"><div><h2>${t('☁️ İlerlemen kaybolmasın')}</h2><p>${t('Giriş yap; puanların, geçmişin ve kilitler hesabında saklansın, başka telefonda da devam et.')}</p></div>
           <div class="satir sola"><button class="btn" data-git="hesap">${t('Giriş yap / Hesap aç')}</button><button class="btn ikincil" id="uyariKapat">${t('Sonra')}</button></div></section>` : ''}
         ${iosInstallCard()}
         <p class="surum-satir"><button class="link" data-git="yenilikler">${esc(versionText())} · ${t('Yenilikler')} ›</button></p>
       </main>`;
-    fillHomeworkCard(); yarimBagla(); gununSorusuBagla(); anaKartBagla();
-    app.querySelectorAll('[data-gunluk-basla]').forEach(x => x.onclick = ev => { ev.stopPropagation(); gunlukAdimBaslat(+x.dataset.gunlukBasla); });
+    fillHomeworkCard(); bindUnfinished(); bindDailyQuestion(); bindHomeCards();
+    app.querySelectorAll('[data-gunluk-basla]').forEach(x => x.onclick = ev => { ev.stopPropagation(); startDailyStep(+x.dataset.gunlukBasla); });
     const hk_ = $('#haftaKapat'); if (hk_) hk_.onclick = () => { S.ayar.haftaKartKapali = Date.now(); saveState(); renderScreen(); };
     const tk = $('#tanitimKapat'); if (tk) tk.onclick = () => { S.ayar.tanitim = 1; saveState(); renderScreen(); };
     const he = $('#hatirEvet'); if (he) he.onclick = async () => { S.ayar.hatirSoruldu = true; S.ayar.hatirlat = { acik: true, saat: '20:00' }; saveState();
-      const ok = await hatirlatmaKur(true); if (!ok) { S.ayar.hatirlat.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else toast(t('Hatırlatma kuruldu: her gün {0}', '20:00')); renderScreen(); };
-    const hss = $('#hatirSaatSec'); if (hss) hss.onclick = () => { S.ayar.hatirSoruldu = true; saveState(); AYAR_ACIK.add('3'); navigateTo('ayarlar'); };
+      const ok = await scheduleReminder(true); if (!ok) { S.ayar.hatirlat.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else toast(t('Hatırlatma kuruldu: her gün {0}', '20:00')); renderScreen(); };
+    const hss = $('#hatirSaatSec'); if (hss) hss.onclick = () => { S.ayar.hatirSoruldu = true; saveState(); SETTINGS_OPEN.add('3'); navigateTo('ayarlar'); };
     const hh = $('#hatirHayir'); if (hh) hh.onclick = () => { S.ayar.hatirSoruldu = true; saveState(); toast(t('İstersen Ayarlar > Günlük hatırlatma\'dan açabilirsin.')); renderScreen(); };
     const py = $('#pwaYukle'); if (py) py.onclick = installPwa;
     const ps = $('#pwaSonra'); if (ps) ps.onclick = () => { try { localStorage.setItem('tecvid-ogren.yukle', '1'); } catch (e) { } toast(t('İstersen Profil > Uygulama olarak yükle\'den yükleyebilirsin.')); renderScreen(); };
@@ -438,7 +438,7 @@
     return `<section class="tek-bakista" aria-label="${t('Tek bakışta')}">${l.map(r => `<article class="tb-kart tb-${esc(r.grup || 'med')}"><span class="tb-raptiye" aria-hidden="true"></span><h3>${esc(r.ad)}</h3><p>${esc(r.ozet)}</p>${r.elif ? `<div class="tb-elif"><small>${t('Uzatma miktarı')}</small>${alphabetBar(r.elif)}<p class="soluk kucukyazi">${esc(r.elif)}</p></div>` : ''}</article>`).join('')}</section>`;
   };
   const topicChips = id => {
-    const g = GRUPLAR.find(([, l]) => l.includes(id)); if (!g || g[1].length < 2) return '';
+    const g = SECTION_GROUPS.find(([, l]) => l.includes(id)); if (!g || g[1].length < 2) return '';
     const kisa = u => u.ad.split(/[:(]/)[0].trim();
     return `<nav class="konu-cipleri" aria-label="${esc(g[0])}"><small>${esc(g[0])}</small><div>${g[1].map(k => { const x = unitById(k); return x ? `<button class="konu-cip ${k === id ? 'aktif' : ''} ${isPassed(k) ? 'tamam' : ''}" data-konu="${k}" ${k === id ? 'aria-current="true"' : ''}>${esc(kisa(x))}${isPassed(k) ? ' ✓' : ''}</button>` : ''; }).join('')}</div></nav>`;
   };
@@ -459,14 +459,14 @@
       if (i + 1 > okunan) { S.okunan[id] = i + 1; saveState(); }
       // Yalnız dersin son sayfasında tek bir "Kendini dene" sorusu (karar-2026-11-16-cevap-sende-yerleri)
       const hk = i > 0 && i === u.sayfalar.length - 1 && (u.sorular || []).length ? quickCheckQuestion(u, i) : null;
-      const hkSay = hikayeKartlar(u).length;
+      const hkSay = storyCards(u).length;
       const hikayeGir = `<button class="ders-ince hikaye-gir" data-git="hikaye|${id}|0"><span>${u.ikon} ${t('Kısa anlatım')} · ${t('{0} kart, ~{1} dk', hkSay, Math.max(1, Math.round(hkSay / 3)))}</span><b>›</b></button>`;
-      icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${durakIsik(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? durakLejant() : ''}${mahrecHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
+      icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${pauseLight(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? pauseLegend() : ''}${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
         ${hk ? `<section class="kart hizli-kontrol"><p class="hk-baslik">${t('🎯 Kendini dene')} <small class="soluk">· ${t('Dersi bitirmeden')}</small></p><p><b>${hk.soru}</b></p><div class="secenekler">${hk.secenek.map((x, j) => `<button class="secenek" data-hk="${j}">${metin(x)}</button>`).join('')}</div><div id="hkSonuc"></div></section>` : ''}
         <div class="satir">
           <button class="btn ikincil" data-sayfa="${i - 1}" ${i === 0 ? 'disabled' : ''}>${t('‹ Önceki')}</button>
           ${i < u.sayfalar.length - 1 ? `<button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button>` : `<button class="btn" data-sekme="${u.ornek && u.ornek.length ? 'ornek' : 'alistirma'}">${u.ornek && u.ornek.length ? t('Örneklere geç ›') : t('Alıştırmaya geç ›')}</button>`}
-        </div>${i === 0 ? `<div class="ders-inceler">${hikayeGir}${kartUnit(id) ? `<button class="ders-ince" data-git="kart|${kartUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>` : ''}${i === u.sayfalar.length - 1 && kartUnit(id) ? `<button class="ders-ince" data-git="kart|${kartUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}`;
+        </div>${i === 0 ? `<div class="ders-inceler">${hikayeGir}${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>` : ''}${i === u.sayfalar.length - 1 && cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}`;
     } else if (sekme === 'ornek') {
       icerik = `<div class="satir sola"><button class="lejant-ac" id="lejantAc">🎨 ${S.ayar.renkli ? t('Renklerin anlamı') : t('Renkli tecvid kapalı')}</button><button class="lejant-ac" data-git="kariSec">🎙️ ${esc(currentReciter().ad)}</button></div>
         <div id="lejant" hidden class="kart kucuk">${legendHTML()}</div>` +
@@ -510,8 +510,8 @@
       });
     }
     app.querySelectorAll('[data-sayfa]').forEach(b => b.onclick = () => { EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[id] = +b.dataset.sayfa; renderScreen(); window.scrollTo(0, 0); });
-    if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset').forEach(x => arSesBagla(x, id));
-    if (sekme === 'ders' && u.sayfalar && u.sayfalar.length) { const si_ = Math.min(+(EKRAN.ders._sayfa && EKRAN.ders._sayfa[id]) || 0, u.sayfalar.length - 1); mahrecBagla(id, si_); const nb_ = $('#dersNot'); if (nb_) nb_.onclick = () => noteDialog('ders', id + ':' + si_); }
+    if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset').forEach(x => bindArabicSounds(x, id));
+    if (sekme === 'ders' && u.sayfalar && u.sayfalar.length) { const si_ = Math.min(+(EKRAN.ders._sayfa && EKRAN.ders._sayfa[id]) || 0, u.sayfalar.length - 1); bindArticulation(id, si_); const nb_ = $('#dersNot'); if (nb_) nb_.onclick = () => noteDialog('ders', id + ':' + si_); }
     const la = $('#lejantAc'); if (la) la.onclick = () => { if (!S.ayar.renkli) { S.ayar.renkli = true; saveState(); renderScreen(); return; } const l = $('#lejant'); l.hidden = !l.hidden; };
   };
 
@@ -521,7 +521,7 @@
     practiceSession = Object.assign({ i: 0, cevaplar: [], basla: nowMs(), bitti: false }, o);
     practiceSession.sorular = practiceSession.anahtarlar.map(generateQuestion).filter(Boolean);
     if (!practiceSession.sorular.length) { practiceSession = null; toast(t('Bu seçim için soru bulunamadı.')); renderScreen(); return; }
-    oturumSakla();
+    saveSessionState();
     navigateTo('soru');
   }
 
@@ -555,7 +555,7 @@
       sorular = unique(sorular.concat(sec(havuz.filter(k => !sorular.includes(k)), n - sorular.length, true))).slice(0, n);
       screenStack.pop();
       const tur = u.final ? 'final' : 'ara';
-      const gi = GUNLUK_ADIM && GUNLUK_ADIM.ekran === 'sinavGiris' ? GUNLUK_ADIM.i : null; GUNLUK_ADIM = null;
+      const gi = DAILY_STEPS && DAILY_STEPS.ekran === 'sinavGiris' ? DAILY_STEPS.i : null; DAILY_STEPS = null;
       startSession({ tur, id, kimlik: tur + '|' + id, baslik: u.ad, anahtarlar: shuffle(sorular), puanli: true, gunluk: gi });
     };
   };
@@ -584,7 +584,7 @@
     app.innerHTML = `${pageHeader(esc(o.baslik))}
       <div class="ilerleme"><div style="width:${ilerleme}%"></div></div>
       <main>
-        <p class="soluk">${o.tur === 'seviye' ? t('Konu {0}/{1}: {2}', o.sv.konu + 1, SV_KONU.length, esc(SV_KONU[o.sv.konu].ad())) + (o.i === o.sv.bas && !cevap ? ` · <button class="link" id="svGormedim">${t('Bu konuyu hiç görmedim, geç')}</button>` : '') : t('Soru {0} / {1}', o.i + 1, o.sorular.length) + (o.puanli ? '' : t(' · alıştırma'))}${o.ustalik ? ` · <span class="seviye-rozet sv${o.ustalik.sv[q.anahtar] || 2}">${[t('Temel'), t('Tanıma'), t('Uygulama'), t('Karışık')][(o.ustalik.sv[q.anahtar] || 2) - 1]}</span>` : ''}</p>
+        <p class="soluk">${o.tur === 'seviye' ? t('Konu {0}/{1}: {2}', o.sv.konu + 1, LEVEL_TOPICS.length, esc(LEVEL_TOPICS[o.sv.konu].ad())) + (o.i === o.sv.bas && !cevap ? ` · <button class="link" id="svGormedim">${t('Bu konuyu hiç görmedim, geç')}</button>` : '') : t('Soru {0} / {1}', o.i + 1, o.sorular.length) + (o.puanli ? '' : t(' · alıştırma'))}${o.ustalik ? ` · <span class="seviye-rozet sv${o.ustalik.sv[q.anahtar] || 2}">${[t('Temel'), t('Tanıma'), t('Uygulama'), t('Karışık')][(o.ustalik.sv[q.anahtar] || 2) - 1]}</span>` : ''}</p>
         ${o.ustalik && o.ustalik.karisik && o.i === 0 ? `<p class="soluk kucukyazi">${t('Bu dersin sorularının hepsini gördün; önceki derslerle karışık sorular geliyor.')}</p>` : ''}
         <article class="kart soru">
           ${(cevap ? q.ustRenkli : q.ust) || ''}
@@ -605,28 +605,28 @@
         </article>
       </main>`;
     const gb = $('[data-goster]'); if (gb) gb.onclick = () => { $('.gizli-kelime').hidden = false; gb.remove(); };
-    const svg = $('#svGormedim'); if (svg) svg.onclick = svHicGormedim;
+    const svg = $('#svGormedim'); if (svg) svg.onclick = levelNeverSeen;
     if (q.tip === 'dinle' && !cevap && !q._calindi) { q._calindi = true; const sb = $('.dinle-kutu .sesbtn'); setTimeout(() => cal(q.sesUrl, sb), 250); }
     app.querySelectorAll('.secenek').forEach(b => b.onclick = () => {
       const s = q.secenek[+b.dataset.i]; const d = s === q.dogru;
       o.cevaplar[o.i] = { secilen: s, dogru: d };
-      updateSrs(q.anahtar, d); if (!d && o.ustalik) masteryWrong(o, q); saveState(); oturumSakla();
+      updateSrs(q.anahtar, d); if (!d && o.ustalik) masteryWrong(o, q); saveState(); saveSessionState();
       renderScreen();
       const g = $('.geribildirim'); if (g) { glossaryBind(g); g.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
     });
-    const ub = $('#ustalikBitir'); if (ub) ub.onclick = () => { const id = o.id; practiceSession = null; oturumSakla(); toast(t('Bârekallah! Konuyu anladın ✓')); screenStack.pop(); renderScreen(); window.scrollTo(0, 0); };
+    const ub = $('#ustalikBitir'); if (ub) ub.onclick = () => { const id = o.id; practiceSession = null; saveSessionState(); toast(t('Bârekallah! Konuyu anladın ✓')); screenStack.pop(); renderScreen(); window.scrollTo(0, 0); };
     const ileri = $('#ileri');
     if (ileri) ileri.onclick = () => {
-      if (o.tur === 'seviye') return seviyeIleri(o);
-      if (o.i + 1 < o.sorular.length) { o.i++; oturumSakla(); renderScreen(); window.scrollTo(0, 0); return; }
+      if (o.tur === 'seviye') return levelNext(o);
+      if (o.i + 1 < o.sorular.length) { o.i++; saveSessionState(); renderScreen(); window.scrollTo(0, 0); return; }
       if (o.sonsuz) { practiceSession = null; screenStack.pop(); startPractice(o.id); return; }
       finishPractice();
     };
   };
 
   function finishPractice() {
-    const o = practiceSession; o.bitti = true; oturumSakla();
-    if (o.gunluk != null) gunlukAdimBitir(o.gunluk);
+    const o = practiceSession; o.bitti = true; saveSessionState();
+    if (o.gunluk != null) finishDailyStep(o.gunluk);
     const dogru = o.cevaplar.filter(c => c && c.dogru).length, toplam = o.sorular.length;
     const yuzde = Math.round(dogru / toplam * 100);
     const sure = Math.round((nowMs() - o.basla) / 1000);
@@ -644,7 +644,7 @@
       S.ilerleme[o.id] = il;
     }
     if (o.tur === 'sure') { S.sure = S.sure || {}; const v = S.sure[o.sure] || {}; v.en = Math.max(v.en || 0, yuzde); S.sure[o.sure] = v; }
-    updateStreak(); saveState(); hatirlatmaKur(false);
+    updateStreak(); saveState(); scheduleReminder(false);
     screenStack.pop();
     navigateTo('sonuc', kayit.id, onceki ? onceki.yuzde : null, yeniAcildi, o.gunluk != null ? 1 : 0);
   }

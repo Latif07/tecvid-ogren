@@ -194,7 +194,7 @@
   }
   window.addEventListener('bulut-hazir', bindCloud);
   window.addEventListener('online', () => syncCloud(true));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncCloud(true); if (typeof hatirlatmaKur === 'function') hatirlatmaKur(false); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncCloud(true); if (typeof scheduleReminder === 'function') scheduleReminder(false); } });
 
   const isoToday = () => new Date().toISOString().slice(0, 10);
   const nowMs = () => Date.now();
@@ -524,7 +524,7 @@
     if (bas > 0) parca.push('<span class="sil">…</span>');
     for (let i = bas; i < son; i++) {
       const isaret = i + 1 >= a && i + 1 <= b;
-      parca.push(`<span class="${isaret ? 'isaret' : ''}">${durakIsik(wordHTML(ex.r, kelimeler[i], ofs[i]))}</span>`);
+      parca.push(`<span class="${isaret ? 'isaret' : ''}">${pauseLight(wordHTML(ex.r, kelimeler[i], ofs[i]))}</span>`);
     }
     if (son < kelimeler.length) parca.push('<span class="sil">…</span>');
     wordHTML.renksiz = false;

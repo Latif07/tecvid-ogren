@@ -2,15 +2,15 @@
 /* app.js bölündü: bu dosyalar sırayla yüklenir, aynı genel kapsamı paylaşır (bkz. TODO.md). */
 'use strict';
   // ------------------------------------------------------------ ebeveyn özeti (çocuk profilleri)
-  function profilVerisi(p) {
+  function profileData(p) {
     if (p.id === PR.aktif) return S;
     try { return JSON.parse(localStorage.getItem(p.id === 'p1' ? 'tecvid-ogren.v1' : 'tecvid-ogren.v1.' + p.id) || '{}'); } catch (e) { return {}; }
   }
   EKRAN.ebeveynOzet = function () {
     const cocuklar = PR.liste.filter(p => p.yas === 'kucuk' || p.yas === 'cocuk');
-    const DURAK = COCUK ? COCUK.DURAK : [], hafta = nowMs() - 7 * GUN;
+    const DURAK = CHILD_MODE ? CHILD_MODE.DURAK : [], hafta = nowMs() - 7 * GUN;
     const kart = p => {
-      const v = profilVerisi(p), c = v.cocuk || { d: {}, gun: {} }, d = c.d || {}, gun = c.gun || {};
+      const v = profileData(p), c = v.cocuk || { d: {}, gun: {} }, d = c.d || {}, gun = c.gun || {};
       const buHaftaGun = Object.keys(gun).filter(k => new Date(k).getTime() >= hafta - GUN);
       const yildizHafta = buHaftaGun.reduce((a, k) => a + gun[k], 0);
       const durakHafta = Object.values(d).filter(x => x.t >= hafta).length;
@@ -31,21 +31,21 @@
     };
     app.innerHTML = `${pageHeader(t('Çocuk özeti'))}<main>
       ${cocuklar.length ? cocuklar.map(kart).join('') : `<article class="kart"><p>${t('Henüz çocuk profili yok. Profiller bölümünden 4–6 ya da 7–12 yaş için profil ekleyebilirsin.')}</p><button class="btn" data-git="profiller">${t('Profiller')}</button></article>`}
-      ${cocuklar.length && COCUK && COCUK.HarfSesSayi && COCUK.HarfSesSayi() === 0 ? `<article class="kart hesap-uyari"><div><h2>${t('🎙️ Harf sesleri henüz kaydedilmedi')}</h2><p>${t('Çocuğunuz harfleri sizin ya da hocasının sesinden duyarsa çok daha iyi öğrenir. Her harfi bir kez kaydetmeniz yeterli; “dinle ve bul” oyunları da açılır.')}</p></div><button class="btn" data-git="harfSesleri">${t('Harf seslerini kaydet')}</button></article>` : ''}
+      ${cocuklar.length && CHILD_MODE && CHILD_MODE.HarfSesSayi && CHILD_MODE.HarfSesSayi() === 0 ? `<article class="kart hesap-uyari"><div><h2>${t('🎙️ Harf sesleri henüz kaydedilmedi')}</h2><p>${t('Çocuğunuz harfleri sizin ya da hocasının sesinden duyarsa çok daha iyi öğrenir. Her harfi bir kez kaydetmeniz yeterli; “dinle ve bul” oyunları da açılır.')}</p></div><button class="btn" data-git="harfSesleri">${t('Harf seslerini kaydet')}</button></article>` : ''}
       ${cocuklar.length ? `<article class="kart"><h2>${t('📅 Haftalık hatırlatma')}</h2>${LN() ? `<p>${t('Her pazar akşamı bu özete birlikte bakmanız için telefonunuza bir bildirim gelsin.')}</p>
         <label class="anahtar-satir"><input type="checkbox" id="haftaOzet" ${(S.ayar.haftaOzet || {}).acik ? 'checked' : ''}> ${t('Pazar akşamı hatırlat')}</label>
         <input type="time" id="haftaSaat" value="${(S.ayar.haftaOzet || {}).saat || '19:00'}">` : `<p class="soluk">${t('Bildirim hatırlatması Android uygulamasında çalışır. Burada her pazar ve pazartesi ana sayfada bir kart görürsünüz.')}</p>`}</article>` : ''}
       <p class="soluk kucukyazi">${t('Özet bu telefondaki verilerden hazırlanır.')}</p></main>`;
     const ho = $('#haftaOzet'), hs = $('#haftaSaat');
-    const kur = async () => { S.ayar.haftaOzet = { acik: ho.checked, saat: hs.value || '19:00' }; saveState(); const ok = await haftaOzetKur(true); if (ho.checked && !ok) { ho.checked = false; S.ayar.haftaOzet.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else if (ho.checked) toast(t('Tamam, her pazar {0}\'de hatırlatacağım.', hs.value)); };
+    const kur = async () => { S.ayar.haftaOzet = { acik: ho.checked, saat: hs.value || '19:00' }; saveState(); const ok = await setupWeeklySummary(true); if (ho.checked && !ok) { ho.checked = false; S.ayar.haftaOzet.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else if (ho.checked) toast(t('Tamam, her pazar {0}\'de hatırlatacağım.', hs.value)); };
     if (ho) { ho.onchange = kur; hs.onchange = () => { if (ho.checked) kur(); }; }
   };
   // Haftalık çocuk özeti bildirimi: önümüzdeki 4 pazar, seçilen saatte (yalnız ayarı açan profilde kurulur/silinir)
-  const HAFTA_ID = [7200, 7201, 7202, 7203];
-  async function haftaOzetKur(izinIste) {
+  const WEEK_ID = [7200, 7201, 7202, 7203];
+  async function setupWeeklySummary(izinIste) {
     const ln = LN(), h = S.ayar.haftaOzet; if (!ln || !h) return false;
     try {
-      await ln.cancel({ notifications: HAFTA_ID.map(id => ({ id })) });
+      await ln.cancel({ notifications: WEEK_ID.map(id => ({ id })) });
       if (!h.acik) return true;
       let izin = await ln.checkPermissions();
       if (izin.display !== 'granted' && izinIste) izin = await ln.requestPermissions();
@@ -53,7 +53,7 @@
       const [sa, dk] = (h.saat || '19:00').split(':').map(Number), l = [];
       const at = new Date(); at.setHours(sa, dk, 0, 0); at.setDate(at.getDate() + ((7 - at.getDay()) % 7));
       if (at.getTime() <= Date.now() + 60000) at.setDate(at.getDate() + 7);
-      for (let i = 0; i < 4; i++) { const z = new Date(at); z.setDate(z.getDate() + 7 * i); l.push({ isExactNotification: false, id: HAFTA_ID[i], title: t('Kur\'an Yolum'), body: t('📊 Haftalık çocuk özeti hazır. Bu hafta neler öğrendiklerine birlikte bakın.'), schedule: { at: z, allowWhileIdle: true }, extra: { git: 'ebeveynOzet' } }); }
+      for (let i = 0; i < 4; i++) { const z = new Date(at); z.setDate(z.getDate() + 7 * i); l.push({ isExactNotification: false, id: WEEK_ID[i], title: t('Kur\'an Yolum'), body: t('📊 Haftalık çocuk özeti hazır. Bu hafta neler öğrendiklerine birlikte bakın.'), schedule: { at: z, allowWhileIdle: true }, extra: { git: 'ebeveynOzet' } }); }
       await ln.schedule({ notifications: l });
       return true;
     } catch (e) { console.warn('haftalık özet', e); return false; }
@@ -61,7 +61,7 @@
   (() => { const ln = LN(); if (!ln || !ln.addListener) return;
     try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && !isChildProfile()) navigateTo(g); })).catch(() => { }); } catch (e) { } })();
   // Pazar ve pazartesi: çocuk profili olan büyüklere ana sayfada haftalık özet kartı
-  function haftaOzetKarti() {
+  function weeklySummaryCard() {
     const g = new Date().getDay(); if (g !== 0 && g !== 1) return '';
     if (!PR.liste.some(p => p.yas === 'kucuk' || p.yas === 'cocuk')) return '';
     if (S.ayar.haftaKartKapali && Date.now() - S.ayar.haftaKartKapali < 3 * GUN) return '';
@@ -70,13 +70,13 @@
   }
 
   // Çocuk sûreleri: seçili kârinin sesleri telefona indirilir (yalnız Android uygulamasında)
-  function sureSesDurum(n) {
+  function surahAudioStatus(n) {
     if (!FS()) return null;
     const l = downloadList(currentReciter().klasor, n).concat(n !== 1 ? [ayahUrl('1:1')] : []);
     return { var: downloadedCount(l), toplam: l.length, indir: () => startDownload(l, '').then(() => { saveLocalAudio(); if (screenStack[screenStack.length - 1][0] === 'cocukDurak') renderScreen(); }) };
   }
   // Çocuk profili harf yolculuğunu bitirince: ebeveyn onayıyla tecvid derslerine geçiş
-  async function buyugeGec(seviye) {
+  async function switchToAdult(seviye) {
     if (!(await window.ebeveynKilidi())) return;
     const p = AKTIF(); p.yas = 'buyuk'; p.d = nowMs(); saveProfiles(); syncProfiles();
     (seviye === 'okur' ? ['e1', 'u0'] : ['e1']).forEach(id => { if (!isPassed(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true }; });
@@ -84,7 +84,7 @@
   }
 
   // İlk kez açan yetişkine kısa tanıtım (kapatılabilir kart)
-  function tanitimKarti() {
+  function introCard() {
     if (S.ayar.tanitim) return '';
     const k = [['📅', t('Bugünkü dersim'), t('Her gün buradan başla: tekrar, yeni ders, alıştırma.'), 'gunluk'],
       ['📖', t('Tecvid'), t('Bölümler sırayla açılır; biliyorsan doğrudan teste gir.'), 'tecvid'],
@@ -96,15 +96,15 @@
       <button class="btn kucuk" id="tanitimKapat">${t('Anladım')}</button></section>`;
   }
 
-  function basla() {
+  function startApp() {
     let secildi = false; try { secildi = sessionStorage.getItem('hk.secildi') === '1'; } catch (e) { }
     if (PR.liste.length > 1 && !secildi) { screenStack = [['kimCalisiyor', []]]; renderScreen(); return; }
     if (!AKTIF().yas) { screenStack = [['hosgeldin', []]]; renderScreen(); return; }
-    if (seviyeSorulmali()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); return; }
+    if (shouldAskLevel()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); return; }
     homePage();
   }
-  acilisGoster();
-  basla();
+  showOpening();
+  startApp();
   bindCloud();
-  hatirlatmaKur(false);
-  window.__TECVID = { PARENT_GATE, childLimitCheck, specialDayNow, shareRecording, KAYIT: RECORDINGS, eba: () => EBA, KELIME_MEAL_KAYNAK: WORD_MEAL_SOURCES, MUSHAF_RESIM: MUSHAF_IMAGE, yakinEsle: fuzzyMatch, canliTolerans: liveTolerance, canliOrtamKontrol: liveEnvironmentCheck, canliHizCarpani: liveSpeedFactor, tk: () => repeatState, TAKIP_HATA, MEAL_KAYNAK: MEAL_SOURCES, canliTest: { kur: o => { LIVE = o; }, durum: () => updateLiveStatus(), gec: () => liveSkipWord(), sira: () => markLiveOrder(), durdur: x => stopLive(x) }, git: (...a) => navigateTo(...a), ana: () => homePage(), S: () => S, PR: () => PR, COCUK, mujdeHTML: encouragementHTML, soruUret: generateQuestion, anahtarlar: questionKeys, dogru: () => practiceSession && practiceSession.sorular[practiceSession.i] && practiceSession.sorular[practiceSession.i].dogru, U, kaydet: v => { S = v; saveState(); homePage(); } }; // test için
+  scheduleReminder(false);
+  window.__TECVID = { PARENT_GATE, childLimitCheck, specialDayNow, shareRecording, KAYIT: RECORDINGS, eba: () => EBA, KELIME_MEAL_KAYNAK: WORD_MEAL_SOURCES, MUSHAF_RESIM: MUSHAF_IMAGE, yakinEsle: fuzzyMatch, canliTolerans: liveTolerance, canliOrtamKontrol: liveEnvironmentCheck, canliHizCarpani: liveSpeedFactor, tk: () => repeatState, TAKIP_HATA, MEAL_KAYNAK: MEAL_SOURCES, canliTest: { kur: o => { LIVE = o; }, durum: () => updateLiveStatus(), gec: () => liveSkipWord(), sira: () => markLiveOrder(), durdur: x => stopLive(x) }, git: (...a) => navigateTo(...a), ana: () => homePage(), S: () => S, PR: () => PR, COCUK: CHILD_MODE, mujdeHTML: encouragementHTML, soruUret: generateQuestion, anahtarlar: questionKeys, dogru: () => practiceSession && practiceSession.sorular[practiceSession.i] && practiceSession.sorular[practiceSession.i].dogru, U, kaydet: v => { S = v; saveState(); homePage(); } }; // test için
