@@ -28,7 +28,7 @@ const EKRANLAR = [
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
   ['mesk', '[1, 1]'], ['meskSec'], ['ezber'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],
-  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'],
+  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'], ['meetings'], ['meetingSetup'], ['meetingEdit', '[meetingNew().id]'],
 ];
 
 (async () => {
@@ -59,6 +59,12 @@ const EKRANLAR = [
       kontrol(`ekran: ${ad}`, hatalar.length === once && !bos, hatalar.slice(once).join(' | '));
     } catch (e) { kontrol(`ekran: ${ad}`, false, e.message.split('\n')[0]); }
   }
+
+  // Toplantı tutanağı: PDF üretiliyor mu (jsPDF + Roboto gömülü yazı tipi), geçerli PDF başlığı ve en az 2 sayfa
+  try {
+    const pdf = await sayfa.evaluate(async () => { const r = meetingNew(); r.decisions[0].text = 'Şğİ test'; const b = await meetingBuildPdf(r); const s = await b.text(); return { size: b.size, head: s.slice(0, 5), pages: (s.match(/\/Type \/Page\b/g) || []).length }; });
+    kontrol('toplantı tutanağı: PDF üretiliyor', pdf.head === '%PDF-' && pdf.size > 5000 && pdf.pages >= 2, JSON.stringify(pdf));
+  } catch (e) { kontrol('toplantı tutanağı: PDF üretiliyor', false, e.message.split('\n')[0]); }
 
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {

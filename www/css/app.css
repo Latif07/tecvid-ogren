@@ -1807,3 +1807,13 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .c-avatarlar .c-avatar { flex: 0 0 calc(25% - 6px); min-width: 0; min-height: 56px; }
 
 .c-ses-kontrol, section.c-ses-kontrol { border: 0; background: none; padding: 0; box-shadow: none; }
+
+/* Meeting report (meeting.js) */
+.mt-liste { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; margin-top: 10px; cursor: pointer; }
+.mt-att { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+.mt-who { display: flex; flex-direction: column; min-width: 0; } .mt-who small { color: var(--soluk); }
+.mt-mark { flex: 0 0 48px; height: 44px; font-size: 1.3rem; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--kart); color: var(--metin); }
+.mt-item { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; } .mt-no { flex: 0 0 22px; padding-top: 10px; color: var(--soluk); }
+.mt-fields { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mt-fields textarea, .mt-fields input, main > input[data-f] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); }
+.mt-logo { max-width: 220px; max-height: 90px; display: block; margin: 8px 0; }

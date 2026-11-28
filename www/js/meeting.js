@@ -1,0 +1,168 @@
+/* Kur'an Yolum — weekly mosque meeting: attendance, agenda, decisions, info and a shareable PDF report. */
+/* Data stays on the device under its own key (not part of the progress cloud sync). Entry point: Settings. */
+'use strict';
+const MEETING_KEY = 'tecvid-ogren.meetings.v1';
+const MEETING_DEFAULT_ROLES = ['Şube Başkanı', 'Şube Teşkilatlanma Başkanı & Başkan Yrd.', 'Şube Eğitim Başkanı', 'Şube İrşad Başkanı', 'Şube Dış İlişkiler Başkanı',
+  'Şube Kurumsal İletişim Başkanı', 'Şube İnsani Yardım ve Sosyal Hizmetler Başkanı', 'Şube Kadınlar Teşkilatı Başkanı', 'Şube Gençlik Teşkilatı Başkanı',
+  'Şube Kadınlar Gençlik Teşkilatı Başkanı', 'Şube Muhasebe Başkanı', 'Şube Sekreteri', 'Şube İdari İşler Başkanı', 'Şube Hac-Umre ve Seyahat İşleri Başkanı',
+  'Şube Genel Merkez Üyelik Başkanı', 'Şube Cenaze Hizmetleri Başkanı', 'Şube Ev Sohbetleri Başkanı', 'Şube İhsan Sohbetleri Başkanı', 'Şube Basın Yayın Başkanı'];
+const meetingNewId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+function meetingLoad() {
+  try { const d = JSON.parse(localStorage.getItem(MEETING_KEY) || 'null'); if (d && Array.isArray(d.roles)) return d; } catch (e) { }
+  return { title: 'ŞYK TOPLANTI RAPORU', lessonLabel: 'Rıdvan Dersi', logo: '', roles: MEETING_DEFAULT_ROLES.map((role, i) => ({ id: 'r' + (i + 1), role, person: '' })), reports: [] };
+}
+let MEETING = meetingLoad();
+function meetingSave() { try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } }
+const meetingFind = id => MEETING.reports.find(r => r.id === id);
+const meetingDateTR = k => String(k || '').split('-').reverse().join('.');
+function meetingNew() {
+  const r = { id: meetingNewId(), date: localDateKey(new Date()), lesson: '', att: {}, agendaTitle: 'Geçen Haftanın Değerlendirmesi', agenda: [''], decisions: [{ text: '', owner: 'SYK' }], infos: [{ text: '', owner: '' }] };
+  MEETING.reports.push(r); meetingSave(); return r;
+}
+function meetingSet(obj, path, v) { const p = path.split('.'); let o = obj; for (let i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+const MEETING_NEW_ITEM = { agenda: () => '', decisions: () => ({ text: '', owner: 'SYK' }), infos: () => ({ text: '', owner: '' }), roles: () => ({ id: meetingNewId(), role: '', person: '' }) };
+// Wire inputs (data-f = path on obj), add buttons (data-add = list key) and remove buttons (data-rm = "key.index")
+function meetingBind(obj) {
+  app.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { meetingSet(obj, el.dataset.f, el.value); meetingSave(); });
+  app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { obj[b.dataset.add].push(MEETING_NEW_ITEM[b.dataset.add]()); meetingSave(); ciz(); });
+  app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.rm.split('.'); obj[k].splice(+i, 1); meetingSave(); ciz(); });
+}
+function meetingListHTML(key, items, kind) {   // kind: 'text' (plain strings), 'owner' (text + owner), 'role' (role + person)
+  return items.map((it, i) => `<div class="mt-item"><span class="mt-no">${i + 1}</span><div class="mt-fields">
+    ${kind === 'text' ? `<textarea rows="2" data-f="${key}.${i}">${esc(it)}</textarea>`
+      : kind === 'owner' ? `<textarea rows="2" data-f="${key}.${i}.text">${esc(it.text)}</textarea><input data-f="${key}.${i}.owner" placeholder="${t('Sorumlu')}" value="${esc(it.owner || '')}">`
+        : `<input data-f="${key}.${i}.role" placeholder="${t('Görev')}" value="${esc(it.role)}"><input data-f="${key}.${i}.person" placeholder="${t('Kişi')}" value="${esc(it.person || '')}">`}
+    </div><button class="link" data-rm="${key}.${i}" aria-label="${t('Sil')}">✕</button></div>`).join('') + `<button class="btn ikincil" data-add="${key}">＋ ${t('Madde ekle')}</button>`;
+}
+
+EKRAN.meetings = function () {
+  const l = MEETING.reports.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  app.innerHTML = `${ust(t('Toplantı tutanağı'))}<main>
+    <p class="soluk">${t('Haftalık toplantıda yoklama al, gündem ve kararları yaz, tutanağı PDF olarak paylaş. Veriler bu telefonda kalır.')}</p>
+    <div class="satir sola"><button class="btn" id="mtNew">＋ ${t('Yeni toplantı')}</button><button class="btn ikincil" data-git="meetingSetup">${t('Görevler ve logo')}</button></div>
+    ${l.length ? l.map(r => { const n = Object.values(r.att).filter(v => v === 'p').length; return `<button class="kart mt-liste" data-git="meetingEdit|${r.id}"><b>${esc(meetingDateTR(r.date))}</b><small class="soluk">${t('Katılan: {0} / {1}', n, MEETING.roles.length)} · ${t('{0} karar', r.decisions.filter(d => d.text.trim()).length)}</small></button>`; }).join('') : `<p class="soluk">${t('Henüz toplantı yok.')}</p>`}</main>`;
+  $('#mtNew').onclick = () => git('meetingEdit', meetingNew().id);
+};
+
+EKRAN.meetingSetup = function () {
+  app.innerHTML = `${ust(t('Görevler ve logo'))}<main>
+    <p><b>${t('Rapor başlığı')}</b></p><input data-f="title" value="${esc(MEETING.title)}">
+    <p><b>${t('Ders etiketi')}</b></p><input data-f="lessonLabel" value="${esc(MEETING.lessonLabel)}">
+    <p><b>${t('Logo (PDF\'in üstünde ve altında)')}</b></p>
+    ${MEETING.logo ? `<img class="mt-logo" src="${MEETING.logo}" alt="">` : ''}
+    <div class="satir sola"><label class="btn ikincil">${MEETING.logo ? t('Logoyu değiştir') : t('Logo seç')}<input type="file" accept="image/*" id="mtLogo" hidden></label>${MEETING.logo ? `<button class="btn ikincil" id="mtLogoDel">${t('Logoyu kaldır')}</button>` : ''}</div>
+    <p style="margin-top:16px"><b>${t('Görevler ve kişiler')}</b></p><p class="soluk">${t('Bir kişi birden fazla görevdeyse adını her görevin yanına yaz. Liste her toplantıda aynen kullanılır.')}</p>
+    ${meetingListHTML('roles', MEETING.roles, 'role')}</main>`;
+  meetingBind(MEETING);
+  $('#mtLogo').onchange = e => {
+    const f = e.target.files[0]; if (!f) return; const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => { const k = Math.min(1, 560 / img.width), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); MEETING.logo = c.toDataURL('image/png'); meetingSave(); ciz(); };
+    img.onerror = () => toast(t('Logo okunamadı.')); img.src = url;
+  };
+  const del = $('#mtLogoDel'); if (del) del.onclick = () => { MEETING.logo = ''; meetingSave(); ciz(); };
+};
+
+const MEETING_MARK = { p: '✓', a: '–', '': '·' };
+EKRAN.meetingEdit = function (id) {
+  const r = meetingFind(id); if (!r) { app.innerHTML = `${ust(t('Toplantı tutanağı'))}<main><p class="soluk">${t('Toplantı bulunamadı.')}</p></main>`; return; }
+  app.innerHTML = `${ust(t('Toplantı'))}<main>
+    <div class="satir sola"><label>${t('Tarih')} <input type="date" data-f="date" value="${esc(r.date)}"></label></div>
+    <p><b>${esc(MEETING.lessonLabel)}</b></p><input data-f="lesson" value="${esc(r.lesson || '')}">
+    <h3>${t('Yoklama')}</h3><p class="soluk">${t('Dokun: ✓ geldi · – gelmedi · · işaretsiz')}</p>
+    ${MEETING.roles.map(x => `<div class="mt-att"><span class="mt-who"><b>${esc(x.person || '—')}</b><small>${esc(x.role)}</small></span><button class="mt-mark" data-mark="${x.id}" aria-label="${t('Yoklama')}">${MEETING_MARK[r.att[x.id] || '']}</button></div>`).join('')}
+    <p id="mtCount" class="soluk"></p>
+    <h3>${t('Gündem')}</h3><input data-f="agendaTitle" placeholder="${t('Başlık')}" value="${esc(r.agendaTitle || '')}">${meetingListHTML('agenda', r.agenda, 'text')}
+    <h3>${t('Kararlar')}</h3>${meetingListHTML('decisions', r.decisions, 'owner')}
+    <h3>${t('Bilgilendirme')}</h3>${meetingListHTML('infos', r.infos, 'owner')}
+    <div class="satir sola" style="margin-top:20px"><button class="btn" id="mtPdf">📄 ${t('PDF oluştur ve paylaş')}</button><button class="btn ikincil" id="mtDel">${t('Toplantıyı sil')}</button></div></main>`;
+  const count = () => { $('#mtCount').textContent = t('Katılan: {0} / {1}', Object.values(r.att).filter(v => v === 'p').length, MEETING.roles.length); }; count();
+  meetingBind(r);
+  app.querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
+    const cur = r.att[b.dataset.mark] || '', nxt = cur === '' ? 'p' : cur === 'p' ? 'a' : '';
+    if (nxt) r.att[b.dataset.mark] = nxt; else delete r.att[b.dataset.mark];
+    b.textContent = MEETING_MARK[nxt]; meetingSave(); count();
+  });
+  $('#mtPdf').onclick = () => meetingSharePdf(r);
+  $('#mtDel').onclick = () => { if (!confirm(t('Bu toplantı silinsin mi?'))) return; MEETING.reports = MEETING.reports.filter(x => x !== r); meetingSave(); geri(); };
+};
+
+// ------------------------------------------------------------ PDF (jsPDF + Roboto, loaded on demand, works offline)
+function meetingLoadScript(src) {
+  return new Promise((ok, fail) => {
+    if (window.jspdf) return ok();
+    const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('load ' + src)); document.head.appendChild(s);
+  });
+}
+async function meetingFontB64(url) {
+  const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer()); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function meetingBuildPdf(r) {
+  await meetingLoadScript('js/jspdf.umd.min.js');
+  const [reg, bold] = await Promise.all([meetingFontB64('fonts/roboto-400.ttf'), meetingFontB64('fonts/roboto-700.ttf')]);
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  doc.addFileToVFS('Roboto-Regular.ttf', reg); doc.addFont('Roboto-Regular.ttf', 'Roboto', 'normal');
+  doc.addFileToVFS('Roboto-Bold.ttf', bold); doc.addFont('Roboto-Bold.ttf', 'Roboto', 'bold');
+  doc.setLineHeightFactor(1.3);
+  const W = 210, H = 297, M = 14, CW = W - 2 * M, GREEN = [11, 133, 96], PAD = 2, LH = 10 * 1.3 * 0.3528;
+  let logo = null; if (MEETING.logo) { const p = doc.getImageProperties(MEETING.logo), w = 46; logo = { w, h: w * p.height / p.width }; }
+  const BOTTOM = H - 14 - (logo ? logo.h : 0);
+  let y = M;
+  const footer = () => { if (logo) doc.addImage(MEETING.logo, 'PNG', W - M - logo.w, H - 10 - logo.h, logo.w, logo.h); };
+  const newPage = () => { footer(); doc.addPage(); y = M; };
+  function row(cells, minH = 9) {
+    doc.setFontSize(10);
+    const lines = cells.map(c => { doc.setFont('Roboto', c.bold ? 'bold' : 'normal'); return c.text ? doc.splitTextToSize(String(c.text), c.w - 2 * PAD) : []; });
+    const h = Math.max(minH, ...lines.map(l => l.length * LH + 2 * PAD));
+    if (y + h > BOTTOM) newPage();
+    let x = M;
+    cells.forEach((c, i) => {
+      doc.setDrawColor(0); doc.setLineWidth(0.25); doc.rect(x, y, c.w, h);
+      doc.setFont('Roboto', c.bold ? 'bold' : 'normal'); doc.setTextColor(...(c.color || [0, 0, 0]));
+      const ty = y + (h - lines[i].length * LH) / 2 + LH * 0.75;
+      if (lines[i].length) doc.text(lines[i], c.center ? x + c.w / 2 : x + PAD, ty, { align: c.center ? 'center' : 'left' });
+      if (c.mark === 'p') { const cx = x + c.w / 2, cy = y + h / 2; doc.setLineWidth(0.5); doc.line(cx - 2.2, cy, cx - 0.7, cy + 1.8); doc.line(cx - 0.7, cy + 1.8, cx + 2.4, cy - 2.2); }
+      else if (c.mark === 'a') { doc.setFont('Roboto', 'normal'); doc.text('-', x + c.w / 2, y + h / 2 + 1.2, { align: 'center' }); }
+      x += c.w;
+    });
+    y += h;
+  }
+  function band(no, label) {
+    if (y + 10 + 9 > BOTTOM) newPage();
+    doc.setFillColor(...GREEN); doc.rect(M, y, CW, 10, 'F'); doc.setTextColor(255, 255, 255); doc.setFont('Roboto', 'bold'); doc.setFontSize(12);
+    doc.text(no, M + 3, y + 6.8); doc.text(label, M + 15, y + 6.8); y += 10;
+  }
+  // Page 1: header + attendance
+  if (logo) doc.addImage(MEETING.logo, 'PNG', W - M - logo.w, 9, logo.w, logo.h);
+  y = 9 + (logo ? logo.h : 0) + 6;
+  doc.setFillColor(...GREEN); doc.rect(70, y, W - 70, 24, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('Roboto', 'bold'); doc.setFontSize(15); doc.text(MEETING.title, 70 + (W - 70) / 2, y + 14.5, { align: 'center' });
+  doc.setTextColor(60, 60, 60); doc.setFontSize(9); doc.setFont('Roboto', 'normal');
+  doc.text('Tarih: ', M, y + 9); doc.setFont('Roboto', 'bold'); doc.setTextColor(...GREEN); doc.text(meetingDateTR(r.date), M + 10, y + 9);
+  doc.setFont('Roboto', 'normal'); doc.setTextColor(60, 60, 60); doc.text(`${MEETING.lessonLabel}: ${r.lesson || ''}`, M, y + 14.5);
+  y += 30;
+  MEETING.roles.forEach((x, i) => row([{ w: 10, text: i + 1, center: true, bold: true }, { w: 58, text: x.person }, { w: 92, text: x.role, bold: true, color: GREEN }, { w: 22, mark: r.att[x.id], center: true }]));
+  // Page 2: agenda, decisions, info
+  newPage();
+  const list = (items, hasOwner) => {
+    const shown = items.map(it => hasOwner ? it : { text: it }).filter(it => (it.text || '').trim());
+    (shown.length ? shown : [{ text: '' }]).forEach((it, i) => row(hasOwner ? [{ w: 12, text: shown.length ? i + 1 : i + 1, center: true, bold: true }, { w: 136, text: it.text }, { w: 34, text: it.owner, center: true }]
+      : [{ w: 12, text: i + 1, center: true, bold: true }, { w: 170, text: it.text }], 12));
+  };
+  band('NO', 'GÜNDEM');
+  if ((r.agendaTitle || '').trim()) row([{ w: 12, text: '' }, { w: 170, text: r.agendaTitle, bold: true }]);
+  list(r.agenda, false); y += 6;
+  band('NO', 'KARAR'); list(r.decisions, true); y += 6;
+  band('NO', 'BİLGİLENDİRME'); list(r.infos, true);
+  footer();
+  return doc.output('blob');
+}
+async function meetingSharePdf(r) {
+  toast(t('PDF hazırlanıyor…'));
+  try {
+    const blob = await meetingBuildPdf(r), name = `Toplanti-${r.date}.pdf`, file = new File([blob], name, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch (e) { if (e && e.name !== 'AbortError') throw e; } }
+    else { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast(t('PDF indirildi.')); }
+  } catch (e) { window.__meetingError = e; toast(t('PDF oluşturulamadı.')); }
+}

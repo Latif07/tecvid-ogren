@@ -165,6 +165,7 @@
         <div class="ayet" dir="rtl" lang="ar" style="margin-top:12px">${['109:3', '96:2'].map(r => kelimeHTMLtam(r)).join(' ۝ ')}</div>
         ${lejantHTML()}<p style="margin-top:16px"><b>${t('Günün sorusu (ana sayfa)')}</b></p><p class="soluk">${t('Ana sayfada her gün bir soru. Kapatırsan ana sayfada görünmez.')}</p>
         <div class="satir sola"><button class="btn ${S.ayar.gsGizle ? 'ikincil' : ''}" data-gsgiz="0">${t('Göster')}</button><button class="btn ${S.ayar.gsGizle ? '' : 'ikincil'}" data-gsgiz="1">${t('Gizle')}</button></div></div></details>
+      <section class="kart"><div class="satir sola"><b>${t('Toplantı tutanağı')}</b></div><p class="soluk">${t('Haftalık toplantı yoklaması, kararlar ve PDF tutanak.')}</p><button class="btn ikincil" data-git="meetings">${t('Aç')}</button></section>
       <details class="kart ayar-bolum" data-bol="s"><summary><span class="ayar-ik">${IKON.ses}</span><span class="ayar-bas"><b>${t('Ses, kâri ve meşk')}</b><small>${esc(kari().ad)} · ${S.ayar.hiz || 1}×</small></span></summary>
         <div class="ayar-govde"><p>${esc(kari().ad)} · <span class="soluk">${esc(kari().tur)}</span></p>
         <div class="satir sola"><button class="btn" data-git="kariSec">${t('Kâri seç')}</button>${FS() ? `<button class="btn ikincil" data-git="indir">${t('📥 İnternetsiz ses')}</button>` : ''}</div><p style="margin-top:16px"><b>${t('Ses hızı')}</b></p>
