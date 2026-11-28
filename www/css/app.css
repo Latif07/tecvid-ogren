@@ -1817,3 +1817,9 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .mt-fields { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .mt-fields textarea, .mt-fields input, main > input[data-f] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); }
 .mt-logo { max-width: 220px; max-height: 90px; display: block; margin: 8px 0; }
+.mt-ozet { display: block; font-size: .9rem; color: var(--soluk); margin-top: 2px; }
+.mt-due { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: .9rem; } .mt-due input[type=date] { width: auto; }
+.mt-chk { display: flex; align-items: center; gap: 6px; } .mt-chk input { width: auto; }
+.mt-open { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+.mt-open .mt-mark { flex: 0 0 44px; } .mt-open-metin { flex: 1; text-align: left; background: none; border: 0; padding: 0; color: var(--metin); font: inherit; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+.mt-open-metin small { color: var(--soluk); } .mt-open.gec .mt-open-metin small, .mt-open.bugun .mt-open-metin small { color: #c0392b; font-weight: 600; } .mt-open.yakin .mt-open-metin small { color: #d9822b; font-weight: 600; }

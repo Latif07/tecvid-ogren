@@ -1924,8 +1924,7 @@ window.__EN_SOZLUK = {
  "Toplantı tutanağı": "Meeting minutes",
  "Toplantı": "Meeting",
  "Haftalık toplantı yoklaması, kararlar ve PDF tutanak.": "Weekly meeting attendance, decisions and a PDF report.",
- "Haftalık toplantıda yoklama al, gündem ve kararları yaz, tutanağı PDF olarak paylaş. Veriler bu telefonda kalır.": "Take attendance at the weekly meeting, write the agenda and decisions, and share the report as a PDF. Data stays on this phone.",
- "Yeni toplantı": "New meeting",
+  "Yeni toplantı": "New meeting",
  "Görevler ve logo": "Roles and logo",
  "Katılan: {0} / {1}": "Present: {0} / {1}",
  "{0} karar": "{0} decisions",
@@ -1956,5 +1955,17 @@ window.__EN_SOZLUK = {
  "Bu toplantı silinsin mi?": "Delete this meeting?",
  "PDF hazırlanıyor…": "Preparing PDF…",
  "PDF indirildi.": "PDF downloaded.",
- "PDF oluşturulamadı.": "Couldn't create the PDF."
+ "PDF oluşturulamadı.": "Couldn't create the PDF.",
+ "Haftalık toplantıda yoklama al, gündem ve kararları yaz. Tutanaklar burada saklanır; istediğinde PDF olarak paylaşırsın. Veriler bu telefonda kalır.": "Take attendance and write the agenda and decisions at the weekly meeting. Minutes are kept here; share a PDF whenever you like. Data stays on this phone.",
+ "Açık kararlar": "Open decisions",
+ "Son tarihi yaklaşan kararlar için bildirim gelir (bir gün önce ve gününde saat 09:00).": "You get a notification for decisions nearing their deadline (the day before and on the day, at 09:00).",
+ "Geçmiş toplantılar": "Past meetings",
+ "Toplantılarda ara…": "Search meetings…",
+ "Son toplantı": "Latest meeting",
+ "Son tarih": "Deadline",
+ "Yapıldı": "Done",
+ "{0} gün gecikti": "{0} days overdue",
+ "{0} gün kaldı": "{0} days left",
+ "Bugün son gün": "Last day today",
+ "Yarın son gün": "Last day tomorrow"
 };

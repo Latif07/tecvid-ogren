@@ -66,6 +66,24 @@ const EKRANLAR = [
     kontrol('toplantı tutanağı: PDF üretiliyor', pdf.head === '%PDF-' && pdf.size > 5000 && pdf.pages >= 2, JSON.stringify(pdf));
   } catch (e) { kontrol('toplantı tutanağı: PDF üretiliyor', false, e.message.split('\n')[0]); }
 
+  // Toplantı kararları: son tarihli karar açık listede çıkar, yarın+bugün için 2 bildirim kurulur, "yapıldı" olunca bildirimler iptal edilir
+  try {
+    const m = await sayfa.evaluate(async () => {
+      const kayit = { schedule: [], cancel: 0 }, eski = window.capEklenti;
+      window.capEklenti = ad => ad === 'LocalNotifications' ? { cancel: async () => { kayit.cancel++; }, checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async o => { kayit.schedule.push(...o.notifications); } } : eski(ad);
+      const r = meetingNew(), gun = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDateKey(d); };
+      r.decisions = [{ text: 'Kermes hazırlığı', owner: 'SYK', due: gun(5), done: false }, { text: 'Süresiz karar', owner: '', due: '', done: false }];
+      meetingSave(); await meetingSyncReminders(false);
+      const acik = meetingOpenDecisions().map(x => x.d.text), plan = kayit.schedule.length;
+      const T = window.__TECVID; T.git('meetings'); await new Promise(c => setTimeout(c, 100));
+      const panel = document.body.innerText.includes('Kermes hazırlığı') && document.body.innerText.includes('Açık kararlar');
+      r.decisions[0].done = true; kayit.schedule.length = 0; await meetingSyncReminders(false);
+      const sonra = { acik: meetingOpenDecisions().map(x => x.d.text), plan: kayit.schedule.length };
+      window.capEklenti = eski; return { acik, plan, panel, sonra };
+    });
+    kontrol('toplantı kararları: son tarihe göre sıralı, 2 bildirim, yapıldı olunca bildirim kalkar', m.acik[0] === 'Kermes hazırlığı' && m.plan === 2 && m.panel && m.sonra.plan === 0 && !m.sonra.acik.includes('Kermes hazırlığı'), JSON.stringify(m));
+  } catch (e) { kontrol('toplantı kararları', false, e.message.split('\n')[0]); }
+
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {
     const once = hatalar.length;

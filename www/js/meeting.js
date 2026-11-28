@@ -12,36 +12,55 @@ function meetingLoad() {
   return { title: 'ŞYK TOPLANTI RAPORU', lessonLabel: 'Rıdvan Dersi', logo: '', roles: MEETING_DEFAULT_ROLES.map((role, i) => ({ id: 'r' + (i + 1), role, person: '' })), reports: [] };
 }
 let MEETING = meetingLoad();
-function meetingSave() { try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } }
+function meetingSave() { try { localStorage.setItem(MEETING_KEY, JSON.stringify(MEETING)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); } meetingQueueSync(false); }
 const meetingFind = id => MEETING.reports.find(r => r.id === id);
 const meetingDateTR = k => String(k || '').split('-').reverse().join('.');
 function meetingNew() {
-  const r = { id: meetingNewId(), date: localDateKey(new Date()), lesson: '', att: {}, agendaTitle: 'Geçen Haftanın Değerlendirmesi', agenda: [''], decisions: [{ text: '', owner: 'SYK' }], infos: [{ text: '', owner: '' }] };
+  const r = { id: meetingNewId(), date: localDateKey(new Date()), lesson: '', att: {}, agendaTitle: 'Geçen Haftanın Değerlendirmesi', agenda: [''], decisions: [{ text: '', owner: 'SYK', due: '', done: false }], infos: [{ text: '', owner: '' }] };
   MEETING.reports.push(r); meetingSave(); return r;
 }
 function meetingSet(obj, path, v) { const p = path.split('.'); let o = obj; for (let i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
-const MEETING_NEW_ITEM = { agenda: () => '', decisions: () => ({ text: '', owner: 'SYK' }), infos: () => ({ text: '', owner: '' }), roles: () => ({ id: meetingNewId(), role: '', person: '' }) };
+const MEETING_NEW_ITEM = { agenda: () => '', decisions: () => ({ text: '', owner: 'SYK', due: '', done: false }), infos: () => ({ text: '', owner: '' }), roles: () => ({ id: meetingNewId(), role: '', person: '' }) };
 // Wire inputs (data-f = path on obj), add buttons (data-add = list key) and remove buttons (data-rm = "key.index")
 function meetingBind(obj) {
-  app.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { meetingSet(obj, el.dataset.f, el.value); meetingSave(); });
+  app.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { meetingSet(obj, el.dataset.f, el.value); meetingSave(); if (el.dataset.f.endsWith('.due') && el.value) meetingQueueSync(true); });
+  app.querySelectorAll('[data-chk]').forEach(el => el.onchange = () => { meetingSet(obj, el.dataset.chk, el.checked); meetingSave(); });
   app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { obj[b.dataset.add].push(MEETING_NEW_ITEM[b.dataset.add]()); meetingSave(); ciz(); });
   app.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.rm.split('.'); obj[k].splice(+i, 1); meetingSave(); ciz(); });
 }
 function meetingListHTML(key, items, kind) {   // kind: 'text' (plain strings), 'owner' (text + owner), 'role' (role + person)
   return items.map((it, i) => `<div class="mt-item"><span class="mt-no">${i + 1}</span><div class="mt-fields">
     ${kind === 'text' ? `<textarea rows="2" data-f="${key}.${i}">${esc(it)}</textarea>`
-      : kind === 'owner' ? `<textarea rows="2" data-f="${key}.${i}.text">${esc(it.text)}</textarea><input data-f="${key}.${i}.owner" placeholder="${t('Sorumlu')}" value="${esc(it.owner || '')}">`
+      : kind === 'owner' ? `<textarea rows="2" data-f="${key}.${i}.text">${esc(it.text)}</textarea><input data-f="${key}.${i}.owner" placeholder="${t('Sorumlu')}" value="${esc(it.owner || '')}">${key === 'decisions' ? `<div class="mt-due"><label>${t('Son tarih')} <input type="date" data-f="${key}.${i}.due" value="${esc(it.due || '')}"></label><label class="mt-chk"><input type="checkbox" data-chk="${key}.${i}.done" ${it.done ? 'checked' : ''}> ${t('Yapıldı')}</label></div>` : ''}`
         : `<input data-f="${key}.${i}.role" placeholder="${t('Görev')}" value="${esc(it.role)}"><input data-f="${key}.${i}.person" placeholder="${t('Kişi')}" value="${esc(it.person || '')}">`}
     </div><button class="link" data-rm="${key}.${i}" aria-label="${t('Sil')}">✕</button></div>`).join('') + `<button class="btn ikincil" data-add="${key}">＋ ${t('Madde ekle')}</button>`;
 }
 
+// Open (not done) decisions across all meetings, soonest deadline first; decisions without a deadline come last
+function meetingOpenDecisions() {
+  const out = []; MEETING.reports.forEach(r => r.decisions.forEach(d => { if ((d.text || '').trim() && !d.done) out.push({ r, d }); }));
+  return out.sort((a, b) => (a.d.due || '9999').localeCompare(b.d.due || '9999') || (b.r.date || '').localeCompare(a.r.date || ''));
+}
+function meetingDueLabel(due) {
+  if (!due) return { cls: '', text: '' };
+  const n = dayDiff(localDateKey(new Date()), due), tr = meetingDateTR(due);
+  return n < 0 ? { cls: 'gec', text: `${t('{0} gün gecikti', -n)} · ${tr}` } : n === 0 ? { cls: 'bugun', text: `${t('Bugün son gün')} · ${tr}` } : { cls: n <= 3 ? 'yakin' : '', text: `${t('{0} gün kaldı', n)} · ${tr}` };
+}
 EKRAN.meetings = function () {
-  const l = MEETING.reports.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const l = MEETING.reports.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')), open = meetingOpenDecisions();
+  const hay = r => [r.date, meetingDateTR(r.date), r.lesson, r.agendaTitle, ...r.agenda, ...r.decisions.map(d => d.text + ' ' + d.owner), ...r.infos.map(d => d.text + ' ' + d.owner)].join(' ').toLocaleLowerCase('tr');
   app.innerHTML = `${ust(t('Toplantı tutanağı'))}<main>
-    <p class="soluk">${t('Haftalık toplantıda yoklama al, gündem ve kararları yaz, tutanağı PDF olarak paylaş. Veriler bu telefonda kalır.')}</p>
+    <p class="soluk">${t('Haftalık toplantıda yoklama al, gündem ve kararları yaz. Tutanaklar burada saklanır; istediğinde PDF olarak paylaşırsın. Veriler bu telefonda kalır.')}</p>
     <div class="satir sola"><button class="btn" id="mtNew">＋ ${t('Yeni toplantı')}</button><button class="btn ikincil" data-git="meetingSetup">${t('Görevler ve logo')}</button></div>
-    ${l.length ? l.map(r => { const n = Object.values(r.att).filter(v => v === 'p').length; return `<button class="kart mt-liste" data-git="meetingEdit|${r.id}"><b>${esc(meetingDateTR(r.date))}</b><small class="soluk">${t('Katılan: {0} / {1}', n, MEETING.roles.length)} · ${t('{0} karar', r.decisions.filter(d => d.text.trim()).length)}</small></button>`; }).join('') : `<p class="soluk">${t('Henüz toplantı yok.')}</p>`}</main>`;
+    ${open.length ? `<h3>${t('Açık kararlar')} (${open.length})</h3><p class="soluk">${t('Son tarihi yaklaşan kararlar için bildirim gelir (bir gün önce ve gününde saat 09:00).')}</p>${open.map(({ r, d }) => { const dl = meetingDueLabel(d.due); return `<div class="mt-open ${dl.cls}"><button class="mt-mark" data-done="${r.id}|${r.decisions.indexOf(d)}" aria-label="${t('Yapıldı')}">☐</button><button class="mt-open-metin" data-git="meetingEdit|${r.id}"><span>${esc(d.text.length > 110 ? d.text.slice(0, 110) + '…' : d.text)}</span><small>${esc([d.owner, dl.text].filter(Boolean).join(' · '))}</small></button></div>`; }).join('')}` : ''}
+    <h3>${t('Geçmiş toplantılar')}</h3>
+    ${l.length ? `<input type="search" id="mtSearch" class="not-ara" placeholder="${t('Toplantılarda ara…')}">
+    ${l.map((r, i) => { const n = Object.values(r.att).filter(v => v === 'p').length, dec = r.decisions.filter(d => d.text.trim());
+      return `<button class="kart mt-liste" data-git="meetingEdit|${r.id}" data-hay="${esc(hay(r))}"><b>${esc(meetingDateTR(r.date))}${i === 0 ? ` · ${t('Son toplantı')}` : ''}</b><small class="soluk">${t('Katılan: {0} / {1}', n, MEETING.roles.length)} · ${t('{0} karar', dec.length)}</small>${dec.slice(0, 2).map(d => `<span class="mt-ozet">• ${esc(d.text.length > 80 ? d.text.slice(0, 80) + '…' : d.text)}</span>`).join('')}</button>`; }).join('')}`
+      : `<p class="soluk">${t('Henüz toplantı yok.')}</p>`}</main>`;
   $('#mtNew').onclick = () => git('meetingEdit', meetingNew().id);
+  app.querySelectorAll('[data-done]').forEach(b => b.onclick = () => { const [rid, i] = b.dataset.done.split('|'), r = meetingFind(rid); if (r && r.decisions[+i]) { r.decisions[+i].done = true; meetingSave(); ciz(); } });
+  const q = $('#mtSearch'); if (q) q.oninput = () => { const k = q.value.trim().toLocaleLowerCase('tr'); app.querySelectorAll('[data-hay]').forEach(c => { c.hidden = !!k && !c.dataset.hay.includes(k); }); };
 };
 
 EKRAN.meetingSetup = function () {
@@ -147,7 +166,7 @@ async function meetingBuildPdf(r) {
   newPage();
   const list = (items, hasOwner) => {
     const shown = items.map(it => hasOwner ? it : { text: it }).filter(it => (it.text || '').trim());
-    (shown.length ? shown : [{ text: '' }]).forEach((it, i) => row(hasOwner ? [{ w: 12, text: shown.length ? i + 1 : i + 1, center: true, bold: true }, { w: 136, text: it.text }, { w: 34, text: it.owner, center: true }]
+    (shown.length ? shown : [{ text: '' }]).forEach((it, i) => row(hasOwner ? [{ w: 12, text: shown.length ? i + 1 : i + 1, center: true, bold: true }, { w: 136, text: it.text }, { w: 34, text: [it.owner, it.due ? `${t('Son')}: ${meetingDateTR(it.due)}` : ''].filter(Boolean).join('\n'), center: true }]
       : [{ w: 12, text: i + 1, center: true, bold: true }, { w: 170, text: it.text }], 12));
   };
   band('NO', 'GÜNDEM');
@@ -166,3 +185,29 @@ async function meetingSharePdf(r) {
     else { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); toast(t('PDF indirildi.')); }
   } catch (e) { window.__meetingError = e; toast(t('PDF oluşturulamadı.')); }
 }
+
+// ------------------------------------------------------------ deadline reminders (Android local notifications)
+// Ids 7200–7299 are reserved for meeting reminders. All of them are cancelled and re-created on every change, app open and return to the app.
+const MEETING_NOTIF_BASE = 7200, MEETING_NOTIF_MAX = 100;
+let meetingSyncTimer = null;
+function meetingQueueSync(ask) { clearTimeout(meetingSyncTimer); meetingSyncTimer = setTimeout(() => meetingSyncReminders(ask), 800); }
+async function meetingSyncReminders(ask) {
+  const ln = window.capEklenti && window.capEklenti('LocalNotifications'); if (!ln) return false;
+  try {
+    await ln.cancel({ notifications: Array.from({ length: MEETING_NOTIF_MAX }, (_, i) => ({ id: MEETING_NOTIF_BASE + i })) });
+    const items = meetingOpenDecisions().filter(x => x.d.due); if (!items.length) return true;
+    let perm = await ln.checkPermissions(); if (perm.display !== 'granted' && ask) perm = await ln.requestPermissions();
+    if (perm.display !== 'granted') { if (ask) toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); return false; }
+    const list = []; let id = MEETING_NOTIF_BASE;
+    for (const { d } of items) for (const [before, title] of [[1, t('Yarın son gün')], [0, t('Bugün son gün')]]) {
+      const at = new Date(d.due + 'T09:00:00'); at.setDate(at.getDate() - before);
+      if (at.getTime() <= Date.now() + 60000 || id >= MEETING_NOTIF_BASE + MEETING_NOTIF_MAX) continue;
+      const body = d.text.length > 110 ? d.text.slice(0, 110) + '…' : d.text;
+      list.push({ id: id++, title, body: d.owner ? `${body} — ${d.owner}` : body, schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { git: 'meetings' } });
+    }
+    if (list.length) await ln.schedule({ notifications: list });
+    return true;
+  } catch (e) { return false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') meetingQueueSync(false); });
+meetingQueueSync(false);
