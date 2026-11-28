@@ -94,7 +94,8 @@ window.ELIFBA_BOOK.run = () => bookRun;
 const bookExamplesHTML = p => {
   const ex = ELIFBA_BOOK.examples(p);
   if (p.kind === 'forms') return `<div class="kt-formlar">${ex.map(e => `<div class="kt-sekiller">${e.forms.map(([k, f]) => `<div><span class="ar buyuk" lang="ar">${f}</span><small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div>`).join('')}</div>`;
-  return `<div class="kt-ornekler">${ex.map(e => `<div><span class="ar buyuk" lang="ar">${e.ar}</span><b>${esc(e.read)}</b></div>`).join('')}</div>`;
+  if (!ex.length) return '';
+  return `<div class="kt-ornekler ${['dua', 'allah', 'names'].includes(p.kind) ? 'kt-uzun' : ''}">${ex.map(e => `<div><span class="ar buyuk" lang="ar">${e.ar}</span><b>${esc(e.read)}</b></div>`).join('')}</div>`;
 };
 function bookSectionHTML() {
   const L = ELIFBA_BOOK.PAGES, done = L.filter(p => bookPageDone(p.id)).length;
@@ -107,10 +108,12 @@ EKRAN.kitapSayfa = function (id, test) {
   app.innerHTML = `${pageHeader(esc(p.title()))}<main class="kitap-sayfa">
     <p class="soluk kucukyazi">${t('Kitap · sayfa {0}', p.page)}</p>
     <article class="kart"><p>${p.rule()}</p>${bookExamplesHTML(p)}<p class="soluk kucukyazi">${t('Önce kendin oku, sonra okunuşa bak.')}</p></article>
+    ${p.link ? `<button class="btn genis ikincil" id="ktLink">${t('Duaları oku')}</button>` : ''}
     ${pr && pr.gecti ? `<p><span class="rozet ok">✓ ${t('Geçtin')} · ${percentString(pr.en)}</span></p>` : ''}
     <button class="btn genis c-btn" id="ktTest">${t('Sayfa testini çöz')}</button>
     ${sonraki ? `<button class="btn genis ikincil" id="ktSonraki">${t('Sonraki sayfa ›')}</button>` : ''}
     <button class="btn genis ikincil" id="ktGeri">${t('Elif-Ba')}</button></main>`;
+  const kl = $('#ktLink'); if (kl) kl.onclick = () => navigateTo(...p.link);
   $('#ktTest').onclick = () => { bookRun = null; navigateTo('kitapSayfa', id, true); };
   const sn = $('#ktSonraki'); if (sn) sn.onclick = () => { screenStack[screenStack.length - 1] = ['kitapSayfa', [sonraki.id]]; renderScreen(); window.scrollTo(0, 0); };
   $('#ktGeri').onclick = () => navigateTo('elifba');

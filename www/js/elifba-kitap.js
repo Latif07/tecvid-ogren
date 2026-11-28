@@ -5,8 +5,19 @@
 const BOOK_EN = typeof DIL !== 'undefined' ? DIL === 'en' : window.DIL === 'en';
 // [letter, Turkish sound, English sound]; the thin letters only, so every generated reading is certain
 const BOOK_LETTERS = [['ب', 'b', 'b'], ['ت', 't', 't'], ['ث', 's', 'th'], ['ج', 'c', 'j'], ['د', 'd', 'd'], ['ذ', 'z', 'dh'], ['ز', 'z', 'z'], ['س', 's', 's'], ['ش', 'ş', 'sh'], ['ف', 'f', 'f'], ['ك', 'k', 'k'], ['ل', 'l', 'l'], ['م', 'm', 'm'], ['ن', 'n', 'n'], ['ه', 'h', 'h']];
+// Thick letters (used only in the vowel pages 12–14): [letter, Turkish sound, English sound, thick]
+const BOOK_THICK = [['ص', 's', 'ṣ', true], ['ط', 't', 'ṭ', true], ['ض', 'd', 'ḍ', true], ['ظ', 'z', 'ẓ', true], ['ق', 'k', 'q', true], ['خ', 'h', 'kh', true], ['غ', 'g', 'gh', true]];
 const BOOK_JOINING = ['ب', 'ت', 'ث', 'ج', 'س', 'ش', 'ف', 'ك', 'ل', 'م', 'ن', 'ه'];   // letters that join on both sides
 const BOOK_MARKS = ['َ', 'ِ', 'ُ'], BOOK_TANWIN = ['ً', 'ٍ', 'ٌ'], BOOK_SUKUN = 'ْ', BOOK_SHADDA = 'ّ', BOOK_MED = ['ا', 'ي', 'و'];
+// Letters at the start of some surahs, read by their names (Turkish, English)
+const BOOK_MUQATTAAT = [['الم', 'Elif Lâm Mîm', 'Alif Lām Mīm'], ['المص', 'Elif Lâm Mîm Sâd', 'Alif Lām Mīm Ṣād'], ['المر', 'Elif Lâm Mîm Râ', 'Alif Lām Mīm Rā'], ['كهيعص', 'Kâf Hâ Yâ Ayn Sâd', 'Kāf Hā Yā ʿAyn Ṣād'], ['طسم', 'Tâ Sîn Mîm', 'Ṭā Sīn Mīm'], ['طس', 'Tâ Sîn', 'Ṭā Sīn'], ['يس', 'Yâ Sîn', 'Yā Sīn'], ['حم', 'Hâ Mîm', 'Ḥā Mīm']];
+// Phrases with the word Allah: the letter before the lam decides (fatha/damma: thick lam, kasra: thin lam)
+const BOOK_ALLAH = [['وَٱللَّهُ', 'thick'], ['رَسُولُ ٱللَّهِ', 'thick'], ['مِنَ ٱللَّهِ', 'thick'], ['إِنَّ ٱللَّهَ', 'thick'], ['قُلۡ هُوَ ٱللَّهُ', 'thick'], ['بِسۡمِ ٱللَّهِ', 'thin'], ['فِي ٱللَّهِ', 'thin'], ['بِٱللَّهِ', 'thin'], ['ذِكۡرِ ٱللَّهِ', 'thin']];
+// Prayers of the prayer (first words)
+const BOOK_DUAS = [['سُبْحَانَكَ ٱللَّهُمَّ وَبِحَمْدِكَ', 'Subhâneke'], ['ٱلتَّحِيَّاتُ لِلَّهِ وَٱلصَّلَوَاتُ', 'Tahiyyât'], ['ٱللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ', 'Allâhumme Salli'], ['ٱللَّهُمَّ بَارِكۡ عَلَىٰ مُحَمَّدٍ', 'Allâhumme Bârik']];
+const BOOK_SUN = ['ت', 'ث', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ل', 'ن'], BOOK_MOON = ['ا', 'ب', 'ج', 'ح', 'خ', 'ع', 'غ', 'ف', 'ق', 'ك', 'م', 'و', 'ه', 'ي'];
+// Arabic runs inside Latin text get their own right-to-left span, so the order of letters and punctuation stays correct
+const bookBidi = s => String(s).replace(/<span class="kt-harf-liste">[^<]*<\/span>/g, m => m.replace('<span', '<span dir="rtl" lang="ar"')).replace(/[\u0600-\u06FF]+(?:\s[\u0600-\u06FF]+)*/g, m => `<span class="ar" lang="ar" dir="rtl">${m}</span>`);
 const bookRnd = n => Math.floor(Math.random() * n);
 const bookPick = a => a[bookRnd(a.length)];
 const bookShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = bookRnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -14,7 +25,16 @@ const bookAr = (s, cls = '') => `<span class="ar ${cls}" lang="ar">${s}</span>`;
 const bookCons = L => BOOK_EN ? L[2] : L[1];
 const bookVowel = i => BOOK_EN ? ['a', 'i', 'u'][i] : ['e', 'i', 'u'][i];
 const bookLong = i => BOOK_EN ? ['ā', 'ī', 'ū'][i] : ['â', 'î', 'û'][i];
+// vowel sound of a letter: thick letters take “a / ı / u”
+const bookV = (L, i) => (L[3] ? (BOOK_EN ? ['a', 'i', 'u'] : ['a', 'ı', 'u'])[i] : bookVowel(i));
 const bookNasal = i => bookVowel(i) + 'n';
+const BOOK_DAGGER = '\u0670';
+const bookHe = () => (BOOK_EN ? 'h' : 'h');
+// Tanwin word and how it is read normally / when stopping: [A+fatha][B+tanwin]; index 0 double fatha, 1 double kasra, 2 double damma
+const bookStop = (A, B, k) => {
+  const ar = A[0] + BOOK_MARKS[0] + B[0] + BOOK_TANWIN[k] + (k === 0 ? 'ا' : ''), head = bookCons(A) + bookVowel(0) + '-';
+  return { ar, normal: head + bookCons(B) + bookNasal(k), stop: k === 0 ? head + bookCons(B) + bookLong(0) : bookCons(A) + bookVowel(0) + bookCons(B) };
+};
 const bookTwo = n => { const a = bookPick(BOOK_LETTERS); let b = bookPick(BOOK_LETTERS); while (b === a) b = bookPick(BOOK_LETTERS); return n === 1 ? [a] : [a, b]; };
 // 3 distinct options: the correct one and distractors from the pool
 const bookOptions = (correct, pool, n = 3) => bookShuffle([correct, ...bookShuffle([...new Set(pool)].filter(x => x !== correct)).slice(0, n - 1)]);
@@ -23,11 +43,21 @@ const bookWord = (key, ...a) => (typeof t === 'function' ? t(key, ...a) : key);
 // ---- examples: [{ ar, read }] -------------------------------------------------
 function bookExamples(p) {
   const out = [];
-  if (p.kind === 'vowel') { const v = p.v; bookShuffle(BOOK_LETTERS).slice(0, 4).forEach((L, i) => { const L2 = bookPick(BOOK_LETTERS); out.push(i < 2 ? { ar: L[0] + BOOK_MARKS[v], read: bookCons(L) + bookVowel(v) } : { ar: L[0] + BOOK_MARKS[v] + L2[0] + BOOK_MARKS[v], read: bookCons(L) + bookVowel(v) + '-' + bookCons(L2) + bookVowel(v) }); }); }
+  if (p.kind === 'vowel') { const v = p.v, pool = BOOK_LETTERS.concat(BOOK_THICK), first = [bookPick(BOOK_THICK), ...bookShuffle(BOOK_LETTERS).slice(0, 3)]; first.forEach((L, i) => { const L2 = bookPick(pool); out.push(i < 2 ? { ar: L[0] + BOOK_MARKS[v], read: bookCons(L) + bookV(L, v) } : { ar: L[0] + BOOK_MARKS[v] + L2[0] + BOOK_MARKS[v], read: bookCons(L) + bookV(L, v) + '-' + bookCons(L2) + bookV(L2, v) }); }); }
   else if (p.kind === 'med') { for (let k = 0; k < 4; k++) { const v = p.v >= 0 ? p.v : k % 3, L = bookPick(BOOK_LETTERS); out.push({ ar: L[0] + BOOK_MARKS[v] + BOOK_MED[v], read: bookCons(L) + bookLong(v) }); } }
   else if (p.kind === 'sukun') { for (let k = 0; k < 4; k++) { const v = k % 3, [A, B] = bookTwo(2); out.push({ ar: A[0] + BOOK_MARKS[v] + B[0] + BOOK_SUKUN, read: bookCons(A) + bookVowel(v) + bookCons(B) }); } }
   else if (p.kind === 'shadda') { for (let k = 0; k < 4; k++) { const v = k % 3, w = bookRnd(3), [A, B] = bookTwo(2); out.push({ ar: A[0] + BOOK_MARKS[v] + B[0] + BOOK_SHADDA + BOOK_MARKS[w], read: bookCons(A) + bookVowel(v) + bookCons(B) + '-' + bookCons(B) + bookVowel(w) }); } }
   else if (p.kind === 'tanwin') { bookShuffle(BOOK_LETTERS).slice(0, 4).forEach(L => out.push({ ar: L[0] + BOOK_TANWIN[p.v] + (p.v === 0 ? 'ا' : ''), read: bookCons(L) + bookNasal(p.v) })); }
+  else if (p.kind === 'he') { for (let k = 0; k < 4; k++) { const v = k % 3, [A, B] = bookTwo(2), heMark = v === 1 ? BOOK_MARKS[1] : BOOK_MARKS[2], long = BOOK_EN ? ['ū', 'ī'] : ['û', 'î'], sh = BOOK_EN ? ['u', 'i'] : ['u', 'i'], hi = v === 1 ? 1 : 0;
+      out.push(k < 2 ? { ar: A[0] + BOOK_MARKS[v] + 'ه' + heMark, read: bookCons(A) + bookVowel(v) + bookHe() + long[hi] } : { ar: A[0] + BOOK_MARKS[v] + B[0] + BOOK_SUKUN + 'ه' + heMark, read: bookCons(A) + bookVowel(v) + bookCons(B) + bookHe() + sh[hi] }); } }
+  else if (p.kind === 'hidden') { bookShuffle(BOOK_LETTERS).slice(0, 4).forEach(L => out.push({ ar: L[0] + BOOK_DAGGER, read: bookCons(L) + bookLong(0) })); }
+  else if (p.kind === 'silent') { for (let k = 0; k < 3; k++) { const [A, B] = bookTwo(2); out.push({ ar: A[0] + BOOK_MARKS[0] + B[0] + BOOK_MARKS[2] + 'وا', read: bookCons(A) + bookVowel(0) + '-' + bookCons(B) + bookLong(2) }); } }
+  else if (p.kind === 'sun') { const L = bookShuffle(BOOK_LETTERS); const moon = L.filter(x => BOOK_MOON.includes(x[0])).slice(0, 2), sun = L.filter(x => BOOK_SUN.includes(x[0])).slice(0, 2);
+    moon.forEach(x => out.push({ ar: 'اَلْ' + x[0] + BOOK_MARKS[0], read: 'el-' + bookCons(x) + bookVowel(0) })); sun.forEach(x => out.push({ ar: 'اَل' + x[0] + BOOK_SHADDA + BOOK_MARKS[0], read: 'e' + bookCons(x) + '-' + bookCons(x) + bookVowel(0) })); }
+  else if (p.kind === 'names') { bookShuffle(BOOK_MUQATTAAT).slice(0, 4).forEach(m => out.push({ ar: m[0], read: BOOK_EN ? m[2] : m[1] })); }
+  else if (p.kind === 'allah') { bookShuffle(BOOK_ALLAH).slice(0, 4).forEach(a => out.push({ ar: a[0], read: bookWord(a[1] === 'thick' ? 'kalın lam' : 'ince lam') })); }
+  else if (p.kind === 'stop') { for (let k = 0; k < 3; k++) { const [A, B] = bookTwo(2), x = bookStop(A, B, k); out.push({ ar: x.ar, read: x.normal + ' → ' + x.stop }); } }
+  else if (p.kind === 'dua') { BOOK_DUAS.forEach(d => out.push({ ar: d[0], read: d[1] })); }
   else if (p.kind === 'forms') { bookShuffle(BOOK_LETTERS.filter(L => BOOK_JOINING.includes(L[0]))).slice(0, 3).forEach(L => out.push({ ar: L[0], forms: [['alone', L[0]], ['start', L[0] + 'ـ'], ['middle', 'ـ' + L[0] + 'ـ'], ['end', 'ـ' + L[0]]] })); }
   return out;
 }
@@ -36,8 +66,8 @@ function bookExamples(p) {
 function bookRuleQuestions(p) {
   const t = bookWord, Q = (q, ok, ...bad) => ({ q: t(q), ok: t(ok), bad: bad.map(x => t(x)) });
   return {
-    p12: [Q('Üstün harfin neresine gelir?', 'Üstüne', 'Altına', 'Yanına'), Q('Üstün harfi hangi sesle okutur?', '“e” veya “a”', '“i” veya “ı”', '“u”')],
-    p13: [Q('Esre harfin neresine gelir?', 'Altına', 'Üstüne', 'Yanına'), Q('Esre harfi hangi sesle okutur?', '“i” veya “ı”', '“e” veya “a”', '“u”')],
+    p12: [...(BOOK_EN ? [] : [Q('Kalın harflerde üstün hangi sesi verir?', '“a”', '“e”', '“u”')]), Q('Üstün harfin neresine gelir?', 'Üstüne', 'Altına', 'Yanına'), Q('Üstün harfi hangi sesle okutur?', '“e” veya “a”', '“i” veya “ı”', '“u”')],
+    p13: [...(BOOK_EN ? [] : [Q('Kalın harflerde esre hangi sesi verir?', '“ı”', '“i”', '“a”')]), Q('Esre harfin neresine gelir?', 'Altına', 'Üstüne', 'Yanına'), Q('Esre harfi hangi sesle okutur?', '“i” veya “ı”', '“e” veya “a”', '“u”')],
     p14: [Q('Ötre harfin neresine gelir?', 'Üstüne', 'Altına', 'Yanına'), Q('Ötre harfi hangi sesle okutur?', '“u”', '“e” veya “a”', '“i” veya “ı”')],
     p15: [Q('Harfler kelimenin hangi yerlerinde şekil değiştirir?', 'Başında, ortasında ve sonunda', 'Hiçbir yerinde', 'Yalnız başında'), Q('Harfin harekesi şekil değişince ne olur?', 'Aynı kalır', 'Silinir', 'Başka harekeye döner')],
     p16: [Q('Harekesiz elif okunur mu?', 'Okunmaz, önceki harfi uzatır', 'Okunur, “e” der', 'Okunur, “u” der'), Q('Elif, üstünlü harfi nasıl okutur?', '“â” diye uzun', '“e” diye kısa', '“i” diye')],
@@ -48,6 +78,17 @@ function bookRuleQuestions(p) {
     p21: [Q('Şedde harfin neresine gelir?', 'Üstüne', 'Altına', 'Yanına'), Q('Şeddeli harf kaç kere okunur?', 'İki kere', 'Bir kere', 'Hiç okunmaz')],
     p22: [Q('Tenvin ne demektir?', 'Nunlama', 'Uzatma', 'Tutturma'), Q('Tenvin kelimenin neresinde bulunur?', 'Sonunda', 'Başında', 'Ortasında'), Q('İki üstün harfi nasıl okutur?', '“en” veya “an”', '“in”', '“un”')],
     p23: [Q('İki esre harfi nasıl okutur?', '“in”', '“en” veya “an”', '“un”'), Q('İki esre harfin neresine gelir?', 'Altına', 'Üstüne', 'Yanına')],
+    p25: [Q('Harekeli bir harften sonra gelen he nasıl okunur?', 'Uzatılarak okunur', 'Uzatılmadan okunur', 'Hiç okunmaz'), Q('Harekesiz veya cezimli bir harften sonra gelen he nasıl okunur?', 'Uzatılmadan okunur', 'Uzatılarak okunur', 'Hiç okunmaz')],
+    p25b: [Q('Gizli med işareti harfi nasıl okutur?', '“â” veya “î” diye uzun', 'Kısa', 'Hiç okutmaz'), Q('Gizli med işareti harfin neresine gelir?', 'Üstüne veya altına', 'Yalnız yanına', 'Yalnız altına')],
+    p26: [Q('Kelime sonundaki vav harekesiz veya cezimliyse, vav’dan sonra gelen elif ne olur?', 'Okunmaz', 'Uzatılarak okunur', 'İki kere okunur'), Q('Kelime sonundaki vav harekesizse sonraki elif okunur mu?', 'Okunmaz', 'Okunur', 'Yalnız durunca okunur')],
+    p26b: [Q('Bazı kelimelerde vav veya ye ne yapar?', 'Önceki harfi bir elif miktarı uzatır', 'Önceki harfi iki defa okutur', 'Hiçbir şey yapmaz'), Q('Bir elif miktarı ne demektir?', '“Elif” diyecek kadar zaman', 'İki saniye', 'Bir harf yazma süresi'), Q('Vav veya ye böyle uzatırken harf nasıl okunur?', 'Elif gibi uzatarak', 'Kısa kesilerek', 'Hiç okunmadan'), Q('Elif gibi uzatan harf hangisidir?', 'Vav veya ye', 'Yalnız he', 'Yalnız lam'), Q('Uzatma süresi ne kadardır?', 'Bir elif miktarı', 'Yarım elif miktarı', 'Beş elif miktarı'), Q('Vav ve ye bu durumda önceki harfin sesini ne yapar?', 'Uzatır', 'Kısaltır', 'Siler')],
+    p26c: [Q('Harfin altında “مد” yazıyorsa harf nasıl okunur?', 'Bir elif miktarı uzatılarak', 'Uzatılmadan', 'Hiç okunmaz'), Q('Harfin altında “قصر” yazıyorsa harf nasıl okunur?', 'Uzatılmadan', 'Bir elif miktarı uzatılarak', 'İki defa'), Q('“مد” işareti ne anlama gelir?', 'Uzat', 'Kısalt', 'Dur'), Q('“قصر” işareti ne anlama gelir?', 'Uzatma, kısa oku', 'Uzat', 'Dur'), Q('Hangi işaret harfi uzatarak okutur?', 'مد', 'قصر', 'Hiçbiri'), Q('Hangi işaret harfi uzatmadan okutur?', 'قصر', 'مد', 'Hiçbiri')],
+    p27: [Q('Şemsî harflerde “lam” nasıl olur?', 'Okunmaz, harf şeddeli okunur', 'Okunur', 'Uzatılarak okunur'), Q('Kamerî harflerde “lam” nasıl olur?', 'Okunur', 'Okunmaz', 'İki kere okunur')],
+    p28: [Q('Med (fazla uzatma) işareti olan harf nasıl okunur?', 'Bir elif miktarından fazla uzatılır', 'Bir elif miktarı uzatılır', 'Kısa okunur'), Q('Bir elif miktarı ne demektir?', '“Elif” diyecek kadar zaman', 'İki saniye', 'Bir harf yazma süresi'), Q('Fazla uzatma işareti harfin neresindedir?', 'Üstünde', 'Altında', 'Yanında'), Q('Fazla uzatılan harf için hangisi doğrudur?', 'Elif miktarından fazla uzatılır', 'Tam bir elif miktarı uzatılır', 'Hiç uzatılmaz')],
+    p28b: [Q('Kur’ân’da kaç sûrenin başında bazı harfler bulunur?', '29', '14', '114'), Q('Bu harfler nasıl okunur?', 'İsimleriyle ve uzatma işaretleriyle', 'Harekeleriyle', 'Hiç okunmaz')],
+    p29: [Q('Allah kelimesinden önce üstün veya ötre varsa “lam” nasıl okunur?', 'Kalın', 'İnce', 'Okunmaz'), Q('Allah kelimesinden önce esre varsa “lam” nasıl okunur?', 'İnce', 'Kalın', 'Okunmaz')],
+    p30: [Q('Âyet sonunda durulunca son harf nasıl okunur?', 'Cezimle', 'Uzatılarak', 'İki kere'), Q('İki üstünlü kelimenin sonunda durulunca ne okunur?', '“â” diye uzatılır', '“en” okunur', 'Hiç okunmaz'), Q('İki esre veya iki ötreyle biten kelimede durulunca ne olur?', 'Cezim varmış gibi okunur', '“in” veya “un” okunur', 'Uzatılır'), Q('Yuvarlak te (ة) kelime sonunda durulunca nasıl okunur?', 'Cezimli he (ه) gibi', 'Te (ت) olarak', 'Uzatılarak')],
+    p31: [Q('Subhâneke duasında parantez içindeki bölüm ne zaman okunur?', 'Yalnız cenaze namazında', 'Her namazda', 'Hiçbir zaman'), Q('Hangisi namaz duasıdır?', 'Tahiyyât', 'Besmele', 'Yasin')],
     p24: [Q('İki ötre harfi nasıl okutur?', '“un”', '“en” veya “an”', '“in”'), Q('İki ötre harfin neresine gelir?', 'Üstüne', 'Altına', 'Yanına')],
   }[p.id] || [];
 }
@@ -59,9 +100,10 @@ function bookQuestions(p, count = 6) {
   const findQ = (item, arabics, text) => Q({ soru: text || t('“{0}” hangisi?', item.read), dogru: item.ar, secenek: bookOptions(item.ar, arabics), arSec: true });
   const ruleQs = bookRuleQuestions(p).map(r => ({ tip: 'sec', soru: r.q, dogru: r.ok, secenek: bookShuffle([r.ok, ...r.bad]), kural: true }));
   if (p.kind === 'vowel') {
-    for (let k = 0; k < 2; k++) { const L = bookPick(BOOK_LETTERS), item = { ar: L[0] + BOOK_MARKS[p.v], read: bookCons(L) + bookVowel(p.v) }; readQ(item, [0, 1, 2].map(i => bookCons(L) + bookVowel(i))); }
-    for (let k = 0; k < 2; k++) { const L = bookPick(BOOK_LETTERS), item = { ar: L[0] + BOOK_MARKS[p.v], read: bookCons(L) + bookVowel(p.v) }; findQ(item, [0, 1, 2].map(i => L[0] + BOOK_MARKS[i])); }
-    { const L = bookPick(BOOK_LETTERS); Q({ soru: t('Hangisinde {0} var?', p.title), dogru: L[0] + BOOK_MARKS[p.v], secenek: bookOptions(L[0] + BOOK_MARKS[p.v], [0, 1, 2].map(i => L[0] + BOOK_MARKS[i])), arSec: true }); }
+    const pool = BOOK_LETTERS.concat(BOOK_THICK), pickL = k => (k === 0 ? bookPick(BOOK_THICK) : bookPick(pool));
+    for (let k = 0; k < 2; k++) { const L = pickL(k), item = { ar: L[0] + BOOK_MARKS[p.v], read: bookCons(L) + bookV(L, p.v) }; readQ(item, [0, 1, 2].map(i => bookCons(L) + bookV(L, i))); }
+    for (let k = 0; k < 2; k++) { const L = pickL(k), item = { ar: L[0] + BOOK_MARKS[p.v], read: bookCons(L) + bookV(L, p.v) }; findQ(item, [0, 1, 2].map(i => L[0] + BOOK_MARKS[i])); }
+    { const L = bookPick(pool); Q({ soru: t('Hangisinde {0} var?', p.title()), dogru: L[0] + BOOK_MARKS[p.v], secenek: bookOptions(L[0] + BOOK_MARKS[p.v], [0, 1, 2].map(i => L[0] + BOOK_MARKS[i])), arSec: true }); }
   } else if (p.kind === 'forms') {
     const LL = bookShuffle(BOOK_LETTERS.filter(L => BOOK_JOINING.includes(L[0])));
     const places = [['start', t('Başta')], ['middle', t('Ortada')], ['end', t('Sonda')]];
@@ -86,9 +128,36 @@ function bookQuestions(p, count = 6) {
     for (let k = 0; k < 2; k++) { const m = mk(); findQ(m.it, [0, 1, 2].map(i => m.L[0] + BOOK_TANWIN[i] + (i === 0 ? 'ا' : ''))); }
     { const m = mk(); Q({ soru: t('Hangisinde tenvin var?'), dogru: m.it.ar, secenek: bookShuffle([m.it.ar, m.L[0] + BOOK_MARKS[p.v]]), arSec: true }); }
   }
+  if (p.kind === 'he') {
+    const mk = long => { const v = bookRnd(3), [A, B] = bookTwo(2), heMark = v === 1 ? BOOK_MARKS[1] : BOOK_MARKS[2], hi = v === 1 ? 1 : 0; return long ? { v, A, ar: A[0] + BOOK_MARKS[v] + 'ه' + heMark, read: bookCons(A) + bookVowel(v) + bookHe() + (BOOK_EN ? ['ū', 'ī'][hi] : ['û', 'î'][hi]), short: bookCons(A) + bookVowel(v) + bookHe() + ['u', 'i'][hi] } : { v, A, ar: A[0] + BOOK_MARKS[v] + B[0] + BOOK_SUKUN + 'ه' + heMark, read: bookCons(A) + bookVowel(v) + bookCons(B) + bookHe() + ['u', 'i'][hi], long: bookCons(A) + bookVowel(v) + bookCons(B) + bookHe() + (BOOK_EN ? ['ū', 'ī'][hi] : ['û', 'î'][hi]) }; };
+    for (let k = 0; k < 2; k++) { const m = mk(true); readQ(m, [m.read, m.short]); }
+    for (let k = 0; k < 2; k++) { const m = mk(false); readQ(m, [m.read, m.long]); }
+    { const m = mk(true); Q({ soru: t('Sondaki he uzatılır mı?'), goster: bookAr(m.ar, 'dev'), dogru: t('Uzatılır'), secenek: [t('Uzatılır'), t('Uzatılmaz')] }); }
+    { const m = mk(false); Q({ soru: t('Sondaki he uzatılır mı?'), goster: bookAr(m.ar, 'dev'), dogru: t('Uzatılmaz'), secenek: [t('Uzatılır'), t('Uzatılmaz')] }); }
+  } else if (p.kind === 'hidden') {
+    for (let k = 0; k < 3; k++) { const L = bookPick(BOOK_LETTERS); Q({ soru: t('Hangisinde gizli med var?'), dogru: L[0] + BOOK_DAGGER, secenek: bookOptions(L[0] + BOOK_DAGGER, [L[0] + BOOK_DAGGER, L[0] + BOOK_MARKS[0], L[0] + BOOK_MARKS[1]]), arSec: true }); }
+    for (let k = 0; k < 2; k++) { const L = bookPick(BOOK_LETTERS), it = { ar: L[0] + BOOK_DAGGER, read: bookCons(L) + bookLong(0) }; readQ(it, [it.read, bookCons(L) + bookVowel(0), bookCons(L) + bookVowel(1)]); }
+  } else if (p.kind === 'silent') {
+    for (let k = 0; k < 2; k++) { const [A, B] = bookTwo(2), ar = A[0] + BOOK_MARKS[0] + B[0] + BOOK_MARKS[2] + 'وا'; Q({ soru: t('Sondaki elif okunur mu?'), goster: bookAr(ar, 'dev'), dogru: t('Okunmaz'), secenek: bookShuffle([t('Okunmaz'), t('Okunur')]) }); }
+    for (let k = 0; k < 2; k++) { const [A, B] = bookTwo(2), it = { ar: A[0] + BOOK_MARKS[0] + B[0] + BOOK_MARKS[2] + 'وا', read: bookCons(A) + bookVowel(0) + '-' + bookCons(B) + bookLong(2) }; readQ(it, [it.read, it.read + '-' + bookLong(0), bookCons(A) + bookVowel(0) + '-' + bookCons(B) + bookVowel(2) + '-' + bookCons(B)]); }
+  } else if (p.kind === 'sun') {
+    for (let k = 0; k < 4; k++) { const sun = k % 2 === 0, L = bookPick(sun ? BOOK_SUN : BOOK_MOON); Q({ soru: t('Bu harf şemsî mi, kamerî mi?'), goster: bookAr(L, 'dev'), dogru: sun ? t('Şemsî') : t('Kamerî'), secenek: [t('Şemsî'), t('Kamerî')] }); }
+    for (let k = 0; k < 2; k++) { const sun = k === 0, L = bookPick(BOOK_LETTERS.filter(x => (sun ? BOOK_SUN : BOOK_MOON).includes(x[0]))), ar = sun ? 'اَل' + L[0] + BOOK_SHADDA + BOOK_MARKS[0] : 'اَلْ' + L[0] + BOOK_MARKS[0], it = { ar, read: sun ? 'e' + bookCons(L) + '-' + bookCons(L) + bookVowel(0) : 'el-' + bookCons(L) + bookVowel(0) }; readQ(it, [it.read, sun ? 'el-' + bookCons(L) + bookVowel(0) : 'e' + bookCons(L) + '-' + bookCons(L) + bookVowel(0), 'el-' + bookCons(L) + '-' + bookCons(L) + bookVowel(0)]); }
+  } else if (p.kind === 'names') {
+    for (let k = 0; k < 4; k++) { const m = bookShuffle(BOOK_MUQATTAAT)[0], list = BOOK_MUQATTAAT.map(x => BOOK_EN ? x[2] : x[1]); readQ({ ar: m[0], read: BOOK_EN ? m[2] : m[1] }, list); }
+  } else if (p.kind === 'allah') {
+    for (let k = 0; k < 4; k++) { const a = bookPick(BOOK_ALLAH); Q({ soru: t('Allah lafzındaki lam nasıl okunur?'), goster: bookAr(a[0], 'dev'), dogru: a[1] === 'thick' ? t('Kalın') : t('İnce'), secenek: [t('Kalın'), t('İnce')] }); }
+  } else if (p.kind === 'stop') {
+    for (let k = 0; k < 3; k++) { const [A, B] = bookTwo(2), x = bookStop(A, B, k); readQ({ ar: x.ar, read: x.stop }, [x.stop, x.normal, bookCons(A) + bookVowel(0) + '-' + bookCons(B) + bookLong(k)]); q[q.length - 1].soru = t('Durunca nasıl okunur?'); }
+    for (let k = 0; k < 2; k++) { const [A, B] = bookTwo(2), x = bookStop(A, B, 0); Q({ soru: t('Durunca “en/an” okunur mu?'), goster: bookAr(x.ar, 'dev'), dogru: t('Okunmaz, “â” diye uzatılır'), secenek: bookShuffle([t('Okunmaz, “â” diye uzatılır'), t('Okunur')]) }); }
+  } else if (p.kind === 'dua') {
+    for (let k = 0; k < 4; k++) { const d = BOOK_DUAS[k]; Q({ soru: t('Bu hangi dua?'), goster: bookAr(d[0], 'orta'), dogru: d[1], secenek: bookOptions(d[1], BOOK_DUAS.map(x => x[1])) }); }
+  } else if (p.kind === 'bigmed') {
+    for (let k = 0; k < 2; k++) { const L = bookPick(BOOK_LETTERS); Q({ soru: t('Hangisinde fazla uzatma işareti var?'), dogru: L[0] + 'ٓ', secenek: bookOptions(L[0] + 'ٓ', [L[0] + 'ٓ', L[0] + BOOK_MARKS[0], L[0] + BOOK_MARKS[1]]), arSec: true }); }
+  }
   // 4 generated questions, then the rule questions, topped up with generated ones up to `count`
   const gen = q.slice(), out = bookShuffle(gen).slice(0, Math.max(0, count - ruleQs.length)).concat(ruleQs);
-  return bookShuffle(out).slice(0, count);
+  return bookShuffle(out).slice(0, count).map(x => Object.assign({}, x, { soru: bookBidi(x.soru) }));
 }
 
 // ---- the pages (book order). Pages 25–31 follow in the next step. -----------------------------------
@@ -106,6 +175,18 @@ const BOOK_PAGES = [
   { id: 'p22', page: 22, group: 'tanwin', kind: 'tanwin', v: 0, icon: 'بً', title: () => bookWord('Tenvin: iki üstün'), rule: () => bookWord('Tenvin “nunlama” demektir. Kelimelerin <b>sonunda</b> bulunan iki üstün, iki esre ve iki ötreye tenvin denir. İki üstün harfi <b>“en”</b> veya <b>“an”</b> sesiyle okutur.') },
   { id: 'p23', page: 23, group: 'tanwin', kind: 'tanwin', v: 1, icon: 'بٍ', title: () => bookWord('Tenvin: iki esre'), rule: () => bookWord('İki esre harfi <b>“in”</b> sesiyle okutur. Harfin altına gelir.') },
   { id: 'p24', page: 24, group: 'tanwin', kind: 'tanwin', v: 2, icon: 'بٌ', title: () => bookWord('Tenvin: iki ötre'), rule: () => bookWord('İki ötre harfi <b>“un”</b> sesiyle okutur. Harfin üstüne gelir.') },
+  { id: 'p25', page: 25, group: 'end', kind: 'he', icon: 'لَهُ', title: () => bookWord('Kelime sonundaki he (ه)'), rule: () => bookWord('Kelime sonundaki he (ه) iki şekilde okunur. Harekeli bir harften sonra gelirse <b>uzatılarak</b>; harekesiz veya cezimli bir harften sonra gelirse <b>uzatılmadan</b> okunur.') },
+  { id: 'p25b', page: 25, group: 'end', kind: 'hidden', icon: 'هٰ', title: () => bookWord('Gizli medler'), rule: () => bookWord('Gizli med işareti harfin <b>üstüne veya altına</b> gelir. Harfi <b>“â”</b> veya <b>“î”</b> diye uzun okutur.') },
+  { id: 'p26', page: 26, group: 'silent', kind: 'silent', icon: 'وا', title: () => bookWord('Yazıldığı hâlde okunmayan harfler'), rule: () => bookWord('Bir kelimenin sonundaki vav (و) harekesiz veya cezimli ise, vav’dan sonra gelen <b>elif okunmaz</b>.') },
+  { id: 'p26b', page: 26, group: 'silent', kind: 'rules', icon: 'ى', title: () => bookWord('Elif gibi uzatan vav ve ye'), rule: () => bookWord('Bazı kelimelerde vav (و) veya ye (ي), kendisinden önceki harfi <b>bir elif miktarı</b> uzatır. Bir elif miktarı, “elif” diyecek kadar olan zamandır.') },
+  { id: 'p26c', page: 26, group: 'silent', kind: 'rules', icon: 'مد', title: () => bookWord('Uzatma ve kısaltma işaretleri'), rule: () => bookWord('Harfin altında <b>“med” (مد)</b> işareti varsa harf bir elif miktarı <b>uzatılarak</b>, <b>“kasr” (قصر)</b> işareti varsa <b>uzatılmadan</b> okunur.') },
+  { id: 'p27', page: 27, group: 'lam', kind: 'sun', icon: 'ال', title: () => bookWord('Şemsî ve kamerî harfler'), rule: () => bookWord('<b>Kamerî harfler</b> (“lam” okunur):<br><span class="kt-harf-liste">ا ب ج ح خ ع غ ف ق ك م و ه ي</span><b>Şemsî harfler</b> (“lam” okunmaz, harf şeddeli okunur):<br><span class="kt-harf-liste">ت ث د ذ ر ز س ش ص ض ط ظ ل ن</span>') },
+  { id: 'p28', page: 28, group: 'silent', kind: 'bigmed', icon: 'آ', title: () => bookWord('Med (fazla uzatma) işareti'), rule: () => bookWord('Üzerinde med (fazla uzatma) işareti bulunan harf, bir elif miktarından <b>fazla uzatılarak</b> okunur.') },
+  { id: 'p28b', page: 28, group: 'special', kind: 'names', icon: 'الم', title: () => bookWord('Adı ile okunan harfler'), rule: () => bookWord('Kur’ân-ı Kerîm’de 29 sûrenin başında bazı harfler bulunur. Bu harfler harekeleriyle değil, <b>isimleriyle</b> ve uzatma işaretleriyle okunur.') },
+  { id: 'p29', page: 29, group: 'lam', kind: 'allah', icon: 'الله', title: () => bookWord('Allah kelimesinin okunuşu'), rule: () => bookWord('Allah (الله) kelimesinden önce gelen harfin harekesi <b>üstün veya ötre</b> ise “lam” <b>kalın</b>; <b>esre</b> ise “lam” <b>ince</b> okunur.') },
+  { id: 'p30', page: 30, group: 'stop', kind: 'stop', icon: 'ـًا', title: () => bookWord('Kelime sonunda duruşlar'), rule: () => bookWord('Âyet sonlarında veya nefes yetmeyip durmak zorunda kalındığında son harf <b>cezimle</b> durulur. İki üstünlü kelimede dururken “en/an” yerine uzatılarak <b>“â”</b> okunur; iki esre ve iki ötre ise cezim varmış gibi okunur. Yuvarlak te (ة) durunca cezimli he (ه) gibi okunur.') },
+  { id: 'p31', page: 31, group: 'stop', kind: 'dua', link: ['muezzin', 'dua'], icon: '🤲', title: () => bookWord('Namaz duaları'), rule: () => bookWord('Namazda okunan dualar: <b>Subhâneke, Tahiyyât, Allâhumme Salli, Allâhumme Bârik</b>. Duaları oku, sonra testi çöz.') },
 ];
-const BOOK_GROUPS = [['marks', 'Harekeler'], ['med', 'Uzatma harfleri'], ['signs', 'Cezm ve şedde'], ['tanwin', 'Tenvin']];
+BOOK_PAGES.forEach(p => { const r = p.rule; p.rule = () => bookBidi(r()); });
+const BOOK_GROUPS = [['marks', 'Harekeler'], ['med', 'Uzatma harfleri'], ['signs', 'Cezm ve şedde'], ['tanwin', 'Tenvin'], ['end', 'Kelime sonu ve gizli medler'], ['silent', 'Okunmayan harfler ve uzatma işaretleri'], ['lam', 'Lam kuralları'], ['special', 'Özel okunuşlar'], ['stop', 'Duruşlar ve dualar']];
 window.ELIFBA_BOOK = { PAGES: BOOK_PAGES, GROUPS: BOOK_GROUPS, examples: bookExamples, questions: bookQuestions };

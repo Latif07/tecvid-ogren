@@ -1831,3 +1831,8 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .kt-soru { font-size: 1.1rem; } .kt-goster { text-align: center; margin: 8px 0; } .kt-goster .ar.dev { font-size: calc(3.2rem * var(--ar-olcek, 1)); }
 .kt-secenekler { display: grid; gap: 8px; margin-top: 10px; } .kt-secenekler .secenek .ar { font-size: calc(1.8rem * var(--ar-olcek, 1)); }
 .kt-grup { margin: 8px 0 14px; }
+
+.kt-ornekler.kt-uzun, .c-ornekler.c-uzun { grid-template-columns: 1fr; } .kt-uzun .ar.buyuk, .c-uzun .ar.buyuk { font-size: calc(1.7rem * var(--ar-olcek, 1)); }
+.c-secenek .ar, .secenek .ar { white-space: normal; }
+
+.kt-harf-liste { display: block; direction: rtl; text-align: center; font-size: calc(1.5rem * var(--ar-olcek, 1)); line-height: 1.8; margin: 2px 0 10px; letter-spacing: .08em; }

@@ -371,13 +371,15 @@
     [[0, 'k1'], [1, 'k2'], [2, 'k3']].forEach(([i, id]) => DURAK.push({ id, ada: 'hareke', tur: 'hareke', h: i, page: 12 + i, ad: HAREKE_AD[i], ikon: 'بَ بِ بُ'.split(' ')[i] }));
     // Book path: one station per Elif-Ba book page (rule + examples + page test), in book order: marks (pp. 12–15), long vowels (16–19), sukun and shadda (20–21), tanwin (22–24)
     const BOOK = window.ELIFBA_BOOK || { PAGES: [], questions: () => [], examples: () => [] };
-    const bookDurak = id => { const p = BOOK.PAGES.find(x => x.id === id); if (p) DURAK.push({ id: p.id, ada: 'hareke', tur: 'kitap', page: p.page, ad: p.title(), ikon: p.icon, book: p }); };
-    ['p15', 'p16', 'p17', 'p18', 'p19'].forEach(bookDurak);
+    const bookDurak = (id, ada = 'hareke') => { const p = BOOK.PAGES.find(x => x.id === id); if (p) DURAK.push({ id: p.id, ada, tur: 'kitap', page: p.page, ad: p.title(), ikon: p.icon, book: p }); };
+    ['p15', 'p16', 'p17', 'p18', 'p19'].forEach(id => bookDurak(id));
     [['o2', 'cezm', t('Cezm (tutar)'), 'بَتْ', 20], ['o5', 'sedde', t('Şedde'), 'بَّ', 21]].forEach(([id, k, ad, ik, page]) => DURAK.push({ id, ada: 'hareke', tur: 'okuma', k, ad, ikon: ik, page }));
-    ['p22', 'p23', 'p24'].forEach(bookDurak);
+    ['p22', 'p23', 'p24'].forEach(id => bookDurak(id));
     DURAK.push({ id: 'k4', ada: 'hareke', tur: 'hareke', h: -1, ad: t('Karışık'), ikon: 'بَ بِ بُ' });
-    [['o1', 'hece', t('Hece'), 'بَتَ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ'], ['o6', 'karma', t('Büyük tekrar'), '🏆']]
-      .forEach(([id, k, ad, ik]) => DURAK.push({ id, ada: 'okuma', tur: 'okuma', k, ad, ikon: ik }));
+    const okumaDurak = ([id, k, ad, ik]) => DURAK.push({ id, ada: 'okuma', tur: 'okuma', k, ad, ikon: ik });
+    [['o1', 'hece', t('Hece'), 'بَتَ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ']].forEach(okumaDurak);
+    ['p25', 'p25b', 'p26', 'p26b', 'p26c', 'p27', 'p28', 'p28b', 'p29', 'p30', 'p31'].forEach(id => bookDurak(id, 'okuma'));   // book pages 25–31
+    okumaDurak(['o6', 'karma', t('Büyük tekrar'), '🏆']);
     // Sûreler Adası: namazda en çok okunan kısa sûreler
     const SR = n => (window.SURELER || []).find(x => x.n === n) || (api.sure ? api.sure(n) : null);
     // Sûreler Adası: camide ve okulda verilen "Öğrenci Ezber Çizelgesi"ndeki tam sûreler, çizelgedeki sırayla.
@@ -627,7 +629,7 @@
         const p = d.book, ex = BOOK.examples(p);
         const kartlar = p.kind === 'forms' ? ex.map(e => `<div class="c-kitap-sekil"><div class="c-sekiller">${e.forms.map(([k, f]) => `<div>${ar(f, 'buyuk')}<small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div></div>`).join('')
           : ex.map(e => `<div>${ar(e.ar, 'buyuk')}<b>${esc(e.read)}</b></div>`).join('');
-        return `<div class="c-tanis"><p class="kucukyazi soluk c-kitap-sayfa">${t('Kitap · sayfa {0}', p.page)}</p><h2>${esc(p.title())}</h2><p>${p.rule()}</p><div class="c-ornekler ${p.kind === 'forms' ? 'c-formlar' : ''}">${kartlar}</div></div>`;
+        return `<div class="c-tanis"><p class="kucukyazi soluk c-kitap-sayfa">${t('Kitap · sayfa {0}', p.page)}</p><h2>${esc(p.title())}</h2><p>${p.rule()}</p>${ex.length ? `<div class="c-ornekler ${p.kind === 'forms' ? 'c-formlar' : ''} ${['dua', 'allah', 'names'].includes(p.kind) ? 'c-uzun' : ''}">${kartlar}</div>` : ''}</div>`;
       }
       if (d.tur === 'aile') {
         const kart = h => { const b = BILGI[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
