@@ -92,6 +92,7 @@
   // Android WebView'de speechSynthesis yoktur; bu yüzden eklenti kullanılır.
   const Sesli = {
     acik: true,
+    hiz: .9,   // speech rate, chosen by the child in the appearance panel
     soyle(metin) {
       if (!this.acik || !metin) return;
       metin = String(metin).replace(/<[^>]+>/g, '').replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g, '')
@@ -108,8 +109,8 @@
       const no = ++this._no, bitti = () => { if (this._no === no) { this.konusuyor = false; this._dugme && this._dugme(); this._dugme = null; } };
       this.konusuyor = true;
       // Flush: yeni konuşma öncekini keser; sıra numarası eski isteklerin sonradan başlamasını engeller
-      if (TTS) { TTS.speak({ text: metin, lang, rate: .9, queueStrategy: 0 }).then(bitti, bitti); return; }
-      try { const ss = window.speechSynthesis; if (!ss) return bitti(); ss.cancel(); const u = new SpeechSynthesisUtterance(metin); u.lang = lang; u.rate = .9; u.onend = bitti; u.onerror = bitti; ss.speak(u); } catch (e) { bitti(); }
+      if (TTS) { TTS.speak({ text: metin, lang, rate: Sesli.hiz, queueStrategy: 0 }).then(bitti, bitti); return; }
+      try { const ss = window.speechSynthesis; if (!ss) return bitti(); ss.cancel(); const u = new SpeechSynthesisUtterance(metin); u.lang = lang; u.rate = Sesli.hiz; u.onend = bitti; u.onerror = bitti; ss.speak(u); } catch (e) { bitti(); }
     },
     // Konuşma motoru için okunuş düzeltmesi: yazıdaki â/î/û ve dinî terimler motorun doğal okuyacağı hâle getirilir (ekranda yazı değişmez)
     okunus(metin) {
@@ -314,7 +315,7 @@
     const kucuk = () => profil().yas === 'kucuk';
     // Sessize al: kendiliğinden çıkan sesler (yönerge, övgü, tık, otomatik harf/ayet) susar; çocuğun bastığı Dinle düğmeleri çalar
     const sessiz = () => !!S().ayar.sessiz;
-    const sesAyarla = () => { window.__sessiz = sessiz(); Sesli.acik = !sessiz() && S().ayar.sesliYonerge !== false; };
+    const sesAyarla = () => { window.__sessiz = sessiz(); Sesli.acik = !sessiz() && S().ayar.sesliYonerge !== false; Sesli.hiz = S().ayar.konusmaHizi || .9; };
     const sessizDugme = () => `<button class="c-sessiz ${sessiz() ? 'kapali' : ''}" data-sessiz aria-pressed="${sessiz()}" aria-label="${sessiz() ? t('Sesi aç') : t('Sessize al')}">${sessiz() ? '🔇' : '🔊'}</button>`;
     // Appearance panel for the child: theme, text size, star colour (no parent gate needed)
     const gorunumDugme = () => `<button class="c-sessiz c-gorunum" data-c-gorunum aria-label="${t('Görünüm')}">🎨</button>`;
@@ -327,10 +328,14 @@
         d.innerHTML = `<div class="modal kart c-gorunum-panel" role="dialog" aria-modal="true"><h2>🎨 ${t('Görünüm')}</h2>
           <p class="kucukyazi soluk">${t('Ekran rengi')}</p><div class="c-gor-satir">${[['acik', '☀️', t('Açık')], ['koyu', '🌙', t('Koyu')], ['sistem', '📱', t('Telefona göre')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${tema === v ? 'secili' : ''}" data-c-tema="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Yazı boyu')}</p><div class="c-gor-satir">${[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']].map(([v, ad]) => `<button class="c-gor-btn ${yazi === v ? 'secili' : ''}" data-c-yazi="${v}">${ad}</button>`).join('')}</div>
+          <p class="kucukyazi soluk">${t('Avatarım')}</p><div class="c-gor-satir c-avatarlar">${['🦁', '🐱', '🐰', '🐻', '🦊', '🐼', '🐯', '🐸', '🦄', '🐥', '🐢', '🐬'].map(e => `<button class="c-gor-btn c-avatar ${C().avatar === e ? 'secili' : ''}" data-c-avatar="${e}" aria-label="${e}"><span>${e}</span></button>`).join('')}</div>
+          <p class="kucukyazi soluk">${t('Konuşma hızı')}</p><div class="c-gor-satir">${[[.7, '🐢', t('Yavaş')], [.9, '🙂', t('Normal')], [1.1, '🐇', t('Hızlı')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${(S().ayar.konusmaHizi || .9) === v ? 'secili' : ''}" data-c-hiz="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Yıldızımın rengi')}</p><div class="c-renkler">${Object.entries(MASKOT_RENK).map(([k, r]) => { const ac = top >= r[4]; return `<button class="c-renk ${C().renk === k || (!C().renk && k === 'altin') ? 'secili' : ''}" data-c-renk="${k}" ${ac ? '' : 'disabled'} aria-label="${k}">${MASKOT(36, '', k)}${ac ? '' : `<small>🔒 ${r[4]}★</small>`}</button>`; }).join('')}</div>
           <div class="satir"><button class="btn genis" id="cGorKapat">${t('Tamam')}</button></div></div>`;
         d.querySelectorAll('[data-c-tema]').forEach(b => b.onclick = () => { S().ayar.tema = b.dataset.cTema; if (typeof temaUygula === 'function') temaUygula(); kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-yazi]').forEach(b => b.onclick = () => { S().ayar.yazi = +b.dataset.cYazi; if (typeof temaUygula === 'function') temaUygula(); kaydet(); ciz_(); });
+        d.querySelectorAll('[data-c-avatar]').forEach(b => b.onclick = () => { C().avatar = b.dataset.cAvatar; kaydet(); ciz_(); });
+        d.querySelectorAll('[data-c-hiz]').forEach(b => b.onclick = () => { S().ayar.konusmaHizi = +b.dataset.cHiz; Sesli.hiz = +b.dataset.cHiz; kaydet(); ciz_(); Sesli.soyle(t('Merhaba! Ben böyle konuşuyorum.')); });
         d.querySelectorAll('[data-c-renk]').forEach(b => b.onclick = () => { C().renk = b.dataset.cRenk; maskotRenk = C().renk; kaydet(); ciz_(); });
         d.querySelector('#cGorKapat').onclick = kapat;
       };
@@ -393,6 +398,9 @@
     // Yoklama yıldızları (c.yk[ada] = en iyi doğru sayısı) da toplamda sayılır: bildiğini gösteren çocuk da ödüllenir
     const yoklamaYildiz = () => Object.values(C().yk || {}).reduce((a, v) => a + (+v || 0), 0);
     const toplamYildiz = () => DURAK.reduce((a, d) => a + yildiz(d.id), 0) + yoklamaYildiz();
+    // Consecutive days with at least one finished station (today may still be empty)
+    const seriGun = () => { let n = 0, g = new Date(); if (!(C().gun[bugun()] > 0)) g.setDate(g.getDate() - 1); for (; ; g.setDate(g.getDate() - 1)) { if (C().gun[g.toISOString().slice(0, 10)] > 0) n++; else break; } return n; };
+    let acikAdalar = null;   // islands opened on the map (default: only the current one)
     const siradaki = () => DURAK.find(d => !yildiz(d.id) && !gecildi(d.ada)) || null;
     const CIKARTMA = ['⭐', '🌙', '🌸', '🌷', '🌻', '🍀', '🌈', '☀️', '🕌', '📖', '🏮', '💎', '🌴', '🍎', '🍇', '🍊', '⛰️', '🌊', '❄️', '🔭', '🎈', '🧭', '🪁', '🏆'];
     const CIKARTMA_ADIM = 5;   // her 5 yıldızda bir çıkartma
@@ -1026,15 +1034,25 @@
 
     // ---------------------------------------------------------- ana ekran: Harf Yolculuğu haritası
     const KAYMA = [0, 58, 86, 58, 0, -58, -86, -58];
+    // Once a day, when the first station of the day is done: a short celebration with the streak
+    const gunKutlamasi = () => {
+      const d = document.createElement('div'); d.className = 'modal-arka c-kutlama-arka'; const n = seriGun();
+      d.innerHTML = `<div class="modal kart c-kutlama" role="dialog" aria-modal="true"><div class="c-kutlama-ikon" aria-hidden="true">🎉</div><h2>${t('Bugünkü hedef tamam!')}</h2><p>${n > 1 ? t('{0} gün üst üste çalıştın. Maşallah!', n) : t('Aferin! Yarın yine bekliyorum.')}</p>${MASKOT(70, 'zipla')}<button class="btn genis" id="cKutlaTamam">${t('Tamam')}</button></div>`;
+      document.body.appendChild(d); tik(true); setTimeout(() => Konfeti.patlat(d.querySelector('.c-kutlama-ikon'), 60), 100);
+      const kapat = () => d.remove(); d.querySelector('#cKutlaTamam').onclick = kapat; d.onclick = e => { if (e.target === d) kapat(); };
+    };
     EKRAN.cocuk = function () {
       maskotRenk = C().renk || 'altin'; sesAyarla();
       const p = profil(), yarim = yarimDurak(), s = yarim ? durakBul(yarim.id) : siradaki(), bugunY = C().gun[bugun()] || 0;
       let harita = '', k = 0;
+      if (!acikAdalar) acikAdalar = new Set([s ? s.ada : 'sure']);
+      let toplamD = 0, bitenD = 0;
       ADALAR.forEach(a => {
         if (adaKapali(a.id)) return;
         const l = DURAK.filter(d => d.ada === a.id), bitti = l.filter(d => yildiz(d.id)).length;
         const gec = gecildi(a.id), yoklamaVar = YOKLAMA_ADA.includes(a.id) && !gec && bitti < l.length;
-        harita += `<div class="c-ada" style="--ada:${a.renk}"><span>${a.ikon}</span><b>${a.ad}</b><small>${gec ? t('✓ geçti') : bitti + '/' + l.length}</small></div>
+        toplamD += l.length; bitenD += gec ? l.length : bitti;
+        harita += `<details class="c-ada-grup" data-ada="${a.id}" ${acikAdalar.has(a.id) ? 'open' : ''}><summary class="c-ada" style="--ada:${a.renk}"><span>${a.ikon}</span><b>${a.ad}</b><small>${gec ? t('✓ geçti') : bitti + '/' + l.length}</small></summary>
           ${yoklamaVar ? `<div class="c-ada-atla"><button class="btn ikincil kucuk" data-yoklama="${a.id}">⚡ ${t('Biliyorum, yoklamaya gir')}</button></div>` : ''}`;
         l.forEach(d => {
           const y = yildiz(d.id), ac = acik(d), simdi = s && s.id === d.id;
@@ -1044,16 +1062,17 @@
               ${y ? `<span class="c-mini-yildiz">${'★'.repeat(y)}${'☆'.repeat(3 - y)}</span>` : gecildi(d.ada) ? '<span class="c-atlandi">✓</span>' : ac ? '' : '<span class="c-kilit">🔒</span>'}
             </button>${simdi ? `<div class="c-burada">${MASKOT(40, 'zipla')}</div>` : ''}</div></div>`;
         });
+        harita += '</details>';
       });
       const app = document.getElementById('app');
       const ad = p.ad ? esc(p.ad) : '';
       app.innerHTML = `${ust(t('Harf Yolculuğu'), false, `${sessizDugme()}${gorunumDugme()}<span class="c-ust-yildiz">★ ${toplamYildiz()}</span>`)}<main class="cocuk-ekran">
-        <section class="c-kahraman">${MASKOT(86, 'zipla')}<div><p class="c-selam">${ad ? t('Selâmün aleyküm {0}!', ad) : t('Selâmün aleyküm!')}</p>
+        <section class="c-kahraman">${MASKOT(86, 'zipla')}<div><p class="c-selam">${C().avatar ? C().avatar + ' ' : ''}${ad ? t('Selâmün aleyküm {0}!', ad) : t('Selâmün aleyküm!')}</p>
           <p>${s ? t('Sıradaki durak: <b>{0}</b>', esc(s.ad)) : t('Bütün durakları bitirdin! Maşallah! 🎉')}</p>
-          <div class="c-hedef"><span>${bugunY ? '✅' : '🎯'}</span>${bugunY ? t('Bugünkü hedef tamam! Yarın görüşürüz.') : t('Bugünkü hedef: 1 durak')}</div></div></section>
+          <div class="c-hedef"><span>${bugunY ? '✅' : '🎯'}</span>${bugunY ? t('Bugünkü hedef tamam! Yarın görüşürüz.') : t('Bugünkü hedef: 1 durak')}</div>${seriGun() > 1 ? `<div class="c-hedef c-seri"><span>🔥</span>${t('{0} gün üst üste', seriGun())}</div>` : ''}</div></section>
         ${s ? `<button class="btn genis c-btn" data-durak="${s.id}">${yarim ? t('▶ Kaldığın yerden devam et') : t('▶ Devam et')}</button>` : ''}
-        ${S().ayar.sesKontrol ? '' : `<section class="kart c-ses-kontrol"><h2>${t('🔊 Sesimi duyuyor musun?')}</h2><p>${t('Yönergeleri sesli okuyorum. Önce bir dene:')}</p>
-          <div class="satir sola"><button class="btn ikincil" id="sesDene">${t('🔊 Dene')}</button><button class="btn" id="sesVar">${t('✓ Duyuyorum')}</button><button class="btn ikincil" id="sesYok">${t('✗ Duymuyorum')}</button></div><div id="sesYardim"></div></section>`}
+        <div class="c-toplam" aria-label="${t('Yolculuk ilerlemesi')}"><div class="c-toplam-bar"><div style="width:${toplamD ? Math.round(bitenD / toplamD * 100) : 0}%"></div></div><small>${t('Yolculuk: {0}/{1} durak', bitenD, toplamD)}</small></div>
+        ${S().ayar.sesKontrol ? '' : `<section class="c-ses-kontrol"><div class="c-ses-serit"><b>🔊 ${t('Sesimi duyuyor musun?')}</b><span><button class="btn ikincil kucuk" id="sesDene">${t('Dene')}</button><button class="btn kucuk" id="sesVar" aria-label="${t('Duyuyorum')}">✓</button><button class="btn ikincil kucuk" id="sesYok" aria-label="${t('Duymuyorum')}">✗</button></span></div><div id="sesYardim"></div></section>`}
         <div id="cOdev"></div>
         ${(() => { const sd = DURAK.filter(d => d.ada === 'sure'), sir = sd.find(d => !yildiz(d.id)) || sd[0]; return sir && (!s || s.ada !== 'sure') ? `<button class="btn genis ikincil c-sure-kisa" data-durak="${sir.id}">📖 ${t('Sûreler Adası: {0}', esc(sir.ad))}</button>` : ''; })()}
         <div class="c-harita">${harita}</div>
@@ -1081,6 +1100,8 @@
           document.getElementById('sesKapat').onclick = () => { S().ayar.sesKontrol = 'yok'; S().ayar.sesliYonerge = false; kaydet(); api.ciz(); };
         };
       }
+      app.querySelectorAll('details.c-ada-grup').forEach(d => d.addEventListener('toggle', () => { if (d.open) acikAdalar.add(d.dataset.ada); else acikAdalar.delete(d.dataset.ada); }));
+      if (bugunY && C().kutlama !== bugun()) { C().kutlama = bugun(); kaydet(); gunKutlamasi(); }
       const sim = app.querySelector('.c-durak.simdi'); if (sim && sim.scrollIntoView && DURAK.indexOf(s) > 3) setTimeout(() => sim.scrollIntoView({ block: 'center' }), 60);
     };
 
