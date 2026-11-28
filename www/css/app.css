@@ -1790,3 +1790,20 @@ details.ko-hata > summary { min-height: 44px; display: flex; align-items: center
 .c-gor-btn span { font-size: 1.5rem; }
 .c-gor-btn.secili { border-color: var(--ana); background: var(--iyi-bg); }
 .c-gorunum-panel .c-renkler { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+/* Child home: compact sound check, overall progress, collapsible islands, celebration */
+.c-ses-kontrol { margin: 10px 0; }
+.c-ses-serit { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--kart); border: 2px solid #ffd24a88; border-radius: 16px; padding: 8px 12px; }
+.c-ses-serit span { display: flex; gap: 6px; }
+.c-ses-serit .btn { min-height: 40px; padding: 0 14px; }
+.c-toplam { margin: 10px 2px 4px; } .c-toplam small { display: block; margin-top: 4px; color: var(--soluk); }
+.c-toplam-bar { height: 10px; border-radius: 99px; background: var(--cizgi); overflow: hidden; } .c-toplam-bar div { height: 100%; background: linear-gradient(90deg, #2fae88, #f2a516); border-radius: 99px; transition: width .4s; }
+.c-seri span { }
+details.c-ada-grup > summary.c-ada { cursor: pointer; list-style: none; } details.c-ada-grup > summary.c-ada::-webkit-details-marker { display: none; }
+details.c-ada-grup > summary.c-ada::after { content: "▾"; margin-left: 4px; } details.c-ada-grup[open] > summary.c-ada::after { content: "▴"; }
+.c-ada-atla { margin: 6px 0 16px; }
+.c-kutlama { text-align: center; max-width: 340px; } .c-kutlama-ikon { font-size: 3.6rem; } .c-kutlama .btn { margin-top: 12px; }
+main.cocuk-ekran { min-height: calc(100dvh - 76px); }
+.c-avatarlar .c-avatar { flex: 0 0 calc(25% - 6px); min-width: 0; min-height: 56px; }
+
+.c-ses-kontrol, section.c-ses-kontrol { border: 0; background: none; padding: 0; box-shadow: none; }

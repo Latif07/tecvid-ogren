@@ -1,9 +1,16 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.78';
+  const SURUM = '1.0.79';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.79', t: '2026-11-28', sa: '00:22', l: [
+      'Çocuk modu ilk ekranı sadeleşti: "Sesimi duyuyor musun?" tek satırlık küçük şerit oldu, "Devam et" hep en üstte; genel yolculuk ilerleme çubuğu eklendi',
+      'Çocuk haritası kısaldı: yalnız şu anki ada açık, diğer adalar başlığa dokununca açılır (harita yaklaşık yarıya indi)',
+      'Çocuk 🎨 panelinde avatar seçimi (🦁 🐱 🐰…) ve konuşma hızı (yavaş / normal / hızlı)',
+      'Günün ilk durağı bitince kutlama ve "N gün üst üste" serisi; ana ekranda 🔥 seri rozeti',
+      'Durak ekranında altta kalan boş şerit giderildi',
+    ] },
     { s: '1.0.78', t: '2026-11-28', sa: '14:25', l: [
       'Çocuk modu: çocuk kendi ekranından 🎨 düğmesiyle ekran rengini (açık/koyu), yazı boyunu ve yıldızının rengini değiştirebilir; ebeveyn kilidi gerekmez',
       'Çocuk modu: ebeveyn, çocuğun Harf, Hareke ve Okuma adalarını tek tek kapatabilir (çocuk Elif-Ba harflerini zaten biliyorsa); kapalı bölüm yolculukta görünmez, sonrakiler açılır',
