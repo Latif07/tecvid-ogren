@@ -22,7 +22,7 @@ function anaHizliHedef(id) {
 }
 function anaTurOtomatik() {
   const k = KO(), okudu = !!(k.son && k.son.n) || Object.keys(k.gun || {}).length > 0 || Object.keys(k.ay || {}).length > 0;
-  if (!gecti('e1') && !okudu) return 'sifirdan';
+  if (!isPassed('e1') && !okudu) return 'sifirdan';
   return okudu ? 'kuran' : 'harf';
 }
 const anaTur = () => ANA_VARSAYILAN[S.ayar.anaTur] ? S.ayar.anaTur : anaTurOtomatik();
@@ -51,7 +51,7 @@ function anaKartHTML(id, c) {
         <div class="bar"><div class="iyi" style="width:${say ? Math.round(ok / say * 100) : 0}%"></div></div><small class="soluk">${ok}/${say}</small></div>
         <button class="btn" data-git="elifba">${ok ? t('▶ Devam et') : t('▶ Başla')}</button></section>`;
     }
-    case 'kuran': return `<section class="kart ana-ozel ana-kuran"><div><h2><span class="ana-ik-satir">${IKON.kuran}</span>${t('Kur\'an')}</h2><p class="soluk">${s.n ? t('Kaldığın yer: {0} {1}. ayet · Sayfa {2}', esc(sureNoAdi(s.n)), s.a, s.p || S.sonSayfa || 1) : t('Okumaya başla: Fâtiha')}</p>
+    case 'kuran': return `<section class="kart ana-ozel ana-kuran"><div><h2><span class="ana-ik-satir">${IKON.kuran}</span>${t('Kur\'an')}</h2><p class="soluk">${s.n ? t('Kaldığın yer: {0} {1}. ayet · Sayfa {2}', esc(surahNumberName(s.n)), s.a, s.p || S.sonSayfa || 1) : t('Okumaya başla: Fâtiha')}</p>
       <small class="soluk">${t('Bugün {0}/{1} sayfa', koBugun(), k.hedef || 0)}</small></div>
       <button class="btn" data-git="${s.n ? anaHizliHedef('kaldim') : 'sayfa|1'}">${s.n ? t('▶ Kaldığım yerden oku') : t('▶ Oku')}</button></section>`;
     case 'hizli': return `<div class="ana-hizli" role="navigation" aria-label="${t('Hızlı erişim')}">${c.hizli.map(h => `<button class="ana-hizli-oge" data-git="${esc(anaHizliHedef(h))}"><span class="ana-ik" aria-hidden="true">${ANA_HIZLI[h][0]}</span><small>${esc(t(ANA_HIZLI[h][1]))}</small></button>`).join('')}</div>`;
@@ -74,8 +74,8 @@ function anaKartBagla() {
   homeStreakBind(); homeSpecialDayBind();
   app.querySelectorAll('.ana-hizli-ayar [data-ha]').forEach(b => b.onclick = () => {
     const a = b.dataset.ha, v = +b.dataset.v;
-    if (a === 'hedef') { S.ayar.hedefDk = v; gunlukPlan(true); } else if (a === 'arYazi') { S.ayar.arYazi = v; temaUygula(); } else if (a === 'renkli') S.ayar.renkli = v === 1; else if (a === 'durakIsik') S.ayar.durakIsik = v === 1;
-    kaydet(); ciz();
+    if (a === 'hedef') { S.ayar.hedefDk = v; gunlukPlan(true); } else if (a === 'arYazi') { S.ayar.arYazi = v; applyTheme(); } else if (a === 'renkli') S.ayar.renkli = v === 1; else if (a === 'durakIsik') S.ayar.durakIsik = v === 1;
+    saveState(); ciz();
   });
 }
 // Ana sayfayı düzenle: profil, kart sırası ve görünürlüğü, hızlı erişim seçimi
@@ -90,7 +90,7 @@ EKRAN.anaDuzenle = function () {
     <section class="kart"><h3>${t('Hızlı erişim')}</h3><p class="soluk kucukyazi">${t('En çok kullandığın en fazla 4 şeyi seç.')} (${d.hizli.length}/4)</p>
       <div class="cipler">${Object.entries(ANA_HIZLI).map(([id, [ik, ad]]) => `<button class="cip ${d.hizli.includes(id) ? 'aktif' : ''}" data-ana-hizli="${id}">${ik} ${esc(t(ad))}</button>`).join('')}</div></section>
     <div class="satir sola"><button class="btn ikincil" id="anaSifirla">${t('Varsayılana dön')}</button><button class="btn" data-git="geri">${t('Tamam')}</button></div></main>`;
-  const yaz = () => { kaydet(); ciz(); };
+  const yaz = () => { saveState(); ciz(); };
   app.querySelectorAll('[data-ana-tur]').forEach(b => b.onclick = () => { const v = b.dataset.anaTur; if (v === 'oto') delete S.ayar.anaTur; else S.ayar.anaTur = v; delete S.ayar.anaSira; delete S.ayar.anaGizli; delete S.ayar.hizli; yaz(); });
   app.querySelectorAll('[data-ana-gor]').forEach(b => b.onchange = () => { const g = new Set(anaDuzen().gizli); if (b.checked) g.delete(b.dataset.anaGor); else g.add(b.dataset.anaGor); S.ayar.anaGizli = [...g]; S.ayar.anaSira = anaDuzen().sira; yaz(); });
   const tasi = (id, y) => { const s = anaDuzen().sira, i = s.indexOf(id), j = i + y; if (j < 0 || j >= s.length) return; [s[i], s[j]] = [s[j], s[i]]; S.ayar.anaSira = s; S.ayar.anaGizli = anaDuzen().gizli; yaz(); };
@@ -112,4 +112,4 @@ function homeStreakCard() {
   if (!STREAK_MILESTONES.includes(days) || S.ayar.seriKutlama === days) return '';
   return `<section class="kart seri-kart" id="seriKart"><div><b>${t('Maşallah! {0} gündür aralıksız çalışıyorsun.', days)}</b><p class="soluk kucukyazi">${t('Küçük adımlar büyük yol alır. Devam et.')}</p></div><button class="btn kucuk ikincil" id="seriKapat">${t('Teşekkürler')}</button></section>`;
 }
-function homeStreakBind() { const b = $('#seriKapat'); if (b) b.onclick = () => { S.ayar.seriKutlama = (S.seri && S.seri.gun) || 0; kaydet(); ciz(); }; }
+function homeStreakBind() { const b = $('#seriKapat'); if (b) b.onclick = () => { S.ayar.seriKutlama = (S.seri && S.seri.gun) || 0; saveState(); ciz(); }; }

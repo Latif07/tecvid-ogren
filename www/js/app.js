@@ -8,7 +8,7 @@
   }
   EKRAN.ebeveynOzet = function () {
     const cocuklar = PR.liste.filter(p => p.yas === 'kucuk' || p.yas === 'cocuk');
-    const DURAK = COCUK ? COCUK.DURAK : [], hafta = simdi() - 7 * GUN;
+    const DURAK = COCUK ? COCUK.DURAK : [], hafta = nowMs() - 7 * GUN;
     const kart = p => {
       const v = profilVerisi(p), c = v.cocuk || { d: {}, gun: {} }, d = c.d || {}, gun = c.gun || {};
       const buHaftaGun = Object.keys(gun).filter(k => new Date(k).getTime() >= hafta - GUN);
@@ -37,7 +37,7 @@
         <input type="time" id="haftaSaat" value="${(S.ayar.haftaOzet || {}).saat || '19:00'}">` : `<p class="soluk">${t('Bildirim hatırlatması Android uygulamasında çalışır. Burada her pazar ve pazartesi ana sayfada bir kart görürsünüz.')}</p>`}</article>` : ''}
       <p class="soluk kucukyazi">${t('Özet bu telefondaki verilerden hazırlanır.')}</p></main>`;
     const ho = $('#haftaOzet'), hs = $('#haftaSaat');
-    const kur = async () => { S.ayar.haftaOzet = { acik: ho.checked, saat: hs.value || '19:00' }; kaydet(); const ok = await haftaOzetKur(true); if (ho.checked && !ok) { ho.checked = false; S.ayar.haftaOzet.acik = false; kaydet(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else if (ho.checked) toast(t('Tamam, her pazar {0}\'de hatırlatacağım.', hs.value)); };
+    const kur = async () => { S.ayar.haftaOzet = { acik: ho.checked, saat: hs.value || '19:00' }; saveState(); const ok = await haftaOzetKur(true); if (ho.checked && !ok) { ho.checked = false; S.ayar.haftaOzet.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else if (ho.checked) toast(t('Tamam, her pazar {0}\'de hatırlatacağım.', hs.value)); };
     if (ho) { ho.onchange = kur; hs.onchange = () => { if (ho.checked) kur(); }; }
   };
   // Haftalık çocuk özeti bildirimi: önümüzdeki 4 pazar, seçilen saatte (yalnız ayarı açan profilde kurulur/silinir)
@@ -59,7 +59,7 @@
     } catch (e) { console.warn('haftalık özet', e); return false; }
   }
   (() => { const ln = LN(); if (!ln || !ln.addListener) return;
-    try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && !cocukMu()) git(g); })).catch(() => { }); } catch (e) { } })();
+    try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && !isChildProfile()) git(g); })).catch(() => { }); } catch (e) { } })();
   // Pazar ve pazartesi: çocuk profili olan büyüklere ana sayfada haftalık özet kartı
   function haftaOzetKarti() {
     const g = new Date().getDay(); if (g !== 0 && g !== 1) return '';
@@ -72,15 +72,15 @@
   // Çocuk sûreleri: seçili kârinin sesleri telefona indirilir (yalnız Android uygulamasında)
   function sureSesDurum(n) {
     if (!FS()) return null;
-    const l = indirListesi(kari().klasor, n).concat(n !== 1 ? [ayetUrl('1:1')] : []);
-    return { var: indirilenSay(l), toplam: l.length, indir: () => indirBaslat(l, '').then(() => { yerelKaydet(); if (ekranYigini[ekranYigini.length - 1][0] === 'cocukDurak') ciz(); }) };
+    const l = downloadList(currentReciter().klasor, n).concat(n !== 1 ? [ayahUrl('1:1')] : []);
+    return { var: downloadedCount(l), toplam: l.length, indir: () => startDownload(l, '').then(() => { saveLocalAudio(); if (ekranYigini[ekranYigini.length - 1][0] === 'cocukDurak') ciz(); }) };
   }
   // Çocuk profili harf yolculuğunu bitirince: ebeveyn onayıyla tecvid derslerine geçiş
   async function buyugeGec(seviye) {
     if (!(await window.ebeveynKilidi())) return;
-    const p = AKTIF(); p.yas = 'buyuk'; p.d = simdi(); profilKaydet(); profilleriEsitle();
-    (seviye === 'okur' ? ['e1', 'u0'] : ['e1']).forEach(id => { if (!gecti(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true }; });
-    S.ayar.seviye = seviye === 'okur' ? 'okur' : 'harf'; kaydet(); toast(t('Tecvid derslerine geçtin. Bârekallah!')); anaSayfa();
+    const p = AKTIF(); p.yas = 'buyuk'; p.d = nowMs(); saveProfiles(); syncProfiles();
+    (seviye === 'okur' ? ['e1', 'u0'] : ['e1']).forEach(id => { if (!isPassed(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true }; });
+    S.ayar.seviye = seviye === 'okur' ? 'okur' : 'harf'; saveState(); toast(t('Tecvid derslerine geçtin. Bârekallah!')); anaSayfa();
   }
 
   // İlk kez açan yetişkine kısa tanıtım (kapatılabilir kart)
@@ -105,6 +105,6 @@
   }
   acilisGoster();
   basla();
-  bulutBagla();
+  bindCloud();
   hatirlatmaKur(false);
-  window.__TECVID = { PARENT_GATE, childLimitCheck, specialDayNow, shareRecording, KAYIT, eba: () => EBA, KELIME_MEAL_KAYNAK, MUSHAF_RESIM, yakinEsle, canliTolerans, canliOrtamKontrol, canliHizCarpani, tk: () => TK, TAKIP_HATA, MEAL_KAYNAK, canliTest: { kur: o => { CANLI = o; }, durum: () => canliDurumGuncelle(), gec: () => canliKelimeGec(), sira: () => canliSiraIsaretle(), durdur: x => canliDurdur(x) }, git: (...a) => git(...a), ana: () => anaSayfa(), S: () => S, PR: () => PR, COCUK, mujdeHTML, soruUret, anahtarlar, dogru: () => oturum && oturum.sorular[oturum.i] && oturum.sorular[oturum.i].dogru, U, kaydet: v => { S = v; kaydet(); anaSayfa(); } }; // test için
+  window.__TECVID = { PARENT_GATE, childLimitCheck, specialDayNow, shareRecording, KAYIT: RECORDINGS, eba: () => EBA, KELIME_MEAL_KAYNAK, MUSHAF_RESIM, yakinEsle, canliTolerans, canliOrtamKontrol, canliHizCarpani, tk: () => TK, TAKIP_HATA, MEAL_KAYNAK, canliTest: { kur: o => { CANLI = o; }, durum: () => canliDurumGuncelle(), gec: () => canliKelimeGec(), sira: () => canliSiraIsaretle(), durdur: x => canliDurdur(x) }, git: (...a) => git(...a), ana: () => anaSayfa(), S: () => S, PR: () => PR, COCUK, mujdeHTML, soruUret, anahtarlar, dogru: () => oturum && oturum.sorular[oturum.i] && oturum.sorular[oturum.i].dogru, U, kaydet: v => { S = v; saveState(); anaSayfa(); } }; // test için

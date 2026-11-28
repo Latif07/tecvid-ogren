@@ -103,7 +103,7 @@
       metin = metin.replace(/\s+/g, ' ').trim();
       if (!metin) return;
       // Konuşma başlarken çalan ayet/harf sesi durur (sesler üst üste binmesin)
-      if (window.sesDurdur && !this._sesDurdurma) window.sesDurdur(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
+      if (window.stopAudio && !this._sesDurdurma) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
       const lang = EN ? 'en-GB' : 'tr-TR';
       const TTS = window.capEklenti && window.capEklenti('TextToSpeech');
       const no = ++this._no, bitti = () => { if (this._no === no) { this.konusuyor = false; this._dugme && this._dugme(); this._dugme = null; } };
@@ -123,7 +123,7 @@
     // Düğmeli konuşma: konuşurken düğme ⏹ olur, tekrar dokununca susar
     dugmeyle(btn, metin) {
       if (this.konusuyor && this._btn === btn) { this.sus(); return; }
-      this.sus(); const D = window.SesDugme; if (window.sesDurdur) window.sesDurdur(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
+      this.sus(); const D = window.SesDugme; if (window.stopAudio) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
       const a = this.acik; this.acik = true; this._btn = btn;
       if (btn && D) D.caliyor(btn); this._dugme = () => { if (btn && D) D.birak(btn); this._btn = null; };
       this._sesDurdurma = true; this.soyle(metin); this._sesDurdurma = false; this.acik = a;
@@ -168,7 +168,7 @@
           if (anahtarlar.has(k)) { const b = await this.al(k); if (b) url = URL.createObjectURL(b); }
           if (!url && paket.has(k)) url = dosya(k);
           if (!url) return false;
-          Sesli.sus(); if (window.sesDurdur) window.sesDurdur(); this.dur();
+          Sesli.sus(); if (window.stopAudio) window.stopAudio(); this.dur();
           const a = calan = new Audio(url);
           if (btn && window.SesDugme) { window.SesDugme.caliyor(btn); this._btn = btn; }
           a.onended = () => { if (calan === a && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } };
@@ -332,8 +332,8 @@
           <p class="kucukyazi soluk">${t('Konuşma hızı')}</p><div class="c-gor-satir">${[[.7, '🐢', t('Yavaş')], [.9, '🙂', t('Normal')], [1.1, '🐇', t('Hızlı')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${(S().ayar.konusmaHizi || .9) === v ? 'secili' : ''}" data-c-hiz="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Yıldızımın rengi')}</p><div class="c-renkler">${Object.entries(MASKOT_RENK).map(([k, r]) => { const ac = top >= r[4]; return `<button class="c-renk ${C().renk === k || (!C().renk && k === 'altin') ? 'secili' : ''}" data-c-renk="${k}" ${ac ? '' : 'disabled'} aria-label="${k}">${MASKOT(36, '', k)}${ac ? '' : `<small>🔒 ${r[4]}★</small>`}</button>`; }).join('')}</div>
           <div class="satir"><button class="btn genis" id="cGorKapat">${t('Tamam')}</button></div></div>`;
-        d.querySelectorAll('[data-c-tema]').forEach(b => b.onclick = () => { S().ayar.tema = b.dataset.cTema; if (typeof temaUygula === 'function') temaUygula(); kaydet(); ciz_(); });
-        d.querySelectorAll('[data-c-yazi]').forEach(b => b.onclick = () => { S().ayar.yazi = +b.dataset.cYazi; if (typeof temaUygula === 'function') temaUygula(); kaydet(); ciz_(); });
+        d.querySelectorAll('[data-c-tema]').forEach(b => b.onclick = () => { S().ayar.tema = b.dataset.cTema; if (typeof applyTheme === 'function') applyTheme(); kaydet(); ciz_(); });
+        d.querySelectorAll('[data-c-yazi]').forEach(b => b.onclick = () => { S().ayar.yazi = +b.dataset.cYazi; if (typeof applyTheme === 'function') applyTheme(); kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-avatar]').forEach(b => b.onclick = () => { C().avatar = b.dataset.cAvatar; kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-hiz]').forEach(b => b.onclick = () => { S().ayar.konusmaHizi = +b.dataset.cHiz; Sesli.hiz = +b.dataset.cHiz; kaydet(); ciz_(); Sesli.soyle(t('Merhaba! Ben böyle konuşuyorum.')); });
         d.querySelectorAll('[data-c-renk]').forEach(b => b.onclick = () => { C().renk = b.dataset.cRenk; maskotRenk = C().renk; kaydet(); ciz_(); });
@@ -346,7 +346,7 @@
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-sessiz]'); if (!b) return;
       S().ayar.sessiz = !sessiz(); kaydet(); sesAyarla();
-      if (sessiz()) { Sesli.sus(); if (window.sesDurdur) window.sesDurdur(); HarfSes.dur(); }
+      if (sessiz()) { Sesli.sus(); if (window.stopAudio) window.stopAudio(); HarfSes.dur(); }
       document.querySelectorAll('[data-sessiz]').forEach(x => { x.outerHTML = sessizDugme(); });
       toast(sessiz() ? t('🔇 Sessiz: yalnız Dinle düğmeleri çalar.') : t('🔊 Sesler açık.'));
     });
@@ -728,7 +728,7 @@
       if (BANA) { if (BANA.btn === btn) BANA.rec.stop(); return; }
       const a = i + 1, x = SR(d.n), kelime = x.ayet[i].split(' ').length, kutu = document.getElementById('cOkuSonuc' + i);
       let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Bir büyüğünden telefon ayarlarından izin vermesini iste.')); }
-      Sesli.sus(); if (window.sesDurdur) window.sesDurdur();
+      Sesli.sus(); if (window.stopAudio) window.stopAudio();
       const parca = [], rec = new MediaRecorder(akis); BANA = { rec, btn };
       btn.textContent = '⏹ ' + t('Bitti'); btn.classList.add('kayitta');
       kutu.hidden = false; kutu.innerHTML = `<p>🎙️ ${t('Dinliyorum… Ayeti oku, bitince ⏹ düğmesine dokun.')}</p>`;

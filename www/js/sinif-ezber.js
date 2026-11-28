@@ -12,47 +12,47 @@
     const ez = {}; Object.entries(S.ezber || {}).forEach(([n, e]) => { ez[n] = [e.a, e.tam ? 1 : 0]; });
     const puanli = S.gecmis.filter(h => h.tur !== 'alistirma').slice(-20);
     const ok = S.okuma || [];
-    const dk = {}; if (cocukMu() && S.cocuk && S.cocuk.d) Object.entries(S.cocuk.d).forEach(([id, v]) => { if (v && v.y) dk[id] = v.y; });
-    return { dk, gizli: !!S.ayar.siralamaGizli, cocuk: cocukMu(), yildiz: cocukMu() && COCUK ? COCUK.toplamYildiz() : 0, ez, gecilen: U.filter(u => gecti(u.id)).length, toplam: U.length, b, son, seri: S.seri.gun || 0, seriSon: S.seri.son || '', test: S.gecmis.length, tekrar: vadesiGelenler().length,
+    const dk = {}; if (isChildProfile() && S.cocuk && S.cocuk.d) Object.entries(S.cocuk.d).forEach(([id, v]) => { if (v && v.y) dk[id] = v.y; });
+    return { dk, gizli: !!S.ayar.siralamaGizli, cocuk: isChildProfile(), yildiz: isChildProfile() && COCUK ? COCUK.toplamYildiz() : 0, ez, gecilen: U.filter(u => isPassed(u.id)).length, toplam: U.length, b, son, seri: S.seri.gun || 0, seriSon: S.seri.son || '', test: S.gecmis.length, tekrar: vadesiGelenler().length,
       ort: puanli.length ? Math.round(puanli.reduce((s, h) => s + h.yuzde, 0) / puanli.length) : null, ezAyet: Object.values(S.ezber || {}).reduce((s, e) => s + (e.a || 0), 0),
       ok: [ok.length, ok.filter(x => !x.j && !x.k).length], ko: koSonGunler(7), zaman: Date.now() };
   }
   // Kur'an okuma: son n günün okunan sayfa sayısı { 'YYYY-MM-DD': adet } (hoca raporu için)
-  function koSonGunler(n) { const g = (S.kuran && S.kuran.gun) || {}, o = {}; for (let i = 0; i < n; i++) { const d = new Date(simdi() - i * GUN).toISOString().slice(0, 10); if (g[d] && g[d].length) o[d] = g[d].length; } return o; }
+  function koSonGunler(n) { const g = (S.kuran && S.kuran.gun) || {}, o = {}; for (let i = 0; i < n; i++) { const d = new Date(nowMs() - i * GUN).toISOString().slice(0, 10); if (g[d] && g[d].length) o[d] = g[d].length; } return o; }
   const koGunSay = (z, gun) => ((z && z.ko) || {})[gun] || 0;
-  const koHafta = z => Object.entries((z && z.ko) || {}).filter(([d]) => d > new Date(simdi() - 7 * GUN).toISOString().slice(0, 10)).reduce((a, [, v]) => a + v, 0);
+  const koHafta = z => Object.entries((z && z.ko) || {}).filter(([d]) => d > new Date(nowMs() - 7 * GUN).toISOString().slice(0, 10)).reduce((a, [, v]) => a + v, 0);
   async function ozetiGonder() {
-    if (!girisli() || !B().ozetGonder) return;
+    if (!signedIn() || !B().ozetGonder) return;
     for (const c of ogrSiniflari()) await B().ozetGonder(c.kod, c.ad, ozetHazirla());
   }
   async function sinifBilgiGetir(kod, zorla) {
-    if (!girisli()) return null;
+    if (!signedIn()) return null;
     const c = SB[kod]; if (!zorla && c && Date.now() - c.z < 10 * 60000) return c.s;
     try {
       const s = await B().sinifGetir(kod);
-      if (!s) { const l = ogrSiniflari(), i = l.findIndex(x => x.kod === kod); if (i >= 0) { toast(t('"{0}" sınıfı kapatıldı.', l[i].sinifAd || kod)); l.splice(i, 1); kaydet(); } delete SB[kod]; return null; }
+      if (!s) { const l = ogrSiniflari(), i = l.findIndex(x => x.kod === kod); if (i >= 0) { toast(t('"{0}" sınıfı kapatıldı.', l[i].sinifAd || kod)); l.splice(i, 1); saveState(); } delete SB[kod]; return null; }
       SB[kod] = { s, z: Date.now() }; return s;
     } catch (e) { return c ? c.s : null; }
   }
   // Ana sayfadaki ödev kartları (her sınıf için)
   // Çocuk profili: hocanın verdiği Harf Yolculuğu durağı ödevleri ('d:<durak>')
   function cocukOdevleri() {
-    if (!girisli() || !ogrSiniflari().length) return Promise.resolve([]);
+    if (!signedIn() || !ogrSiniflari().length) return Promise.resolve([]);
     return Promise.all(ogrSiniflari().map(c => sinifBilgiGetir(c.kod))).then(l => l.filter(x => x && x.odev && String(x.odev.birim || '').startsWith('d:'))
       .map(x => ({ sinif: x.ad || '', durak: x.odev.birim.slice(2), not: x.odev.not || '', son: x.odev.son || null, sonStr: x.odev.son ? odevSonStr(x.odev.son) : '' }))).catch(() => []);
   }
   function odevKartiDoldur() {
-    const yer = $('#odevYer'); if (!yer || !girisli() || !ogrSiniflari().length) return;
+    const yer = $('#odevYer'); if (!yer || !signedIn() || !ogrSiniflari().length) return;
     Promise.all(ogrSiniflari().map(c => sinifBilgiGetir(c.kod))).then(l => {
       if (!document.body.contains(yer)) return;
       const okuma = l.filter(s => s && s.okuma && s.okuma.sayfa).sort((a, b) => b.okuma.sayfa - a.okuma.sayfa)[0];
       if (okuma) koOdevUygula(okuma);
       yer.innerHTML = (okuma ? koOdevKarti(okuma) : '') + l.filter(s => s && s.odev && s.odev.birim && unitById(s.odev.birim)).map(s => {
-        const o = s.odev, u = unitById(o.birim), bitti = gecti(o.birim), gecikti = o.son && !bitti && o.son < bugun();
+        const o = s.odev, u = unitById(o.birim), bitti = isPassed(o.birim), gecikti = o.son && !bitti && o.son < isoToday();
         return `<section class="kart tekrar ${bitti ? '' : 'vurgulu'}" style="margin-bottom:14px"><div><h2>${t('📌 Ödev')} · <span class="soluk" style="font-weight:500">${esc(s.ad || '')}</span></h2>
           <p><b>${u.ikon} ${esc(u.ad)}</b>${o.son ? ` · ${gecikti ? '<span class="kirmizi">' : ''}${t('son gün: {0}', odevSonStr(o.son))}${gecikti ? '</span>' : ''}` : ''}</p>
           ${o.not ? `<p class="soluk">“${esc(o.not)}”</p>` : ''}
-          <p>${bitti ? `<span class="yesil">${t('✓ Tamamladın ({0})', yuzdeStr(S.ilerleme[o.birim].en))}</span>` : t('Bölüm testinden {0} al, ödev tamamlansın.', yuzdeStr(GECME))}</p></div>
+          <p>${bitti ? `<span class="yesil">${t('✓ Tamamladın ({0})', percentString(S.ilerleme[o.birim].en))}</span>` : t('Bölüm testinden {0} al, ödev tamamlansın.', percentString(PASS_RATIO))}</p></div>
           ${bitti ? '' : `<button class="btn" data-git="${u.ara ? 'sinavGiris|' + u.id : 'ders|' + u.id}">${t('Başla')}</button>`}</section>`;
       }).join('');
     });
@@ -60,7 +60,7 @@
   // Hocanın günlük Kur'an okuma ödevi: öğrencinin günlük hedefi ödevden az olamaz
   function koOdevUygula(s) {
     const k = KO(), n = s.okuma.sayfa; if (k.odevSayfa === n && k.hedef >= n) return;
-    k.odevSayfa = n; if (k.hedef < n) { k.hedef = n; toast(t('Hocanın ödevine göre günlük okuma hedefin {0} sayfa oldu.', n)); } kaydet();
+    k.odevSayfa = n; if (k.hedef < n) { k.hedef = n; toast(t('Hocanın ödevine göre günlük okuma hedefin {0} sayfa oldu.', n)); } saveState();
   }
   function koOdevKarti(s) {
     const n = s.okuma.sayfa, bu = koBugun(), tamam = bu >= n, son = KO().son;
@@ -77,12 +77,12 @@
     const l = ogrenciler.slice().sort((a, b) => olcut === 'ad' ? (deger(a, 'ad') < deger(b, 'ad') ? -1 : 1) : (deger(b, olcut) - deger(a, olcut)) || (deger(b, 'gecilen') - deger(a, 'gecilen')));
     const madalya = i => olcut === 'ad' ? '' : ['🥇', '🥈', '🥉'][i] || (i + 1);
     return `<div class="sirala-kap"><table class="sirala"><thead><tr><th></th>${SIRALA.map(([k, ad]) => `<th class="${k === olcut ? 'aktif' : ''}" data-sirala="${k}">${t(ad)}${k === olcut && k !== 'ad' ? ' ▼' : ''}</th>`).join('')}</tr></thead><tbody>
-      ${l.map((x, i) => { const z = x.ozet || {}; return `<tr class="${x.uid === benim ? 'ben' : ''}"><td>${madalya(i)}</td><td>${esc(adGoster(x))}</td><td>${z.gecilen || 0}/${z.toplam || U.length}</td><td>${z.ort == null ? '—' : yuzdeStr(z.ort)}</td><td>${z.ezAyet || 0}</td><td>${z.ok && z.ok[0] ? yuzdeStr(Math.round(z.ok[1] / z.ok[0] * 100)) : '—'}</td><td>🔥${z.seri || 0}</td></tr>`; }).join('')}</tbody></table></div>
+      ${l.map((x, i) => { const z = x.ozet || {}; return `<tr class="${x.uid === benim ? 'ben' : ''}"><td>${madalya(i)}</td><td>${esc(adGoster(x))}</td><td>${z.gecilen || 0}/${z.toplam || U.length}</td><td>${z.ort == null ? '—' : percentString(z.ort)}</td><td>${z.ezAyet || 0}</td><td>${z.ok && z.ok[0] ? percentString(Math.round(z.ok[1] / z.ok[0] * 100)) : '—'}</td><td>🔥${z.seri || 0}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="soluk kucukyazi">${t('Bölüm: geçilen bölüm · Ort.: son testlerin ortalaması · Ezber: ezberlenen ayet · Okuma: hatasız okunan ayet oranı. Başlığa dokunarak sırala.')}</p>`;
   }
   function siralamaBagla(kap, ogrenciler, benim, hoca) {
     // Çocuk profilinde sıralama yerine sınıfça ortak hedef gösterilir
-    if (cocukMu() && !hoca) { const top = ogrenciler.reduce((a, x) => a + ((x.ozet || {}).yildiz || 0), 0), ben = (ogrenciler.find(x => x.uid === benim) || {}).ozet || {};
+    if (isChildProfile() && !hoca) { const top = ogrenciler.reduce((a, x) => a + ((x.ozet || {}).yildiz || 0), 0), ben = (ogrenciler.find(x => x.uid === benim) || {}).ozet || {};
       kap.innerHTML = `<div class="sinif-hedef"><b>⭐ ${top}</b><span>${t('yıldızı sınıfça birlikte topladık!')}</span><small>${t('Senin katkın: {0} yıldız', ben.yildiz || 0)}</small></div>`; return; }
     const yaz = k => { kap.innerHTML = siralamaHTML(ogrenciler, k, benim, hoca); kap.querySelectorAll('[data-sirala]').forEach(th => th.onclick = () => yaz(th.dataset.sirala)); };
     yaz('gecilen');
@@ -96,7 +96,7 @@
   const mesgul = (btn, v) => { if (!btn) return; btn.disabled = v; btn.dataset.yazi = btn.dataset.yazi || btn.textContent; btn.textContent = v ? t('Bekle…') : btn.dataset.yazi; };
 
   EKRAN.sinif = function () {
-    if (!B() || !B().hazir || !girisli()) return girisIste(t('Sınıf'));
+    if (!B() || !B().hazir || !signedIn()) return girisIste(t('Sınıf'));
     const k = B().kullanici(), l = ogrSiniflari();
     const varsayilanAd = (l[0] && l[0].ad) || k.displayName || (k.email || '').split('@')[0];
     app.innerHTML = `${ust(t('Sınıf'))}<main>
@@ -120,7 +120,7 @@
       if (!ad) return h(t('Adını yaz.'));
       if (l.some(c => c.kod === kod)) return h(t('Bu sınıftasın zaten.'));
       const btn = e.currentTarget; mesgul(btn, true);
-      try { const s = await B().sinifaKatil(kod, ad, ozetHazirla()); l.push({ kod, ad, sinifAd: s.ad || '' }); SB[kod] = { s, z: Date.now() }; kaydet(); toast(t('Sınıfa katıldın ✓')); git('ogrSinif', kod); }
+      try { const s = await B().sinifaKatil(kod, ad, ozetHazirla()); l.push({ kod, ad, sinifAd: s.ad || '' }); SB[kod] = { s, z: Date.now() }; saveState(); toast(t('Sınıfa katıldın ✓')); git('ogrSinif', kod); }
       catch (x) { h(x.message); mesgul(btn, false); }
     };
     $('#olustur').onclick = async e => {
@@ -140,20 +140,20 @@
 
   // Öğrencinin bir sınıfı: ödev, sıralama, dinletmeler
   EKRAN.ogrSinif = function (kod) {
-    if (!B() || !B().hazir || !girisli()) return girisIste(t('Sınıf'));
+    if (!B() || !B().hazir || !signedIn()) return girisIste(t('Sınıf'));
     const c = ogrSiniflari().find(x => x.kod === kod); if (!c) { ekranYigini.pop(); return ciz(); }
     app.innerHTML = `${ust(esc(c.sinifAd || kod))}<main>
       <article class="kart"><h2>${esc(c.sinifAd || '')} <span class="rozet ok">${esc(kod)}</span></h2>
         <p>${t('Sınıfta görünen adın: ')}<b>${esc(c.ad)}</b></p>
         <div id="ogrOdev"><p class="soluk">${t('Yükleniyor…')}</p></div>
         <div class="satir sola"><button class="btn" id="ozetGonder">${t('🔄 İlerlememi şimdi gönder')}</button></div>
-        ${cocukMu() ? '' : `<label class="secim-satir"><input type="checkbox" id="gizliSira" ${S.ayar.siralamaGizli ? 'checked' : ''}> ${t('Sıralamada adım diğer öğrencilere görünmesin (hocam görür)')}</label>`}</article>
-      <h2 class="baslik">${cocukMu() ? t('⭐ Sınıfça hedef') : t('🏆 Sınıf sıralaması')}</h2><article class="kart" id="sirala"><p class="soluk">${t('Yükleniyor…')}</p></article>
+        ${isChildProfile() ? '' : `<label class="secim-satir"><input type="checkbox" id="gizliSira" ${S.ayar.siralamaGizli ? 'checked' : ''}> ${t('Sıralamada adım diğer öğrencilere görünmesin (hocam görür)')}</label>`}</article>
+      <h2 class="baslik">${isChildProfile() ? t('⭐ Sınıfça hedef') : t('🏆 Sınıf sıralaması')}</h2><article class="kart" id="sirala"><p class="soluk">${t('Yükleniyor…')}</p></article>
       <div id="dinletmelerim"></div>
       <p class="soluk kucukyazi">${t('Sınıftakiler; geçtiğin bölümleri, puanlarını, ezberini, okuma oranını ve serini görür. Ezber kaydını yalnızca sen gönderirsen hocan dinler.')}</p>
       <button class="btn ikincil tehlike-yazi genis" id="ayril">${t('Sınıftan ayrıl')}</button>
     </main>`;
-    const gs = $('#gizliSira'); if (gs) gs.onchange = () => { S.ayar.siralamaGizli = gs.checked; kaydet(); ozetiGonder().then(() => toast(t('Kaydedildi ✓'))).catch(() => { }); };
+    const gs = $('#gizliSira'); if (gs) gs.onchange = () => { S.ayar.siralamaGizli = gs.checked; saveState(); ozetiGonder().then(() => toast(t('Kaydedildi ✓'))).catch(() => { }); };
     sinifBilgiGetir(kod, true).then(s => {
       const yer = $('#ogrOdev'); if (!yer) return;
       if (!s) { yer.innerHTML = `<p class="soluk">${t('Sınıf bilgisi alınamadı (internet yok olabilir).')}</p>`; return; }
@@ -162,18 +162,18 @@
       if (s.okuma && s.okuma.sayfa) koOdevUygula(s);
       const dOdev = o && String(o.birim || '').startsWith('d:');
       if (dOdev) { const id = o.birim.slice(2), ok = !!(S.cocuk && S.cocuk.d && S.cocuk.d[id] && S.cocuk.d[id].y); yer.innerHTML = okY + `<p>${t('📌 Ödev: ')}<b>${esc(odevAd(o.birim))}</b>${o.son ? ' · ' + t('son gün: {0}', odevSonStr(o.son)) : ''} ${ok ? '<span class="yesil">✓</span>' : ''}</p>${o.not ? `<p class="soluk">“${esc(o.not)}”</p>` : ''}`; return; }
-      yer.innerHTML = okY + (u ? `<p>${t('📌 Ödev: ')}<b>${u.ikon} ${esc(u.ad)}</b>${o.son ? ' · ' + t('son gün: {0}', odevSonStr(o.son)) : ''} ${gecti(u.id) ? '<span class="yesil">✓</span>' : ''}</p>${o.not ? `<p class="soluk">“${esc(o.not)}”</p>` : ''}` : okY ? '' : `<p class="soluk">${t('Şu an verilmiş bir ödev yok.')}</p>`);
+      yer.innerHTML = okY + (u ? `<p>${t('📌 Ödev: ')}<b>${u.ikon} ${esc(u.ad)}</b>${o.son ? ' · ' + t('son gün: {0}', odevSonStr(o.son)) : ''} ${isPassed(u.id) ? '<span class="yesil">✓</span>' : ''}</p>${o.not ? `<p class="soluk">“${esc(o.not)}”</p>` : ''}` : okY ? '' : `<p class="soluk">${t('Şu an verilmiş bir ödev yok.')}</p>`);
     });
     B().ogrenciler(kod).then(l => { const k = $('#sirala'); if (k) siralamaBagla(k, l, B().kullanici().uid); })
       .catch(e => { const k = $('#sirala'); if (k) k.innerHTML = `<p class="soluk">${esc(e.message)}</p>`; });
-    kuranIndex().then(() => B().dinletmelerim(kod)).then(l => { const y = $('#dinletmelerim'); if (!y || !l.length) return;
-      y.innerHTML = `<h2 class="baslik">${t('🎧 Ezber dinletmelerim')}</h2>` + l.slice(0, 10).map(d => `<div class="kayit"><div>${esc(sureNoAdi(d.n))} <small>${tarihStr(d.tarih)}</small>${d.not ? `<small>“${esc(d.not)}”</small>` : ''}</div><div class="sag">${dinletDurum(d)}</div></div>`).join('');
+    quranIndex().then(() => B().dinletmelerim(kod)).then(l => { const y = $('#dinletmelerim'); if (!y || !l.length) return;
+      y.innerHTML = `<h2 class="baslik">${t('🎧 Ezber dinletmelerim')}</h2>` + l.slice(0, 10).map(d => `<div class="kayit"><div>${esc(surahNumberName(d.n))} <small>${dateString(d.tarih)}</small>${d.not ? `<small>“${esc(d.not)}”</small>` : ''}</div><div class="sag">${dinletDurum(d)}</div></div>`).join('');
     }).catch(() => { });
     $('#ozetGonder').onclick = async e => { const b_ = e.currentTarget; mesgul(b_, true); try { await B().ozetGonder(kod, c.ad, ozetHazirla()); toast(t('İlerlemen gönderildi ✓')); ciz(); } finally { mesgul(b_, false); } };
     $('#ayril').onclick = async () => {
       if (!confirm(t('Sınıftan ayrılmak istiyor musun? Hocan artık ilerlemeni göremez.'))) return;
       try { await B().siniftanAyril(kod); } catch (e) { if (!/izin|Permission/i.test(e.message)) return toast(e.message); }
-      const l = ogrSiniflari(); l.splice(l.findIndex(x => x.kod === kod), 1); delete SB[kod]; kaydet(); toast(t('Sınıftan ayrıldın')); geri();
+      const l = ogrSiniflari(); l.splice(l.findIndex(x => x.kod === kod), 1); delete SB[kod]; saveState(); toast(t('Sınıftan ayrıldın')); geri();
     };
   };
 
@@ -183,50 +183,50 @@
   const odevTamam = (birim, z) => String(birim).startsWith('d:') ? !!(z.dk && z.dk[birim.slice(2)]) : !!(z.b && z.b[birim] && z.b[birim][1]);
   // Yazdırılabilir sınıf raporu (tarayıcıda Yazdır/PDF; telefonda metin olarak paylaş)
   EKRAN.sinifRapor = function (kod) {
-    if (!B() || !B().hazir || !girisli()) return girisIste(t('Sınıf'));
+    if (!B() || !B().hazir || !signedIn()) return girisIste(t('Sınıf'));
     app.innerHTML = `${ust(t('Sınıf raporu'))}<main id="sr"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
     const yer = $('#sr');
     Promise.all([B().sinifGetir(kod), B().ogrenciler(kod)]).then(([s, l]) => {
       if (!document.body.contains(yer) || !s) return;
-      const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = bugun(); l.sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr'));
+      const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = isoToday(); l.sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr'));
       const satirlar = l.map(x => { const z = x.ozet || {}; return { kb: koGunSay(z, bg), kh: koHafta(z), ad: x.ad || '?', cocuk: !!z.cocuk, bolum: `${z.gecilen || 0}/${z.toplam || U.length}`, yildiz: z.cocuk ? z.yildiz || 0 : null, durak: Object.keys(z.dk || {}).length, seri: z.seri || 0, ort: z.ort, ez: z.ezAyet || 0, odev: o.birim ? odevTamam(o.birim, z) : null, son: x.guncelleme ? new Date(x.guncelleme).toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: '2-digit', month: '2-digit' }) : '—' }; });
       const cocukVar = satirlar.some(x => x.cocuk), buyukVar = satirlar.some(x => !x.cocuk);
       yer.innerHTML = `<article class="kart rapor"><h2>${esc(s.ad || '')} <small class="soluk">${esc(kod)}</small></h2>
-          <p class="soluk kucukyazi">${t('Rapor tarihi: {0} · {1} öğrenci', tarihStr(Date.now()), l.length)}${o.birim ? ' · ' + t('Ödev: {0}', esc(odevAd(o.birim))) : ''}${okS ? ' · ' + t('Okuma ödevi: her gün {0} sayfa', okS) : ''}</p>
+          <p class="soluk kucukyazi">${t('Rapor tarihi: {0} · {1} öğrenci', dateString(Date.now()), l.length)}${o.birim ? ' · ' + t('Ödev: {0}', esc(odevAd(o.birim))) : ''}${okS ? ' · ' + t('Okuma ödevi: her gün {0} sayfa', okS) : ''}</p>
           <div class="rapor-kap"><table class="rapor-tablo"><thead><tr><th>${t('Öğrenci')}</th>${buyukVar ? `<th>${t('Bölüm')}</th><th>${t('Ort.')}</th><th>${t('Ezber')}</th>` : ''}${cocukVar ? `<th>★</th><th>${t('Durak')}</th>` : ''}<th>🔥</th>${okS ? `<th>${t('Bugün')}</th><th>${t('7 gün')}</th>` : ''}${o.birim ? `<th>${t('Ödev')}</th>` : ''}<th>${t('Son')}</th></tr></thead>
-          <tbody>${satirlar.map(x => `<tr><td>${esc(x.ad)}</td>${buyukVar ? `<td>${x.cocuk ? '—' : x.bolum}</td><td>${x.cocuk || x.ort == null ? '—' : yuzdeStr(x.ort)}</td><td>${x.cocuk ? '—' : x.ez}</td>` : ''}${cocukVar ? `<td>${x.cocuk ? x.yildiz : '—'}</td><td>${x.cocuk ? x.durak : '—'}</td>` : ''}<td>${x.seri}</td>${okS ? `<td>${x.kb}/${okS}${x.kb >= okS ? ' ✓' : ''}</td><td>${x.kh}</td>` : ''}${o.birim ? `<td>${x.odev ? '✓' : '·'}</td>` : ''}<td class="kucukyazi">${esc(x.son)}</td></tr>`).join('')}</tbody></table></div></article>
+          <tbody>${satirlar.map(x => `<tr><td>${esc(x.ad)}</td>${buyukVar ? `<td>${x.cocuk ? '—' : x.bolum}</td><td>${x.cocuk || x.ort == null ? '—' : percentString(x.ort)}</td><td>${x.cocuk ? '—' : x.ez}</td>` : ''}${cocukVar ? `<td>${x.cocuk ? x.yildiz : '—'}</td><td>${x.cocuk ? x.durak : '—'}</td>` : ''}<td>${x.seri}</td>${okS ? `<td>${x.kb}/${okS}${x.kb >= okS ? ' ✓' : ''}</td><td>${x.kh}</td>` : ''}${o.birim ? `<td>${x.odev ? '✓' : '·'}</td>` : ''}<td class="kucukyazi">${esc(x.son)}</td></tr>`).join('')}</tbody></table></div></article>
         <div class="satir sola rapor-dugmeler"><button class="btn" id="raporYazdir">${IKON.yazdir} ${t('Yazdır / PDF')}</button><button class="btn ikincil" id="raporPaylas">${IKON.paylas} ${t('Metin olarak paylaş')}</button></div>
         <p class="soluk kucukyazi">${t('Telefonda yazdırma çalışmazsa “Metin olarak paylaş” ile WhatsApp ya da e-postayla gönderebilirsin.')}</p>`;
       $('#raporYazdir').onclick = () => { try { window.print(); } catch (e) { toast(t('Bu cihazda yazdırma desteklenmiyor.')); } };
       $('#raporPaylas').onclick = async () => {
-        const yazi = [`${s.ad || ''} (${kod}) — ${tarihStr(Date.now())}`, o.birim ? t('Ödev: {0}', odevAd(o.birim)) : '', okS ? t('Okuma ödevi: her gün {0} sayfa', okS) : '', ''].concat(satirlar.map(x => `• ${x.ad}: ${x.cocuk ? `★${x.yildiz}, ${t('{0} durak', x.durak)}` : `${t('{0} bölüm', x.bolum)}${x.ort != null ? ', ' + t('ort. {0}', yuzdeStr(x.ort)) : ''}`}, 🔥${x.seri}${okS ? ', ' + t('bugün {0}/{1} sayfa, 7 günde {2}', x.kb, okS, x.kh) : ''}${o.birim ? ', ' + t('ödev') + ' ' + (x.odev ? '✓' : '✗') : ''}`)).filter((x, i) => x || i > 1).join('\n');
+        const yazi = [`${s.ad || ''} (${kod}) — ${dateString(Date.now())}`, o.birim ? t('Ödev: {0}', odevAd(o.birim)) : '', okS ? t('Okuma ödevi: her gün {0} sayfa', okS) : '', ''].concat(satirlar.map(x => `• ${x.ad}: ${x.cocuk ? `★${x.yildiz}, ${t('{0} durak', x.durak)}` : `${t('{0} bölüm', x.bolum)}${x.ort != null ? ', ' + t('ort. {0}', percentString(x.ort)) : ''}`}, 🔥${x.seri}${okS ? ', ' + t('bugün {0}/{1} sayfa, 7 günde {2}', x.kb, okS, x.kh) : ''}${o.birim ? ', ' + t('ödev') + ' ' + (x.odev ? '✓' : '✗') : ''}`)).filter((x, i) => x || i > 1).join('\n');
         try { if (navigator.share) { await navigator.share({ text: yazi }); return; } } catch (e) { return; }
         try { await navigator.clipboard.writeText(yazi); toast(t('Kopyalandı')); } catch (e) { toast(t('Paylaşılamadı')); }
       };
     }).catch(e => { if (document.body.contains(yer)) yer.innerHTML = `<p class="hata">${esc(e.message)}</p>`; });
   };
   EKRAN.sinifDetay = function (kod) {
-    if (!B() || !B().hazir || !girisli()) return girisIste(t('Sınıf'));
+    if (!B() || !B().hazir || !signedIn()) return girisIste(t('Sınıf'));
     app.innerHTML = `${ust(t('Sınıf'))}<main id="sd"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
     const yer = $('#sd');
     Promise.all([B().sinifGetir(kod), B().ogrenciler(kod)]).then(([s, ogrenciler]) => {
       if (!document.body.contains(yer)) return;
       if (!s) { yer.innerHTML = `<p class="hata">${t('Bu kodla bir sınıf bulunamadı.')}</p>`; return; }
-      const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = bugun();
+      const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = isoToday();
       ogrenciler.sort((a, b) => ((b.ozet || {}).gecilen || 0) - ((a.ozet || {}).gecilen || 0) || String(a.ad).localeCompare(String(b.ad)));
       const satir = x => {
         const z = x.ozet || {}, top = z.toplam || U.length;
         const odevDurum = o.birim ? (odevTamam(o.birim, z) ? `<span class="rozet ok">${t('✓ ödev')}</span>` : `<span class="rozet kilit">${t('ödev bekliyor')}</span>`) : '';
         const p = Math.round((z.gecilen || 0) / top * 100);
-        const bolumler = U.filter(u => z.b && z.b[u.id]).map(u => `<li>${u.ikon} ${esc(u.ad)}: <b class="${z.b[u.id][1] ? 'yesil' : 'kirmizi'}">${yuzdeStr(z.b[u.id][0])}</b></li>`).join('');
-        const son = (z.son || []).map(h => `<li>${esc(h.k ? baslikBul({ kimlik: h.k, baslik: h.b }) : h.b)}: <b>${yuzdeStr(h.y)}</b> <small class="soluk">${tarihStr(h.t)}</small></li>`).join('');
+        const bolumler = U.filter(u => z.b && z.b[u.id]).map(u => `<li>${u.ikon} ${esc(u.ad)}: <b class="${z.b[u.id][1] ? 'yesil' : 'kirmizi'}">${percentString(z.b[u.id][0])}</b></li>`).join('');
+        const son = (z.son || []).map(h => `<li>${esc(h.k ? baslikBul({ kimlik: h.k, baslik: h.b }) : h.b)}: <b>${percentString(h.y)}</b> <small class="soluk">${dateString(h.t)}</small></li>`).join('');
         const kb = koGunSay(z, bg), okDurum = okS ? `<span class="rozet ${kb >= okS ? 'ok' : 'kilit'}">📖 ${kb}/${okS}</span>` : '';
-        return `<details class="kart kucuk ogrenci"><summary><span class="bad"><b>${esc(x.ad || '?')}</b><small>${t('{0}/{1} bölüm', z.gecilen || 0, top)} · 🔥 ${z.seri || 0} · ${t('son: {0}', x.guncelleme ? tarihStr(x.guncelleme) : '—')}</small>
+        return `<details class="kart kucuk ogrenci"><summary><span class="bad"><b>${esc(x.ad || '?')}</b><small>${t('{0}/{1} bölüm', z.gecilen || 0, top)} · 🔥 ${z.seri || 0} · ${t('son: {0}', x.guncelleme ? dateString(x.guncelleme) : '—')}</small>
           <div class="bar"><div class="${p >= 80 ? 'iyi' : p >= 40 ? 'orta' : 'kotu'}" style="width:${p}%"></div></div></span>${okDurum}${odevDurum}</summary>
           ${z.ko && Object.keys(z.ko).length ? `<p style="margin-top:10px"><b>${t('Kur\'an okuma')}</b>: ${t('bugün {0} sayfa · son 7 günde {1} sayfa', kb, koHafta(z))}</p>` : okS ? `<p class="soluk" style="margin-top:10px">${t('Son 7 günde Kur\'an okuma kaydı yok.')}</p>` : ''}
           ${bolumler ? `<p style="margin-top:10px"><b>${t('Bölümler')}</b></p><ul class="kaynak">${bolumler}</ul>` : `<p class="soluk">${t('Henüz test çözmedi.')}</p>`}
           ${son ? `<p><b>${t('Son testler')}</b></p><ul class="kaynak">${son}</ul>` : ''}
-          ${z.ez && Object.keys(z.ez).length ? `<p><b>${t('Ezber')}</b></p><ul class="kaynak">${Object.entries(z.ez).map(([n, v]) => `<li>${esc(sureNoAdi(+n))}: ${v[1] ? `<b class="yesil">✓</b>` : t('{0} ayet', v[0])}</li>`).join('')}</ul>` : ''}
+          ${z.ez && Object.keys(z.ez).length ? `<p><b>${t('Ezber')}</b></p><ul class="kaynak">${Object.entries(z.ez).map(([n, v]) => `<li>${esc(surahNumberName(+n))}: ${v[1] ? `<b class="yesil">✓</b>` : t('{0} ayet', v[0])}</li>`).join('')}</ul>` : ''}
             ${z.cocuk ? `<p><b>${t('Harf Yolculuğu')}</b>: ★ ${z.yildiz || 0} · ${t('{0} durak', Object.keys(z.dk || {}).length)}</p>` : ''}
         <p class="soluk kucukyazi">${t('Toplam test: {0} · Bekleyen tekrar: {1}', z.test || 0, z.tekrar || 0)}</p>
           <button class="btn ikincil tehlike-yazi" data-cikar="${esc(x.uid)}">${t('Sınıftan çıkar')}</button></details>`;
@@ -237,7 +237,7 @@
           <div class="satir"><button class="btn" id="paylas">${t('📤 Kodu paylaş')}</button><button class="btn ikincil" id="yenile">${t('🔄 Yenile')}</button></div></article>
         <article class="kart form"><h2>${t('📌 Ödev ver')}</h2>
           <label>${t('Bölüm')}<select id="odevBirim" style="display:block;width:100%;margin-top:6px;padding:10px"><option value="">${t('— ödev yok —')}</option>
-            <optgroup label="${t('📘 Tecvid bölümleri')}">${U.map(u => `<option value="${u.id}" ${o.birim === u.id ? 'selected' : ''}>${u.ikon} ${u.ara ? '' : dersler.indexOf(u) + '. '}${esc(u.ad)}</option>`).join('')}</optgroup>
+            <optgroup label="${t('📘 Tecvid bölümleri')}">${U.map(u => `<option value="${u.id}" ${o.birim === u.id ? 'selected' : ''}>${u.ikon} ${u.ara ? '' : lessonList.indexOf(u) + '. '}${esc(u.ad)}</option>`).join('')}</optgroup>
             ${COCUK ? `<optgroup label="${t('🧒 Harf Yolculuğu (çocuk profilleri)')}">${COCUK.DURAK.map(d => `<option value="d:${d.id}" ${o.birim === 'd:' + d.id ? 'selected' : ''}>${esc(durakEtiket(d))}</option>`).join('')}</optgroup>` : ''}</select></label>
           <label>${t('Son gün (isteğe bağlı)')}<input id="odevSon" type="date" value="${esc(o.son || '')}"></label>
           <label>${t('Not (isteğe bağlı)')}<input id="odevNot" maxlength="200" value="${esc(o.not || '')}" placeholder="${t('ör. Örnekleri 3 kez dinleyin')}"></label>
@@ -261,11 +261,11 @@
       };
       $('#yenile').onclick = () => ciz();
       siralamaBagla($('#sirala'), ogrenciler, null, true);
-      kuranIndex().then(() => B().dinletmeler(kod)).then(l => {
+      quranIndex().then(() => B().dinletmeler(kod)).then(l => {
         const y = $('#dinletmeler'); if (!y) return;
         if (!l.length) { y.innerHTML = `<p class="soluk">${t('Henüz gelen ezber kaydı yok. Öğrenciler Ezber modunda "Hocama ezber dinlet" ile gönderir.')}</p>`; return; }
         y.innerHTML = l.slice(0, 30).map(d => `<article class="kart kucuk"><div class="satir" style="justify-content:space-between"><b>${esc(d.ad || '?')}</b>${dinletDurum(d)}</div>
-          <p class="soluk kucukyazi">${esc(sureNoAdi(d.n))} · ${tarihStr(d.tarih)}${d.sure ? ' · ' + sureStr(d.sure) : ''}</p>
+          <p class="soluk kucukyazi">${esc(surahNumberName(d.n))} · ${dateString(d.tarih)}${d.sure ? ' · ' + durationString(d.sure) : ''}</p>
           <audio controls preload="none" src="data:${esc(d.mime || 'audio/webm')};base64,${d.ses}" style="width:100%"></audio>
           <div class="form"><input data-not="${d.id}" maxlength="300" placeholder="${t('Not (isteğe bağlı)')}" value="${esc(d.not || '')}"></div>
           <div class="satir sola"><button class="btn" data-puan="iyi" data-id="${d.id}">👍 ${t('Güzel')}</button><button class="btn ikincil" data-puan="tekrar" data-id="${d.id}">${IKON.tekrar} ${t('Tekrar çalış')}</button><button class="btn ikincil tehlike-yazi" data-dsil="${d.id}">${t('Sil')}</button></div></article>`).join('');
@@ -304,32 +304,32 @@
   EKRAN.indir = function () {
     const fs = FS();
     if (!fs) { app.innerHTML = `${ust(t('İnternetsiz ses'))}<main><article class="kart"><p>${t('Sesleri indirme şimdilik yalnızca Android uygulamasında çalışır. Burada sesler internetle çalar.')}</p></article></main>`; return; }
-    const k = kari(), liste = indirListesi(k.klasor), var_ = indirilenSay(liste);
-    const kelimeSay = [...yerelSet].filter(y => y.startsWith('wbw/')).length;
-    const digerleri = KARILER.map(x => ({ x, n: [...yerelSet].filter(y => y.startsWith('ea/' + x.klasor + '/')).length })).filter(o => o.n && o.x.id !== k.id);
+    const k = currentReciter(), liste = downloadList(k.klasor), var_ = downloadedCount(liste);
+    const kelimeSay = [...localAudioSet].filter(y => y.startsWith('wbw/')).length;
+    const digerleri = RECITERS.map(x => ({ x, n: [...localAudioSet].filter(y => y.startsWith('ea/' + x.klasor + '/')).length })).filter(o => o.n && o.x.id !== k.id);
     app.innerHTML = `${ust(t('İnternetsiz ses'))}<main>
       <article class="kart"><h2>🎙️ ${esc(k.ad)}</h2><p class="soluk">${esc(k.tur)}</p>
         <p>${t('Derslerdeki örnek ayetler, uygulama sûreleri ve kelime sesleri: {0} dosya.', liste.length)}</p>
         <div id="indirDurum"><p>${t('{0}/{1} dosya', var_, liste.length)}</p><div class="bar"><div class="iyi" style="width:${Math.round(var_ / liste.length * 100)}%"></div></div></div>
-        <div class="satir sola" style="margin-top:12px">${indirme ? `<button class="btn ikincil" id="indirDur">${t('⏹ Durdur')}</button>`
+        <div class="satir sola" style="margin-top:12px">${downloadState ? `<button class="btn ikincil" id="indirDur">${t('⏹ Durdur')}</button>`
           : var_ < liste.length ? `<button class="btn" id="indirBas">${var_ ? t('📥 Kalanları indir') : t('📥 İndir')}</button>` : `<span class="rozet ok">${t('✓ Hepsi indirildi')}</span>`}
           <button class="btn ikincil" data-git="kariSec">${t('Kâri değiştir')}</button></div>
         <p class="soluk kucukyazi">${t('Ayet sesleri büyük dosyalardır; Wi-Fi ile indirmen önerilir. İndirilen sesler internet olmadan da çalar.')}</p></article>
       ${digerleri.length ? `<h2 class="baslik">${t('İndirilmiş diğer kâriler')}</h2>${digerleri.map(o => `<article class="kart kucuk satir" style="justify-content:space-between"><span>${esc(o.x.ad)} <small class="soluk">· ${esc(o.x.tur)} · ${t('{0} dosya', o.n)}</small></span><button class="btn ikincil" data-sil="${o.x.klasor}">${t('Sil')}</button></article>`).join('')}` : ''}
       <article class="kart"><h2>${t('🗑️ Yer aç')}</h2><p>${t('İndirilen bütün sesleri sil ({0} kelime sesi dahil).', kelimeSay)}</p>
-        <button class="btn tehlike" id="hepsiniSil" ${yerelSet.size ? '' : 'disabled'}>${t('Bütün indirilen sesleri sil')}</button></article>
+        <button class="btn tehlike" id="hepsiniSil" ${localAudioSet.size ? '' : 'disabled'}>${t('Bütün indirilen sesleri sil')}</button></article>
     </main>`;
-    const b = $('#indirBas'); if (b) b.onclick = () => { indirBaslat(liste, ''); ciz(); };
-    const d = $('#indirDur'); if (d) d.onclick = () => { if (indirme) indirme.iptal = true; };
-    app.querySelectorAll('[data-sil]').forEach(x => x.onclick = async () => { await kariSesleriniSil(x.dataset.sil); toast(t('Silindi')); ciz(); });
-    $('#hepsiniSil').onclick = async () => { if (!confirm(t('İndirilen bütün sesler silinsin mi?'))) return; if (indirme) indirme.iptal = true; await butunSesleriSil(); toast(t('Silindi')); ciz(); };
-    indirmeGoster();
+    const b = $('#indirBas'); if (b) b.onclick = () => { startDownload(liste, ''); ciz(); };
+    const d = $('#indirDur'); if (d) d.onclick = () => { if (downloadState) downloadState.iptal = true; };
+    app.querySelectorAll('[data-sil]').forEach(x => x.onclick = async () => { await deleteReciterAudio(x.dataset.sil); toast(t('Silindi')); ciz(); });
+    $('#hepsiniSil').onclick = async () => { if (!confirm(t('İndirilen bütün sesler silinsin mi?'))) return; if (downloadState) downloadState.iptal = true; await deleteAllAudio(); toast(t('Silindi')); ciz(); };
+    showDownload();
   };
 
   // Aramada camide kullanılan başka adlar da bulunsun (ör. "İkra" → Alak, "Tebbet" → Mesed)
   const SURE_TAKMA = { 1: 'elhamd', 36: 'yasin', 67: 'mülk tebareke', 78: 'amme nebe', 93: 'duha', 94: 'inşirah elemneşrah şerh', 96: 'ikra', 97: 'kadir', 99: 'zilzal zelzele', 105: 'elemtera', 108: 'inna ataynake', 109: 'kul ya', 110: 'iza cae', 111: 'tebbet mesed', 112: 'kulhuvallahu', 113: 'kul euzu', 114: 'kul euzu' };
-  const sureAraMetni = x => trSade(x.n + ' ' + x.tr + ' ' + x.en + ' ' + (SURE_TAKMA[x.n] || ''));
-  const sureSatir = (x, adet, oku) => { const ok = (S.sure || {})[x.n]; return `<button class="bolum" data-git="${oku && M.sayfa.length ? `sayfa|${sayfaBul(x.n, 1)}|${x.n}:1` : `sure|${x.n}`}" data-ara="${esc(sureAraMetni(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', adet)}</small>${esc(sureAdi(x))}</span><span class="ar" style="font-size:1.35rem;line-height:1.2">${esc(x.ar)}</span>${ok && ok.en != null ? `<span class="rozet ok">✓ ${yuzdeStr(ok.en)}</span>` : ''}</button>`; };
+  const sureAraMetni = x => trPlain(x.n + ' ' + x.tr + ' ' + x.en + ' ' + (SURE_TAKMA[x.n] || ''));
+  const sureSatir = (x, adet, oku) => { const ok = (S.sure || {})[x.n]; return `<button class="bolum" data-git="${oku && M.sayfa.length ? `sayfa|${sayfaBul(x.n, 1)}|${x.n}:1` : `sure|${x.n}`}" data-ara="${esc(sureAraMetni(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', adet)}</small>${esc(surahName(x))}</span><span class="ar" style="font-size:1.35rem;line-height:1.2">${esc(x.ar)}</span>${ok && ok.en != null ? `<span class="rozet ok">✓ ${percentString(ok.en)}</span>` : ''}</button>`; };
   // Kur'an sekmesi: Oku · Ezberle · Dinle (karar: toplanti-2026-11-19-arayuz-sadelestirme.md)
   const kuranSekme = aktif => `<div class="kuran-sekme" role="tablist">${[['sureler', t('Oku')], ['ezber', t('Ezberle')], ['kuranDinle', t('Dinle')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-kuran-sekme="${k}">${ad}</button>`).join('')}</div>`;
   const kuranSekmeBagla = () => app.querySelectorAll('[data-kuran-sekme]').forEach(b => b.onclick = () => { if (b.classList.contains('aktif')) return; ekranYigini = [[b.dataset.kuranSekme, []]]; ciz(); window.scrollTo(0, 0); });
@@ -342,14 +342,14 @@
       <div class="ko-git-satir"><label class="alan"><span>${t('Cüz')}</span><select id="${pre}Cuz">${[...Array(30)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('')}</select></label><button class="btn" id="${pre}CuzBtn">${t('Git')}</button></div>
     </div>`;
   const gitKarti = () => `<details class="kart ko-git" id="koGit"><summary><b>📍 ${t('Git')}</b> <span class="soluk kucukyazi">${t('sûre ve ayet, sayfa, cüz')}</span></summary>${gitAlanlar('git')}</details>`;
-  function gitSureDoldur(pre, l) { const sel = $('#' + pre + 'Sure'); if (sel) sel.innerHTML = l.map(x => `<option value="${x.n}">${x.n} · ${esc(sureAdi(x))}</option>`).join(''); }
+  function gitSureDoldur(pre, l) { const sel = $('#' + pre + 'Sure'); if (sel) sel.innerHTML = l.map(x => `<option value="${x.n}">${x.n} · ${esc(surahName(x))}</option>`).join(''); }
   function gitBagla(pre, yap) {   // yap(sayfa, 'n:a' | undefined); düğmeler hemen çalışır, yalnız ayet sayısı için sûre listesi gerekir
     if (!$('#' + pre + 'Sure')) return;
     const ayetGit = () => {
-      const n = +$('#' + pre + 'Sure').value, l = KURAN_INDEX, x = l && l.find(y => y.n === n);
+      const n = +$('#' + pre + 'Sure').value, l = QURAN_INDEX, x = l && l.find(y => y.n === n);
       if (!x) { toast(t('Yükleniyor…')); return; }
       const a = +($('#' + pre + 'Ayet').value || 1);
-      if (!(a >= 1 && a <= x.a)) { toast(t('{0} sûresinde {1} ayet var.', sureAdi(x), x.a)); return; }
+      if (!(a >= 1 && a <= x.a)) { toast(t('{0} sûresinde {1} ayet var.', surahName(x), x.a)); return; }
       yap(sayfaBul(n, a), `${n}:${a}`);
     };
     $('#' + pre + 'AyetBtn').onclick = ayetGit; $('#' + pre + 'Ayet').onkeydown = e => { if (e.key === 'Enter') ayetGit(); };
@@ -365,7 +365,7 @@
     document.body.appendChild(d); const kapat = () => d.remove();
     d.onclick = e => { if (e.target === d) kapat(); }; $('#gpKapat').onclick = kapat;
     gitBagla('gp', (q, h) => { kapat(); yap(q, h); });
-    const l = await kuranIndex(); gitSureDoldur('gp', l || []);
+    const l = await quranIndex(); gitSureDoldur('gp', l || []);
   }
   EKRAN.sureler = function () {
     const son = (S.sonSureler || []).slice(0, 4);
@@ -373,25 +373,25 @@
       ${kokEkran() ? kuranSekme('sureler') : ''}
       ${M.sayfa.length ? koUstKarti() + gitKarti() : ''}
       <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ara')}</span><input id="sureAra" type="search" placeholder="${t('Sûre ara: İkra, Yâsîn, 36…')}"></label>
-      ${son.length ? `<div class="son-sureler" id="sonSureler"><small class="soluk">${t('Son açtıkların')}</small><div class="cipler">${son.map(n => `<button class="cip" data-sure-ac="${n}">${esc(sureAdi(SURE(n) || { tr: '', en: '' }) || sureNoAdi(n))}</button>`).join('')}</div></div>` : ''}
+      ${son.length ? `<div class="son-sureler" id="sonSureler"><small class="soluk">${t('Son açtıkların')}</small><div class="cipler">${son.map(n => `<button class="cip" data-sure-ac="${n}">${esc(surahName(SURAH(n) || { tr: '', en: '' }) || surahNumberName(n))}</button>`).join('')}</div></div>` : ''}
       <div id="tumSureler"><p class="soluk">${t('Yükleniyor…')}</p></div>
     </main>`;
     kuranSekmeBagla(); gitBagla('git', (q, h) => git('sayfa', q, h));
-    kuranIndex().then(l => {
+    quranIndex().then(l => {
       gitSureDoldur('git', l || []);
       const yer = $('#tumSureler'); if (!yer) return;
       if (!l) { yer.innerHTML = `<p class="hata">${t('Sûre listesi açılamadı.')}</p>`; return; }
       // Son açılan sûre adları (index'ten)
-      app.querySelectorAll('[data-sure-ac]').forEach(b => { const x = l.find(y => y.n === +b.dataset.sureAc); if (x) b.textContent = sureAdi(x); b.onclick = () => git('sayfa', sayfaBul(x.n, 1), x.n + ':1'); });
+      app.querySelectorAll('[data-sure-ac]').forEach(b => { const x = l.find(y => y.n === +b.dataset.sureAc); if (x) b.textContent = surahName(x); b.onclick = () => git('sayfa', sayfaBul(x.n, 1), x.n + ':1'); });
       // Cüzlere göre açılır gruplar: her sûre başladığı cüzde
       const cuzVar = M.cuz && M.cuz.length, gruplar = {};
       // Birden çok cüze yayılan sûre (Bakara gibi) her cüzde görünür
       l.forEach(x => { const c1 = cuzVar ? cuzBul(x.n, 1) : 0, c2 = cuzVar ? cuzBul(x.n, x.a) : 0; for (let c = c1; c <= c2; c++) (gruplar[c] = gruplar[c] || []).push(x); });
       const simdiki = (() => { const k = KO().son; return k && k.n && cuzVar ? cuzBul(k.n, k.a || 1) : 1; })();
       yer.innerHTML = Object.keys(gruplar).map(Number).sort((a, b) => a - b).map(c => { const g = gruplar[c];
-        return `<details class="kart cuz-grup" data-cuz="${c}" ${c === simdiki ? 'open' : ''}><summary><b>${c ? t('{0}. Cüz', c) : t('Bütün sûreler')}</b><span class="soluk kucukyazi">${esc(sureAdi(g[0]))}${g.length > 1 ? ' – ' + esc(sureAdi(g[g.length - 1])) : ''}</span></summary>
+        return `<details class="kart cuz-grup" data-cuz="${c}" ${c === simdiki ? 'open' : ''}><summary><b>${c ? t('{0}. Cüz', c) : t('Bütün sûreler')}</b><span class="soluk kucukyazi">${esc(surahName(g[0]))}${g.length > 1 ? ' – ' + esc(surahName(g[g.length - 1])) : ''}</span></summary>
           <div class="bolumler">${g.map(x => sureSatir(x, x.a, true)).join('')}</div></details>`; }).join('');
-      $('#sureAra').oninput = e => { const q = trSade(e.target.value.trim()), ss = $('#sonSureler'); if (ss) ss.hidden = !!q;
+      $('#sureAra').oninput = e => { const q = trPlain(e.target.value.trim()), ss = $('#sonSureler'); if (ss) ss.hidden = !!q;
         const gor = new Set();   // aramada aynı sûre (birkaç cüze yayılan) bir kez görünsün
         yer.querySelectorAll('.cuz-grup').forEach(d => { let var_ = 0; d.querySelectorAll('[data-ara]').forEach(b => { const g = !q || (b.dataset.ara.includes(q) && !gor.has(b.dataset.git)); if (q && g) gor.add(b.dataset.git); b.hidden = !g; if (g) var_++; }); d.hidden = !var_; if (q) d.open = true; else d.open = +d.dataset.cuz === simdiki; }); };
     });
@@ -400,15 +400,15 @@
   EKRAN.kuralAra = function (sinif) {
     app.innerHTML = `${ust(t('Kural ara'))}<main>
       <article class="kart"><p>${t('Bir kural seç; bütün Kur\'an\'da kaç yerde geçtiğini ve hangi sûrelerde olduğunu gör.')}</p>
-        <div class="filtre">${LEJANT.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="${sinif === k ? 'aktif' : ''}" data-sinif="${k}"><i class="tc-${k}"></i>${esc(ad)}</button>`).join('')}</div></article>
+        <div class="filtre">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="${sinif === k ? 'aktif' : ''}" data-sinif="${k}"><i class="tc-${k}"></i>${esc(ad)}</button>`).join('')}</div></article>
       <div id="sonuc">${sinif ? `<p class="soluk">${t('Taranıyor…')}</p>` : ''}</div></main>`;
     app.querySelectorAll('[data-sinif]').forEach(b => b.onclick = () => { ekranYigini[ekranYigini.length - 1] = ['kuralAra', [b.dataset.sinif]]; ciz(); });
     if (!sinif) return;
     (async () => {
-      const l = await kuranIndex(); const yer = $('#sonuc'); if (!l || !yer) return;
+      const l = await quranIndex(); const yer = $('#sonuc'); if (!l || !yer) return;
       const sonuc = []; let i = 0;
       for (const x of l) {
-        try { await sureYukle(x.n); } catch (e) { continue; }
+        try { await loadSurah(x.n); } catch (e) { continue; }
         let yer_ = 0, ayet = 0;
         for (let a = 1; a <= x.a; a++) { const k = (RENK[`${x.n}:${a}`] || []).filter(e => e[2] === sinif).length; yer_ += k; if (k) ayet++; }
         if (yer_) sonuc.push({ x, yer_, ayet });
@@ -421,34 +421,34 @@
           <p>${t('Bütün Kur\'an\'da <b>{0}</b> yerde, <b>{1}</b> sûrede geçiyor.', top, sonuc.length)}</p>
           ${LEJ_ACIKLAMA[sinif] ? `<p class="soluk">${esc(LEJ_ACIKLAMA[sinif])}</p>` : ''}
           <p class="soluk kucukyazi">${t('Sayılar renkli tecvid etiketlerinden otomatik çıkarılmıştır; küçük farklar olabilir.')}</p></article>
-        <div class="bolumler">${sonuc.map(o => `<button class="bolum" data-git="sure|${o.x.n}|${sinif}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${o.x.n}</span><span class="bad"><small>${t('{0} ayette {1} yer', o.ayet, o.yer_)}</small>${esc(sureAdi(o.x))}</span><span class="ar" style="font-size:1.1rem;line-height:1.2">${esc(o.x.ar)}</span></button>`).join('')}</div>`;
+        <div class="bolumler">${sonuc.map(o => `<button class="bolum" data-git="sure|${o.x.n}|${sinif}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${o.x.n}</span><span class="bad"><small>${t('{0} ayette {1} yer', o.ayet, o.yer_)}</small>${esc(surahName(o.x))}</span><span class="ar" style="font-size:1.1rem;line-height:1.2">${esc(o.x.ar)}</span></button>`).join('')}</div>`;
     })();
   };
   // ============================================================ EZBER (hıfz)
   // S.ezber[n] = { a: ezberlenen ayet sayısı (baştan), tam, eklendi, bitti, son (son tekrar), kutu, vade }
   const ezb = n => (S.ezber || {})[n];
-  const ayetSayisi = n => { const x = SURE(n); if (x) return x.ayet.length; const i = (KURAN_INDEX || []).find(y => y.n === n); return i ? i.a : 0; };
-  function ezberEkle(n) { S.ezber = S.ezber || {}; if (!S.ezber[n]) S.ezber[n] = { a: 0, tam: false, eklendi: simdi(), son: 0, kutu: 0, vade: 0 }; kaydet(); }
+  const ayetSayisi = n => { const x = SURAH(n); if (x) return x.ayet.length; const i = (QURAN_INDEX || []).find(y => y.n === n); return i ? i.a : 0; };
+  function ezberEkle(n) { S.ezber = S.ezber || {}; if (!S.ezber[n]) S.ezber[n] = { a: 0, tam: false, eklendi: nowMs(), son: 0, kutu: 0, vade: 0 }; saveState(); }
   function ezberIsaretle(n, a) {
     ezberEkle(n); const e = S.ezber[n], top = ayetSayisi(n);
     if (a > e.a) e.a = Math.min(a, top);
-    if (top && e.a >= top && !e.tam) { e.tam = true; e.bitti = simdi(); e.kutu = 1; e.vade = simdi() + GUN; e.son = simdi(); toast(t('Maşallah! {0} sûresini ezberledin 🎉', sureNoAdi(n))); }
-    seriGuncelle(); kaydet();
+    if (top && e.a >= top && !e.tam) { e.tam = true; e.bitti = nowMs(); e.kutu = 1; e.vade = nowMs() + GUN; e.son = nowMs(); toast(t('Maşallah! {0} sûresini ezberledin 🎉', surahNumberName(n))); }
+    updateStreak(); saveState();
   }
   function tekrarEttim(n) {
     const e = ezb(n); if (!e) return;
-    e.son = simdi(); e.kutu = Math.min(6, (e.kutu || 0) + 1); e.vade = simdi() + ARALIK[e.kutu] * GUN; seriGuncelle(); kaydet();
+    e.son = nowMs(); e.kutu = Math.min(6, (e.kutu || 0) + 1); e.vade = nowMs() + ARALIK[e.kutu] * GUN; updateStreak(); saveState();
   }
   const bugunBasi = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
   // Hafızlık usulü günlük plan: yeni ders + yakın tekrar + uzak tekrar
   function ezberPlani() {
     const l = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e));
     const yeni = l.filter(e => !e.tam).sort((a, b) => b.eklendi - a.eklendi);
-    const yakin = l.filter(e => (e.tam ? simdi() - (e.bitti || 0) < 14 * GUN : e.a > 0) && (e.son || 0) < bugunBasi());
-    const uzak = l.filter(e => e.tam && simdi() - (e.bitti || 0) >= 14 * GUN && (e.vade || 0) <= simdi());
+    const yakin = l.filter(e => (e.tam ? nowMs() - (e.bitti || 0) < 14 * GUN : e.a > 0) && (e.son || 0) < bugunBasi());
+    const uzak = l.filter(e => e.tam && nowMs() - (e.bitti || 0) >= 14 * GUN && (e.vade || 0) <= nowMs());
     return { yeni, yakin, uzak };
   }
-  const hDue = () => Object.keys(S.srs).filter(k => k.startsWith('h:') && S.srs[k].vade <= simdi()).length;
+  const hDue = () => Object.keys(S.srs).filter(k => k.startsWith('h:') && S.srs[k].vade <= nowMs()).length;
   // Önerilen sıra: Nâs'tan geriye (kısa sûreler önce)
   const sonrakiOneri = () => { for (let n = 114; n >= 1; n--) if (!ezb(n)) return n; return null; };
 
@@ -506,23 +506,23 @@
     document.querySelectorAll('.ayet-ekran-arka').forEach(x => x.remove());
     const d = document.createElement('div'); d.className = 'modal-arka ayet-ekran-arka';
     d.innerHTML = '<div class="modal kart ayet-ekran" role="dialog" aria-modal="true"></div>'; document.body.appendChild(d);
-    const kutu = d.querySelector('.ayet-ekran'), kapat = () => { sesDurdur(); d.remove(); };
+    const kutu = d.querySelector('.ayet-ekran'), kapat = () => { stopAudio(); d.remove(); };
     d.onclick = e => { if (e.target === d) kapat(); };
     const komsu = async dy => {
       let nn = n, aa = a + dy;
-      if (aa < 1) { if (nn <= 1) return; nn--; await sureYukle(nn); aa = ayetSayisi(nn); }
+      if (aa < 1) { if (nn <= 1) return; nn--; await loadSurah(nn); aa = ayetSayisi(nn); }
       else if (aa > ayetSayisi(n)) { if (nn >= 114) return; nn++; aa = 1; }
       n = nn; a = aa; goster();
     };
     async function goster() {
       kutu.innerHTML = `<p class="soluk ortala">${t('Yükleniyor…')}</p>`;
-      let x; try { x = await sureYukle(n); } catch (e) { kutu.innerHTML = `<p class="hata">${t('Sûre açılamadı.')}</p><div class="satir"><button class="btn" id="aeKapat">${t('Kapat')}</button></div>`; kutu.querySelector('#aeKapat').onclick = kapat; return; }
+      let x; try { x = await loadSurah(n); } catch (e) { kutu.innerHTML = `<p class="hata">${t('Sûre açılamadı.')}</p><div class="satir"><button class="btn" id="aeKapat">${t('Kapat')}</button></div>`; kutu.querySelector('#aeKapat').onclick = kapat; return; }
       let mealler = []; try { mealler = await Promise.all(mealSecili().map(async k => [k, ((await mealKaynakYukle(k, n)) || [])[a - 1] || ''])); } catch (e) { }
       const top = ayetSayisi(n), p = sayfaBul(n, a), sayfadaMi = ops.ayetler && ops.ayetler.some(r => r[0] === n && r[1] === a);
       const sayim = {}; (RENK[`${n}:${a}`] || []).forEach(([, , kd]) => { sayim[kd] = (sayim[kd] || 0) + 1; });
-      const tcKodlar = LEJANT.filter(([kd]) => sayim[kd]);
+      const tcKodlar = LEGEND.filter(([kd]) => sayim[kd]);
       kutu.innerHTML = `<button class="ayet-ekran-kapat" id="aeKapat" aria-label="${t('Kapat')}">✕</button>
-        <p class="ayet-ekran-baslik"><b>${esc(sureNoAdi(n))}</b> · ${t('Ayet')}: <b>${a}</b> / ${top}</p>
+        <p class="ayet-ekran-baslik"><b>${esc(surahNumberName(n))}</b> · ${t('Ayet')}: <b>${a}</b> / ${top}</p>
         <p class="kucukyazi soluk ortala">${t('Sayfa {0}', p)} · ${t('Cüz {0}', cuzBul(n, a))}</p>
         <div class="ayet ayet-ekran-ar" dir="rtl" lang="ar">${esc(x.ayet[a - 1] || '')}</div>
         ${mealler.map(([k, m]) => m ? `<section class="ayet-ekran-meal"><h3>${esc(k.ad)}</h3><p>${esc(m)}</p></section>` : '').join('')}
@@ -531,11 +531,11 @@
         <div class="satir sola"><button class="btn ikincil kucuk" id="aeSayfa">📖 ${t('Sayfada göster')}</button><button class="btn ikincil kucuk" id="aeKart">🃏 ${t('Okuma kartı')}</button><button class="btn ikincil kucuk" id="aePaylas">↗ ${t('Paylaş')}</button>${ops.takip && sayfadaMi ? `<button class="btn ikincil kucuk" id="aeTakip">🎙️ ${t('Buradan sen oku')}</button>` : ''}</div>`;
       kutu.querySelector('#aeKapat').onclick = kapat;
       kutu.querySelector('#aeGeri').onclick = () => komsu(-1); kutu.querySelector('#aeIleri').onclick = () => komsu(1);
-      kutu.querySelector('#aeOku').onclick = () => cal(ayetUrl(`${n}:${a}`), null, ayetUrl(`${n}:${a}`, KARILER[0].klasor));
+      kutu.querySelector('#aeOku').onclick = () => cal(ayahUrl(`${n}:${a}`), null, ayahUrl(`${n}:${a}`, RECITERS[0].klasor));
       kutu.querySelector('#aeSayfa').onclick = () => { kapat(); git('sayfa', p, `${n}:${a}`); };
       kutu.querySelector('#aeKart').onclick = () => { kapat(); git('ayetKart', n, a); };
       kutu.querySelector('#aePaylas').onclick = async () => {
-        const metin_ = `${x.ayet[a - 1] || ''}\n\n${mealler.filter(z => z[1]).map(([k, m]) => `${m} (${k.ad})`).join('\n')}\n\n— ${sureNoAdi(n)} ${a}. ${t('ayet')} · ${t('Kur\'an Yolum')}`.replace(/\n{3,}/g, '\n\n');
+        const metin_ = `${x.ayet[a - 1] || ''}\n\n${mealler.filter(z => z[1]).map(([k, m]) => `${m} (${k.ad})`).join('\n')}\n\n— ${surahNumberName(n)} ${a}. ${t('ayet')} · ${t('Kur\'an Yolum')}`.replace(/\n{3,}/g, '\n\n');
         try { if (navigator.share) await navigator.share({ text: metin_ }); else { await navigator.clipboard.writeText(metin_); toast(t('Ayet kopyalandı ✓')); } } catch (e) { if (e && e.name !== 'AbortError') toast(t('Paylaşılamadı.')); }
       };
       const TC_DERS = { m2: ['u1', 'tabii'], mt: ['u2', 'muttasil'], mf: ['u3', 'munfasil'], ml: ['u4', 'lazim'], g: ['u13', 'gunne'], h: ['u11', 'ihfa'], dg: ['u8', 'idgamMaal'], db: ['u9', 'idgamBila'], k: ['u10', 'iklab'], q: ['u15', 'kalkale'], s: ['u16', 'semsi'] };
@@ -567,39 +567,39 @@
     const l = []; Object.entries(S.ezber || {}).forEach(([n, e]) => { for (let a = 1; a <= e.a; a++) l.push([+n, a]); }); return l;
   }
   function ezberSoru(anahtar) {
-    const [, tip, n_, a_] = anahtar.split(':'); const n = +n_, a = +a_; const x = SURE(n); if (!x || !x.ayet[a - 1]) return null;
-    const metin_ = x.ayet[a - 1], ref = `${sureAdi(x)} ${a}`;
-    const havuz = ezberHavuzu().filter(([m, b]) => SURE(m) && !(m === n && b === a));
-    const rastgele = (fn, k) => { const s = new Set(); for (const [m, b] of karistir(havuz)) { const v = fn(SURE(m).ayet[b - 1], m, b); if (v) s.add(v); if (s.size >= k) break; } return [...s]; };
+    const [, tip, n_, a_] = anahtar.split(':'); const n = +n_, a = +a_; const x = SURAH(n); if (!x || !x.ayet[a - 1]) return null;
+    const metin_ = x.ayet[a - 1], ref = `${surahName(x)} ${a}`;
+    const havuz = ezberHavuzu().filter(([m, b]) => SURAH(m) && !(m === n && b === a));
+    const rastgele = (fn, k) => { const s = new Set(); for (const [m, b] of shuffle(havuz)) { const v = fn(SURAH(m).ayet[b - 1], m, b); if (v) s.add(v); if (s.size >= k) break; } return [...s]; };
     const ayetKutu = s => `<div class="ayet" dir="rtl" lang="ar">${esc(s)}</div>`;
-    let soru, dogru, yanlis = [], ust, ses = ayetUrl(`${n}:${a}`), acik = '';
+    let soru, dogru, yanlis = [], ust, ses = ayahUrl(`${n}:${a}`), acik = '';
     if (tip === 's' || tip === 'o') {
       const h = tip === 's' ? a + 1 : a - 1; if (!x.ayet[h - 1]) return null;
       soru = tip === 's' ? t('Bu ayetten SONRA hangi ayet gelir?') : t('Bu ayetten ÖNCE hangi ayet gelir?');
       ust = ayetKutu(metin_); dogru = kisalt(x.ayet[h - 1]);
       yanlis = rastgele(s => { const v = kisalt(s); return v !== dogru ? v : null; }, 3);
-      ses = ayetUrl(`${n}:${h}`); acik = `${sureAdi(x)} ${h}`;
+      ses = ayahUrl(`${n}:${h}`); acik = `${surahName(x)} ${h}`;
     } else if (tip === 't') {
       const w = metin_.split(' '); if (w.length < 4) return null; const k = Math.ceil(w.length / 2);
       soru = t('Ayetin devamı hangisi?'); ust = ayetKutu(w.slice(0, k).join(' ') + ' …'); dogru = kisalt(w.slice(k).join(' '));
       yanlis = rastgele(s => { const v = s.split(' '); if (v.length < 4) return null; const r = kisalt(v.slice(Math.ceil(v.length / 2)).join(' ')); return r !== dogru ? r : null; }, 3);
       acik = ref;
     } else if (tip === 'h') {
-      soru = t('Bu ayet hangi sûrededir?'); ust = ayetKutu(metin_); dogru = sureAdi(x);
-      const adlar = benzersiz(havuz.map(([m]) => sureAdi(SURE(m))).filter(v => v !== dogru));
-      yanlis = karistir(adlar).slice(0, 3);
-      if (yanlis.length < 3) yanlis = yanlis.concat(karistir((KURAN_INDEX || []).map(y => sureAdi(y)).filter(v => v !== dogru && !yanlis.includes(v))).slice(0, 3 - yanlis.length));
+      soru = t('Bu ayet hangi sûrededir?'); ust = ayetKutu(metin_); dogru = surahName(x);
+      const adlar = unique(havuz.map(([m]) => surahName(SURAH(m))).filter(v => v !== dogru));
+      yanlis = shuffle(adlar).slice(0, 3);
+      if (yanlis.length < 3) yanlis = yanlis.concat(shuffle((QURAN_INDEX || []).map(y => surahName(y)).filter(v => v !== dogru && !yanlis.includes(v))).slice(0, 3 - yanlis.length));
       acik = ref;
     } else if (tip === 'm') {
       const bz = (BENZER || {})[`${n}:${a}`]; if (!bz) return null;
-      const adR = (m, b) => `${sureNoAdi(m)} ${b}`;
+      const adR = (m, b) => `${surahNumberName(m)} ${b}`;
       soru = t('Benzerlerine dikkat! Bu ayet hangisi?'); ust = ayetKutu(metin_); dogru = ref;
-      yanlis = benzersiz(bz.map(([m, b]) => adR(m, b)).filter(v => v !== dogru)).slice(0, 3);
+      yanlis = unique(bz.map(([m, b]) => adR(m, b)).filter(v => v !== dogru)).slice(0, 3);
       if (!yanlis.length) return null;
       acik = t('Benzer ayetler: {0}', bz.map(([m, b]) => adR(m, b)).join(', '));
     } else return null;
     if (!dogru || yanlis.length < 1) return null;
-    return { anahtar, unit: 'ezber', tip: 'ezber', soru, dogru, secenek: karistir([dogru, ...yanlis.slice(0, 3)]), ust, ustRenkli: ust, aciklama: esc(acik), exSes: ses };
+    return { anahtar, unit: 'ezber', tip: 'ezber', soru, dogru, secenek: shuffle([dogru, ...yanlis.slice(0, 3)]), ust, ustRenkli: ust, aciklama: esc(acik), exSes: ses };
   }
   // Ezber yoklaması anahtarları: vadesi gelenler + hiç sorulmamışlardan
   function ezberAnahtarlari(adet = 10) {
@@ -612,12 +612,12 @@
       tum.push(`h:t:${n}:${a}`, `h:h:${n}:${a}`);
       if (BENZER && BENZER[`${n}:${a}`]) tum.push(`h:m:${n}:${a}`);
     });
-    const vadeli = tum.filter(k => S.srs[k] && S.srs[k].vade <= simdi()), yeni = tum.filter(k => !S.srs[k]);
-    return karistir(vadeli).concat(karistir(yeni)).slice(0, adet);
+    const vadeli = tum.filter(k => S.srs[k] && S.srs[k].vade <= nowMs()), yeni = tum.filter(k => !S.srs[k]);
+    return shuffle(vadeli).concat(shuffle(yeni)).slice(0, adet);
   }
   async function ezberYoklamaBaslat() {
     const nler = Object.keys(S.ezber || {}).map(Number);
-    await Promise.all(nler.map(n => sureYukle(n).catch(() => null))); await benzerYukle(); await kuranIndex();
+    await Promise.all(nler.map(n => loadSurah(n).catch(() => null))); await benzerYukle(); await quranIndex();
     const k = ezberAnahtarlari(10);
     if (!k.length) return toast(t('Önce birkaç ayet ezberle ve "✓ Ezberledim" ile işaretle.'));
     oturumBaslat({ tur: 'ezber', kimlik: 'ezber', baslik: t('Ezber yoklaması'), anahtarlar: k, puanli: true });
@@ -631,21 +631,21 @@
   function sayfaSoru(anahtar) {
     const [, tip, p_] = anahtar.split(':'); const p = +p_;
     const ay = sayfaAyetleri(p); if (!ay.length) return null;
-    const [n, a] = tip === 'b' ? ay[0] : ay[ay.length - 1]; const x = SURE(n); if (!x) return null;
+    const [n, a] = tip === 'b' ? ay[0] : ay[ay.length - 1]; const x = SURAH(n); if (!x) return null;
     const dogru = kisalt(x.ayet[a - 1]);
-    const digerleri = [p - 2, p - 1, p + 1, p + 2, p + 3].filter(q => q >= 1 && q <= 604 && q !== p).map(q => { const l = sayfaAyetleri(q); const r = tip === 'b' ? l[0] : l[l.length - 1]; return r && SURE(r[0]) ? kisalt(SURE(r[0]).ayet[r[1] - 1]) : null; }).filter(v => v && v !== dogru);
+    const digerleri = [p - 2, p - 1, p + 1, p + 2, p + 3].filter(q => q >= 1 && q <= 604 && q !== p).map(q => { const l = sayfaAyetleri(q); const r = tip === 'b' ? l[0] : l[l.length - 1]; return r && SURAH(r[0]) ? kisalt(SURAH(r[0]).ayet[r[1] - 1]) : null; }).filter(v => v && v !== dogru);
     if (!digerleri.length) return null;
     return { anahtar, unit: 'ezber', tip: 'ezber', soru: tip === 'b' ? t('{0}. sayfa hangi ayetle BAŞLAR?', p) : t('{0}. sayfa hangi ayetle BİTER?', p), dogru,
-      secenek: karistir([dogru, ...karistir(digerleri).slice(0, 3)]), ust: `<p class="sayfa-no">📄 ${p}</p>`, ustRenkli: `<p class="sayfa-no">📄 ${p}</p>`, aciklama: esc(`${sureAdi(x)} ${a}`), exSes: ayetUrl(`${n}:${a}`) };
+      secenek: shuffle([dogru, ...shuffle(digerleri).slice(0, 3)]), ust: `<p class="sayfa-no">📄 ${p}</p>`, ustRenkli: `<p class="sayfa-no">📄 ${p}</p>`, aciklama: esc(`${surahName(x)} ${a}`), exSes: ayahUrl(`${n}:${a}`) };
   }
   async function sayfaYoklamaBaslat() {
-    await Promise.all(Object.keys(S.ezber || {}).map(n => sureYukle(+n).catch(() => null)));
+    await Promise.all(Object.keys(S.ezber || {}).map(n => loadSurah(+n).catch(() => null)));
     const sayfalar = ezberSayfalari();
     if (!sayfalar.length) return toast(t('Tamamını ezberlediğin bir sayfa yok. Sayfa başı soruları için en az bir sayfanın bütün ayetlerini ezberle.'));
     // komşu sayfaların metni de lazım
-    const lazim = benzersiz(sayfalar.flatMap(p => [p - 2, p - 1, p + 1, p + 2, p + 3]).filter(q => q >= 1 && q <= 604).flatMap(q => sayfaAyetleri(q).map(r => r[0])));
-    await Promise.all(lazim.map(n => sureYukle(n).catch(() => null)));
-    const k = karistir(sayfalar.flatMap(p => [`p:b:${p}`, `p:s:${p}`])).slice(0, 10);
+    const lazim = unique(sayfalar.flatMap(p => [p - 2, p - 1, p + 1, p + 2, p + 3]).filter(q => q >= 1 && q <= 604).flatMap(q => sayfaAyetleri(q).map(r => r[0])));
+    await Promise.all(lazim.map(n => loadSurah(n).catch(() => null)));
+    const k = shuffle(sayfalar.flatMap(p => [`p:b:${p}`, `p:s:${p}`])).slice(0, 10);
     oturumBaslat({ tur: 'sayfa', kimlik: 'sayfa', baslik: t('Sayfa başı / sonu yoklaması'), anahtarlar: k, puanli: true });
   }
 
@@ -657,18 +657,18 @@
     if (pl.yeni[0]) gorevler.push({ n: pl.yeni[0].n, mod: 'yeni' }); else if (oneri) gorevler.push({ n: oneri, mod: 'yeni', oneri: true });
     pl.yakin.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'yakin' }));
     pl.uzak.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'uzak' }));
-    const yeniAd = g => { const e = ezb(g.n), bas = (e ? e.a : 0) + 1, x = SURE(g.n); if (!x) return t('{0}, {1}. ayetten', esc(sureNoAdi(g.n)), bas); const [b1, b2] = ezAralik(g.n, Math.min(bas, x.ayet.length)); return `${esc(sureNoAdi(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
+    const yeniAd = g => { const e = ezb(g.n), bas = (e ? e.a : 0) + 1, x = SURAH(g.n); if (!x) return t('{0}, {1}. ayetten', esc(surahNumberName(g.n)), bas); const [b1, b2] = ezAralik(g.n, Math.min(bas, x.ayet.length)); return `${esc(surahNumberName(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
     const yakinlar = gorevler.filter(g => g.tur === 'yakin'), uzaklar = gorevler.filter(g => g.tur === 'uzak'), yeniG = gorevler.find(g => g.mod === 'yeni');
     const satirlar = [
       yeniG ? [t('Sabak · yeni ders'), yeniAd(yeniG)] : null,
-      yakinlar.length ? [t('Sabakî · yakın tekrar'), yakinlar.map(g => esc(sureNoAdi(g.n))).join(', ')] : null,
-      uzaklar.length ? [t('Münzil · uzak tekrar'), uzaklar.map(g => esc(sureNoAdi(g.n))).join(', ')] : null,
+      yakinlar.length ? [t('Sabakî · yakın tekrar'), yakinlar.map(g => esc(surahNumberName(g.n))).join(', ')] : null,
+      uzaklar.length ? [t('Münzil · uzak tekrar'), uzaklar.map(g => esc(surahNumberName(g.n))).join(', ')] : null,
     ].filter(Boolean);
     const dk = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length) * 3;
     const liste = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
     const halka = e => { const top = ayetSayisi(e.n) || 1, p = e.tam ? 1 : Math.min(1, (e.a || 0) / top), C = 119.4;
       return `<svg class="ez-halka" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"></circle><circle class="dolu ${e.tam ? 'tam' : ''}" cx="23" cy="23" r="19" stroke-dasharray="${(p * C).toFixed(1)} ${C}" transform="rotate(-90 23 23)"></circle></svg>`; };
-    const durum = e => { const top = ayetSayisi(e.n); if (e.zayif && e.zayif.length) return t('{0} zayıf ayet', e.zayif.length); if (e.tam) return (e.vade || 0) <= simdi() ? t('Tekrar zamanı') : t('Ezberde'); return top ? t('{0}/{1} ayet', e.a || 0, top) : t('{0} ayet', e.a || 0); };
+    const durum = e => { const top = ayetSayisi(e.n); if (e.zayif && e.zayif.length) return t('{0} zayıf ayet', e.zayif.length); if (e.tam) return (e.vade || 0) <= nowMs() ? t('Tekrar zamanı') : t('Ezberde'); return top ? t('{0}/{1} ayet', e.a || 0, top) : t('{0} ayet', e.a || 0); };
     app.innerHTML = `${kokEkran() ? ust(t('Kur\'an')) : ust(t('Ezber'))}<main>${kokEkran() ? kuranSekme('ezber') : ''}
       <section class="kart ez-bugun"><p class="ez-etiket">${t('Bugün')}</p>
         ${satirlar.length ? `<ol class="ez-gorevler">${satirlar.map(([ad, ne]) => `<li><b>${ad}:</b> ${ne}</li>`).join('')}</ol>
@@ -680,7 +680,7 @@
       </section>
       <button class="btn genis ez-tekrarla" data-git="tekrarlaSec">${IKON.tekrar} ${t('Tekrarla')} <small>${t('bir sûreyi istediğin kadar tekrarla')}</small></button>
       <h2 class="baslik">${t('Ezberlerim')} ${liste.length ? `<button class="link ez-rapor" id="ezRapor">${IKON.paylas} ${t('Ezber raporu')}</button>` : ''}</h2>
-      ${liste.length ? `<div class="ez-izgara">${liste.map(e => `<button class="ez-sure" data-ez-sure="${e.n}">${halka(e)}<b>${esc(sureNoAdi(e.n))}</b><small>${durum(e)}</small></button>`).join('')}</div>` : `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p class="soluk">${t('Kısa sûrelerden (Nâs\'tan geriye doğru) başlamak kolaydır.')}</p><button class="btn genis" data-git="ezberEkle">➕ ${t('Süre ekle')}</button></section>`}
+      ${liste.length ? `<div class="ez-izgara">${liste.map(e => `<button class="ez-sure" data-ez-sure="${e.n}">${halka(e)}<b>${esc(surahNumberName(e.n))}</b><small>${durum(e)}</small></button>`).join('')}</div>` : `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p class="soluk">${t('Kısa sûrelerden (Nâs\'tan geriye doğru) başlamak kolaydır.')}</p><button class="btn genis" data-git="ezberEkle">➕ ${t('Süre ekle')}</button></section>`}
       <button class="btn genis ikincil ez-ekle" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>
       <h2 class="baslik">${t('Diğer')}</h2>
       <div class="ez-diger kart">
@@ -695,16 +695,16 @@
     const eb = $('#ezBasla'); if (eb) eb.onclick = () => { const l = gorevler.slice(); if (l[0].oneri) ezberEkle(l[0].n); ezZincir = l.slice(1); ezAc(l[0].n, l[0].mod); };
     app.querySelectorAll('[data-ez-sure]').forEach(b => b.onclick = () => { ezZincir = []; const e = ezb(+b.dataset.ezSure); ezAc(+b.dataset.ezSure, e && e.tam ? 'tekrar' : 'yeni'); });
     $('#yoklama').onclick = ezberYoklamaBaslat;
-    app.querySelectorAll('[data-hedef]').forEach(b => b.onclick = () => { S.ayar.ezberHedef = +b.dataset.hedef; kaydet(); ciz(); });
+    app.querySelectorAll('[data-hedef]').forEach(b => b.onclick = () => { S.ayar.ezberHedef = +b.dataset.hedef; saveState(); ciz(); });
     // Ezber raporu: hocaya göndermek için düz metin (paylaş menüsü ya da panoya kopyala)
     const rp = $('#ezRapor'); if (rp) rp.onclick = () => {
-      const tarih = d => d ? new Date(d).toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR') : '-', satir = e => `• ${sureNoAdi(e.n)}: ${e.tam ? t('ezberde') : t('{0}/{1} ayet', e.a || 0, ayetSayisi(e.n) || '?')}${e.son ? ' · ' + t('son çalışma {0}', tarih(e.son)) : ''}${e.tam && e.vade ? ' · ' + t('sonraki tekrar {0}', tarih(e.vade)) : ''}${e.zayif && e.zayif.length ? ' · ' + t('zayıf ayet: {0}', e.zayif.join(', ')) : ''}`;
-      const m = [`${t('Kur\'an Yolum · Ezber raporu')} · ${tarih(simdi())}`, AKTIF().ad ? AKTIF().ad : '', t('Ezber: {0} sûre ({1} tamam)', liste.length, liste.filter(e => e.tam).length), S.seri.gun ? t('Seri: {0} gün', S.seri.gun) : '', '', ...liste.map(satir)].filter((x, i) => x || i > 3).join('\n');
+      const tarih = d => d ? new Date(d).toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR') : '-', satir = e => `• ${surahNumberName(e.n)}: ${e.tam ? t('ezberde') : t('{0}/{1} ayet', e.a || 0, ayetSayisi(e.n) || '?')}${e.son ? ' · ' + t('son çalışma {0}', tarih(e.son)) : ''}${e.tam && e.vade ? ' · ' + t('sonraki tekrar {0}', tarih(e.vade)) : ''}${e.zayif && e.zayif.length ? ' · ' + t('zayıf ayet: {0}', e.zayif.join(', ')) : ''}`;
+      const m = [`${t('Kur\'an Yolum · Ezber raporu')} · ${tarih(nowMs())}`, AKTIF().ad ? AKTIF().ad : '', t('Ezber: {0} sûre ({1} tamam)', liste.length, liste.filter(e => e.tam).length), S.seri.gun ? t('Seri: {0} gün', S.seri.gun) : '', '', ...liste.map(satir)].filter((x, i) => x || i > 3).join('\n');
       if (navigator.share) navigator.share({ title: t('Ezber raporu'), text: m }).catch(() => { }); else if (navigator.clipboard) navigator.clipboard.writeText(m).then(() => toast(t('Kopyalandı'))).catch(() => { });
       window.__ezberRapor = m;
     };
     // Yeni dersin ayet aralığı sûre verisiyle hesaplanır: yüklü değilse yükle ve yenile
-    if (yeniG && !SURE(yeniG.n)) sureYukle(yeniG.n).then(() => { if (ekranYigini[ekranYigini.length - 1][0] === 'ezber') ciz(); }).catch(() => { });
+    if (yeniG && !SURAH(yeniG.n)) loadSurah(yeniG.n).then(() => { if (ekranYigini[ekranYigini.length - 1][0] === 'ezber') ciz(); }).catch(() => { });
   };
 
   // ------------------------------------------------------------ Tekrarla: bir sûreyi istediğin kadar tekrarla (ezber oynatıcısı)
@@ -712,7 +712,7 @@
   const TK_VARSAYILAN = { tekrar: 5, bekle: 1, pay: 0, hiz: 1, oto: false, kaydir: true, ses: true, latin: true, meal: false, basamak: false, yon: 'ileri', boy: 1, gizle: 'hepsi' };
   const TK_TEKRAR = [1, 2, 3, 5, 7, 10, 15, 20, 30, 50, 99], TK_BEKLE = [0, 1, 2, 3, 5, 10];
   const tkAyar = () => Object.assign({}, TK_VARSAYILAN, S.ayar.tk || {});
-  const tkYaz = (k, v) => { S.ayar.tk = Object.assign(tkAyar(), { [k]: v }); kaydet(); };
+  const tkYaz = (k, v) => { S.ayar.tk = Object.assign(tkAyar(), { [k]: v }); saveState(); };
   const tkHizli = () => (window.__TECVID_HIZLI ? 50 : 1);   // yalnız testler: beklemeleri kısaltır
   let TK = null;   // { n, bas, bit, calma, log }
   EKRAN.tekrarlaSec = function () {
@@ -720,30 +720,30 @@
       <p class="soluk">${t('Bir sûre seç: bütün ayetlerini tekrar sayısı, bekleme ve hızı ayarlayarak dinle, gizleyip okuyarak ezberle.')}</p>
       <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ara')}</span><input id="tkAra" type="search" placeholder="${t('Sûre ara: İkra, Yâsîn, 36…')}"></label>
       <div id="tkListe"><p class="soluk">${t('Yükleniyor…')}</p></div></main>`;
-    kuranIndex().then(l => {
+    quranIndex().then(l => {
       const yer = $('#tkListe'); if (!yer) return;
       if (!l) { yer.innerHTML = `<p class="hata">${t('Sûre listesi açılamadı.')}</p>`; return; }
       const kisa = [1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114], benim = Object.keys(S.ezber || {}).map(Number);
-      const sira = benzersiz([...benim, ...kisa, ...l.map(x => x.n)]);
+      const sira = unique([...benim, ...kisa, ...l.map(x => x.n)]);
       const satir = n => { const x = l.find(y => y.n === n); if (!x) return ''; const e = ezb(n);
-        return `<button class="tk-sure-satir" data-tk-sure="${n}" data-ara="${esc(trSade(`${n} ${sureAdi(x)} ${x.tr || ''} ${x.en || ''}`))}"><span class="no">${n}</span><b>${esc(sureAdi(x))}</b><small>${t('{0} ayet', x.a)}</small><span class="tam">${e && e.tam ? '✓' : ''}</span></button>`; };
+        return `<button class="tk-sure-satir" data-tk-sure="${n}" data-ara="${esc(trPlain(`${n} ${surahName(x)} ${x.tr || ''} ${x.en || ''}`))}"><span class="no">${n}</span><b>${esc(surahName(x))}</b><small>${t('{0} ayet', x.a)}</small><span class="tam">${e && e.tam ? '✓' : ''}</span></button>`; };
       yer.innerHTML = sira.map(satir).join('');
       yer.querySelectorAll('[data-tk-sure]').forEach(b => b.onclick = () => git('tekrarla', +b.dataset.tkSure));
-      $('#tkAra').oninput = e => { const q = trSade(e.target.value.trim()); yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = !!q && !b.dataset.ara.includes(q); }); };
+      $('#tkAra').oninput = e => { const q = trPlain(e.target.value.trim()); yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = !!q && !b.dataset.ara.includes(q); }); };
     });
   };
   EKRAN.tekrarla = function (n, bas, bit) {
-    n = +n; const x = SURE(n);
+    n = +n; const x = SURAH(n);
     if (!x) {
-      app.innerHTML = `${ust(esc(sureNoAdi(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
-      sureYukle(n).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === 'tekrarla' && +ek[1][0] === n) ciz(); }).catch(() => toast(t('Sûre açılamadı.')));
+      app.innerHTML = `${ust(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
+      loadSurah(n).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === 'tekrarla' && +ek[1][0] === n) ciz(); }).catch(() => toast(t('Sûre açılamadı.')));
       return;
     }
     if (CANLI) canliDurdur(true);
-    if (TK && TK.calma) { TK.calma.iptal = true; sesDurdur(); }
+    if (TK && TK.calma) { TK.calma.iptal = true; stopAudio(); }
     const top = x.ayet.length, o0 = tkAyar();
     if (o0.meal && !mealSecili().every(k => mealVeri(k, n))) {   // meal açıksa önce yüklenir
-      app.innerHTML = `${ust(esc(sureNoAdi(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
+      app.innerHTML = `${ust(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
       Promise.all(mealSecili().map(k => mealKaynakYukle(k, n))).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === 'tekrarla' && +ek[1][0] === n) ciz(); }).catch(() => { tkYaz('meal', false); toast(t('Meal açılamadı.')); ciz(); });
       return;
     }
@@ -753,14 +753,14 @@
     const OKU = (window.OKUNUS || {})[DIL === 'en' ? 'en' : 'tr'] || {}, okunusVar = !!OKU[`${n}:1`], e = ezb(n);
     const ayetHTML = a => {
       const r = `${n}:${a}`; let ofs = 0;
-      const kel = x.ayet[a - 1].split(' ').map((w, wi) => { const ic = durakIsik(kelimeHTML(r, w, ofs)); ofs += w.length + 1; return `<span class="kelime" data-ses="${kelimeUrl(r, wi + 1)}">${ic}</span>`; }).join(' ');
+      const kel = x.ayet[a - 1].split(' ').map((w, wi) => { const ic = durakIsik(wordHTML(r, w, ofs)); ofs += w.length + 1; return `<span class="kelime" data-ses="${wordUrl(r, wi + 1)}">${ic}</span>`; }).join(' ');
       const meal = mealSecili().map(k => [k, (mealVeri(k, n) || [])[a - 1]]).filter(z => z[1]);
-      return `<div class="ez-ayet tk-ayet ${a < bas || a > bit ? 'tk-disari' : ''}" id="ayet-${a}" data-a="${a}"><div class="ayet" dir="rtl" lang="ar">${kel} <span class="ayet-no ayet-no-ses" role="button" tabindex="0" data-ses="${ayetUrl(r)}" data-yedek="${ayetUrl(r, KARILER[0].klasor)}" aria-label="${t('Ayeti dinle')}">﴿${a.toLocaleString('ar-EG')}﴾</span></div>${OKU[r] ? `<p class="okunus">${esc(OKU[r])}</p>` : ''}${meal.map(([k, m]) => `<p class="ko-meal">${esc(m)}${meal.length > 1 ? ` <small class="soluk">· ${esc(k.ad)}</small>` : ''}</p>`).join('')}<div class="rapor-kutu" id="rapor-${a}" hidden></div></div>`;
+      return `<div class="ez-ayet tk-ayet ${a < bas || a > bit ? 'tk-disari' : ''}" id="ayet-${a}" data-a="${a}"><div class="ayet" dir="rtl" lang="ar">${kel} <span class="ayet-no ayet-no-ses" role="button" tabindex="0" data-ses="${ayahUrl(r)}" data-yedek="${ayahUrl(r, RECITERS[0].klasor)}" aria-label="${t('Ayeti dinle')}">﴿${a.toLocaleString('ar-EG')}﴾</span></div>${OKU[r] ? `<p class="okunus">${esc(OKU[r])}</p>` : ''}${meal.map(([k, m]) => `<p class="ko-meal">${esc(m)}${meal.length > 1 ? ` <small class="soluk">· ${esc(k.ad)}</small>` : ''}</p>`).join('')}<div class="rapor-kutu" id="rapor-${a}" hidden></div></div>`;
     };
-    const besmele = n !== 1 && n !== 9 ? `<div class="besmele" dir="rtl" lang="ar">${esc(trBesmele() || window.BESMELE || '')}</div>` : '';
+    const besmele = n !== 1 && n !== 9 ? `<div class="besmele" dir="rtl" lang="ar">${esc(trBasmala() || window.BESMELE || '')}</div>` : '';
     const sayac = (id, deger) => `<b id="${id}">${deger}</b>`;
     const onay = (id, ad, acik) => `<label class="tk-onay"><input type="checkbox" id="${id}" ${acik ? 'checked' : ''}><span>${ad}</span></label>`;
-    app.innerHTML = `${ust(esc(sureNoAdi(n)))}<main class="ez-ekran tk-ekran ${readingThemeClass()}">
+    app.innerHTML = `${ust(esc(surahNumberName(n)))}<main class="ez-ekran tk-ekran ${readingThemeClass()}">
       <details class="kart tk-ust" id="tkAyarKutu"><summary><b>⚙️ ${t('Ayarlar')}</b> <span class="soluk kucukyazi">${bas}–${bit}. ${t('ayet')}</span></summary>
         <div class="tk-satir tk-aralik"><span>${t('Ayetler')}</span><input id="tkBas" type="number" inputmode="numeric" min="1" max="${top}" value="${bas}" aria-label="${t('İlk ayet')}"><span>–</span><input id="tkBit" type="number" inputmode="numeric" min="1" max="${top}" value="${bit}" aria-label="${t('Son ayet')}"><span class="soluk">/ ${top}</span><button class="cip ${bas === 1 && bit === top ? 'aktif' : ''}" id="tkHepsi">${t('Hepsi')}</button></div>
         <div class="tk-secenek">
@@ -796,7 +796,7 @@
     cipBagla('tkLatinCip', 'tkLatin'); cipBagla('tkMealCip', 'tkMeal');
     app.querySelectorAll('.ayet-no-ses').forEach(b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); } });
     onayBagla('tkSes', v => tkYaz('ses', v)); onayBagla('tkBasamak', v => tkYaz('basamak', v)); onayBagla('tkGeri', v => tkYaz('yon', v ? 'geri' : 'ileri')); onayBagla('tkOto', v => tkYaz('oto', v)); onayBagla('tkKaydir', v => tkYaz('kaydir', v));
-    onayBagla('tkEzber', v => { if (v) ezberIsaretle(n, top); else { const z = ezb(n); if (z) { z.tam = false; z.a = Math.min(z.a || 0, top - 1); kaydet(); } } });
+    onayBagla('tkEzber', v => { if (v) ezberIsaretle(n, top); else { const z = ezb(n); if (z) { z.tam = false; z.a = Math.min(z.a || 0, top - 1); saveState(); } } });
     app.querySelectorAll('[data-tk-hiz]').forEach(b => b.onclick = () => { const h = +b.dataset.tkHiz; tkYaz('hiz', h); if (ses && TK.calma) ses.playbackRate = h; app.querySelectorAll('[data-tk-hiz]').forEach(z => z.classList.toggle('aktif', z === b)); });
     const boyla = d => { const y = Math.min(1.5, Math.max(0.6, +(tkAyar().boy + d).toFixed(2))); tkYaz('boy', y); kart.style.setProperty('--ar-olcek', y); };
     $('#tkKucult').onclick = () => boyla(-0.1); $('#tkBuyut').onclick = () => boyla(0.1);
@@ -816,12 +816,12 @@
       document.querySelectorAll('.tk-ayet.calan').forEach(y => y.classList.remove('calan'));
       const el = document.getElementById('ayet-' + a); if (el) { el.classList.add('calan'); if (o.kaydir && !window.__TECVID_HIZLI) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       if (!o.ses) return bekle(Math.max(1500, words * 600 / o.hiz), is).then(coz);
-      const au = new Audio(sesKaynak(ayetUrl(`${n}:${a}`))); ses = au; au.playbackRate = o.hiz;
+      const au = new Audio(audioSource(ayahUrl(`${n}:${a}`))); ses = au; au.playbackRate = o.hiz;
       au.onended = () => coz(); au.onerror = () => { is.hata = true; coz(); };
       au.play().catch(() => { is.hata = true; coz(); });
       const izle = () => { if (is.iptal || !document.body.contains(kart)) { au.pause(); coz(); } else if (!au.ended && !au.error) setTimeout(izle, 200); }; izle();
     });
-    const tkDur = () => { if (TK.calma) { TK.calma.iptal = true; TK.calma = null; } sesDurdur(); document.querySelectorAll('.tk-ayet.calan').forEach(y => y.classList.remove('calan')); const b = $('#tkBasla'); if (b) { b.textContent = '▶ ' + t('BAŞLA'); b.classList.remove('caliyor'); } };
+    const tkDur = () => { if (TK.calma) { TK.calma.iptal = true; TK.calma = null; } stopAudio(); document.querySelectorAll('.tk-ayet.calan').forEach(y => y.classList.remove('calan')); const b = $('#tkBasla'); if (b) { b.textContent = '▶ ' + t('BAŞLA'); b.classList.remove('caliyor'); } };
     async function tkBasla() {
       if (CANLI) await canliDurdur(true);
       const is = { iptal: false, hata: false }; TK.calma = is; TK.log = [];
@@ -878,8 +878,8 @@
         <button class="bolum" id="sayfaYoklama"><span class="ikon">🧩</span><span class="bad"><small>${t('Ezberlediğin sayfalardan')}</small>${t('Sayfa başı / sonu yoklaması')}</span><span class="rozet">›</span></button>
       </div></main>`;
     $('#sayfaYoklama').onclick = sayfaYoklamaBaslat;
-    app.querySelectorAll('[data-hatim]').forEach(b => b.onclick = () => { S.hatim = { bas: bugun(), gun: +b.dataset.hatim, sayfa: 0 }; kaydet(); ciz(); });
-    const hy = $('#hatimYeni'); if (hy) hy.onclick = async () => { if (!(await onayPenceresi(t('Yeni hatim başlatılsın mı?'), t('Şimdiki hatim sıfırlanır.'), t('Başlat')))) return; S.hatim = null; kaydet(); ciz(); };
+    app.querySelectorAll('[data-hatim]').forEach(b => b.onclick = () => { S.hatim = { bas: isoToday(), gun: +b.dataset.hatim, sayfa: 0 }; saveState(); ciz(); });
+    const hy = $('#hatimYeni'); if (hy) hy.onclick = async () => { if (!(await confirmDialog(t('Yeni hatim başlatılsın mı?'), t('Şimdiki hatim sıfırlanır.'), t('Başlat')))) return; S.hatim = null; saveState(); ciz(); };
   };
 
   EKRAN.ezberEkle = function () {
@@ -887,10 +887,10 @@
       <p class="soluk">${t('Hafızlığa genelde kısa sûrelerden (Nâs\'tan geriye doğru) başlanır.')}</p>
       <div class="form"><input id="sureAra" type="search" placeholder="${t('Sûre ara (ad ya da numara)')}"></div>
       <div class="bolumler" id="ekleListe" style="margin-top:10px"><p class="soluk">${t('Yükleniyor…')}</p></div></main>`;
-    kuranIndex().then(l => {
+    quranIndex().then(l => {
       const yer = $('#ekleListe'); if (!yer || !l) return;
-      yer.innerHTML = l.slice().reverse().map(x => `<button class="bolum" data-ekle="${x.n}" data-ara="${esc(sureAraMetni(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', x.a)}</small>${esc(sureAdi(x))}</span>${ezb(x.n) ? `<span class="rozet ok">${t('listede')}</span>` : '<span class="rozet">➕</span>'}</button>`).join('');
+      yer.innerHTML = l.slice().reverse().map(x => `<button class="bolum" data-ekle="${x.n}" data-ara="${esc(sureAraMetni(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', x.a)}</small>${esc(surahName(x))}</span>${ezb(x.n) ? `<span class="rozet ok">${t('listede')}</span>` : '<span class="rozet">➕</span>'}</button>`).join('');
       yer.querySelectorAll('[data-ekle]').forEach(b => b.onclick = () => { const n = +b.dataset.ekle; ezberEkle(n); ekranYigini.pop(); ezZincir = []; ezAc(n, 'yeni'); });
-      $('#sureAra').oninput = e => { const q = trSade(e.target.value.trim()); yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = q && !b.dataset.ara.includes(q); }); };
+      $('#sureAra').oninput = e => { const q = trPlain(e.target.value.trim()); yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = q && !b.dataset.ara.includes(q); }); };
     });
   };

@@ -8,7 +8,7 @@ const EBA = { mod: null, sorular: [], i: 0, dogru: 0, cevap: null, es: null };
 const ebHarfler = () => (window.TC.HARFLER || []).filter(h => h[0] !== 'لا');   // 28 harf (lamelif ayrıca sayılır)
 const ebKayit = h => { S.eb = S.eb || { k: {}, t: 0 }; return S.eb.k[h] = S.eb.k[h] || { d: 0, y: 0 }; };
 const ebOgrendi = h => { const k = (S.eb && S.eb.k[h]) || { d: 0, y: 0 }; return k.d >= 3 && k.d >= 2 * k.y; };
-function ebIsle(h, dogru) { const k = ebKayit(h); if (dogru) k.d++; else k.y++; S.eb.t = simdi(); kaydet(); }
+function ebIsle(h, dogru) { const k = ebKayit(h); if (dogru) k.d++; else k.y++; S.eb.t = nowMs(); saveState(); }
 // Çalışılacak harfleri seç: yanlış yapılan ve az görülenler önce
 function ebHavuz(n) {
   const L = ebHarfler().map(h => { const k = (S.eb && S.eb.k[h[0]]) || { d: 0, y: 0 }; return { h, puan: k.y * 3 - Math.min(k.d, 4) + Math.random() * 2 }; });
