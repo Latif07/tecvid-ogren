@@ -28,7 +28,7 @@ const EKRANLAR = [
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
   ['mesk', '[1, 1]'], ['meskSec'], ['ezber'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],
-  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'],
+  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['kitapSayfa', "['p12']"], ['kitapSayfa', "['p19', true]"], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'],
 ];
 
 (async () => {
@@ -42,6 +42,19 @@ const EKRANLAR = [
 
   let basarisiz = 0;
   const kontrol = (ad, ok, ek = '') => { console.log((ok ? 'OK   ' : 'HATA ') + ad + (ek ? ' — ' + ek : '')); if (!ok) basarisiz++; };
+  // English dictionary lint: every t('…') key used by the engine files must exist in dil-en.js (a missing key shows Turkish text in English mode, silently)
+  {
+    const JSDIR = path.resolve(__dirname, '../../www/js') + path.sep, motor = ['core', 'sorular-ekranlar', 'sinif-ezber', 'muezzinlik', 'ezber-canli', 'kuran', 'hesap-ekranlari', 'ders-ekranlari', 'arama', 'elifba-alistirma', 'elifba-kitap', 'ana-duzen', 'special-days', 'child-guard', 'app', 'cocuk'];
+    const enSrc = fs.readFileSync(JSDIR + 'dil-en.js', 'utf8'), anahtarlar = new Set();
+    for (const m of enSrc.matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:/gm)) { try { anahtarlar.add(JSON.parse(m[1])); } catch (e) { } }
+    const eksik = new Set();
+    for (const ad of motor) {
+      const kaynak = fs.readFileSync(JSDIR + ad + '.js', 'utf8');
+      for (const m of kaynak.matchAll(/(?<![\w$.])(?:t|bookWord)\(\s*'((?:[^'\\]|\\.)*)'/g)) { let k; try { k = new Function("return '" + m[1] + "'")(); } catch (e) { continue; } if (/[A-Za-zÇĞİÖŞÜçğıöşü]/.test(k) && !anahtarlar.has(k)) eksik.add(k); }
+    }
+    kontrol('İngilizce sözlük: motor dosyalarında kullanılan her t(\'…\') anahtarı dil-en.js içinde var', eksik.size === 0, [...eksik].slice(0, 5).join(' | ') + (eksik.size > 5 ? ' …(+' + (eksik.size - 5) + ')' : ''));
+  }
+
 
   const KAPSAM = process.argv.includes('--kapsam');
   if (KAPSAM) await sayfa.coverage.startJSCoverage({ resetOnNavigation: false });
@@ -785,6 +798,15 @@ const EKRANLAR = [
       await enSayfa.waitForFunction(() => window.__TECVID, null, { timeout: 20000 });
       const enYuk = await enSayfa.evaluate(() => ({ dosya: !!document.querySelector('script[src*="dil-en.js"]'), a: window.t('Ayet ara'), b: window.t('Notlarım'), dil: window.DIL }));
       kontrol('dil: İngilizce seçilince dil-en.js yükleniyor ve çeviri çalışıyor', enYuk.dosya && enYuk.dil === 'en' && enYuk.a === 'Search verses' && enYuk.b === 'My notes', JSON.stringify(enYuk));
+      const enKitap = await enSayfa.evaluate(() => {
+        const B = window.ELIFBA_BOOK, bad = [], tr = /[ÇĞİÖŞÜçğıöşü]/;
+        B.PAGES.forEach(p => {
+          if (tr.test(p.title().replace(/[ا-ي]/g, '')) || tr.test(p.rule().replace(/<[^>]+>/g, ''))) bad.push(p.id + ' başlık/kural Türkçe');
+          for (let n = 0; n < 30; n++) B.questions(p, 6).forEach(q => { const o = q.secenek; if (!q.soru || !o.includes(q.dogru) || new Set(o).size !== o.length || tr.test(q.soru.replace(/<[^>]+>/g, '')) || (!q.arSec && o.some(x => tr.test(x)))) bad.push(p.id + ' ' + JSON.stringify(q).slice(0, 100)); });
+        });
+        return { bad: [...new Set(bad)].slice(0, 4) };
+      });
+      kontrol('Elif-Ba kitabı (İngilizce): başlıklar, kurallar, sorular ve seçenekler çevrilmiş, seçenekler tekrarsız', enKitap.bad.length === 0, JSON.stringify(enKitap));
       await enSayfa.evaluate(() => { try { localStorage.removeItem('tecvid-ogren.dil'); } catch (e) { } }); await enSayfa.close();
       // Yeni hap kartlar: harekeler (7 satır), mahreçler (17 satır, harf kartı verisinden), karıştırılan harfler
       const ks = {};
@@ -921,6 +943,56 @@ const EKRANLAR = [
         delete S.ayar.konusmaHizi; S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { grup, sec, kutlama, seri };
       });
       kontrol('çocuk modu: haritada yalnız şimdiki ada açık, genel ilerleme çubuğu var; avatar ve konuşma hızı seçilebiliyor; günlük hedefte seri ve kutlama çıkıyor', cg2.grup.acik === 1 && cg2.grup.toplam === 4 && cg2.grup.bar && cg2.sec.avatar === '🦁' && cg2.sec.hiz === 0.7 && cg2.kutlama && cg2.seri, JSON.stringify(cg2));
+      const fa = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms));
+        p.yas = 'cocuk'; S.cocuk = { d: { h0: { y: 3 }, h1: { y: 2 }, h2: { y: 3 }, h3: { y: 1 } }, gun: {} }; T.git('cocuk'); await w(700);
+        const harf = [...document.querySelectorAll('details.c-ada-grup')].find(d => /Harf Ada|Letter Island/.test(d.textContent));
+        const say = T.CHILD && T.CHILD.DURAK ? T.CHILD.DURAK.filter(d => d.ada === 'harf').length : document.querySelectorAll('details.c-ada-grup[data-ada="harf"] .c-durak').length;
+        const ilkTamam = !!document.querySelector('details.c-ada-grup[data-ada="harf"] .c-durak.tamam');
+        T.git('cocukDurak', 'f1'); await w(900);
+        const kartlar = document.querySelectorAll('.c-aile-kart').length;
+        S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { say, ilkTamam, kartlar };
+      });
+      kontrol('çocuk modu: harf adasında 12 aile durağı var; eski harf ilerlemesi ailede korunuyor; aile tanıtımı harf kartlarını gösteriyor', fa.say === 12 && fa.ilkTamam && fa.kartlar === 3, JSON.stringify(fa));
+      // Elif-Ba book path: every page has a valid page test (60 random sets each), the adult flow passes each page, the child stations work
+      const kitapGecerli = await sayfa.evaluate(() => {
+        const B = window.ELIFBA_BOOK, bad = [];
+        B.PAGES.forEach(p => {
+          for (let n = 0; n < 60; n++) { const qs = B.questions(p, 6); if (qs.length !== 6) bad.push(p.id + ' soru sayısı ' + qs.length); qs.forEach(q => { const o = q.secenek; if (!q.soru || !o || o.length < 2 || !o.includes(q.dogru) || new Set(o).size !== o.length || o.some(x => !x) || /=>|function|undefined|\{\d\}/.test(q.soru + o.join(''))) bad.push(p.id + ' ' + JSON.stringify(q).slice(0, 90)); }); }
+          const ex = B.examples(p); if ((!ex.length && !['rules', 'bigmed'].includes(p.kind)) || ex.some(e => !(e.ar || e.forms) || (!e.forms && !e.read))) bad.push(p.id + ' örnek');
+          if (!p.rule() || !p.title()) bad.push(p.id + ' metin');
+        });
+        return { sayfa: B.PAGES.length, bad: [...new Set(bad)].slice(0, 4) };
+      });
+      kontrol('Elif-Ba kitabı: her sayfa için ders metni, örnekler ve sayfa testi geçerli (24 sayfa × 60 rastgele test)', kitapGecerli.sayfa === 24 && kitapGecerli.bad.length === 0, JSON.stringify(kitapGecerli));
+      const kitapBuyuk = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, B = window.ELIFBA_BOOK, S = T.S(), w = ms => new Promise(r => setTimeout(r, ms)), sonuc = {}; const eski = S.ilerleme;
+        S.ilerleme = {};
+        for (const p of B.PAGES) {
+          T.git('kitapSayfa', p.id); await w(120);
+          const sayfaVar = !!document.querySelector('.kitap-sayfa .kart p') && (B.examples(p).length === 0 || document.querySelectorAll('.kt-ornekler > div, .kt-sekiller').length >= 3);
+          document.querySelector('#ktTest').click(); await w(120);
+          for (let n = 0; n < 6; n++) { const R = B.run(), q = R.q[R.i]; document.querySelectorAll('[data-bi]')[q.secenek.indexOf(q.dogru)].click(); await w(60); document.querySelector('#ktIleri').click(); await w(60); }
+          const sonuc_ = !!document.querySelector('#ktTekrar') && !!(S.ilerleme['kitap-' + p.id] || {}).gecti && S.ilerleme['kitap-' + p.id].en === 100;
+          sonuc[p.id] = sayfaVar && sonuc_;
+        }
+        T.git('elifba'); await w(200); const liste = document.querySelectorAll('[data-kt]').length, bitti = document.querySelectorAll('[data-kt].bitti').length;
+        S.ilerleme = eski; return { hepsi: Object.values(sonuc).every(Boolean), basarisiz: Object.keys(sonuc).filter(k => !sonuc[k]), liste, bitti };
+      });
+      kontrol('Elif-Ba kitabı (büyükler): her sayfa açılıyor, testi çözülüyor, geçilen sayfa kaydoluyor; Elif-Ba ekranında 24 sayfa listeleniyor', kitapBuyuk.hepsi && kitapBuyuk.liste === 24 && kitapBuyuk.bitti === 24, JSON.stringify(kitapBuyuk));
+      const kitapCocuk = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms)), sonuc = {};
+        p.yas = 'cocuk'; S.cocuk = { d: {}, gun: {} };
+        const sira = T.CHILD.DURAK.filter(d => d.ada === 'hareke').map(d => d.id);
+        for (const id of ['p15', 'p16', 'p22', 'p27', 'p30', 'p31']) {
+          T.git('cocukDurak', id); await w(500); document.querySelector('#cIleri').click(); await w(300);
+          const D = () => T.CHILD.D(); let n = 0;
+          while (D() && D().adim === 'oyun' && n++ < 10) { const q = D().sorular[D().i], idx = q.secenek.indexOf(q.dogru), i0 = D().i; const btn = document.querySelectorAll('.c-secenek')[idx]; if (!btn) break; btn.click(); for (let k = 0; k < 40 && D() && D().adim === 'oyun' && D().i === i0; k++) await w(100); }
+          sonuc[id] = !!D() && D().adim === 'bitti';
+        }
+        S.cocuk = { d: {}, gun: {} }; p.yas = eski; const okuma = T.CHILD.DURAK.filter(d => d.ada === 'okuma').map(d => d.id); return { sonuc, sira, okuma };
+      });
+      kontrol('Elif-Ba kitabı (çocuklar): sayfa istasyonları (15, 16, 22, 27, 30, 31) tanıtım ve test ile baştan sona çalışıyor; Hareke Adası kitap sırasında', Object.values(kitapCocuk.sonuc).every(Boolean) && kitapCocuk.okuma.join() === 'o1,o3,o4,o7,p25,p25b,p26,p26b,p26c,p27,p28,p28b,p29,p30,p31,o6' && kitapCocuk.sira.join() === 'k1,k2,k3,p15,p16,p17,p18,p19,o2,o5,p22,p23,p24,k4', JSON.stringify(kitapCocuk));
       await sayfa.evaluate(async () => { const T = window.__TECVID; T.KAYIT['mz-deneme'] = URL.createObjectURL(new Blob([new Uint8Array(120)], { type: 'audio/webm' })); navigator.canShare = () => false; delete window.__sharedRecording; await T.shareRecording('mz-deneme'); });
       kontrol('kendi okuyuşunu paylaş: kayıt dosyası hazırlanıyor (paylaşım yoksa indirme)', await sayfa.evaluate(() => !!window.__sharedRecording && window.__sharedRecording.size === 120 && /okuyusum\.webm/.test(window.__sharedRecording.name)));
       const sp = await sayfa.evaluate(() => { window.__TECVID.git('ana'); return getComputedStyle(document.querySelector('.kart')).marginBottom; });

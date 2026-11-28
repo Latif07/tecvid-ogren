@@ -38,5 +38,5 @@ function homeSpecialDayCard() {
 }
 function homeSpecialDayBind() {
   const b = $('#specialDayClose'); if (!b) return;
-  b.onclick = () => { const hit = specialDayNow(); if (hit) { S.ayar.specialDismissed = hit.day.from + '|' + localDateKey(new Date()); kaydet(); } ciz(); };
+  b.onclick = () => { const hit = specialDayNow(); if (hit) { S.ayar.specialDismissed = hit.day.from + '|' + localDateKey(new Date()); saveState(); } renderScreen(); };
 }

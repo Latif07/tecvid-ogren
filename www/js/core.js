@@ -5,7 +5,7 @@
   const AYAH = window.AYAH, RENK = window.TECVID_RENK || {};
   (window.SURELER || []).forEach(x => x.ayet.forEach((a, i) => { AYAH[`${x.n}:${i + 1}`] = a; }));
   const t = window.t, DIL = window.DIL;
-  const GECME = 80;                       // bölüm/ara sınav geçme yüzdesi
+  const PASS_RATIO = 80;                       // bölüm/ara sınav geçme yüzdesi
   const ARALIK = [0, 1, 2, 4, 8, 16, 32]; // kutu → gün (aralıklı tekrar)
   // ------------------------------------------------------------ profiller (aynı telefonda birden çok kişi)
   // Kayıt: 'tecvid-ogren.profiller' = { aktif, liste: [{ id, ad, yas: 'kucuk'|'cocuk'|'buyuk', d }] }.
@@ -14,17 +14,17 @@
   let PR = null; try { PR = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { }
   if (!PR || !Array.isArray(PR.liste) || !PR.liste.length) PR = { aktif: 'p1', liste: [{ id: 'p1', ad: '', yas: null }] };
   if (!PR.liste.some(p => p.id === PR.aktif)) PR.aktif = PR.liste[0].id;
-  const profilKaydet = () => { try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catch (e) { } };
+  const saveProfiles = () => { try { localStorage.setItem(PKEY, JSON.stringify(PR)); } catch (e) { } };
   const AKTIF = () => PR.liste.find(p => p.id === PR.aktif) || PR.liste[0];
-  const cocukMu = () => AKTIF().yas === 'kucuk' || AKTIF().yas === 'cocuk';
+  const isChildProfile = () => AKTIF().yas === 'kucuk' || AKTIF().yas === 'cocuk';
   const YAS_AD = { kucuk: t('4–6 yaş'), cocuk: t('7–12 yaş'), buyuk: t('13 yaş ve üstü') };
   const KEY = PR.aktif === 'p1' ? 'tecvid-ogren.v1' : 'tecvid-ogren.v1.' + PR.aktif;
-  function profilDegistir(id) {
-    PR.aktif = id; profilKaydet();
+  function switchProfile(id) {
+    PR.aktif = id; saveProfiles();
     try { sessionStorage.setItem('hk.secildi', '1'); sessionStorage.setItem('hk.acilisYok', '1'); } catch (e) { }
     location.reload();
   }
-  function profilBirlestir(a, b) {
+  function mergeProfiles(a, b) {
     // Silinenler (tombstone) de birleştirmeye katılır; yoksa yeni silme buluta gitmeden kaybolur ve profil geri gelir.
     const m = new Map(); [...(b.liste || []), ...(b.silinen || []), ...(a.liste || []), ...(a.silinen || [])].forEach(p => { const x = m.get(p.id); if (!x || (p.d || 0) >= (x.d || 0)) m.set(p.id, p); });
     const liste = [...m.values()].filter(p => !p.silindi).sort((x, y) => x.id === 'p1' ? -1 : y.id === 'p1' ? 1 : (x.id < y.id ? -1 : 1));
@@ -35,7 +35,7 @@
   const app = $('#app');
 
   // ------------------------------------------------------------ kâriler (everyayah.com klasör adları doğrulandı)
-  const KARILER = [
+  const RECITERS = [
     { id: 'husary_muallim', klasor: 'Husary_Muallim_128kbps', ad: DIL === 'en' ? 'Mahmoud Khalil al-Husary' : 'Mahmûd Halîl el-Husarî', tur: t('Öğretim (yavaş, tekrar için)') },
     { id: 'minshawy_teacher', klasor: 'Minshawy_Teacher_128kbps', ad: DIL === 'en' ? 'Muhammad Siddiq al-Minshawi' : 'Muhammed Sıddîk el-Minşâvî', tur: t('Öğretim (yavaş, tekrar için)') },
     // Türk hafızlar: Diyanet İşleri Başkanlığı Kur'an portalının ayet ayet kayıtları (izin başvurusu yayından önce yapılacak)
@@ -68,15 +68,15 @@
     { id: 'budair', klasor: 'Salah_Al_Budair_128kbps', ad: DIL === 'en' ? 'Salah al-Budair' : 'Salâh el-Budeyr', tur: t('Mürettel') },
     { id: 'bukhatir', klasor: 'Salaah_AbdulRahman_Bukhatir_128kbps', ad: DIL === 'en' ? 'Salah Bukhatir' : 'Salâh Buhâtır', tur: t('Mürettel') },
   ];
-  const kari = () => KARILER.find(k => k.id === S.ayar.kari) || KARILER[0];
+  const currentReciter = () => RECITERS.find(k => k.id === S.ayar.kari) || RECITERS[0];
 
   // ------------------------------------------------------------ renkli tecvid açıklaması
-  const LEJANT = [
+  const LEGEND = [
     ['m2', t('Med-i tabîî / ârız / lîn')], ['mt', t('Med-i muttasıl')], ['mf', t('Med-i munfasıl')], ['ml', t('Med-i lâzım')],
     ['g', t('Ğunne')], ['h', t('İhfâ (ve ihfâ-i şefevî)')], ['dg', t('İdğâm (ğunneli)')], ['db', t('İdğâm (ğunnesiz)')],
     ['k', t('İklâb')], ['q', t('Kalkale')], ['s', t('Okunmayan harf (hemze-i vasl, şemsî lâm)')]
   ];
-  const lejantHTML = () => `<div class="lejant">${LEJANT.map(([k, ad]) => `<span class="tc-${k}"><i></i><b style="color:var(--metin);font-weight:500">${esc(ad)}</b></span>`).join('')}</div>`;
+  const legendHTML = () => `<div class="lejant">${LEGEND.map(([k, ad]) => `<span class="tc-${k}"><i></i><b style="color:var(--metin);font-weight:500">${esc(ad)}</b></span>`).join('')}</div>`;
 
   // ------------------------------------------------------------ durum
   const bos = () => ({ ilerleme: {}, okunan: {}, srs: {}, gecmis: [], ayar: { hiz: 1, kari: 'husary_muallim', tema: 'sistem', renkli: true, hatirlat: { acik: false, saat: '20:00' } }, seri: { son: '', gun: 0 } });
@@ -84,19 +84,19 @@
   try { S = Object.assign(bos(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = bos(); }
   S.ayar = Object.assign(bos().ayar, S.ayar);
   let yuklemeZamanlayici = null, sonEsitleme = null, esitleniyor = false;
-  const kaydet = () => {
+  const saveState = () => {
     S.degisti = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast(t('Kaydedilemedi: ') + e.message); }
-    clearTimeout(yuklemeZamanlayici); yuklemeZamanlayici = setTimeout(buluta, 1500);
+    clearTimeout(yuklemeZamanlayici); yuklemeZamanlayici = setTimeout(pushToCloud, 1500);
   };
-  function temaUygula() { const h = document.documentElement; h.dataset.yazim = (S.ayar.yazim || 'tr'); h.dataset.tema = S.ayar.tema || 'sistem'; h.dataset.renk = S.ayar.renk || 'yesil'; try { localStorage.setItem('tecvid-ogren.renk', S.ayar.renk || 'yesil'); } catch (e) { } requestAnimationFrame(() => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(h).getPropertyValue('--ust-bg').trim() || '#0f5a47'; }); h.dataset.kontrast = S.ayar.yuksekKontrast ? 'yuksek' : ''; h.dataset.hareket = S.ayar.hareketAzalt ? 'azalt' : ''; h.style.fontSize = Math.round((S.ayar.yazi || 1) * 100) + '%'; h.style.setProperty('--ar-olcek', S.ayar.arYazi || 1); try { localStorage.setItem('tecvid-ogren.tema', S.ayar.tema || 'sistem'); } catch (e) { } }
-  temaUygula();
+  function applyTheme() { const h = document.documentElement; h.dataset.yazim = (S.ayar.yazim || 'tr'); h.dataset.tema = S.ayar.tema || 'sistem'; h.dataset.renk = S.ayar.renk || 'yesil'; try { localStorage.setItem('tecvid-ogren.renk', S.ayar.renk || 'yesil'); } catch (e) { } requestAnimationFrame(() => { const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(h).getPropertyValue('--ust-bg').trim() || '#0f5a47'; }); h.dataset.kontrast = S.ayar.yuksekKontrast ? 'yuksek' : ''; h.dataset.hareket = S.ayar.hareketAzalt ? 'azalt' : ''; h.style.fontSize = Math.round((S.ayar.yazi || 1) * 100) + '%'; h.style.setProperty('--ar-olcek', S.ayar.arYazi || 1); try { localStorage.setItem('tecvid-ogren.tema', S.ayar.tema || 'sistem'); } catch (e) { } }
+  applyTheme();
 
   // ------------------------------------------------------------ bulut eşitleme
   const B = () => window.Bulut;
   // İç notlar ("Hoca onayı bekliyor") yalnız test sürümünde görünür: localhost ya da adreste ?test
   const TEST_SURUM = location.hostname === 'localhost' || /[?&]test\b/.test(location.search);
-  const girisli = () => !!(B() && B().kullanici());
+  const signedIn = () => !!(B() && B().kullanici());
   function birlestir(a, b) {
     const r = bos(); r.ayar = Object.assign({}, bos().ayar, b.ayar, a.ayar);
     for (const id of new Set([...Object.keys(a.ilerleme || {}), ...Object.keys(b.ilerleme || {})])) {
@@ -130,8 +130,8 @@
     if (a.notlar || b.notlar) { const m_ = new Map(); [...(b.notlar || []), ...(a.notlar || [])].forEach(x => { const o = m_.get(x.id); if (!o || (x.g || 0) >= (o.g || 0)) m_.set(x.id, x); }); r.notlar = [...m_.values()]; }
     if (a.kuran || b.kuran) {   // Kur'an okuma: günlük sayfalar birleşir, yer imleri birleşir, kaldığın yer en yenisi
       const ka = a.kuran || {}, kb = b.kuran || {}; r.kuran = Object.assign({}, kb, ka, { gun: {}, ay: {}, imler: [] });
-      for (const d of new Set([...Object.keys(ka.gun || {}), ...Object.keys(kb.gun || {})])) r.kuran.gun[d] = benzersiz([...((ka.gun || {})[d] || []), ...((kb.gun || {})[d] || [])]);
-      for (const d of new Set([...Object.keys(ka.ay || {}), ...Object.keys(kb.ay || {})])) r.kuran.ay[d] = benzersiz([...((ka.ay || {})[d] || []), ...((kb.ay || {})[d] || [])]);
+      for (const d of new Set([...Object.keys(ka.gun || {}), ...Object.keys(kb.gun || {})])) r.kuran.gun[d] = unique([...((ka.gun || {})[d] || []), ...((kb.gun || {})[d] || [])]);
+      for (const d of new Set([...Object.keys(ka.ay || {}), ...Object.keys(kb.ay || {})])) r.kuran.ay[d] = unique([...((ka.ay || {})[d] || []), ...((kb.ay || {})[d] || [])]);
       const im = new Map(); [...(kb.imler || []), ...(ka.imler || [])].forEach(x => { const o = im.get(x.n + ':' + x.a); if (!o || (x.t || 0) >= (o.t || 0)) im.set(x.n + ':' + x.a, x); }); r.kuran.imler = [...im.values()];
       r.kuran.son = ((ka.son || {}).t || 0) >= ((kb.son || {}).t || 0) ? ka.son || kb.son : kb.son;
     }
@@ -145,83 +145,83 @@
     r.sure = {}; for (const n of new Set([...Object.keys(a.sure || {}), ...Object.keys(b.sure || {})])) { const x = (a.sure || {})[n] || {}, y = (b.sure || {})[n] || {}; r.sure[n] = { en: Math.max(x.en || 0, y.en || 0) || null, dinlendi: Math.max(x.dinlendi || 0, y.dinlendi || 0) || null }; }
     return r;
   }
-  async function buluta() {
-    if (!girisli() || esitleniyor) return;
+  async function pushToCloud() {
+    if (!signedIn() || esitleniyor) return;
     esitleniyor = true;
     try {
       const uzak = await B().indir(PR.aktif);
       if (uzak && (uzak.degisti || 0) > (S.degisti || 0) - 1) { S = birlestir(S, Object.assign(bos(), uzak)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); ozetiGonder();
+      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); sendSummary();
     } catch (e) { /* internet yoksa sonra tekrar denenir */ }
     finally { esitleniyor = false; }
   }
-  async function esitle(sessiz) {
-    if (!girisli() || esitleniyor) return;
+  async function syncCloud(sessiz) {
+    if (!signedIn() || esitleniyor) return;
     esitleniyor = true;
     try {
       const uzak = await B().indir(PR.aktif);
       if (uzak) S = birlestir(S, Object.assign(bos(), uzak));
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); temaUygula(); ozetiGonder();
-      await profilleriEsitle();
+      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); applyTheme(); sendSummary();
+      await syncProfiles();
       if (!sessiz) toast(t('Verilerin hesabınla eşitlendi ✓'));
     } catch (e) { if (!sessiz) toast(t('Eşitlenemedi: ') + (e.message || t('internet bağlantısı yok'))); }
     finally { esitleniyor = false; }
-    if (!oturum) ciz();
+    if (!practiceSession) renderScreen();
   }
   // Profil listesi hesapta da tutulur; yeni telefonda giriş yapınca profiller gelir
-  async function profilleriEsitle() {
-    if (!girisli() || !B().profilIndir) return;
+  async function syncProfiles() {
+    if (!signedIn() || !B().profilIndir) return;
     try {
       const uzak = await B().profilIndir();
       const once = JSON.stringify(PR.liste);
-      if (uzak && uzak.liste) { const r = profilBirlestir(PR, uzak); PR.liste = r.liste; PR.silinen = r.silinen; profilKaydet(); }
+      if (uzak && uzak.liste) { const r = mergeProfiles(PR, uzak); PR.liste = r.liste; PR.silinen = r.silinen; saveProfiles(); }
       await B().profilYukle({ liste: PR.liste.concat(PR.silinen || []) });
-      if (JSON.stringify(PR.liste) !== once && ekranYigini.length && ['profiller', 'kimCalisiyor'].includes(ekranYigini[ekranYigini.length - 1][0])) ciz();
+      if (JSON.stringify(PR.liste) !== once && screenStack.length && ['profiller', 'kimCalisiyor'].includes(screenStack[screenStack.length - 1][0])) renderScreen();
     } catch (e) { /* sonra tekrar */ }
   }
-  function bulutBagla() {
-    if (!window.Bulut || bulutBagla.tamam) return; bulutBagla.tamam = true;
+  function bindCloud() {
+    if (!window.Bulut || bindCloud.tamam) return; bindCloud.tamam = true;
     let onceki = null;
     // Bulut sonradan yüklenir: yalnız hesapla ilgili ekranları yenile (ders/oyun ortasında ekran değişmesin)
-    const hesapEkrani = () => ekranYigini.length && ['hesap', 'sinif', 'profil', 'profiller', 'kimCalisiyor'].includes(ekranYigini[ekranYigini.length - 1][0]);
-    if (!oturum && hesapEkrani()) ciz();
+    const hesapEkrani = () => screenStack.length && ['hesap', 'sinif', 'profil', 'profiller', 'kimCalisiyor'].includes(screenStack[screenStack.length - 1][0]);
+    if (!practiceSession && hesapEkrani()) renderScreen();
     window.Bulut.dinle(u => {
       const uid = u ? u.uid : null; if (uid === onceki) return; onceki = uid;
       try { if (u) localStorage.setItem('tecvid-ogren.bulut', '1'); else localStorage.removeItem('tecvid-ogren.bulut'); } catch (e) { }
-      if (u) esitle(true); else if (!oturum && hesapEkrani()) ciz();
+      if (u) syncCloud(true); else if (!practiceSession && hesapEkrani()) renderScreen();
     });
   }
-  window.addEventListener('bulut-hazir', bulutBagla);
-  window.addEventListener('online', () => esitle(true));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { esitle(true); if (typeof hatirlatmaKur === 'function') hatirlatmaKur(false); } });
+  window.addEventListener('bulut-hazir', bindCloud);
+  window.addEventListener('online', () => syncCloud(true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncCloud(true); if (typeof scheduleReminder === 'function') scheduleReminder(false); } });
 
-  const bugun = () => new Date().toISOString().slice(0, 10);
-  const simdi = () => Date.now();
+  const isoToday = () => new Date().toISOString().slice(0, 10);
+  const nowMs = () => Date.now();
   const GUN = 86400000;
-  function seriGuncelle() {
-    const b = bugun(); S.gunler = S.gunler || {}; if (!S.gunler[b]) { S.gunler[b] = 1; const l = Object.keys(S.gunler).sort(); l.slice(0, Math.max(0, l.length - 90)).forEach(k => delete S.gunler[k]); }
+  function updateStreak() {
+    const b = isoToday(); S.gunler = S.gunler || {}; if (!S.gunler[b]) { S.gunler[b] = 1; const l = Object.keys(S.gunler).sort(); l.slice(0, Math.max(0, l.length - 90)).forEach(k => delete S.gunler[k]); }
     if (S.seri.son === b) return;
-    const dun = new Date(simdi() - GUN).toISOString().slice(0, 10);
+    const dun = new Date(nowMs() - GUN).toISOString().slice(0, 10);
     S.seri.gun = S.seri.son === dun ? S.seri.gun + 1 : 1; S.seri.son = b; S.seri.en = Math.max(S.seri.en || 0, S.seri.gun);
   }
 
   // ------------------------------------------------------------ yardımcılar
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const karistir = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const benzersiz = a => [...new Set(a)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const unique = a => [...new Set(a)];
   // Metindeki Arapça parçaları mushaf yazı tipiyle göster
   const metin = s => esc(s).replace(/[؀-ۿݐ-ݿࢠ-ࣿ∴]+(?:[\s ]+[؀-ۿݐ-ݿࢠ-ࣿ∴]+)*/g, m => `<span class="ar">${m}</span>`);
   function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
   // "Geri al" düğmeli bildirim: süre dolunca bitince() çalışır; geri alınırsa geri() çalışır.
-  function geriAlToast(m, geri, bitince, sure = 10000) {
+  function undoToast(m, geri, bitince, sure = 10000) {
     const d = document.createElement('div'); d.className = 'toast geri-al'; d.setAttribute('role', 'status');
     d.innerHTML = `<span>${esc(m)}</span><button class="link">${t('Geri al')}</button>`; document.body.appendChild(d);
     const zm = setTimeout(() => { d.remove(); bitince(); }, sure);
     d.querySelector('button').onclick = () => { clearTimeout(zm); d.remove(); geri(); };
   }
   // Uygulama içi onay penceresi (tarayıcının confirm()'i yerine)
-  function onayPenceresi(baslik, metin, evet, tehlike = true) {
+  function confirmDialog(baslik, metin, evet, tehlike = true) {
     return new Promise(coz => {
       const d = document.createElement('div'); d.className = 'modal-arka';
       d.innerHTML = `<div class="modal kart" role="alertdialog" aria-modal="true"><h2>${esc(baslik)}</h2><p>${esc(metin)}</p>
@@ -232,33 +232,33 @@
       setTimeout(() => d.querySelector('[data-c="0"]').focus(), 30);
     });
   }
-  const tarihStr = ts => new Date(ts).toLocaleString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const sureStr = sn => sn < 60 ? sn + t(' sn') : Math.floor(sn / 60) + t(' dk ') + (sn % 60) + t(' sn');
+  const dateString = ts => new Date(ts).toLocaleString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const durationString = sn => sn < 60 ? sn + t(' sn') : Math.floor(sn / 60) + t(' dk ') + (sn % 60) + t(' sn');
   const unitById = id => U.find(u => u.id === id);
-  const dersler = U.filter(u => !u.ara);
-  const yuzdeStr = n => DIL === 'en' ? n + '%' : '%' + n;
+  const lessonList = U.filter(u => !u.ara);
+  const percentString = n => DIL === 'en' ? n + '%' : '%' + n;
 
   // ------------------------------------------------------------ kilitler
-  function gecti(id) { return !!(S.ilerleme[id] && S.ilerleme[id].gecti); }
+  function isPassed(id) { return !!(S.ilerleme[id] && S.ilerleme[id].gecti); }
   // Bir bölüm açıktır: ilk bölümse, bir önceki bölüm geçildiyse ya da kendisi (geçiş testiyle) geçildiyse.
-  function acikMi(u) {
+  function isUnlocked(u) {
     const i = U.indexOf(u);
-    return i === 0 || gecti(u.id) || gecti(U[i - 1].id);
+    return i === 0 || isPassed(u.id) || isPassed(U[i - 1].id);
   }
-  const acikDersler = () => dersler.filter(acikMi);
-  const ogrenilenKurallar = (ek) => benzersiz(acikDersler().concat(ek ? [ek] : []).flatMap(u => u.kurallar));
+  const unlockedLessons = () => lessonList.filter(isUnlocked);
+  const learnedRules = (ek) => unique(unlockedLessons().concat(ek ? [ek] : []).flatMap(u => u.kurallar));
 
   // ------------------------------------------------------------ ses
   const pad = (n, k = 3) => String(n).padStart(k, '0');
-  const ayetUrl = (r, klasor) => { const [s, a] = r.split(':').map(Number), k = klasor || kari().klasor; return k.startsWith('ar_') ? `https://webdosya.diyanet.gov.tr/kuran/kuranikerim/Sound/${k}/${s}_${a}.mp3` : `https://everyayah.com/data/${k}/${pad(s)}${pad(a)}.mp3`; };
-  const kelimeUrl = (r, w) => { const [s, a] = r.split(':').map(Number); return `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`; };
+  const ayahUrl = (r, klasor) => { const [s, a] = r.split(':').map(Number), k = klasor || currentReciter().klasor; return k.startsWith('ar_') ? `https://webdosya.diyanet.gov.tr/kuran/kuranikerim/Sound/${k}/${s}_${a}.mp3` : `https://everyayah.com/data/${k}/${pad(s)}${pad(a)}.mp3`; };
+  const wordUrl = (r, w) => { const [s, a] = r.split(':').map(Number); return `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`; };
   let ses = null;
   // ---- çalan düğme: çalarken "⏹ Durdur" olur, tekrar dokununca ses durur (bütün dinle düğmelerinde)
-  let calanDugme = null, calanDur = null;
-  function dugmeCaliyor(btn, dur) {
-    dugmeBirak();
+  let playingButton = null, stopPlayingState = null;
+  function setButtonPlaying(btn, dur) {
+    releaseButton();
     if (!btn) return;
-    calanDugme = btn; calanDur = dur || null; btn.classList.add('caliyor');
+    playingButton = btn; stopPlayingState = dur || null; btn.classList.add('caliyor');
     if (btn.dataset.orj == null) btn.dataset.orj = btn.innerHTML;
     // Yalnız dinleme düğmelerinin yazısı değişir; kelime gibi Arapça öğeler sadece vurgulanır
     const tx = btn.textContent || '';
@@ -266,26 +266,26 @@
     const yazili = /[A-Za-zÇĞİÖŞÜçğıöşüâîû]/.test(tx);
     btn.innerHTML = yazili ? `⏹ ${t('Durdur')}` : '⏹'; btn.setAttribute('aria-pressed', 'true');
   }
-  function dugmeBirak(btn) {
-    const b = btn || calanDugme; if (!b) return;
+  function releaseButton(btn) {
+    const b = btn || playingButton; if (!b) return;
     b.classList.remove('caliyor'); b.removeAttribute('aria-pressed');
     if (b.dataset.orj != null) { b.innerHTML = b.dataset.orj; delete b.dataset.orj; }
-    if (!btn || btn === calanDugme) { calanDugme = null; calanDur = null; }
+    if (!btn || btn === playingButton) { playingButton = null; stopPlayingState = null; }
   }
   // Çalan sesi durdur (düğmeyi eski hâline getirir)
-  function sesDurdur() {
-    const d = calanDur; if (ses) { ses.pause(); ses._iptal = true; ses = null; } dugmeBirak(); if (d) d();
+  function stopAudio() {
+    const d = stopPlayingState; if (ses) { ses.pause(); ses._iptal = true; ses = null; } releaseButton(); if (d) d();
   }
   // (genel kapsamda function sesDurdur zaten window.sesDurdur'dur)
-  window.SesDugme = { caliyor: dugmeCaliyor, birak: dugmeBirak, calan: () => calanDugme };
+  window.SesDugme = { caliyor: setButtonPlaying, birak: releaseButton, calan: () => playingButton };
   function cal(url, btn, yedekUrl, bitince) {
     // Aynı düğmeye (ya da düğmesiz aynı sese) tekrar dokunulursa durdur
-    if (btn && btn === calanDugme) { sesDurdur(); return; }
-    if (!btn && ses && ses._url === url && !ses._bitti) { sesDurdur(); return; }
-    sesDurdur(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); if (window.Sesli) Sesli.sus();
-    const a = ses = new Audio(sesKaynak(url)); a._url = url; a.playbackRate = S.ayar.hiz || 1;
-    dugmeCaliyor(btn);
-    const bitir = () => { if (ses === a) ses = null; if (btn) dugmeBirak(btn); };
+    if (btn && btn === playingButton) { stopAudio(); return; }
+    if (!btn && ses && ses._url === url && !ses._bitti) { stopAudio(); return; }
+    stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); if (window.Sesli) Sesli.sus();
+    const a = ses = new Audio(audioSource(url)); a._url = url; a.playbackRate = S.ayar.hiz || 1;
+    setButtonPlaying(btn);
+    const bitir = () => { if (ses === a) ses = null; if (btn) releaseButton(btn); };
     const hata = () => {
       if (a._iptal) return; bitir();
       if (bitince) { bitince(); return; }   // ardından gelen konuşma yine olsun; çocuğa hata gösterme
@@ -303,93 +303,93 @@
     let ses = b.dataset.ses, yedek = b.dataset.yedek;
     // Word tap: by default play the whole ayah with the selected reciter, so the voice is the same everywhere
     const w = b.classList.contains('kelime') && S.ayar.kelimeSes !== 'kelime' ? /wbw\/(\d+)_(\d+)_\d+\.mp3/.exec(ses || '') : null;
-    if (w) { ses = ayetUrl(`${+w[1]}:${+w[2]}`); yedek = ayetUrl(`${+w[1]}:${+w[2]}`, KARILER[0].klasor); }
+    if (w) { ses = ayahUrl(`${+w[1]}:${+w[2]}`); yedek = ayahUrl(`${+w[1]}:${+w[2]}`, RECITERS[0].klasor); }
     cal(ses, b, yedek);
   });
 
   // ------------------------------------------------------------ internetsiz ses (telefona indirme)
   // Dosyalar uygulamanın kendi klasörüne (DATA/ses/...) iner; indirilen dosyalar varsa internet yerine onlar çalınır.
   const SES_KEY = 'tecvid-ogren.ses';
-  let yerelSet = new Set(); try { yerelSet = new Set(JSON.parse(localStorage.getItem(SES_KEY) || '[]')); } catch (e) { }
-  let yerelTaban = null;
-  const yerelKaydet = () => { try { localStorage.setItem(SES_KEY, JSON.stringify([...yerelSet])); } catch (e) { } };
+  let localAudioSet = new Set(); try { localAudioSet = new Set(JSON.parse(localStorage.getItem(SES_KEY) || '[]')); } catch (e) { }
+  let localAudioBase = null;
+  const saveLocalAudio = () => { try { localStorage.setItem(SES_KEY, JSON.stringify([...localAudioSet])); } catch (e) { } };
   const FS = () => window.capEklenti('Filesystem');
-  const yerelYol = url => {
+  const localAudioPath = url => {
     let m = /everyayah\.com\/data\/([^/]+)\/(\d+\.mp3)$/.exec(url || ''); if (m) return `ea/${m[1]}/${m[2]}`;
     m = /webdosya\.diyanet\.gov\.tr\/kuran\/kuranikerim\/Sound\/([^/]+)\/(\d+)_(\d+)\.mp3$/.exec(url || ''); if (m) return `ea/${m[1]}/${pad(+m[2])}${pad(+m[3])}.mp3`;
     m = /qurancdn\.com\/wbw\/([\d_]+\.mp3)$/.exec(url || ''); if (m) return `wbw/${m[1]}`;
     return null;
   };
-  const sesKaynak = url => {
-    if (!yerelTaban || !url) return url;
-    const y = yerelYol(url); return y && yerelSet.has(y) ? window.Capacitor.convertFileSrc(yerelTaban + '/' + y) : url;
+  const audioSource = url => {
+    if (!localAudioBase || !url) return url;
+    const y = localAudioPath(url); return y && localAudioSet.has(y) ? window.Capacitor.convertFileSrc(localAudioBase + '/' + y) : url;
   };
-  (async () => { const fs = FS(); if (!fs) return; try { yerelTaban = (await fs.getUri({ directory: 'DATA', path: 'ses' })).uri; } catch (e) { } })();
+  (async () => { const fs = FS(); if (!fs) return; try { localAudioBase = (await fs.getUri({ directory: 'DATA', path: 'ses' })).uri; } catch (e) { } })();
   // Bir kârinin derslerde ve sûrelerde geçen bütün ayet sesleri + kelime sesleri
-  function indirListesi(klasor, sureN) {
+  function downloadList(klasor, sureN) {
     const l = new Set();
-    if (sureN) { const x = SURE(sureN); x.ayet.forEach((a, i) => { l.add(ayetUrl(`${sureN}:${i + 1}`, klasor)); a.split(' ').forEach((_, wi) => l.add(kelimeUrl(`${sureN}:${i + 1}`, wi + 1))); }); return [...l]; }
-    Object.keys(AYAH).forEach(r => l.add(ayetUrl(r, klasor)));
-    U.forEach(u => { (u.ornek || []).forEach(ex => (ex.w || []).forEach(w => l.add(kelimeUrl(ex.r, w)))); (u.dinle || []).forEach(d => l.add(kelimeUrl(d.r, d.w))); });
-    (window.SURELER || []).forEach(x => x.ayet.forEach((a, i) => a.split(' ').forEach((_, wi) => l.add(kelimeUrl(`${x.n}:${i + 1}`, wi + 1)))));
+    if (sureN) { const x = SURAH(sureN); x.ayet.forEach((a, i) => { l.add(ayahUrl(`${sureN}:${i + 1}`, klasor)); a.split(' ').forEach((_, wi) => l.add(wordUrl(`${sureN}:${i + 1}`, wi + 1))); }); return [...l]; }
+    Object.keys(AYAH).forEach(r => l.add(ayahUrl(r, klasor)));
+    U.forEach(u => { (u.ornek || []).forEach(ex => (ex.w || []).forEach(w => l.add(wordUrl(ex.r, w)))); (u.dinle || []).forEach(d => l.add(wordUrl(d.r, d.w))); });
+    (window.SURELER || []).forEach(x => x.ayet.forEach((a, i) => a.split(' ').forEach((_, wi) => l.add(wordUrl(`${x.n}:${i + 1}`, wi + 1)))));
     return [...l];
   }
-  const indirilenSay = liste => liste.filter(u => yerelSet.has(yerelYol(u))).length;
-  let indirme = null;   // { liste, bitti, hata, iptal, etiket }
-  async function indirBaslat(liste, etiket) {
-    const fs = FS(); if (!fs || indirme) return;
-    const kalan = liste.filter(u => !yerelSet.has(yerelYol(u)));
-    indirme = { toplam: liste.length, bitti: liste.length - kalan.length, hata: 0, iptal: false, etiket };
-    const is = indirme; let sira = 0, ardHata = 0;
+  const downloadedCount = liste => liste.filter(u => localAudioSet.has(localAudioPath(u))).length;
+  let downloadState = null;   // { liste, bitti, hata, iptal, etiket }
+  async function startDownload(liste, etiket) {
+    const fs = FS(); if (!fs || downloadState) return;
+    const kalan = liste.filter(u => !localAudioSet.has(localAudioPath(u)));
+    downloadState = { toplam: liste.length, bitti: liste.length - kalan.length, hata: 0, iptal: false, etiket };
+    const is = downloadState; let sira = 0, ardHata = 0;
     const isci = async () => {
       while (!is.iptal && sira < kalan.length) {
-        const url = kalan[sira++], yol = yerelYol(url);
-        try { await fs.downloadFile({ url, path: 'ses/' + yol, directory: 'DATA', recursive: true }); yerelSet.add(yol); is.bitti++; ardHata = 0; if (is.bitti % 10 === 0) yerelKaydet(); }
+        const url = kalan[sira++], yol = localAudioPath(url);
+        try { await fs.downloadFile({ url, path: 'ses/' + yol, directory: 'DATA', recursive: true }); localAudioSet.add(yol); is.bitti++; ardHata = 0; if (is.bitti % 10 === 0) saveLocalAudio(); }
         catch (e) { is.hata++; if (++ardHata >= 12) { is.iptal = true; is.agHatasi = true; } }
-        indirmeGoster();
+        showDownload();
       }
     };
-    indirmeGoster();
+    showDownload();
     await Promise.all([isci(), isci(), isci(), isci()]);
-    yerelKaydet(); indirme = null;
+    saveLocalAudio(); downloadState = null;
     toast(is.agHatasi ? t('İndirme durdu: internet bağlantısı yok.') : is.iptal ? t('İndirme durduruldu.') : is.hata ? t('İndirme bitti ({0} dosya bulunamadı).', is.hata) : t('İndirme bitti ✓ Bu sesler artık internetsiz çalar.'));
-    if (ekranYigini.length && ['indir', 'sure'].includes(ekranYigini[ekranYigini.length - 1][0]) && !oturum) ciz();
+    if (screenStack.length && ['indir', 'sure'].includes(screenStack[screenStack.length - 1][0]) && !practiceSession) renderScreen();
   }
-  function indirmeGoster() {
-    const el = document.getElementById('indirDurum'); if (!el || !indirme) return;
-    const p = Math.round(indirme.bitti / indirme.toplam * 100);
-    el.innerHTML = `<p>${esc(indirme.etiket || '')} ${t('{0}/{1} dosya', indirme.bitti, indirme.toplam)} (${yuzdeStr(p)})</p><div class="bar"><div class="iyi" style="width:${p}%"></div></div>`;
+  function showDownload() {
+    const el = document.getElementById('indirDurum'); if (!el || !downloadState) return;
+    const p = Math.round(downloadState.bitti / downloadState.toplam * 100);
+    el.innerHTML = `<p>${esc(downloadState.etiket || '')} ${t('{0}/{1} dosya', downloadState.bitti, downloadState.toplam)} (${percentString(p)})</p><div class="bar"><div class="iyi" style="width:${p}%"></div></div>`;
   }
-  async function kariSesleriniSil(klasor) {
+  async function deleteReciterAudio(klasor) {
     const fs = FS(); if (!fs) return;
     try { await fs.rmdir({ path: 'ses/ea/' + klasor, directory: 'DATA', recursive: true }); } catch (e) { }
-    [...yerelSet].forEach(y => { if (y.startsWith('ea/' + klasor + '/')) yerelSet.delete(y); }); yerelKaydet();
+    [...localAudioSet].forEach(y => { if (y.startsWith('ea/' + klasor + '/')) localAudioSet.delete(y); }); saveLocalAudio();
   }
-  async function butunSesleriSil() {
+  async function deleteAllAudio() {
     const fs = FS(); if (!fs) return;
     try { await fs.rmdir({ path: 'ses', directory: 'DATA', recursive: true }); } catch (e) { }
-    yerelSet.clear(); yerelKaydet();
+    localAudioSet.clear(); saveLocalAudio();
   }
 
   // ------------------------------------------------------------ kendi sesini kaydet ve karşılaştır
-  const KAYIT = {};            // anahtar -> blob url (yalnızca bu oturumda, telefonda tutulur)
-  let kayitci = null, kayitAnahtar = null, kayitZaman = null;
-  function kayitHTML(anahtar, kariUrl) {
-    const var_ = KAYIT[anahtar];
-    if (kayitAnahtar === anahtar) return `<div class="kayit-kutu" data-kayit-kutu="${anahtar}"><button class="sesbtn kirmizi-btn kaydediyor" data-kayit-dur="${anahtar}">${t('⏹ Kaydı durdur')}</button></div>`;
+  const RECORDINGS = {};            // anahtar -> blob url (yalnızca bu oturumda, telefonda tutulur)
+  let recorder = null, recordingKey = null, recordingTimer = null;
+  function recordingHTML(anahtar, kariUrl) {
+    const var_ = RECORDINGS[anahtar];
+    if (recordingKey === anahtar) return `<div class="kayit-kutu" data-kayit-kutu="${anahtar}"><button class="sesbtn kirmizi-btn kaydediyor" data-kayit-dur="${anahtar}">${t('⏹ Kaydı durdur')}</button></div>`;
     return `<div class="kayit-kutu" data-kayit-kutu="${anahtar}">
       <button class="sesbtn ikincil" data-kayit-bas="${anahtar}">${var_ ? t('🎙️ Yeniden kaydet') : t('🎙️ Kendini kaydet')}</button>
       ${var_ ? `<button class="sesbtn ikincil" data-ses="${var_}">${t('▶ Sesim')}</button><button class="sesbtn ikincil" data-kayit-paylas="${anahtar}">${t('📤 Paylaş')}</button>
       ${kariUrl ? `<button class="sesbtn" data-karsilastir="${anahtar}" data-kari-url="${kariUrl}">${t('🔁 Karşılaştır')}</button>` : ''}` : ''}
     </div>`;
   }
-  function kayitKutuYenile(anahtar) {
+  function refreshRecordingBox(anahtar) {
     const k = document.querySelector(`[data-kayit-kutu="${anahtar}"]`); if (!k) return;
-    k.outerHTML = kayitHTML(anahtar, KAYIT['_kari_' + anahtar] || '');
+    k.outerHTML = recordingHTML(anahtar, RECORDINGS['_kari_' + anahtar] || '');
   }
   // Share the user's own recording (e.g. with their teacher): system share sheet with the audio file, or a download as fallback
   async function shareRecording(key) {
-    const url = KAYIT[key]; if (!url) return;
+    const url = RECORDINGS[key]; if (!url) return;
     try {
       const blob = await (await fetch(url)).blob(), ext = /mp4|aac/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
       const file = new File([blob], `okuyusum.${ext}`, { type: blob.type || 'audio/webm' });
@@ -400,47 +400,47 @@
   }
   // Lock the page behind any open modal so it does not scroll underneath
   new MutationObserver(() => document.body.classList.toggle('modal-acik', !!document.querySelector('.modal-arka, .not-pencere'))).observe(document.body, { childList: true });
-  async function kayitBaslat(anahtar, kariUrl) {
-    if (kayitci) kayitDurdur();
+  async function startRecording(anahtar, kariUrl) {
+    if (recorder) stopRecording();
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     let akis;
     try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     if (ses) { ses.pause(); ses = null; }
     const parcalar = [];
-    kayitci = new MediaRecorder(akis); kayitAnahtar = anahtar; KAYIT['_kari_' + anahtar] = kariUrl;
-    kayitci.ondataavailable = e => { if (e.data && e.data.size) parcalar.push(e.data); };
-    kayitci.onstop = () => {
+    recorder = new MediaRecorder(akis); recordingKey = anahtar; RECORDINGS['_kari_' + anahtar] = kariUrl;
+    recorder.ondataavailable = e => { if (e.data && e.data.size) parcalar.push(e.data); };
+    recorder.onstop = () => {
       akis.getTracks().forEach(tr => tr.stop());
-      if (parcalar.length) { if (KAYIT[anahtar]) URL.revokeObjectURL(KAYIT[anahtar]); KAYIT[anahtar] = URL.createObjectURL(new Blob(parcalar, { type: kayitci.mimeType || 'audio/webm' })); }
-      kayitci = null; kayitAnahtar = null; clearTimeout(kayitZaman);
-      kayitKutuYenile(anahtar);
+      if (parcalar.length) { if (RECORDINGS[anahtar]) URL.revokeObjectURL(RECORDINGS[anahtar]); RECORDINGS[anahtar] = URL.createObjectURL(new Blob(parcalar, { type: recorder.mimeType || 'audio/webm' })); }
+      recorder = null; recordingKey = null; clearTimeout(recordingTimer);
+      refreshRecordingBox(anahtar);
     };
-    kayitci.start();
-    kayitZaman = setTimeout(kayitDurdur, 60000);   // en fazla 1 dakika
-    kayitKutuYenile(anahtar);
+    recorder.start();
+    recordingTimer = setTimeout(stopRecording, 60000);   // en fazla 1 dakika
+    refreshRecordingBox(anahtar);
   }
-  function kayitDurdur() { if (kayitci && kayitci.state !== 'inactive') kayitci.stop(); }
-  function arkaArka(urls, btn) {
-    if (btn && btn === calanDugme) { sesDurdur(); return; }
-    sesDurdur(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
+  function stopRecording() { if (recorder && recorder.state !== 'inactive') recorder.stop(); }
+  function playSequence(urls, btn) {
+    if (btn && btn === playingButton) { stopAudio(); return; }
+    stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
     let i = 0; const is = { iptal: false };
-    dugmeCaliyor(btn, () => { is.iptal = true; });
+    setButtonPlaying(btn, () => { is.iptal = true; });
     const sonraki = () => {
       if (is.iptal) return;
-      if (i >= urls.length) { if (btn) dugmeBirak(btn); ses = null; return; }
-      const a = ses = new Audio(sesKaynak(urls[i++])); a.playbackRate = S.ayar.hiz || 1;
+      if (i >= urls.length) { if (btn) releaseButton(btn); ses = null; return; }
+      const a = ses = new Audio(audioSource(urls[i++])); a.playbackRate = S.ayar.hiz || 1;
       a.onended = () => setTimeout(sonraki, 600);
-      a.onerror = () => { if (a._iptal || is.iptal) return; if (btn) dugmeBirak(btn); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); };
-      a.play().catch(() => { if (!a._iptal && btn) dugmeBirak(btn); });
+      a.onerror = () => { if (a._iptal || is.iptal) return; if (btn) releaseButton(btn); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); };
+      a.play().catch(() => { if (!a._iptal && btn) releaseButton(btn); });
     };
     sonraki();
   }
   document.addEventListener('click', e => {
-    const bas = e.target.closest('[data-kayit-bas]'); if (bas) { e.preventDefault(); return kayitBaslat(bas.dataset.kayitBas, bas.closest('.kart').querySelector('[data-yedek]') ? bas.closest('.kart').querySelector('[data-yedek]').dataset.ses : ''); }
-    const dur = e.target.closest('[data-kayit-dur]'); if (dur) { e.preventDefault(); return kayitDurdur(); }
+    const bas = e.target.closest('[data-kayit-bas]'); if (bas) { e.preventDefault(); return startRecording(bas.dataset.kayitBas, bas.closest('.kart').querySelector('[data-yedek]') ? bas.closest('.kart').querySelector('[data-yedek]').dataset.ses : ''); }
+    const dur = e.target.closest('[data-kayit-dur]'); if (dur) { e.preventDefault(); return stopRecording(); }
     const pay = e.target.closest('[data-kayit-paylas]'); if (pay) { e.preventDefault(); return shareRecording(pay.dataset.kayitPaylas); }
-    const kar = e.target.closest('[data-karsilastir]'); if (kar) { e.preventDefault(); const a = kar.dataset.karsilastir; return arkaArka([kar.dataset.kariUrl, KAYIT[a]].filter(Boolean), kar); }
+    const kar = e.target.closest('[data-karsilastir]'); if (kar) { e.preventDefault(); const a = kar.dataset.karsilastir; return playSequence([kar.dataset.kariUrl, RECORDINGS[a]].filter(Boolean), kar); }
   });
 
   // ------------------------------------------------------------ ayet gösterimi (renkli tecvid)
@@ -451,16 +451,16 @@
   Object.entries(TR_HAZIR.s || {}).forEach(([n, d]) => TR_YAZI[n] = d);
   const yazimTr = () => (S.ayar.yazim || 'tr') === 'tr';
   let TR_FONT = false;
-  function trFontYukle() {
+  function loadTrFont() {
     if (!yazimTr() || TR_FONT || !document.fonts || !window.FontFace) return;
     try {
       const f = new FontFace('Hamdullah', 'url(https://webdosya.diyanet.gov.tr/kuran/kuranikerim/dosyalar/font/KuranKerimFontHamdullah.ttf)');
-      f.load().then(ff => { document.fonts.add(ff); TR_FONT = true; document.documentElement.dataset.hfont = '1'; ciz(); }).catch(() => { });
+      f.load().then(ff => { document.fonts.add(ff); TR_FONT = true; document.documentElement.dataset.hfont = '1'; renderScreen(); }).catch(() => { });
     } catch (e) { }
   }
-  setTimeout(trFontYukle, 0);
-  async function trYukle(n) { if (TR_YAZI[n] || !yazimTr()) return; try { TR_YAZI[n] = await (await fetch(`kuran/tr/${pad(n)}.json`)).json(); } catch (e) { } }
-  const trSec = p => p ? (TR_FONT ? p[0] : p[1]) : null;
+  setTimeout(loadTrFont, 0);
+  async function loadTr(n) { if (TR_YAZI[n] || !yazimTr()) return; try { TR_YAZI[n] = await (await fetch(`kuran/tr/${pad(n)}.json`)).json(); } catch (e) { } }
+  const chooseTr = p => p ? (TR_FONT ? p[0] : p[1]) : null;
   // Medine kelimesi (ayetteki başlangıç konumuyla) → Diyanet yazımındaki karşılığı
   function trParca(r, bas, kelime) {
     if (!yazimTr()) return null; const metin_ = medineAyet(r); if (!metin_ || (bas > 0 && metin_[bas - 1] !== ' ')) return null;
@@ -470,12 +470,12 @@
     const p = (TR_YAZI[n] && TR_YAZI[n].a[a - 1] && TR_YAZI[n].a[a - 1][wi]) || (TR_HAZIR.a[r] && TR_HAZIR.a[r][wi]);
     return p || null;
   }
-  const medineAyet = r => { if (AYAH[r]) return AYAH[r]; const [n, a] = r.split(':').map(Number), x = SURE(n); return x && x.ayet ? x.ayet[a - 1] : null; };
+  const medineAyet = r => { if (AYAH[r]) return AYAH[r]; const [n, a] = r.split(':').map(Number), x = SURAH(n); return x && x.ayet ? x.ayet[a - 1] : null; };
   const HARF = ch => /[ء-يٱی]/.test(ch);
   const harfNorm = ch => ({ 'ٱ': 'ا', 'أ': 'ا', 'إ': 'ا', 'آ': 'ا', 'ی': 'ي', 'ى': 'ي', 'ؤ': 'و', 'ئ': 'ي' })[ch] || ch;
   const kumeler = s => { const l = []; for (const ch of s) { if (HARF(ch) || !l.length) l.push(ch); else l[l.length - 1] += ch; } return l; };
   // Medine kelimesindeki renk sınıflarını harf eşlemesiyle Diyanet yazımına taşı
-  function trRenkli(medine, bas, tr, etiket) {
+  function trColored(medine, bas, tr, etiket) {
     const mk = kumeler(medine), tk = kumeler(tr);
     let p = bas; const mSinif = mk.map(k => { let s = null; for (let i = 0; i < k.length && !s; i++) for (const [a, b, c] of etiket) if (p + i >= a && p + i < b) { s = c; break; } p += k.length; return s; });
     const n = mk.length, m = tk.length, D = Array.from({ length: n + 1 }, () => new Int16Array(m + 1));
@@ -489,19 +489,19 @@
     if (akan) html += s0 ? `<span class="tc-${s0}">${esc(akan)}</span>` : esc(akan);
     return html;
   }
-  const trBesmele = () => yazimTr() ? (trSec((TR_YAZI[2] || {}).b) || trSec(TR_HAZIR.a['1:1'] ? [TR_HAZIR.a['1:1'].map(x => x[0]).join(' '), TR_HAZIR.a['1:1'].map(x => x[1]).join(' ')] : null)) : null;
+  const trBasmala = () => yazimTr() ? (chooseTr((TR_YAZI[2] || {}).b) || chooseTr(TR_HAZIR.a['1:1'] ? [TR_HAZIR.a['1:1'].map(x => x[0]).join(' '), TR_HAZIR.a['1:1'].map(x => x[1]).join(' ')] : null)) : null;
   // Ayetin düz metni (renksiz): Türk yazımı açıksa Diyanet kelimeleri
-  function ayetMetni(r) {
+  function ayahText(r) {
     const metin_ = medineAyet(r) || ''; if (!yazimTr()) return metin_;
     const [n, a] = r.split(':').map(Number), d = (TR_YAZI[n] && TR_YAZI[n].a[a - 1]) || TR_HAZIR.a[r];
-    return d ? d.map(trSec).filter(Boolean).join(' ') : metin_;
+    return d ? d.map(chooseTr).filter(Boolean).join(' ') : metin_;
   }
-  function kelimeHTML(r, kelime, bas) {
-    const f = kelimeHTML.filtre;
-    let etiket = f || (S.ayar.renkli && !kelimeHTML.renksiz) ? RENK[r] : null;
+  function wordHTML(r, kelime, bas) {
+    const f = wordHTML.filtre;
+    let etiket = f || (S.ayar.renkli && !wordHTML.renksiz) ? RENK[r] : null;
     if (etiket && f) etiket = etiket.filter(e => e[2] === f);
-    const trp = trSec(trParca(r, bas, kelime));
-    if (trp) return etiket && etiket.length ? trRenkli(kelime, bas, trp, etiket) : esc(trp);
+    const trp = chooseTr(trParca(r, bas, kelime));
+    if (trp) return etiket && etiket.length ? trColored(kelime, bas, trp, etiket) : esc(trp);
     if (!etiket || !etiket.length) return esc(kelime);
     let html = '', akan = '', akanSinif = null;
     for (let i = 0; i < kelime.length; i++) {
@@ -513,72 +513,72 @@
     if (akan) html += akanSinif ? `<span class="tc-${akanSinif}">${esc(akan)}</span>` : esc(akan);
     return html;
   }
-  function ayetHTML(ex, kisa = true, renksiz = false) {
+  function ayahHTML(ex, kisa = true, renksiz = false) {
     const kelimeler = AYAH[ex.r].split(' ');
     const [a, b] = ex.w.length === 2 ? ex.w : [ex.w[0], ex.w[0]];
     let bas = 0, son = kelimeler.length;
     if (kisa && kelimeler.length > 12) { bas = Math.max(0, a - 1 - 4); son = Math.min(kelimeler.length, b + 4); }
     const ofs = []; let o = 0; for (const k of kelimeler) { ofs.push(o); o += k.length + 1; }
-    kelimeHTML.renksiz = renksiz;
+    wordHTML.renksiz = renksiz;
     const parca = [];
     if (bas > 0) parca.push('<span class="sil">…</span>');
     for (let i = bas; i < son; i++) {
       const isaret = i + 1 >= a && i + 1 <= b;
-      parca.push(`<span class="${isaret ? 'isaret' : ''}">${durakIsik(kelimeHTML(ex.r, kelimeler[i], ofs[i]))}</span>`);
+      parca.push(`<span class="${isaret ? 'isaret' : ''}">${pauseLight(wordHTML(ex.r, kelimeler[i], ofs[i]))}</span>`);
     }
     if (son < kelimeler.length) parca.push('<span class="sil">…</span>');
-    kelimeHTML.renksiz = false;
+    wordHTML.renksiz = false;
     return `<div class="ayet" dir="rtl" lang="ar">${parca.join(' ')}</div>`;
   }
-  const SURELER = window.SURELER || [];
-  const SURE = n => SURELER.find(x => x.n === n) || KURAN[n];
-  const sureAdi = x => DIL === 'en' ? x.en : x.tr;
+  const SURAHS = window.SURELER || [];
+  const SURAH = n => SURAHS.find(x => x.n === n) || QURAN[n];
+  const surahName = x => DIL === 'en' ? x.en : x.tr;
   // ------------------------------------------------------------ bütün Kur'an (sûre dosyaları www/kuran/NNN.json, istenince yüklenir)
-  const KURAN = {}; let KURAN_INDEX = null;
-  const sureNoAdi = n => { const x = SURE(n) || (KURAN_INDEX || []).find(y => y.n === n); return x ? sureAdi(x) : t('{0}. sûre', n); };
-  async function kuranIndex() {
-    if (KURAN_INDEX) return KURAN_INDEX;
-    try { KURAN_INDEX = await (await fetch('kuran/index.json')).json(); } catch (e) { KURAN_INDEX = null; }
-    return KURAN_INDEX;
+  const QURAN = {}; let QURAN_INDEX = null;
+  const surahNumberName = n => { const x = SURAH(n) || (QURAN_INDEX || []).find(y => y.n === n); return x ? surahName(x) : t('{0}. sûre', n); };
+  async function quranIndex() {
+    if (QURAN_INDEX) return QURAN_INDEX;
+    try { QURAN_INDEX = await (await fetch('kuran/index.json')).json(); } catch (e) { QURAN_INDEX = null; }
+    return QURAN_INDEX;
   }
-  async function sureYukle(n) {
-    if (SURE(n)) { if (yazimTr() && !TR_YAZI[n]) await trYukle(n); return SURE(n); }
-    const [x] = await Promise.all([fetch(`kuran/${pad(n)}.json`).then(y => y.json()), trYukle(n)]);
+  async function loadSurah(n) {
+    if (SURAH(n)) { if (yazimTr() && !TR_YAZI[n]) await loadTr(n); return SURAH(n); }
+    const [x] = await Promise.all([fetch(`kuran/${pad(n)}.json`).then(y => y.json()), loadTr(n)]);
     x.ayet.forEach((a, i) => { const r = `${n}:${i + 1}`; AYAH[r] = a; if (x.renk[i + 1]) RENK[r] = x.renk[i + 1]; });
-    delete x.renk; KURAN[n] = x; return x;
+    delete x.renk; QURAN[n] = x; return x;
   }
   // Tekrar listesindeki başka sûrelerin soruları için o sûreleri önceden yükle
   (async () => {
-    await kuranIndex();
-    const lazim = benzersiz(Object.keys(S.srs || {}).filter(k => k.startsWith('k:')).map(k => +k.split(':')[1]).filter(n => !SURE(n)));
-    for (const n of lazim) { try { await sureYukle(n); } catch (e) { } }
+    await quranIndex();
+    const lazim = unique(Object.keys(S.srs || {}).filter(k => k.startsWith('k:')).map(k => +k.split(':')[1]).filter(n => !SURAH(n)));
+    for (const n of lazim) { try { await loadSurah(n); } catch (e) { } }
   })();
-  const trSade = s => String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ'’‘ʿʾ-]/g, '').replace(/ı/g, 'i');
+  const trPlain = s => String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ'’‘ʿʾ-]/g, '').replace(/ı/g, 'i');
 
-  const LEJ_AD = Object.fromEntries(LEJANT);
+  const LEJ_AD = Object.fromEntries(LEGEND);
   const LEJ_ACIKLAMA = {
     m2: t('Med harfi; sebep yoksa 1 elif, durunca ârız/lîn olarak 1–4 elif.'), mt: t('Med harfi ve hemze aynı kelimede: 2–5 elif.'), mf: t('Med harfi kelime sonunda, hemze sonraki kelimede: 1–4 elif.'),
     ml: t('Med harfinden sonra kalıcı sükûn veya şedde: en uzun med.'), g: t('Şeddeli nûn veya mîm: genizden, biraz tutularak.'), h: t('Nûn/tenvin veya mîm gizlenir, genizden hafifçe okunur.'),
     dg: t('Nûn/tenvin veya mîm sonraki harfe katılır, genizden okunur.'), db: t('Harf sonrakine katılır, geniz sesi yok.'), k: t('Nûn/tenvin ب\'den önce mîme döner.'), q: t('ق ط ب ج د sakin olunca sektirilir.')
   };
   // Ayetin tamamı; [bas, son) aralığındaki harfler işaretli
-  function ayetParcaHTML(r, bas, son, renksiz) {
-    const metin_ = AYAH[r] || ''; kelimeHTML.renksiz = renksiz;
+  function ayahPartHTML(r, bas, son, renksiz) {
+    const metin_ = AYAH[r] || ''; wordHTML.renksiz = renksiz;
     const k = metin_.split(' '); let o = 0; const parca = [];
     for (const w of k) {
       const ws = o, we = o + w.length; o = we + 1;
-      if (we <= bas || ws >= son) { parca.push(kelimeHTML(r, w, ws)); continue; }
-      if (yazimTr() && trParca(r, ws, w)) { parca.push(`<span class="isaret">${kelimeHTML(r, w, ws)}</span>`); continue; }
+      if (we <= bas || ws >= son) { parca.push(wordHTML(r, w, ws)); continue; }
+      if (yazimTr() && trParca(r, ws, w)) { parca.push(`<span class="isaret">${wordHTML(r, w, ws)}</span>`); continue; }
       const a = Math.max(bas, ws) - ws, b = Math.min(son, we) - ws;
-      parca.push(kelimeHTML(r, w.slice(0, a), ws) + `<span class="isaret">${kelimeHTML(r, w.slice(a, b), ws + a)}</span>` + kelimeHTML(r, w.slice(b), ws + b));
+      parca.push(wordHTML(r, w.slice(0, a), ws) + `<span class="isaret">${wordHTML(r, w.slice(a, b), ws + a)}</span>` + wordHTML(r, w.slice(b), ws + b));
     }
-    kelimeHTML.renksiz = false;
+    wordHTML.renksiz = false;
     return `<div class="ayet" dir="rtl" lang="ar">${parca.join(' ')}</div>`;
   }
-  function sesButonlari(ex) {
+  function audioButtons(ex) {
     const tek = ex.w.length === 1 || ex.w[0] === ex.w[1];
     return `<div class="sesler">
-      <button class="sesbtn" data-ses="${ayetUrl(ex.r)}" data-yedek="${ayetUrl(ex.r, KARILER[0].klasor)}">${t('▶ Ayeti dinle')}</button>
-      ${tek ? `<button class="sesbtn ikincil" data-ses="${kelimeUrl(ex.r, ex.w[0])}">${t('▶ Kelimeyi dinle')}</button>` : ''}
+      <button class="sesbtn" data-ses="${ayahUrl(ex.r)}" data-yedek="${ayahUrl(ex.r, RECITERS[0].klasor)}">${t('▶ Ayeti dinle')}</button>
+      ${tek ? `<button class="sesbtn ikincil" data-ses="${wordUrl(ex.r, ex.w[0])}">${t('▶ Kelimeyi dinle')}</button>` : ''}
     </div>`;
   }

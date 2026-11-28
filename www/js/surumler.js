@@ -1,9 +1,19 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.79';
+  const SURUM = '1.0.82';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.82', t: '2026-11-29', sa: '02:00', l: [
+      'Elif-Ba kitabı yolu: kitabın 12–31. sayfaları (üstün, esre, ötre, bitişik yazılış, elif/ye/vav ile uzatma, cezm, şedde, tenvin, kelime sonundaki he, gizli medler, okunmayan harfler, uzatma/kısaltma işaretleri, şemsî–kamerî, adı ile okunan harfler, Allah lafzı, duruşlar, namaz duaları) her sayfa için ders metni, örnekler ve sayfa testiyle eklendi',
+      'Büyükler: Elif-Ba odak ekranında "Elif-Ba kitabı" bölümü (24 ders); sayfayı oku, testi çöz (6 sorudan en az 5 doğru), geçilen sayfa kaydolur',
+      'Çocuklar: Hareke Adası ve Okuma Adası kitap sırasına göre yeniden dizildi; her sayfa bir durak (tanıtım + sayfa testi)',
+      'İngilizce arayüzde bazı yeni metinler Türkçe görünüyordu; 330\'dan fazla çeviri eklendi',
+    ] },
+    { s: '1.0.80', t: '2026-11-29', sa: '01:01', l: [
+      'Çocuk Harf Adası yenilendi: 29 ayrı harf durağı yerine 12 "harf ailesi" (ا ب ت ث · ج ح خ · د ذ · ر ز …). Her durakta benzer harfler birlikte tanıtılır, adları dinlenir, sonra oyunlar ve mini sınav gelir; harita çok kısaldı',
+      'Eski ilerleme korunur: eski harf duraklarını bitirmiş çocuğun ilgili ailesi bitmiş sayılır, kazandığı yıldızlar silinmez; hocanın eski harf ödevleri de ilgili aileye gider',
+    ] },
     { s: '1.0.79', t: '2026-11-29', sa: '00:22', l: [
       'Çocuk modu ilk ekranı sadeleşti: "Sesimi duyuyor musun?" tek satırlık küçük şerit oldu, "Devam et" hep en üstte; genel yolculuk ilerleme çubuğu eklendi',
       'Çocuk haritası kısaldı: yalnız şu anki ada açık, diğer adalar başlığa dokununca açılır (harita yaklaşık yarıya indi)',

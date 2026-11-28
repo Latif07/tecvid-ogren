@@ -103,7 +103,7 @@
       metin = metin.replace(/\s+/g, ' ').trim();
       if (!metin) return;
       // Konuşma başlarken çalan ayet/harf sesi durur (sesler üst üste binmesin)
-      if (window.sesDurdur && !this._sesDurdurma) window.sesDurdur(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
+      if (window.stopAudio && !this._sesDurdurma) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
       const lang = EN ? 'en-GB' : 'tr-TR';
       const TTS = window.capEklenti && window.capEklenti('TextToSpeech');
       const no = ++this._no, bitti = () => { if (this._no === no) { this.konusuyor = false; this._dugme && this._dugme(); this._dugme = null; } };
@@ -123,7 +123,7 @@
     // Düğmeli konuşma: konuşurken düğme ⏹ olur, tekrar dokununca susar
     dugmeyle(btn, metin) {
       if (this.konusuyor && this._btn === btn) { this.sus(); return; }
-      this.sus(); const D = window.SesDugme; if (window.sesDurdur) window.sesDurdur(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
+      this.sus(); const D = window.SesDugme; if (window.stopAudio) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
       const a = this.acik; this.acik = true; this._btn = btn;
       if (btn && D) D.caliyor(btn); this._dugme = () => { if (btn && D) D.birak(btn); this._btn = null; };
       this._sesDurdurma = true; this.soyle(metin); this._sesDurdurma = false; this.acik = a;
@@ -168,7 +168,7 @@
           if (anahtarlar.has(k)) { const b = await this.al(k); if (b) url = URL.createObjectURL(b); }
           if (!url && paket.has(k)) url = dosya(k);
           if (!url) return false;
-          Sesli.sus(); if (window.sesDurdur) window.sesDurdur(); this.dur();
+          Sesli.sus(); if (window.stopAudio) window.stopAudio(); this.dur();
           const a = calan = new Audio(url);
           if (btn && window.SesDugme) { window.SesDugme.caliyor(btn); this._btn = btn; }
           a.onended = () => { if (calan === a && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } };
@@ -332,8 +332,8 @@
           <p class="kucukyazi soluk">${t('Konuşma hızı')}</p><div class="c-gor-satir">${[[.7, '🐢', t('Yavaş')], [.9, '🙂', t('Normal')], [1.1, '🐇', t('Hızlı')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${(S().ayar.konusmaHizi || .9) === v ? 'secili' : ''}" data-c-hiz="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Yıldızımın rengi')}</p><div class="c-renkler">${Object.entries(MASKOT_RENK).map(([k, r]) => { const ac = top >= r[4]; return `<button class="c-renk ${C().renk === k || (!C().renk && k === 'altin') ? 'secili' : ''}" data-c-renk="${k}" ${ac ? '' : 'disabled'} aria-label="${k}">${MASKOT(36, '', k)}${ac ? '' : `<small>🔒 ${r[4]}★</small>`}</button>`; }).join('')}</div>
           <div class="satir"><button class="btn genis" id="cGorKapat">${t('Tamam')}</button></div></div>`;
-        d.querySelectorAll('[data-c-tema]').forEach(b => b.onclick = () => { S().ayar.tema = b.dataset.cTema; if (typeof temaUygula === 'function') temaUygula(); kaydet(); ciz_(); });
-        d.querySelectorAll('[data-c-yazi]').forEach(b => b.onclick = () => { S().ayar.yazi = +b.dataset.cYazi; if (typeof temaUygula === 'function') temaUygula(); kaydet(); ciz_(); });
+        d.querySelectorAll('[data-c-tema]').forEach(b => b.onclick = () => { S().ayar.tema = b.dataset.cTema; if (typeof applyTheme === 'function') applyTheme(); kaydet(); ciz_(); });
+        d.querySelectorAll('[data-c-yazi]').forEach(b => b.onclick = () => { S().ayar.yazi = +b.dataset.cYazi; if (typeof applyTheme === 'function') applyTheme(); kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-avatar]').forEach(b => b.onclick = () => { C().avatar = b.dataset.cAvatar; kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-hiz]').forEach(b => b.onclick = () => { S().ayar.konusmaHizi = +b.dataset.cHiz; Sesli.hiz = +b.dataset.cHiz; kaydet(); ciz_(); Sesli.soyle(t('Merhaba! Ben böyle konuşuyorum.')); });
         d.querySelectorAll('[data-c-renk]').forEach(b => b.onclick = () => { C().renk = b.dataset.cRenk; maskotRenk = C().renk; kaydet(); ciz_(); });
@@ -346,7 +346,7 @@
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-sessiz]'); if (!b) return;
       S().ayar.sessiz = !sessiz(); kaydet(); sesAyarla();
-      if (sessiz()) { Sesli.sus(); if (window.sesDurdur) window.sesDurdur(); HarfSes.dur(); }
+      if (sessiz()) { Sesli.sus(); if (window.stopAudio) window.stopAudio(); HarfSes.dur(); }
       document.querySelectorAll('[data-sessiz]').forEach(x => { x.outerHTML = sessizDugme(); });
       toast(sessiz() ? t('🔇 Sessiz: yalnız Dinle düğmeleri çalar.') : t('🔊 Sesler açık.'));
     });
@@ -364,14 +364,22 @@
       { id: 'sure', ikon: '📖', ad: t('Sûreler Adası'), renk: '#a77bf3' }
     ];
     const DURAK = [];
-    HARF.forEach((h, i) => {
-      DURAK.push({ id: 'h' + i, ada: 'harf', tur: 'harf', harf: h, ad: adi(h), ikon: h });
-      if (i % 4 === 3 || i === HARF.length - 1) DURAK.push({ id: 'ht' + i, ada: 'harf', tur: 'tekrar', son: i, ad: t('Tekrar'), ikon: '🔁' });
-    });
-    [[0, 'k1'], [1, 'k2'], [2, 'k3']].forEach(([i, id]) => DURAK.push({ id, ada: 'hareke', tur: 'hareke', h: i, ad: HAREKE_AD[i], ikon: 'بَ بِ بُ'.split(' ')[i] }));
+    // Letter families: similar shapes are taught together (one station per family instead of one per letter).
+    const AILE = [['ا', 'ب', 'ت', 'ث'], ['ج', 'ح', 'خ'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق'], ['ك', 'ل'], ['م', 'ن'], ['و', 'ه', 'لا', 'ي']];
+    AILE[AILE.length - 1].push(...HARF.filter(h => !AILE.flat().includes(h)));   // safety: any letter not listed goes to the last family
+    AILE.forEach((L, i) => DURAK.push({ id: 'f' + i, ada: 'harf', tur: 'aile', harfler: L, ad: L.map(adi).join(' · '), ikon: L.join(' ') }));
+    [[0, 'k1'], [1, 'k2'], [2, 'k3']].forEach(([i, id]) => DURAK.push({ id, ada: 'hareke', tur: 'hareke', h: i, page: 12 + i, ad: HAREKE_AD[i], ikon: 'بَ بِ بُ'.split(' ')[i] }));
+    // Book path: one station per Elif-Ba book page (rule + examples + page test), in book order: marks (pp. 12–15), long vowels (16–19), sukun and shadda (20–21), tanwin (22–24)
+    const BOOK = window.ELIFBA_BOOK || { PAGES: [], questions: () => [], examples: () => [] };
+    const bookDurak = (id, ada = 'hareke') => { const p = BOOK.PAGES.find(x => x.id === id); if (p) DURAK.push({ id: p.id, ada, tur: 'kitap', page: p.page, ad: p.title(), ikon: p.icon, book: p }); };
+    ['p15', 'p16', 'p17', 'p18', 'p19'].forEach(id => bookDurak(id));
+    [['o2', 'cezm', t('Cezm (tutar)'), 'بَتْ', 20], ['o5', 'sedde', t('Şedde'), 'بَّ', 21]].forEach(([id, k, ad, ik, page]) => DURAK.push({ id, ada: 'hareke', tur: 'okuma', k, ad, ikon: ik, page }));
+    ['p22', 'p23', 'p24'].forEach(id => bookDurak(id));
     DURAK.push({ id: 'k4', ada: 'hareke', tur: 'hareke', h: -1, ad: t('Karışık'), ikon: 'بَ بِ بُ' });
-    [['o1', 'hece', t('Hece'), 'بَتَ'], ['o2', 'cezm', t('Cezm'), 'بَتْ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o5', 'sedde', t('Şedde'), 'بَّ'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ'], ['o6', 'karma', t('Büyük tekrar'), '🏆']]
-      .forEach(([id, k, ad, ik]) => DURAK.push({ id, ada: 'okuma', tur: 'okuma', k, ad, ikon: ik }));
+    const okumaDurak = ([id, k, ad, ik]) => DURAK.push({ id, ada: 'okuma', tur: 'okuma', k, ad, ikon: ik });
+    [['o1', 'hece', t('Hece'), 'بَتَ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ']].forEach(okumaDurak);
+    ['p25', 'p25b', 'p26', 'p26b', 'p26c', 'p27', 'p28', 'p28b', 'p29', 'p30', 'p31'].forEach(id => bookDurak(id, 'okuma'));   // book pages 25–31
+    okumaDurak(['o6', 'karma', t('Büyük tekrar'), '🏆']);
     // Sûreler Adası: namazda en çok okunan kısa sûreler
     const SR = n => (window.SURELER || []).find(x => x.n === n) || (api.sure ? api.sure(n) : null);
     // Sûreler Adası: camide ve okulda verilen "Öğrenci Ezber Çizelgesi"ndeki tam sûreler, çizelgedeki sırayla.
@@ -386,9 +394,17 @@
       103: "Al-'Asr", 95: 'At-Tin', 97: 'Al-Qadr', 99: 'Az-Zalzalah', 94: 'Ash-Sharh', 93: 'Ad-Duha', 104: 'Al-Humazah', 102: 'At-Takathur', 101: "Al-Qari'ah", 100: "Al-'Adiyat", 96: "Al-'Alaq", 98: 'Al-Bayyinah' };
     const SURE_TR_TAM = { 96: 'Alak (İkra)', 94: 'İnşirâh', 111: 'Tebbet' };
     SURE_ADA.forEach(([n, ad, ar_, id]) => { const yerel = EN ? SURE_EN[n] || ad : SURE_TR_TAM[n] || ad; DURAK.push({ id: id || 's' + n, ada: 'sure', tur: 'sure', n, ad: yerel, ar: ar_, ikon: yerel }); });
-    const durakBul = id => DURAK.find(d => d.id === id);
+    // Old per-letter station ids (h0…, ht3…) still resolve to the family that now holds that letter (teacher homework, saved sessions)
+    const durakBul = id => DURAK.find(d => d.id === id) || (/^h\d+$/.test(id || '') ? DURAK.find(d => d.tur === 'aile' && d.harfler.includes(HARF[+id.slice(1)])) : /^ht\d+$/.test(id || '') ? DURAK.find(d => d.tur === 'aile' && d.harfler.includes(HARF[+id.slice(2)])) : undefined);
     const C = () => { const s = S(); s.cocuk = s.cocuk || { d: {}, gun: {} }; s.cocuk.d = s.cocuk.d || {}; s.cocuk.gun = s.cocuk.gun || {}; return s.cocuk; };
-    const yildiz = id => (C().d[id] && C().d[id].y) || 0;
+    // A family counts as done when it has its own stars, or when every letter of it was finished in the old per-letter path (progress is kept)
+    const yildiz = id => {
+      const own = (C().d[id] && C().d[id].y) || 0; if (own) return own;
+      const d = DURAK.find(x => x.id === id);
+      if (d && d.tur === 'aile') { const e = d.harfler.map(h => ((C().d['h' + HARF.indexOf(h)] || {}).y) || 0); return e.every(y => y > 0) ? Math.min(...e) : 0; }
+      return 0;
+    };
+    const kendiYildiz = id => (C().d[id] && C().d[id].y) || 0;
     // Sûreler Adası baştan açıktır (kısa sûreleri bilen çocuk harf yolculuğunu beklemez)
     // Yoklamayla geçilen adalar: C().gec = { harf: ts, hareke: ts, okuma: ts }. Duraklar açılır, yıldız verilmez.
     const adaKapali = ada => !!(C().kapali && C().kapali[ada]);   // switched off by the parent (child-guard.js)
@@ -397,7 +413,8 @@
     const acik = d => { const i = DURAK.indexOf(d); return i === 0 || d.ada === 'sure' || tamam(DURAK[i - 1]) || tamam(d); };
     // Yoklama yıldızları (c.yk[ada] = en iyi doğru sayısı) da toplamda sayılır: bildiğini gösteren çocuk da ödüllenir
     const yoklamaYildiz = () => Object.values(C().yk || {}).reduce((a, v) => a + (+v || 0), 0);
-    const toplamYildiz = () => DURAK.reduce((a, d) => a + yildiz(d.id), 0) + yoklamaYildiz();
+    const eskiHarfYildiz = () => Object.keys(C().d).filter(k => /^(h|ht)\d+$/.test(k)).reduce((a, k) => a + kendiYildiz(k), 0);   // stars earned in the old per-letter path stay counted
+    const toplamYildiz = () => DURAK.reduce((a, d) => a + kendiYildiz(d.id), 0) + eskiHarfYildiz() + yoklamaYildiz();
     // Consecutive days with at least one finished station (today may still be empty)
     const seriGun = () => { let n = 0, g = new Date(); if (!(C().gun[bugun()] > 0)) g.setDate(g.getDate() - 1); for (; ; g.setDate(g.getDate() - 1)) { if (C().gun[g.toISOString().slice(0, 10)] > 0) n++; else break; } return n; };
     let acikAdalar = null;   // islands opened on the map (default: only the current one)
@@ -539,6 +556,13 @@
         const son = hi < 2 ? 'golge' : ['eslestir', 'golge', 'dizi', 'kelime'][hi % 4];
         const turler = kk ? ['ayni', 'nokta', hi % 2 ? 'sepet' : 'yagmur', hi % 2 ? 'golge' : 'ayni'] : ['ad', 'ayni', hi % 2 ? 'sepet' : 'yagmur', 'nokta', 'sekil', son];
         q = turler.map(x => uret(x, d.harf, havuz));
+      } else if (d.tur === 'aile') {
+        const L = d.harfler, hi = Math.max(...L.map(h => HARF.indexOf(h))), havuz = HARF.slice(0, hi + 1), ilk = kk ? 'ayni' : 'ad';
+        L.slice(0, 4).forEach(h => q.push(uret(ilk, h, havuz)));
+        karistir(L).slice(0, 2).forEach(h => q.push(uret('nokta', h, havuz)));
+        q.push(uret(kk ? 'hafiza' : 'eslestir', L[0], havuz));
+        q.push(uret('golge', sec1(L), havuz));
+        if (!kk) q.push(uret('sekil', sec1(L.filter(h => h !== 'لا')), havuz));
       } else if (d.tur === 'tekrar') {
         const havuz = HARF.slice(0, d.son + 1), yeni = havuz.slice(-8);
         const turler = kk ? ['ayni', 'hafiza', 'golge', 'yagmur', 'ayni'] : ['ad', 'sekil', 'hafiza', 'eslestir', 'dizi', 'kelime', 'yagmur'];
@@ -547,6 +571,8 @@
         const i = () => d.h >= 0 ? d.h : rnd(3);
         const turler = kk ? ['yer', 'yer', 'yer', 'yer'] : (d.h >= 0 ? ['yer', 'yer', 'oku', 'oku', 'bul', 'bul'] : ['yer', 'okuV', 'okuV', 'okuV', 'bulV', 'bulV']);
         q = turler.map(x => harekeSorusu(x, i()));
+      } else if (d.tur === 'kitap') {
+        q = BOOK.questions(d.book, kk ? 4 : 6);
       } else if (d.tur === 'sure') {
         const turler = kk ? ['dinleA', 'dinleA', 'dinleA'] : ['sira', 'eksik', 'dinleA', 'sira', 'eksik', 'dinleA'];
         q = turler.map(x => sureSorusu(d.n, x, kk ? 2 : 3));
@@ -559,6 +585,7 @@
       q = q.filter(Boolean);
       // Hocanın kaydettiği ses varsa "dinle ve bul" soruları eklenir
       if (d.tur === 'harf' && HarfSes.var('h:' + d.harf)) q.splice(1, 0, harfSorusu('dinle', d.harf));
+      if (d.tur === 'aile') { const l = d.harfler.filter(h => HarfSes.var('h:' + h)); if (l.length) q.splice(1, 0, harfSorusu('dinle', sec1(l))); }
       if (d.tur === 'tekrar') { const l = HARF.slice(0, d.son + 1).filter(h => HarfSes.var('h:' + h)); if (l.length) q.splice(1, 0, harfSorusu('dinle', sec1(l))); }
       if (d.tur === 'hareke') { const i = d.h >= 0 ? d.h : rnd(3); const l = HAREKE_HARF.filter(h => HarfSes.var('hr:' + h + ':' + i)); if (l.length) q.splice(1, 0, harekeSorusu('dinleV', i, sec1(l))); }
       return q;
@@ -598,6 +625,17 @@
     api.durakBaslat = durakBaslat;
 
     function tanisHTML(d) {
+      if (d.tur === 'kitap') {
+        const p = d.book, ex = BOOK.examples(p);
+        const kartlar = p.kind === 'forms' ? ex.map(e => `<div class="c-kitap-sekil"><div class="c-sekiller">${e.forms.map(([k, f]) => `<div>${ar(f, 'buyuk')}<small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div></div>`).join('')
+          : ex.map(e => `<div>${ar(e.ar, 'buyuk')}<b>${esc(e.read)}</b></div>`).join('');
+        return `<div class="c-tanis"><p class="kucukyazi soluk c-kitap-sayfa">${t('Kitap · sayfa {0}', p.page)}</p><h2>${esc(p.title())}</h2><p>${p.rule()}</p>${ex.length ? `<div class="c-ornekler ${p.kind === 'forms' ? 'c-formlar' : ''} ${['dua', 'allah', 'names'].includes(p.kind) ? 'c-uzun' : ''}">${kartlar}</div>` : ''}</div>`;
+      }
+      if (d.tur === 'aile') {
+        const kart = h => { const b = BILGI[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
+          return `<div class="c-aile-kart">${ar(h, 'dev')}<b>${esc(adi(h))}</b><small>${nokta}</small>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(adi(h))}">🗣️ ${t('Adını duy')}</button>`}</div>`; };
+        return `<div class="c-tanis"><h2>${d.harfler.map(h => ar(h)).join(' ')}</h2><p>${t('Bu harfleri birlikte tanıyalım. Her harfe bak, adını dinle; şekillerine ve noktalarına dikkat et!')}</p><div class="c-aile">${d.harfler.map(kart).join('')}</div></div>`;
+      }
       if (d.tur === 'harf') {
         const h = d.harf, b = BILGI[h];
         // (besmele satırı EKRAN.cocukDurak içinde eklenir)
@@ -728,7 +766,7 @@
       if (BANA) { if (BANA.btn === btn) BANA.rec.stop(); return; }
       const a = i + 1, x = SR(d.n), kelime = x.ayet[i].split(' ').length, kutu = document.getElementById('cOkuSonuc' + i);
       let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Bir büyüğünden telefon ayarlarından izin vermesini iste.')); }
-      Sesli.sus(); if (window.sesDurdur) window.sesDurdur();
+      Sesli.sus(); if (window.stopAudio) window.stopAudio();
       const parca = [], rec = new MediaRecorder(akis); BANA = { rec, btn };
       btn.textContent = '⏹ ' + t('Bitti'); btn.classList.add('kayitta');
       kutu.hidden = false; kutu.innerHTML = `<p>🎙️ ${t('Dinliyorum… Ayeti oku, bitince ⏹ düğmesine dokun.')}</p>`;
@@ -777,7 +815,7 @@
       if (D.adim === 'tanis') {
         // Her derse besmeleyle başlanır
         // Besmele kartta Arapça yazılı ve sesli okunur (Husarî); balonda tekrar yazılmaz
-        balon = d.tur === 'harf' ? t('Bu harfle tanışalım!') : t('Yeni bir şey öğreniyoruz!');
+        balon = d.tur === 'harf' ? t('Bu harfle tanışalım!') : d.tur === 'aile' ? t('Bu harflerle tanışalım!') : t('Yeni bir şey öğreniyoruz!');
         govde = `<article class="kart c-kart"><p class="besmele" lang="ar" dir="rtl">${BESMELE}</p>${tanisHTML(d)}</article><button class="btn genis c-btn" id="cIleri">${d.tur === 'harf' ? t('Hadi çizelim ✏️') : d.tur === 'sure' ? t('Dinleyelim 🎧') : t('Hadi oynayalım 🎯')}</button>`;
       }
       else if (D.adim === 'dinle') {

@@ -11,24 +11,24 @@ const parentAnswerOk = v => +v === PARENT_GATE.a * PARENT_GATE.b;
 // Gate screen: shown instead of the adult area while a child profile is active
 EKRAN.parentGate = function () {
   if (!PARENT_GATE.a) newParentQuestion();
-  app.innerHTML = `${ust(t('Ebeveyn kontrolü'))}<main class="parent-gate"><section class="kart"><h2>${t('Bu bölüm büyükler için')}</h2>
+  app.innerHTML = `${pageHeader(t('Ebeveyn kontrolü'))}<main class="parent-gate"><section class="kart"><h2>${t('Bu bölüm büyükler için')}</h2>
     <p class="soluk">${t('Devam etmek için işlemin sonucunu yaz.')}</p><p class="parent-q" aria-live="polite">${PARENT_GATE.a} × ${PARENT_GATE.b} = ?</p>
     <input id="pgInput" type="number" inputmode="numeric" autocomplete="off" aria-label="${t('Sonuç')}"><div class="satir sola"><button class="btn" id="pgOk">${t('Devam')}</button></div><p class="hata" id="pgHata" hidden>${t('Olmadı, tekrar dene.')}</p></section></main>`;
-  const go = () => { if (parentAnswerOk($('#pgInput').value)) { PARENT_GATE.until = Date.now() + PARENT_GATE_MINUTES * 60000; PARENT_GATE.a = 0; ciz(); } else { $('#pgHata').hidden = false; newParentQuestion(); $('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; $('#pgInput').value = ''; } };
+  const go = () => { if (parentAnswerOk($('#pgInput').value)) { PARENT_GATE.until = Date.now() + PARENT_GATE_MINUTES * 60000; PARENT_GATE.a = 0; renderScreen(); } else { $('#pgHata').hidden = false; newParentQuestion(); $('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; $('#pgInput').value = ''; } };
   $('#pgOk').onclick = go; $('#pgInput').onkeydown = e => { if (e.key === 'Enter') go(); };
 };
 // Wrap the profile screen: gate for child profiles, plus the daily-limit chooser for the parent
 {
   const profileScreen = EKRAN.profil;
   EKRAN.profil = function () {
-    if (cocukMu() && !parentGateOpen()) return EKRAN.parentGate();
+    if (isChildProfile() && !parentGateOpen()) return EKRAN.parentGate();
     const r = profileScreen.apply(this, arguments);
-    if (cocukMu()) childLimitSection();
+    if (isChildProfile()) childLimitSection();
     return r;
   };
 }
-const childUsedSeconds = () => ((S.cocukSn || {})[bugun()]) || 0;
-const childLimitSeconds = () => ((S.ayar.cocukLimit || 0) + (((S.cocukEk || {})[bugun()]) || 0)) * 60;
+const childUsedSeconds = () => ((S.cocukSn || {})[isoToday()]) || 0;
+const childLimitSeconds = () => ((S.ayar.cocukLimit || 0) + (((S.cocukEk || {})[isoToday()]) || 0)) * 60;
 function childLimitSection() {
   const main = app.querySelector('main'); if (!main) return;
   const cur = S.ayar.cocukLimit || 0;
@@ -36,20 +36,20 @@ function childLimitSection() {
     <div class="satir sola">${CHILD_LIMITS.map(m => `<button class="cip ${cur === m ? 'aktif' : ''}" data-child-limit="${m}">${m ? t('{0} dk', m) : t('Sınırsız')}</button>`).join('')}</div>
     <h3 style="margin-top:16px">${t('Harf yolculuğu bölümleri')}</h3><p class="soluk kucukyazi">${t('Çocuk bir bölümü zaten biliyorsa kapat; yolculukta görünmez ve sonraki bölümler açılır.')}</p>
     <div class="satir sola">${CHILD_ISLANDS.map(([id, ad]) => { const off = !!((S.cocuk || {}).kapali || {})[id]; return `<button class="cip ${off ? '' : 'aktif'}" data-child-island="${id}" aria-pressed="${!off}">${off ? '✗' : '✓'} ${t(ad)}</button>`; }).join('')}</div></section>`);
-  main.querySelectorAll('[data-child-island]').forEach(b => b.onclick = () => { S.cocuk = S.cocuk || { d: {}, gun: {} }; S.cocuk.kapali = S.cocuk.kapali || {}; const id = b.dataset.childIsland; if (S.cocuk.kapali[id]) delete S.cocuk.kapali[id]; else S.cocuk.kapali[id] = true; kaydet(); ciz(); });
-  main.querySelectorAll('[data-child-limit]').forEach(b => b.onclick = () => { S.ayar.cocukLimit = +b.dataset.childLimit; kaydet(); childLimitCheck(); ciz(); });
+  main.querySelectorAll('[data-child-island]').forEach(b => b.onclick = () => { S.cocuk = S.cocuk || { d: {}, gun: {} }; S.cocuk.kapali = S.cocuk.kapali || {}; const id = b.dataset.childIsland; if (S.cocuk.kapali[id]) delete S.cocuk.kapali[id]; else S.cocuk.kapali[id] = true; saveState(); renderScreen(); });
+  main.querySelectorAll('[data-child-limit]').forEach(b => b.onclick = () => { S.ayar.cocukLimit = +b.dataset.childLimit; saveState(); childLimitCheck(); renderScreen(); });
 }
 // Time accounting: counts only while the child profile is active and the page is visible; saved once a minute
 let childTickCount = 0;
 function childGuardTick() {
-  if (!cocukMu() || document.hidden) return;
-  S.cocukSn = S.cocukSn || {}; const day = bugun(); S.cocukSn[day] = (S.cocukSn[day] || 0) + 10;
+  if (!isChildProfile() || document.hidden) return;
+  S.cocukSn = S.cocukSn || {}; const day = isoToday(); S.cocukSn[day] = (S.cocukSn[day] || 0) + 10;
   Object.keys(S.cocukSn).sort().slice(0, -14).forEach(k => delete S.cocukSn[k]);   // keep two weeks
-  if (++childTickCount % 6 === 0) kaydet();
+  if (++childTickCount % 6 === 0) saveState();
   childLimitCheck();
 }
 function childLimitCheck() {
-  const limit = childLimitSeconds(), over = cocukMu() && (S.ayar.cocukLimit || 0) > 0 && childUsedSeconds() >= limit;
+  const limit = childLimitSeconds(), over = isChildProfile() && (S.ayar.cocukLimit || 0) > 0 && childUsedSeconds() >= limit;
   let box = document.getElementById('childLimit');
   if (!over) { if (box) box.remove(); return; }
   if (box) return;
@@ -58,6 +58,6 @@ function childLimitCheck() {
     <details class="child-limit-ebeveyn"><summary>${t('Ebeveyn: süreyi uzat')}</summary><p class="parent-q">${PARENT_GATE.a} × ${PARENT_GATE.b} = ?</p><input id="clInput" type="number" inputmode="numeric" aria-label="${t('Sonuç')}"><button class="btn kucuk" id="clOk">${t('10 dakika ekle')}</button></details></div>`;
   document.body.appendChild(box);
   box.querySelector('#clOk').onclick = () => { if (!parentAnswerOk(box.querySelector('#clInput').value)) { newParentQuestion(); box.querySelector('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; box.querySelector('#clInput').value = ''; return; }
-    S.cocukEk = S.cocukEk || {}; S.cocukEk[bugun()] = (S.cocukEk[bugun()] || 0) + 10; kaydet(); box.remove(); };
+    S.cocukEk = S.cocukEk || {}; S.cocukEk[isoToday()] = (S.cocukEk[isoToday()] || 0) + 10; saveState(); box.remove(); };
 }
 setInterval(childGuardTick, 10000);

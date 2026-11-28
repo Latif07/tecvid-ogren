@@ -4,27 +4,27 @@
   // ------------------------------------------------------------ Hocamı bul (karar: claude/toplanti-2026-11-18-kuran-okuma-ve-hocami-bul.md)
   // Kullanıcı Fâtiha'yı okur; perde (oktavdan bağımsız), ses aralığı ve okuma süresi telefonda ölçülür, kârilerin aynı
   // ölçüleriyle (data/kari-ses.json, tools/kari-ses.js) karşılaştırılır. Ses kaydı saklanmaz, gönderilmez; yalnız 3 sayı kalır.
-  let HB_KAYIT = null, HB_VERI = null;
-  function hbYukle() {
+  let TEACHER_MATCH_RECORDING = null, TEACHER_MATCH_DATA = null;
+  function loadTeacherMatchData() {
     const js = window.HocaBul ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/hocabul.js'; s.onload = ok; s.onerror = () => no(new Error(t('Yüklenemedi. İnternet bağlantını kontrol et.'))); document.head.appendChild(s); });
-    const veri = HB_VERI ? Promise.resolve(HB_VERI) : fetch('data/kari-ses.json').then(r => { if (!r.ok) throw new Error(t('Kâri bilgisi yüklenemedi.')); return r.json(); }).then(j => (HB_VERI = j));
+    const veri = TEACHER_MATCH_DATA ? Promise.resolve(TEACHER_MATCH_DATA) : fetch('data/kari-ses.json').then(r => { if (!r.ok) throw new Error(t('Kâri bilgisi yüklenemedi.')); return r.json(); }).then(j => (TEACHER_MATCH_DATA = j));
     return Promise.all([js, veri]);
   }
-  async function hbCoz(blob) {   // kayıt → 16 kHz mono
+  async function decodeTeacherMatchAudio(blob) {   // kayıt → 16 kHz mono
     const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), buf = await blob.arrayBuffer();
     const ab = await new Promise((ok, no) => { const p = ac.decodeAudioData(buf, ok, no); if (p && p.then) p.then(ok, no); }); try { ac.close(); } catch (e) { }
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext, oac = new OAC(1, Math.max(1, Math.ceil(ab.duration * 16000)), 16000);
     const src = oac.createBufferSource(); src.buffer = ab; src.connect(oac.destination); src.start(); return (await oac.startRendering()).getChannelData(0);
   }
-  function hbSonuclar(u, mucevved) {
-    const v = (HB_VERI && HB_VERI.kariler) || {};
+  function teacherMatchResults(u, mucevved) {
+    const v = (TEACHER_MATCH_DATA && TEACHER_MATCH_DATA.kariler) || {};
     // Öğretim kayıtlarında kârinin arasında tekrar eden sesler olabilir; ölçü karışmasın diye karşılaştırmaya katılmaz
-    const prof = KARILER.filter(k => v[k.id] && !['husary_muallim', 'minshawy_teacher'].includes(k.id) && (mucevved || !/mujawwad/i.test(k.id))).map(k => Object.assign({ id: k.id }, v[k.id]));
+    const prof = RECITERS.filter(k => v[k.id] && !['husary_muallim', 'minshawy_teacher'].includes(k.id) && (mucevved || !/mujawwad/i.test(k.id))).map(k => Object.assign({ id: k.id }, v[k.id]));
     const hepsi = window.HocaBul.enYakin(u, prof, prof.length), l = [], adlar = new Set();
-    for (const x of hepsi) { const k = KARILER.find(y => y.id === x.kari.id); if (adlar.has(k.ad)) continue; adlar.add(k.ad); l.push(Object.assign({ k }, x)); if (l.length === 3) break; }
+    for (const x of hepsi) { const k = RECITERS.find(y => y.id === x.kari.id); if (adlar.has(k.ad)) continue; adlar.add(k.ad); l.push(Object.assign({ k }, x)); if (l.length === 3) break; }
     return l;
   }
-  function hbAciklama(x) {
+  function teacherMatchExplanation(x) {
     const p = Math.abs(x.perdeFark), l = [];
     l.push(p < 1 ? t('Perden çok yakın') : p < 2.5 ? t('Perden yakın') : x.perdeFark > 0 ? t('Senin perden biraz daha tiz') : t('Senin perden biraz daha pes'));
     if (x.oktav) l.push(x.oktav > 0 ? t('sesin bir oktav tiz; bu doğal, aynı perdede okursun') : t('sesin bir oktav pes; bu doğal, aynı perdede okursun'));
@@ -34,9 +34,9 @@
   }
   EKRAN.hocamiBul = function (kariEkrani) {
     // Artık Kâri ekranının "Sesime göre bul" sekmesi; eski bağlantılar da oraya gider
-    if (!kariEkrani) { KARI_SEKMEDE = false; ekranYigini[ekranYigini.length - 1] = ['kariSec', ['bul']]; return ciz(); }
+    if (!kariEkrani) { RECITER_IN_TAB = false; screenStack[screenStack.length - 1] = ['kariSec', ['bul']]; return renderScreen(); }
     const son = S.hocaBul, mucevved = !!(S.ayar.hbMucevved);
-    app.innerHTML = `${KARI_SEKMEDE ? ust(t('Kur\'an')) : ust(t('Kâri (hoca sesi)'))}<main>${KARI_SEKMEDE ? kuranSekme('kuranDinle') : ''}${kariUst('bul')}
+    app.innerHTML = `${RECITER_IN_TAB ? pageHeader(t('Kur\'an')) : pageHeader(t('Kâri (hoca sesi)'))}<main>${RECITER_IN_TAB ? quranTabs('kuranDinle') : ''}${reciterHeader('bul')}
       <article class="kart"><p>${t('Fâtiha\'yı baştan sona oku; sesinin perdesine ve okuma hızına en yakın 3 kâriyi bulalım. Kendi perdende okuyan bir kâriyi dinleyip taklit etmek daha kolaydır.')}</p>
         <p class="soluk kucukyazi">${t('Bu öneri yalnız sesin perdesine ve hızına göredir; okuyuşun ya da kârinin güzelliği hakkında bir hüküm değildir.')}</p>
         <p class="soluk kucukyazi">🔒 ${t('Kaydın telefonda ölçülür, hiçbir yere gönderilmez ve saklanmaz.')}</p></article>
@@ -46,49 +46,49 @@
       <div id="hbSonuc"></div>
       <label class="hb-secenek"><input type="checkbox" id="hbMuc" ${mucevved ? 'checked' : ''}> ${t('Mücevved (makamlı) kayıtları da kat')}</label>
     </main>`;
-    kariSekmeBagla();
-    const metin = () => { const x = SURE(1); if (!x) return; const yer = $('#hbMetin'); if (yer) yer.innerHTML = x.ayet.map((a, i) => `${esc(a)} <span class="ayet-no">﴿${(i + 1).toLocaleString('ar-EG')}﴾</span>`).join(' '); };
-    if (SURE(1)) metin(); else sureYukle(1).then(metin).catch(() => { });
+    bindReciterTab();
+    const metin = () => { const x = SURAH(1); if (!x) return; const yer = $('#hbMetin'); if (yer) yer.innerHTML = x.ayet.map((a, i) => `${esc(a)} <span class="ayet-no">﴿${(i + 1).toLocaleString('ar-EG')}﴾</span>`).join(' '); };
+    if (SURAH(1)) metin(); else loadSurah(1).then(metin).catch(() => { });
     const goster = () => {
       const yer = $('#hbSonuc'); if (!yer || !S.hocaBul) return;
-      hbYukle().then(() => {
-        const u = S.hocaBul, l = hbSonuclar(u, !!S.ayar.hbMucevved);
+      loadTeacherMatchData().then(() => {
+        const u = S.hocaBul, l = teacherMatchResults(u, !!S.ayar.hbMucevved);
         if (!l.length) { yer.innerHTML = `<p class="hata">${t('Kâri bilgisi yüklenemedi.')}</p>`; return; }
         yer.innerHTML = `<h2 class="baslik">${t('Sesine en yakın 3 kâri')}</h2>
-          ${l.map(x => `<article class="kart hb-kari"><div class="hb-kari-ust"><div><b>${esc(x.k.ad)}</b><small class="soluk">${esc(x.k.tur)}</small></div>${x.k.id === kari().id ? `<span class="rozet ok">✓ ${t('Kârin')}</span>` : ''}</div>
-            <p class="hb-neden">${hbAciklama(x)}</p>
-            <div class="satir sola"><button class="btn ikincil" data-hb-dinle="${x.k.id}">▶ ${t('Dinle')}</button>${x.k.id === kari().id ? '' : `<button class="btn" data-hb-sec="${x.k.id}">${t('Bunu kârim yap')}</button>`}</div></article>`).join('')}
+          ${l.map(x => `<article class="kart hb-kari"><div class="hb-kari-ust"><div><b>${esc(x.k.ad)}</b><small class="soluk">${esc(x.k.tur)}</small></div>${x.k.id === currentReciter().id ? `<span class="rozet ok">✓ ${t('Kârin')}</span>` : ''}</div>
+            <p class="hb-neden">${teacherMatchExplanation(x)}</p>
+            <div class="satir sola"><button class="btn ikincil" data-hb-dinle="${x.k.id}">▶ ${t('Dinle')}</button>${x.k.id === currentReciter().id ? '' : `<button class="btn" data-hb-sec="${x.k.id}">${t('Bunu kârim yap')}</button>`}</div></article>`).join('')}
           <p class="soluk kucukyazi">${t('Senin ölçülerin: ortanca perde yaklaşık {0} Hz · Fâtiha\'yı {1} sn\'de okudun (duraklar hariç).', u.hz, Math.round(u.sure))}</p>`;
-        yer.querySelectorAll('[data-hb-dinle]').forEach(b => b.onclick = () => { const k = KARILER.find(y => y.id === b.dataset.hbDinle); cal(ayetUrl('1:2', k.klasor), b); });
-        yer.querySelectorAll('[data-hb-sec]').forEach(b => b.onclick = () => { S.ayar.kari = b.dataset.hbSec; kaydet(); toast(t('Kâri seçildi: ') + kari().ad); ciz(); });
+        yer.querySelectorAll('[data-hb-dinle]').forEach(b => b.onclick = () => { const k = RECITERS.find(y => y.id === b.dataset.hbDinle); cal(ayahUrl('1:2', k.klasor), b); });
+        yer.querySelectorAll('[data-hb-sec]').forEach(b => b.onclick = () => { S.ayar.kari = b.dataset.hbSec; saveState(); toast(t('Kâri seçildi: ') + currentReciter().ad); renderScreen(); });
       }).catch(e => { yer.innerHTML = `<p class="hata">${esc(e.message)}</p>`; });
     };
-    hbYukle().catch(() => { }); goster();
-    $('#hbMuc').onchange = e => { S.ayar.hbMucevved = e.target.checked; kaydet(); goster(); };
+    loadTeacherMatchData().catch(() => { }); goster();
+    $('#hbMuc').onchange = e => { S.ayar.hbMucevved = e.target.checked; saveState(); goster(); };
     $('#hbOku').onclick = async ev => {
       const btn = ev.currentTarget, durum = $('#hbDurum');
-      if (HB_KAYIT) { HB_KAYIT.stop(); return; }
+      if (TEACHER_MATCH_RECORDING) { TEACHER_MATCH_RECORDING.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-      hbYukle().catch(() => { });
+      loadTeacherMatchData().catch(() => { });
       let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofon iznini aç.')); }
-      const parca = [], rec = new MediaRecorder(akis); HB_KAYIT = rec; const bas = Date.now();
+      const parca = [], rec = new MediaRecorder(akis); TEACHER_MATCH_RECORDING = rec; const bas = Date.now();
       btn.textContent = '⏹ ' + t('Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor'); durum.textContent = t('🎙️ Dinliyorum… Fâtiha\'yı oku, bitince "Bitir"e dokun.');
       const z = setTimeout(() => rec.state !== 'inactive' && rec.stop(), 120000);
       rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
       rec.onstop = async () => {
-        clearTimeout(z); akis.getTracks().forEach(x => x.stop()); HB_KAYIT = null;
+        clearTimeout(z); akis.getTracks().forEach(x => x.stop()); TEACHER_MATCH_RECORDING = null;
         btn.textContent = '🎤 ' + t('Tekrar oku'); btn.classList.remove('kirmizi-btn', 'kaydediyor');
         if (!document.body.contains(durum)) return;
         if (Date.now() - bas < 8000) { durum.textContent = t('Çok kısa oldu. Fâtiha\'nın tamamını, yedi ayeti oku.'); return; }
         durum.textContent = t('Sesin ölçülüyor…');
         try {
-          await hbYukle(); const ses = await hbCoz(new Blob(parca, { type: rec.mimeType || 'audio/webm' }));
+          await loadTeacherMatchData(); const ses = await decodeTeacherMatchAudio(new Blob(parca, { type: rec.mimeType || 'audio/webm' }));
           await new Promise(r => setTimeout(r, 30));
           const o = window.HocaBul.ozellik(ses);
           if (!o) { durum.textContent = t('Sesin net duyulamadı. Telefonu biraz yaklaştırıp sessiz bir yerde tekrar dene.'); return; }
-          const kSure = Object.values(HB_VERI.kariler).map(x => x.sure).sort((a, b) => a - b), enKisa = kSure[0] || 20;
+          const kSure = Object.values(TEACHER_MATCH_DATA.kariler).map(x => x.sure).sort((a, b) => a - b), enKisa = kSure[0] || 20;
           if (o.sure < enKisa * 0.55) { durum.textContent = t('Fâtiha\'nın tamamını okumamışsın gibi görünüyor. Hızı doğru ölçmek için yedi ayetin hepsini oku.'); return; }
-          S.hocaBul = { perde: o.perde, aralik: o.aralik, sure: o.sure, hz: o.hz, t: simdi() }; kaydet();
+          S.hocaBul = { perde: o.perde, aralik: o.aralik, sure: o.sure, hz: o.hz, t: nowMs() }; saveState();
           durum.textContent = t('Sessiz bir yerde, her zamanki sesinle oku. Bitince "Bitir"e dokun.'); goster();
           setTimeout(() => { const y = $('#hbSonuc'); if (y) y.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 200);
         } catch (e) { durum.textContent = e.message || t('Ölçülemedi.'); }
@@ -98,25 +98,25 @@
   };
 
   // Google ile girişte profil resmi (yalnız büyük profilleri; çocuk modunda maskot kalır)
-  const hesapResmi = (k, harf) => k && k.photoURL ? `<img class="hesap-resim" src="${esc(k.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc((harf || '?').replace(/'/g, ''))}'))">` : esc(harf || '?');
+  const accountPicture = (k, harf) => k && k.photoURL ? `<img class="hesap-resim" src="${esc(k.photoURL)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc((harf || '?').replace(/'/g, ''))}'))">` : esc(harf || '?');
   EKRAN.profil = function () {
     const k = B() && B().kullanici();
-    const gecilen = U.filter(u => gecti(u.id)).length;
+    const gecilen = U.filter(u => isPassed(u.id)).length;
     const ezb = Object.values(S.ezber || {}).filter(e => e.tam).length;
     const ad = AKTIF().ad || (k ? (k.displayName || k.email || '') : t('Misafir'));
     const satir = (git_, baslik, alt) => `<button class="ben-satir" data-git="${git_}"><span class="bad"><b>${baslik}</b>${alt ? `<small>${alt}</small>` : ''}</span>${IKON.ok}</button>`;
     const ayar = (bol, ik, baslik, ozet) => `<button class="ben-satir" data-ayar-ac="${bol}"><span class="ben-ik">${IKON[ik]}</span><span class="bad"><b>${baslik}</b></span><small class="ben-ozet">${ozet}</small>${IKON.ok}</button>`;
     const tema = S.ayar.tema || 'sistem';
-    app.innerHTML = `${ust(t('Ben'))}<main>
-      <section class="ben-ust"><div class="avatar">${hesapResmi(cocukMu() ? null : k, (ad || '?')[0].toUpperCase())}</div>
+    app.innerHTML = `${pageHeader(t('Ben'))}<main>
+      <section class="ben-ust"><div class="avatar">${accountPicture(isChildProfile() ? null : k, (ad || '?')[0].toUpperCase())}</div>
         <div><h2>${esc(ad)}</h2><p class="soluk">${k ? t('Hesaba giriş yapıldı · ilerleme yedekleniyor') : t('Verilerin sadece bu telefonda')}</p></div></section>
       <div class="istatler kart"><div><b>${gecilen}/${U.length}</b><small>${t('bölüm')}</small></div><div><b>${S.gecmis.length}</b><small>${t('test')}</small></div><div><b>${ezb}</b><small>${t('ezber sûre')}</small></div><div><b>${S.seri.gun || 0}</b><small>${t('gün seri')}</small></div></div>
       <section class="kart ben-grup">
-        ${cocukMu() ? '' : satir('ilerleme', t('İlerleme tablosu'), t('Bölümler, etkinlik, güçlü ve zayıf konular'))}
+        ${isChildProfile() ? '' : satir('ilerleme', t('İlerleme tablosu'), t('Bölümler, etkinlik, güçlü ve zayıf konular'))}
         ${satir('okumaRaporu', t('Okuma raporu'), t('Okuyuşundaki hatalar ve gelişimin'))}
-        ${cocukMu() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
+        ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
         ${S.ayar.mesk ? satir('meskSec', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
-        ${satir('sinif', t('Sınıf (hoca–öğrenci)'), ogrSiniflari().length ? ogrSiniflari().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
+        ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
       </section>
       <section class="kart ben-grup">
         ${satir('profiller', t('Profiller ve çocuk modu'), t('{0} profil · şu an: {1}', PR.liste.length, esc(AKTIF().ad || t('Profil 1')) + ' (' + (YAS_AD[AKTIF().yas] || '—') + ')'))}
@@ -126,24 +126,24 @@
       <h2 class="ben-baslik">${t('Ayarlar')}</h2>
       <section class="kart ben-grup">
         ${ayar('g', 'gorunum', t('Görünüm'), esc(({ sistem: t('Telefona göre'), acik: t('Açık'), koyu: t('Koyu') })[tema] || ''))}
-        ${ayar('s', 'ses', t('Ses, kâri ve meşk'), esc(kari().ad.split(' ').slice(-1)[0]) + ' · ' + (S.ayar.hiz || 1) + '×')}
+        ${ayar('s', 'ses', t('Ses, kâri ve meşk'), esc(currentReciter().ad.split(' ').slice(-1)[0]) + ' · ' + (S.ayar.hiz || 1) + '×')}
         ${ayar('h', 'zil', t('Hatırlatma'), (S.ayar.hatirlat || {}).acik ? esc(S.ayar.hatirlat.saat || '') : t('Kapalı'))}
         ${ayar('d', 'dil', t('Dil / Language'), DIL === 'en' ? 'English' : 'Türkçe')}
         ${ayar('y', 'bulut', t('Hesap ve yedek'), '')}
       </section>
-      <p class="ben-dip soluk kucukyazi"><button class="link" data-git="yenilikler">${t('Yenilikler')}</button>${yuklenebilir() ? ` · <button class="link" id="profilYukle">${t('Uygulama olarak yükle')}</button>` : ''}${FS() ? ` · <button class="link" data-git="indir">${t('İnternetsiz ses')}</button>` : ''} · ${esc(surumYazi())}</p>
+      <p class="ben-dip soluk kucukyazi"><button class="link" data-git="yenilikler">${t('Yenilikler')}</button>${installable() ? ` · <button class="link" id="profilYukle">${t('Uygulama olarak yükle')}</button>` : ''}${FS() ? ` · <button class="link" data-git="indir">${t('İnternetsiz ses')}</button>` : ''} · ${esc(versionText())}</p>
     </main>`;
-    const pyk = $('#profilYukle'); if (pyk) pyk.onclick = pwaYukle;
-    app.querySelectorAll('[data-ayar-ac]').forEach(b => b.onclick = () => { AYAR_ACIK.clear(); AYAR_ACIK.add(b.dataset.ayarAc); git('ayarlar'); });
+    const pyk = $('#profilYukle'); if (pyk) pyk.onclick = installPwa;
+    app.querySelectorAll('[data-ayar-ac]').forEach(b => b.onclick = () => { SETTINGS_OPEN.clear(); SETTINGS_OPEN.add(b.dataset.ayarAc); navigateTo('ayarlar'); });
   };
 
-  const AYAR_ACIK = new Set();   // Ayarlar'da açık bölümler (ekran yeniden çizilince kapanmasın)
+  const SETTINGS_OPEN = new Set();   // Ayarlar'da açık bölümler (ekran yeniden çizilince kapanmasın)
   EKRAN.ayarlar = function () {
     const yedek = JSON.stringify(S);
     const hk = B() && B().kullanici();
     const tema = S.ayar.tema || 'sistem';
     const hat = S.ayar.hatirlat || { acik: false, saat: '20:00' };
-    app.innerHTML = `${ust(t('Ayarlar'))}<main>
+    app.innerHTML = `${pageHeader(t('Ayarlar'))}<main>
       <details class="kart ayar-bolum" data-bol="g"><summary><span class="ayar-ik">${IKON.gorunum}</span><span class="ayar-bas"><b>${t('Görünüm')}</b><small>${esc([({ sistem: t('Telefona göre'), acik: t('Açık'), koyu: t('Koyu') })[tema] || '', (S.ayar.yazim || 'tr') === 'tr' ? t('Türkiye mushafı') : t('Medine mushafı')].join(' · '))}</small></span></summary>
         <div class="ayar-govde">
         <p><b>${t('Tema')}</b></p>
@@ -162,11 +162,11 @@
         <p style="margin-top:16px"><b>${t('Renkli tecvid yazısı')}</b></p>
         <p class="soluk">${t('Örnek ayetlerde her tecvid kuralı kendi rengiyle gösterilir. Testlerde renkler cevabı ele vermesin diye cevaptan sonra görünür.')}</p>
         <div class="satir sola"><button class="btn ${S.ayar.renkli ? '' : 'ikincil'}" data-renkli="1">${t('Açık')}</button><button class="btn ${S.ayar.renkli ? 'ikincil' : ''}" data-renkli="0">${t('Kapalı')}</button></div>
-        <div class="ayet" dir="rtl" lang="ar" style="margin-top:12px">${['109:3', '96:2'].map(r => kelimeHTMLtam(r)).join(' ۝ ')}</div>
-        ${lejantHTML()}<p style="margin-top:16px"><b>${t('Günün sorusu (ana sayfa)')}</b></p><p class="soluk">${t('Ana sayfada her gün bir soru. Kapatırsan ana sayfada görünmez.')}</p>
+        <div class="ayet" dir="rtl" lang="ar" style="margin-top:12px">${['109:3', '96:2'].map(r => fullWordHTML(r)).join(' ۝ ')}</div>
+        ${legendHTML()}<p style="margin-top:16px"><b>${t('Günün sorusu (ana sayfa)')}</b></p><p class="soluk">${t('Ana sayfada her gün bir soru. Kapatırsan ana sayfada görünmez.')}</p>
         <div class="satir sola"><button class="btn ${S.ayar.gsGizle ? 'ikincil' : ''}" data-gsgiz="0">${t('Göster')}</button><button class="btn ${S.ayar.gsGizle ? '' : 'ikincil'}" data-gsgiz="1">${t('Gizle')}</button></div></div></details>
-      <details class="kart ayar-bolum" data-bol="s"><summary><span class="ayar-ik">${IKON.ses}</span><span class="ayar-bas"><b>${t('Ses, kâri ve meşk')}</b><small>${esc(kari().ad)} · ${S.ayar.hiz || 1}×</small></span></summary>
-        <div class="ayar-govde"><p>${esc(kari().ad)} · <span class="soluk">${esc(kari().tur)}</span></p>
+      <details class="kart ayar-bolum" data-bol="s"><summary><span class="ayar-ik">${IKON.ses}</span><span class="ayar-bas"><b>${t('Ses, kâri ve meşk')}</b><small>${esc(currentReciter().ad)} · ${S.ayar.hiz || 1}×</small></span></summary>
+        <div class="ayar-govde"><p>${esc(currentReciter().ad)} · <span class="soluk">${esc(currentReciter().tur)}</span></p>
         <div class="satir sola"><button class="btn" data-git="kariSec">${t('Kâri seç')}</button>${FS() ? `<button class="btn ikincil" data-git="indir">${t('📥 İnternetsiz ses')}</button>` : ''}</div><p style="margin-top:16px"><b>${t('Ses hızı')}</b></p>
         <div class="satir sola">${[0.75, 1, 1.25].map(h => `<button class="btn ${S.ayar.hiz === h ? '' : 'ikincil'}" data-hiz="${h}">${h}×</button>`).join('')}</div>
         <p style="margin-top:16px"><b>${t('Kelimeye dokununca')}</b></p>
@@ -197,129 +197,129 @@
       <details class="ayar-dip" data-bol="e"><summary>${t('Hata kaydı')}</summary><p class="soluk">${t('Uygulamada bir sorun olursa burada görünür. Kopyalayıp bize gönderebilirsin.')}</p>
         <textarea id="hataKaydi" rows="4" readonly aria-label="${t('Hata kaydı')}">${esc((() => { try { return JSON.parse(localStorage.getItem('tecvid-ogren.hatalar') || '[]').join('\n') || t('Kayıtlı hata yok.'); } catch (e) { return ''; } })())}</textarea>
         <p class="soluk kucukyazi">${esc(navigator.userAgent)}</p></details>
-      <p class="soluk kucukyazi ayar-surum">${esc(surumYazi())}</p>
+      <p class="soluk kucukyazi ayar-surum">${esc(versionText())}</p>
     </main>`;
     app.querySelectorAll('[data-dil]').forEach(b => b.onclick = () => { if (b.dataset.dil === DIL) return; try { localStorage.setItem('tecvid-ogren.dil', b.dataset.dil); } catch (e) { } location.reload(); });
-    app.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { S.ayar.tema = b.dataset.tema; temaUygula(); kaydet(); ciz(); });
-    app.querySelectorAll('[data-renk]').forEach(b => b.onclick = () => { S.ayar.renk = b.dataset.renk; temaUygula(); kaydet(); ciz(); });
+    app.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { S.ayar.tema = b.dataset.tema; applyTheme(); saveState(); renderScreen(); });
+    app.querySelectorAll('[data-renk]').forEach(b => b.onclick = () => { S.ayar.renk = b.dataset.renk; applyTheme(); saveState(); renderScreen(); });
     $('#gbGonder').onclick = () => {
       let errs = ''; try { errs = (JSON.parse(localStorage.getItem('tecvid-ogren.hatalar') || '[]') || []).slice(-5).join('\n'); } catch (e) { }
-      const body = `${$('#gbMetin').value.trim()}\n\n--\n${surumYazi()}\n${navigator.userAgent}${errs ? '\n' + errs : ''}`;
+      const body = `${$('#gbMetin').value.trim()}\n\n--\n${versionText()}\n${navigator.userAgent}${errs ? '\n' + errs : ''}`;
       if (!$('#gbMetin').value.trim()) return toast(t('Önce bir mesaj yaz.'));
       if (navigator.share) navigator.share({ title: t('Kur\'an Yolum geri bildirimi'), text: body }).catch(() => { });
       else if (navigator.clipboard) navigator.clipboard.writeText(body).then(() => toast(t('Kopyalandı; istediğin yere yapıştırabilirsin.'))).catch(() => { });
       window.__feedbackText = body;
     };
-    $('#ayKontrast').onclick = () => { S.ayar.yuksekKontrast = !S.ayar.yuksekKontrast; temaUygula(); kaydet(); ciz(); };
-    $('#ayHareket').onclick = () => { S.ayar.hareketAzalt = !S.ayar.hareketAzalt; temaUygula(); kaydet(); ciz(); };
-    app.querySelectorAll('[data-yazi]').forEach(b => b.onclick = () => { S.ayar.yazi = +b.dataset.yazi; temaUygula(); kaydet(); ciz(); });
-    app.querySelectorAll('[data-aryazi]').forEach(b => b.onclick = () => { S.ayar.arYazi = +b.dataset.aryazi; temaUygula(); kaydet(); ciz(); });
-    app.querySelectorAll('[data-renkli]').forEach(b => b.onclick = () => { S.ayar.renkli = b.dataset.renkli === '1'; kaydet(); ciz(); });
-    app.querySelectorAll('[data-yazim]').forEach(b => b.onclick = async () => { S.ayar.yazim = b.dataset.yazim; temaUygula(); kaydet(); trFontYukle(); await Promise.all(Object.keys(KURAN).map(n => trYukle(+n))); ciz(); });
+    $('#ayKontrast').onclick = () => { S.ayar.yuksekKontrast = !S.ayar.yuksekKontrast; applyTheme(); saveState(); renderScreen(); };
+    $('#ayHareket').onclick = () => { S.ayar.hareketAzalt = !S.ayar.hareketAzalt; applyTheme(); saveState(); renderScreen(); };
+    app.querySelectorAll('[data-yazi]').forEach(b => b.onclick = () => { S.ayar.yazi = +b.dataset.yazi; applyTheme(); saveState(); renderScreen(); });
+    app.querySelectorAll('[data-aryazi]').forEach(b => b.onclick = () => { S.ayar.arYazi = +b.dataset.aryazi; applyTheme(); saveState(); renderScreen(); });
+    app.querySelectorAll('[data-renkli]').forEach(b => b.onclick = () => { S.ayar.renkli = b.dataset.renkli === '1'; saveState(); renderScreen(); });
+    app.querySelectorAll('[data-yazim]').forEach(b => b.onclick = async () => { S.ayar.yazim = b.dataset.yazim; applyTheme(); saveState(); loadTrFont(); await Promise.all(Object.keys(QURAN).map(n => loadTr(+n))); renderScreen(); });
     const hatirAyarla = async (acik, saat) => {
-      S.ayar.hatirlat = { acik, saat }; kaydet();
-      const ok = await hatirlatmaKur(acik);
-      if (acik && LN() && !ok) { S.ayar.hatirlat.acik = false; kaydet(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); }
+      S.ayar.hatirlat = { acik, saat }; saveState();
+      const ok = await scheduleReminder(acik);
+      if (acik && LN() && !ok) { S.ayar.hatirlat.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); }
       else if (acik) toast(t('Hatırlatma kuruldu: her gün {0}', saat));
-      ciz();
+      renderScreen();
     };
     app.querySelectorAll('[data-hatir]').forEach(b => b.onclick = () => hatirAyarla(b.dataset.hatir === '1', $('#hatirSaat').value || '20:00'));
-    if ($('#denemeBildirim')) $('#denemeBildirim').onclick = denemeBildirimi;
+    if ($('#denemeBildirim')) $('#denemeBildirim').onclick = testNotification;
     if ($('#hatirSaat')) $('#hatirSaat').onchange = e => { if (e.target.value) hatirAyarla(!!(S.ayar.hatirlat || {}).acik, e.target.value); };
-    app.querySelectorAll('[data-mesk]').forEach(b => b.onclick = () => { S.ayar.mesk = b.dataset.mesk === '1'; kaydet(); ciz(); });
-    app.querySelectorAll('[data-mtekrar]').forEach(b => b.onclick = () => { S.ayar.meskTekrar = +b.dataset.mtekrar; kaydet(); ciz(); });
-    app.querySelectorAll('[data-gsgiz]').forEach(b => b.onclick = () => { S.ayar.gsGizle = b.dataset.gsgiz === '1'; kaydet(); ciz(); });
-    if ($('#pinDegistir')) $('#pinDegistir').onclick = async () => { if (window.ebeveynPin && await window.ebeveynPin.degistir()) { toast(t('PIN kaydedildi ✓')); ciz(); } };
-    app.querySelectorAll('[data-sesli]').forEach(b => b.onclick = () => { S.ayar.sesliYonerge = b.dataset.sesli === '1'; kaydet(); if (S.ayar.sesliYonerge && window.Sesli) { window.Sesli.acik = true; window.Sesli.soyle(t('Sesli yönerge açık.')); } ciz(); });
-    app.querySelectorAll('[data-kelimeses]').forEach(b => b.onclick = () => { S.ayar.kelimeSes = b.dataset.kelimeses; kaydet(); ciz(); });
-    app.querySelectorAll('[data-hiz]').forEach(b => b.onclick = () => { S.ayar.hiz = +b.dataset.hiz; kaydet(); ciz(); });
+    app.querySelectorAll('[data-mesk]').forEach(b => b.onclick = () => { S.ayar.mesk = b.dataset.mesk === '1'; saveState(); renderScreen(); });
+    app.querySelectorAll('[data-mtekrar]').forEach(b => b.onclick = () => { S.ayar.meskTekrar = +b.dataset.mtekrar; saveState(); renderScreen(); });
+    app.querySelectorAll('[data-gsgiz]').forEach(b => b.onclick = () => { S.ayar.gsGizle = b.dataset.gsgiz === '1'; saveState(); renderScreen(); });
+    if ($('#pinDegistir')) $('#pinDegistir').onclick = async () => { if (window.ebeveynPin && await window.ebeveynPin.degistir()) { toast(t('PIN kaydedildi ✓')); renderScreen(); } };
+    app.querySelectorAll('[data-sesli]').forEach(b => b.onclick = () => { S.ayar.sesliYonerge = b.dataset.sesli === '1'; saveState(); if (S.ayar.sesliYonerge && window.Sesli) { window.Sesli.acik = true; window.Sesli.soyle(t('Sesli yönerge açık.')); } renderScreen(); });
+    app.querySelectorAll('[data-kelimeses]').forEach(b => b.onclick = () => { S.ayar.kelimeSes = b.dataset.kelimeses; saveState(); renderScreen(); });
+    app.querySelectorAll('[data-hiz]').forEach(b => b.onclick = () => { S.ayar.hiz = +b.dataset.hiz; saveState(); renderScreen(); });
     $('#kopyala').onclick = async () => { try { await navigator.clipboard.writeText(yedek); toast(t('Kopyalandı')); } catch (e) { const x = $('#yedek'); x.select(); document.execCommand('copy'); toast(t('Kopyalandı')); } };
     $('#geriyukle').onclick = () => {
-      try { const v = JSON.parse($('#yukle').value); if (!v.ilerleme || !v.gecmis) throw new Error(t('Geçersiz yedek')); S = birlestir(Object.assign(bos(), v), S); kaydet(); toast(t('Yedek yüklendi')); anaSayfa(); }
+      try { const v = JSON.parse($('#yukle').value); if (!v.ilerleme || !v.gecmis) throw new Error(t('Geçersiz yedek')); S = birlestir(Object.assign(bos(), v), S); saveState(); toast(t('Yedek yüklendi')); homePage(); }
       catch (e) { toast(t('Yedek okunamadı: ') + e.message); }
     };
     $('#sifirla').onclick = async () => {
-      if (!confirm(girisli() ? t('Emin misin? Bütün ilerleme ve test geçmişi silinecek (hesabındakiler de).') : t('Emin misin? Bütün ilerleme ve test geçmişi silinecek.'))) return;
+      if (!confirm(signedIn() ? t('Emin misin? Bütün ilerleme ve test geçmişi silinecek (hesabındakiler de).') : t('Emin misin? Bütün ilerleme ve test geçmişi silinecek.'))) return;
       const ayar = S.ayar; S = bos(); S.ayar = ayar; S.hesapUyariKapali = true; clearTimeout(yuklemeZamanlayici);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-      if (girisli()) { try { await B().yukle(S, PR.aktif); } catch (e) { toast(t('Hesaptaki veriler silinemedi: internet yok')); } }
-      anaSayfa();
+      if (signedIn()) { try { await B().yukle(S, PR.aktif); } catch (e) { toast(t('Hesaptaki veriler silinemedi: internet yok')); } }
+      homePage();
     };
-    app.querySelectorAll('.ayar-bolum').forEach(d => { if (AYAR_ACIK.has(d.dataset.bol)) d.open = true; d.addEventListener('toggle', () => { if (d.open) AYAR_ACIK.add(d.dataset.bol); else AYAR_ACIK.delete(d.dataset.bol); }); });
+    app.querySelectorAll('.ayar-bolum').forEach(d => { if (SETTINGS_OPEN.has(d.dataset.bol)) d.open = true; d.addEventListener('toggle', () => { if (d.open) SETTINGS_OPEN.add(d.dataset.bol); else SETTINGS_OPEN.delete(d.dataset.bol); }); });
   };
   // ------------------------------------------------------------ günlük hatırlatma (telefon bildirimi)
   // Önümüzdeki 14 gün için her gün seçilen saatte bir bildirim kurulur; bugün çalıştıysan bugünkü atlanır.
   const LN = () => window.capEklenti('LocalNotifications');
-  const HATIR_ID = Array.from({ length: 14 }, (_, i) => 7100 + i);
+  const REMINDER_ID = Array.from({ length: 14 }, (_, i) => 7100 + i);
   // Günlük hatırlatma: başlık kısa bir davet, metin kaynağıyla kısa bir ayet ya da hadis.
   // Metinler window.MUJDE'den (HadeethEnc ve sunnah.com künyeleriyle kontrol edildi); bildirimde uzun durmasın diye 110 karakterden kısa olanlar.
-  function hatirlatmaSozleri() {
+  function reminderPhrases() {
     const M = window.MUJDE || {}, gor = new Set();
-    return (cocukMu() ? (M.cocuk || []) : [...(M.buyuk || []), ...(M.cocuk || [])]).filter(x => {
+    return (isChildProfile() ? (M.cocuk || []) : [...(M.buyuk || []), ...(M.cocuk || [])]).filter(x => {
       const en = DIL === 'en', m = en ? x.en : x.tr, k = en ? x.ken : x.ktr; if (!m || !k || m.length > 110 || gor.has(k)) return false; gor.add(k); return true; });
   }
-  function hatirlatmaMetni(i) {
-    const siradaki = U.find(u => !gecti(u.id)), vade = vadesiGelenler().length, ezVade = Object.values(S.ezber || {}).some(e => e.tam && (e.vade || 0) <= simdi());
-    const basliklar = cocukMu()
+  function reminderText(i) {
+    const siradaki = U.find(u => !isPassed(u.id)), vade = dueItems().length, ezVade = Object.values(S.ezber || {}).some(e => e.tam && (e.vade || 0) <= nowMs());
+    const basliklar = isChildProfile()
       ? [t('Harf Yolculuğu seni bekliyor'), t('Bugün bir durak, bir yıldız'), t('Bugün Kur\'an\'a 5 dakika ayır')]
       : [siradaki ? t('Bugünkü dersin: {0}', siradaki.ad) : t('Bugün bir sûre dinle ve oku'), t('Bugün Kur\'an\'a 10 dakika ayır'),
-        vade ? t('Tekrar zamanı: {0} soru seni bekliyor', vade) : t('Bir ayet oku, bir kural öğren'), ezVade ? t('Ezber tekrarın seni bekliyor') : t('Bugün bir ayet ezberle')].concat(KO().hedef ? [t('Bugünkü Kur\'an okuman: {0} sayfa', KO().hedef)] : []);
-    const sozler = hatirlatmaSozleri(), soz = sozler[i % Math.max(1, sozler.length)];
+        vade ? t('Tekrar zamanı: {0} soru seni bekliyor', vade) : t('Bir ayet oku, bir kural öğren'), ezVade ? t('Ezber tekrarın seni bekliyor') : t('Bugün bir ayet ezberle')].concat(quranState().hedef ? [t('Bugünkü Kur\'an okuman: {0} sayfa', quranState().hedef)] : []);
+    const sozler = reminderPhrases(), soz = sozler[i % Math.max(1, sozler.length)];
     const en = DIL === 'en', yazi = soz && (en ? soz.en : soz.tr), kun = soz && (en ? soz.ken : soz.ktr);
     // içinde tırnak olan (ör. “Rabbim, ilmimi artır!”) metin ikinci kez tırnağa alınmaz; "…" âyetin bir kısmı olduğunu gösterir, korunur
     const metin = soz ? `${yazi.includes('“') ? yazi : `“${yazi}”`} — ${kun}` : t('Birkaç dakika ayır; öğrendiklerin kalıcı olsun.');
     return { baslik: basliklar[i % basliklar.length], metin };
   }
-  async function hatirlatmaKur(izinIste) {
+  async function scheduleReminder(izinIste) {
     const ln = LN(); const h = S.ayar.hatirlat || {};
     if (!ln) return false;
     try {
-      await ln.cancel({ notifications: HATIR_ID.map(id => ({ id })) });
+      await ln.cancel({ notifications: REMINDER_ID.map(id => ({ id })) });
       if (!h.acik) return true;
       let izin = await ln.checkPermissions();
       if (izin.display !== 'granted' && izinIste) izin = await ln.requestPermissions();
       if (izin.display !== 'granted') return false;
       const [sa, dk] = (h.saat || '20:00').split(':').map(Number);
-      const calisti = S.seri.son === bugun();
+      const calisti = S.seri.son === isoToday();
       const bildirimler = [];
       for (let g = 0; g < 14; g++) {
         const at = new Date(); at.setDate(at.getDate() + g); at.setHours(sa, dk, 0, 0);
         if (at.getTime() <= Date.now() + 60000) continue;
         if (g === 0 && calisti) continue;
-        const hm = hatirlatmaMetni(g + new Date().getDate());
+        const hm = reminderText(g + new Date().getDate());
         // Tam zamanlı alarm istenmez: eklenti izin yoksa sistem ayar ekranını açıyor; günlük hatırlatmada birkaç dakika kayma sorun değil
-        bildirimler.push({ id: HATIR_ID[g], title: hm.baslik, body: hm.metin, largeBody: hm.metin, schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { git: 'gunluk' } });
+        bildirimler.push({ id: REMINDER_ID[g], title: hm.baslik, body: hm.metin, largeBody: hm.metin, schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { git: 'gunluk' } });
       }
       if (bildirimler.length) await ln.schedule({ notifications: bildirimler });
       return true;
     } catch (e) { console.warn('hatırlatma', e); return false; }
   }
   // Ayarlar: deneme bildirimi (5 sn sonra) — hatırlatmanın telefonda nasıl göründüğünü görmek için
-  async function denemeBildirimi() {
+  async function testNotification() {
     const ln = LN(); if (!ln) return toast(t('Bildirimler yalnızca Android uygulamasında çalışır.'));
     try {
       let izin = await ln.checkPermissions(); if (izin.display !== 'granted') izin = await ln.requestPermissions();
       if (izin.display !== 'granted') return toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.'));
-      const hm = hatirlatmaMetni(Math.floor(Math.random() * 100));
+      const hm = reminderText(Math.floor(Math.random() * 100));
       await ln.schedule({ notifications: [{ id: 7190, title: hm.baslik, body: hm.metin, largeBody: hm.metin, schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true }, isExactNotification: false, extra: { git: 'gunluk' } }] });
       toast(t('Deneme bildirimi 5 saniye içinde gelecek. Uygulamayı arka plana alabilirsin.'));
     } catch (e) { toast(t('Bildirim gönderilemedi.')); }
   }
   // Ayarlardaki önizleme: ayetin tamamı renkli
-  function kelimeHTMLtam(r) {
+  function fullWordHTML(r) {
     const k = AYAH[r].split(' '); let o = 0;
-    return k.map(w => { const h = kelimeHTML(r, w, o); o += w.length + 1; return h; }).join(' ');
+    return k.map(w => { const h = wordHTML(r, w, o); o += w.length + 1; return h; }).join(' ');
   }
 
   // Açılış: "Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir." (Buhârî, Fezâilü'l-Kur'ân 21; no. 5027)
-  const HADIS_AR = 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ';
-  const hadisMetni = () => t('“Sizin en hayırlınız Kur\'an\'ı öğrenen ve öğretendir.”');
-  const hadisKaynak = () => t('Buhârî, Fezâilü\'l-Kur\'ân 21');
+  const HADITH_AR = 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ';
+  const hadithText = () => t('“Sizin en hayırlınız Kur\'an\'ı öğrenen ve öğretendir.”');
+  const hadithSource = () => t('Buhârî, Fezâilü\'l-Kur\'ân 21');
   // ------------------------------------------------------------ hoş geldin: yaş grubu (profil başına bir kez) ve seviye
-  const YAS_KART = [['kucuk', '🌱', t('4–6 yaş'), t('Minikler: resimli, oyunlu harf yolculuğu')], ['cocuk', '🌟', t('7–12 yaş'), t('Çocuklar: harfler, harekeler ve okuma oyunları')], ['buyuk', '📘', t('13 yaş ve üstü'), t('Gençler ve yetişkinler: tecvid dersleri ve testler')]];
+  const AGE_CARDS = [['kucuk', '🌱', t('4–6 yaş'), t('Minikler: resimli, oyunlu harf yolculuğu')], ['cocuk', '🌟', t('7–12 yaş'), t('Çocuklar: harfler, harekeler ve okuma oyunları')], ['buyuk', '📘', t('13 yaş ve üstü'), t('Gençler ve yetişkinler: tecvid dersleri ve testler')]];
   const avatar = p => `<span class="avatar p-${p.yas || 'yok'}">${p.ad ? esc(p.ad.trim()[0].toLocaleUpperCase(DIL === 'en' ? 'en' : 'tr')) : (p.yas === 'kucuk' ? '🌱' : p.yas === 'cocuk' ? '🌟' : '👤')}</span>`;
   // Yeni yetişkin profile bir kez "nereden başlayalım?" sorulur (daha önce ilerlemesi olana sorulmaz)
-  if (location.hostname === 'localhost') window.__test = { oturum: () => oturum, ac: (ad, ...a) => { ekranYigini = [[ad, a]]; ciz(); }, git: (...a) => git(...a), U: () => U.map(u => u.id), S: () => S };
+  if (location.hostname === 'localhost') window.__test = { oturum: () => practiceSession, ac: (ad, ...a) => { screenStack = [[ad, a]]; renderScreen(); }, git: (...a) => navigateTo(...a), U: () => U.map(u => u.id), S: () => S };
   // ------------------------------------------------------------ Seviye tespiti: "Seni tanıyalım" (yetişkin)
   // Karar: claude/toplanti-2026-11-18-seviye-tespiti-yeniden.md
   // 1) Başta isteğe bağlı okuma (3 kısa ayet, yapay zekâ dinler). 2) 8 konu, her biri ayrı yoklanır: 3 soru;
@@ -327,7 +327,7 @@
   // konu kalınırsa (ya da "hiç görmedim") erken biter. 3) Sabit yerleştirme havuzu: ses gerektirmeyen, kuralı ölçen,
   // ders sorularından seçilmiş sorular (hoca onayı bekliyor). 4) Sonuç: konu listesi, kişi değiştirebilir, puan yok.
   // Kendi beyanı taban: "Kur'an okuyabiliyorum" diyen Elif-Ba'ya hiçbir zaman geri gönderilmez.
-  const SV_KONU = [
+  const LEVEL_TOPICS = [
     { id: 'hareke', ad: () => t('Harekeler ve işaretler'), dersler: ['u0'], oner: ['m1', 'm2', 'm3'], havuz: ['c:u0:0', 'c:u0:1', 'c:u0:2', 'c:u0:7', 'c:u0:8', 'c:u0:9', 'c:u1:3'] },
     { id: 'tabii', ad: () => t('Med-i tabîî ve med harfleri'), dersler: ['u1'], havuz: ['c:u1:0', 'c:u1:1', 'c:u1:2', 'c:u1:4', 'c:u0:3', 'c:u0:4'] },
     { id: 'feri', ad: () => t('Diğer medler (muttasıl, munfasıl, lâzım, ârız, lîn) ve zamir'), dersler: ['u2', 'u3', 'u4', 'u5', 'u6'], ek: ['x1'], havuz: ['c:u2:0', 'c:u2:3', 'c:u3:0', 'c:u3:2', 'c:u4:0', 'c:u4:1', 'c:u5:0', 'c:u6:0'] },
@@ -338,39 +338,39 @@
     { id: 'vakf', ad: () => t('Vakf (durma) ve Hafs\'a özel okunuşlar'), dersler: ['u19', 'u20'], ek: ['x3'], havuz: ['c:u19:1', 'c:u19:2', 'c:u19:3', 'c:u19:4', 'c:u19:5', 'c:u20:1', 'c:u20:3'] },
   ];
   // Okuma adımı: kolaydan zora 3 kısa ayet (Mustafa Hoca)
-  const SV_OKUMA = ['1:2', '108:1', '103:3'];
-  const svSecim = (konu, adet, olan) => karistir(konu.havuz.filter(k => !olan.includes(k))).slice(0, adet);
+  const LEVEL_READING = ['1:2', '108:1', '103:3'];
+  const levelPick = (konu, adet, olan) => shuffle(konu.havuz.filter(k => !olan.includes(k))).slice(0, adet);
   EKRAN.seviyeTespit = function () {
-    app.innerHTML = `${ust(t('🧭 Seni tanıyalım'))}<main>
+    app.innerHTML = `${pageHeader(t('🧭 Seni tanıyalım'))}<main>
       <section class="kart"><p>${t('Bildiğin konuları bulalım; bildiğin bölümleri atlayıp doğru yerden başlayalım. Puan yok, yanlış yapmak sorun değil.')}</p>
-        <ol class="sv-bloklar"><li>${t('Kısa okuma: 3 ayet (istersen atlarsın)')}</li>${SV_KONU.map(b => `<li>${esc(b.ad())}</li>`).join('')}</ol>
+        <ol class="sv-bloklar"><li>${t('Kısa okuma: 3 ayet (istersen atlarsın)')}</li>${LEVEL_TOPICS.map(b => `<li>${esc(b.ad())}</li>`).join('')}</ol>
         <p class="soluk kucukyazi">${t('Her konuda 3 soru; kararsız kalırsan 2 soru daha. Bir konuyu bilmemek testi bitirmez. Hiç görmediğin konuyu tek dokunuşla geçebilirsin. Yaklaşık 8–12 dakika.')}</p>
         <button class="btn genis" id="svBasla">${t('Başlayalım')}</button></section></main>`;
-    $('#svBasla').onclick = () => { SVO.i = 0; SVO.sonuc = []; ekranDegistir('seviyeOkuma'); };
+    $('#svBasla').onclick = () => { SVO.i = 0; SVO.sonuc = []; switchScreen('seviyeOkuma'); };
   };
   // ---- okuma adımı
   const SVO = { i: 0, sonuc: [], kayit: null };
   EKRAN.seviyeOkuma = function () {
-    const r = SV_OKUMA[SVO.i], [n] = r.split(':').map(Number);
-    if (!SURE(n)) { app.innerHTML = `${ust(t('🧭 Seni tanıyalım'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; sureYukle(n).then(() => ciz()).catch(() => svTestBaslat()); return; }
+    const r = LEVEL_READING[SVO.i], [n] = r.split(':').map(Number);
+    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('🧭 Seni tanıyalım'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => startLevelTest()); return; }
     const son = SVO.sonuc[SVO.i];
-    app.innerHTML = `${ust(t('🧭 Seni tanıyalım'))}<main>
-      <p class="soluk">${t('Okuma {0}/{1}', SVO.i + 1, SV_OKUMA.length)}</p>
+    app.innerHTML = `${pageHeader(t('🧭 Seni tanıyalım'))}<main>
+      <p class="soluk">${t('Okuma {0}/{1}', SVO.i + 1, LEVEL_READING.length)}</p>
       <section class="kart"><h2 style="margin-top:0">🎙️ ${t('Bu ayeti sesli oku')}</h2>
-        <div class="ayet" dir="rtl" lang="ar">${esc(ayetMetni(r))}</div>
-        <p class="soluk kucukyazi">${esc(sureNoAdi(n))} ${r.split(':')[1]} · ${t('Her zamanki gibi oku; yapay zekâ telefonda dinler, ses gönderilmez.')}</p>
+        <div class="ayet" dir="rtl" lang="ar">${esc(ayahText(r))}</div>
+        <p class="soluk kucukyazi">${esc(surahNumberName(n))} ${r.split(':')[1]} · ${t('Her zamanki gibi oku; yapay zekâ telefonda dinler, ses gönderilmez.')}</p>
         <div class="satir sola"><button class="btn" id="svOku">🎤 ${son ? t('Tekrar oku') : t('Oku')}</button></div>
         <div id="svOkuSonuc">${son ? son.html : ''}</div></section>
-      <div class="satir">${son ? `<button class="btn genis" id="svOkuIleri">${SVO.i + 1 < SV_OKUMA.length ? t('Sonraki ayet ›') : t('Sorulara geç ›')}</button>` : ''}</div>
+      <div class="satir">${son ? `<button class="btn genis" id="svOkuIleri">${SVO.i + 1 < LEVEL_READING.length ? t('Sonraki ayet ›') : t('Sorulara geç ›')}</button>` : ''}</div>
       <div class="satir"><button class="btn ikincil genis" id="svOkumaAtla">${t('Okumayı atla, sorulara geç')}</button></div></main>`;
-    $('#svOkumaAtla').onclick = () => svTestBaslat();
-    const il = $('#svOkuIleri'); if (il) il.onclick = () => { if (SVO.i + 1 < SV_OKUMA.length) { SVO.i++; ciz(); window.scrollTo(0, 0); } else svTestBaslat(); };
+    $('#svOkumaAtla').onclick = () => startLevelTest();
+    const il = $('#svOkuIleri'); if (il) il.onclick = () => { if (SVO.i + 1 < LEVEL_READING.length) { SVO.i++; renderScreen(); window.scrollTo(0, 0); } else startLevelTest(); };
     $('#svOku').onclick = ev => svOkut(ev.currentTarget, r);
   };
   async function svOkut(btn, r) {
     if (SVO.kayit) { SVO.kayit.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-    let O; try { O = await okumaHazirla(); } catch (e) { return toast(e.message); }
+    let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
     let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     const kutu = $('#svOkuSonuc'), parca = [], rec = new MediaRecorder(akis); SVO.kayit = rec; O.modelAc().catch(() => { });
     btn.textContent = t('⏹ Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor'); kutu.innerHTML = `<p class="soluk">${t('🎙️ Dinliyorum… Ayeti oku, bitince "Bitir"e dokun.')}</p>`;
@@ -386,92 +386,92 @@
         const html = !duydu ? `<p class="r-orta">${t('Sesini duyamadım. Biraz daha yüksek ve yakından oku.')}</p>`
           : j === 0 ? `<p class="r-iyi"><b>${t('Güzel okudun.')}</b></p>` : j <= 2 ? `<p class="r-iyi"><b>${t('İyi okudun; {0} kelimede küçük bir şey var.', j)}</b></p>` : `<p class="r-orta"><b>${t('{0} kelimede hata var.', j)}</b> ${t('Sorun değil; buna göre yerleştireceğiz.')}</p>`;
         if (duydu) SVO.sonuc[SVO.i] = { j, kelime: s.kelimeler.length, html };
-        if (ekranYigini[ekranYigini.length - 1][0] === 'seviyeOkuma') ciz();
+        if (screenStack[screenStack.length - 1][0] === 'seviyeOkuma') renderScreen();
       } catch (e) { kutu.innerHTML = `<p class="hata">${esc(e.message || t('Kontrol edilemedi.'))}</p>`; btn.textContent = '🎤 ' + t('Tekrar oku'); }
     };
     rec.start();
   }
   // Okuma iyi mi? En az 2 ayet okunmuş ve toplamda en fazla 2 kelimede açık hata
-  const svOkumaDurumu = () => { const l = SVO.sonuc.filter(Boolean); if (l.length < 2) return null; const j = l.reduce((x, y) => x + y.j, 0); return j <= 2 ? 'iyi' : j <= 6 ? 'orta' : 'zayif'; };
-  function svTestBaslat() {
-    const okuma = svOkumaDurumu(), sonuc = SV_KONU.map(() => null);
+  const levelReadingStatus = () => { const l = SVO.sonuc.filter(Boolean); if (l.length < 2) return null; const j = l.reduce((x, y) => x + y.j, 0); return j <= 2 ? 'iyi' : j <= 6 ? 'orta' : 'zayif'; };
+  function startLevelTest() {
+    const okuma = levelReadingStatus(), sonuc = LEVEL_TOPICS.map(() => null);
     // Okuyuşu iyi olanın "Harekeler ve işaretler" konusu okumayla geçilmiş sayılır (Mustafa Hoca: asıl ölçü okuyuştur)
     let konu = 0; if (okuma === 'iyi') { sonuc[0] = 'gecti'; konu = 1; }
-    const ilk = svSecim(SV_KONU[konu], 3, []);
-    ekranYigini = [[evKok(), []]];
-    oturumBaslat({ tur: 'seviye', kimlik: 'seviye', baslik: t('Seni tanıyalım'), anahtarlar: ilk, puanli: false, sv: { konu, bas: 0, ek: false, sonuc, okuma, ardKaldi: 0 } });
+    const ilk = levelPick(LEVEL_TOPICS[konu], 3, []);
+    screenStack = [[homeRoot(), []]];
+    startSession({ tur: 'seviye', kimlik: 'seviye', baslik: t('Seni tanıyalım'), anahtarlar: ilk, puanli: false, sv: { konu, bas: 0, ek: false, sonuc, okuma, ardKaldi: 0 } });
   }
-  function svKonuBitir(o, durum) {
+  function finishLevelTopic(o, durum) {
     o.sv.sonuc[o.sv.konu] = durum;
     if (durum !== 'gormedim') o.sv.ardKaldi = durum === 'gecti' ? 0 : o.sv.ardKaldi + 1; // "hiç görmedim" testi durdurmaz
-    let sonraki = o.sv.konu + 1; while (sonraki < SV_KONU.length && o.sv.sonuc[sonraki]) sonraki++;
-    if (o.sv.ardKaldi >= 2 || sonraki >= SV_KONU.length) return svBitir(o);
+    let sonraki = o.sv.konu + 1; while (sonraki < LEVEL_TOPICS.length && o.sv.sonuc[sonraki]) sonraki++;
+    if (o.sv.ardKaldi >= 2 || sonraki >= LEVEL_TOPICS.length) return finishLevelTest(o);
     o.sv.konu = sonraki; o.sv.bas = o.sorular.length; o.sv.ek = false;
-    const yeni = svSecim(SV_KONU[sonraki], 3, o.anahtarlar); o.anahtarlar.push(...yeni); o.sorular.push(...yeni.map(soruUret).filter(Boolean));
-    o.i = o.sv.bas; oturumSakla(); toast(durum === 'gecti' ? t('Bârekallah! Sonraki konu: {0}', SV_KONU[sonraki].ad()) : t('Sonraki konu: {0}', SV_KONU[sonraki].ad())); ciz(); window.scrollTo(0, 0);
+    const yeni = levelPick(LEVEL_TOPICS[sonraki], 3, o.anahtarlar); o.anahtarlar.push(...yeni); o.sorular.push(...yeni.map(generateQuestion).filter(Boolean));
+    o.i = o.sv.bas; saveSessionState(); toast(durum === 'gecti' ? t('Bârekallah! Sonraki konu: {0}', LEVEL_TOPICS[sonraki].ad()) : t('Sonraki konu: {0}', LEVEL_TOPICS[sonraki].ad())); renderScreen(); window.scrollTo(0, 0);
   }
-  function seviyeIleri(o) {
+  function levelNext(o) {
     const cev = o.cevaplar.slice(o.sv.bas, o.i + 1), d = cev.filter(c => c && c.dogru).length, y = cev.length - d;
     // Karar: 3/3 geçti · 2/3 → 2 soru daha, 5'te 4 geçti · en fazla 1/3 kaldı (ilk iki yanlışta erken karar)
     if (!o.sv.ek) {
-      if (cev.length >= 2 && y >= 2) return svKonuBitir(o, 'kaldi');
-      if (cev.length < 3) { o.i++; oturumSakla(); ciz(); window.scrollTo(0, 0); return; }
-      if (d === 3) return svKonuBitir(o, 'gecti');
-      o.sv.ek = true; const yeni = svSecim(SV_KONU[o.sv.konu], 2, o.anahtarlar); o.anahtarlar.push(...yeni); o.sorular.push(...yeni.map(soruUret).filter(Boolean));
-      if (o.i + 1 >= o.sorular.length) return svKonuBitir(o, 'kaldi');
-      o.i++; oturumSakla(); toast(t('Emin olmak için 2 soru daha')); ciz(); window.scrollTo(0, 0); return;
+      if (cev.length >= 2 && y >= 2) return finishLevelTopic(o, 'kaldi');
+      if (cev.length < 3) { o.i++; saveSessionState(); renderScreen(); window.scrollTo(0, 0); return; }
+      if (d === 3) return finishLevelTopic(o, 'gecti');
+      o.sv.ek = true; const yeni = levelPick(LEVEL_TOPICS[o.sv.konu], 2, o.anahtarlar); o.anahtarlar.push(...yeni); o.sorular.push(...yeni.map(generateQuestion).filter(Boolean));
+      if (o.i + 1 >= o.sorular.length) return finishLevelTopic(o, 'kaldi');
+      o.i++; saveSessionState(); toast(t('Emin olmak için 2 soru daha')); renderScreen(); window.scrollTo(0, 0); return;
     }
-    if (d >= 4) return svKonuBitir(o, 'gecti');
-    if (y >= 2) return svKonuBitir(o, 'kaldi');
-    if (o.i + 1 < o.sorular.length) { o.i++; oturumSakla(); ciz(); window.scrollTo(0, 0); return; }
-    return svKonuBitir(o, d >= 4 ? 'gecti' : 'kaldi');
+    if (d >= 4) return finishLevelTopic(o, 'gecti');
+    if (y >= 2) return finishLevelTopic(o, 'kaldi');
+    if (o.i + 1 < o.sorular.length) { o.i++; saveSessionState(); renderScreen(); window.scrollTo(0, 0); return; }
+    return finishLevelTopic(o, d >= 4 ? 'gecti' : 'kaldi');
   }
-  function svHicGormedim() { const o = oturum; if (!o || o.tur !== 'seviye') return; o.sorular.length = o.sv.bas; o.anahtarlar.length = o.sv.bas; o.cevaplar.length = o.sv.bas; svKonuBitir(o, 'gormedim'); }
-  function svBitir(o) {
-    const sv = { konular: o.sv.sonuc.slice(), okuma: o.sv.okuma, t: simdi() };
-    oturum = null; oturumSakla();
-    S.ayar.svSonuc = sv; seviyeYerlestir(); ekranYigini = [[evKok(), []], ['seviyeSonuc', []]]; ciz(); window.scrollTo(0, 0);
+  function levelNeverSeen() { const o = practiceSession; if (!o || o.tur !== 'seviye') return; o.sorular.length = o.sv.bas; o.anahtarlar.length = o.sv.bas; o.cevaplar.length = o.sv.bas; finishLevelTopic(o, 'gormedim'); }
+  function finishLevelTest(o) {
+    const sv = { konular: o.sv.sonuc.slice(), okuma: o.sv.okuma, t: nowMs() };
+    practiceSession = null; saveSessionState();
+    S.ayar.svSonuc = sv; placeByLevel(); screenStack = [[homeRoot(), []], ['seviyeSonuc', []]]; renderScreen(); window.scrollTo(0, 0);
   }
   // Sonuca göre bölümleri "Atlandı (seviye)" yap ya da aç; kişinin işaretleri (S.ayar.svSonuc.konular) esas alınır
-  function seviyeYerlestir() {
+  function placeByLevel() {
     const sv = S.ayar.svSonuc || { konular: [] }, beyan = S.ayar.svBeyan || S.ayar.seviye;
     // Kendi beyanı taban: harfleri tanıyan ve okuyabilen Elif-Ba'ya dönmez
-    if ((beyan === 'okur' || beyan === 'harf' || sv.konular.some(x => x === 'gecti')) && !gecti('e1')) S.ilerleme.e1 = { en: 0, deneme: 0, gecti: true, atla: true, seviye: true };
-    SV_KONU.forEach((b, i) => {
+    if ((beyan === 'okur' || beyan === 'harf' || sv.konular.some(x => x === 'gecti')) && !isPassed('e1')) S.ilerleme.e1 = { en: 0, deneme: 0, gecti: true, atla: true, seviye: true };
+    LEVEL_TOPICS.forEach((b, i) => {
       const atla = sv.konular[i] === 'gecti';
       for (const id of b.dersler.concat(b.ek || [])) {
         const il = S.ilerleme[id];
-        if (atla && !gecti(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true, seviye: true };
+        if (atla && !isPassed(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true, seviye: true };
         if (!atla && il && il.atla && il.seviye) delete S.ilerleme[id];
-        if (atla) { const u = unitById(id); if (u && !u.ara) karistir(anahtarlar(u)).slice(0, 2).forEach(k => { if (!S.srs[k]) S.srs[k] = { kutu: 2, dogru: 1, yanlis: 0, son: simdi(), vade: simdi() + (3 + Math.floor(Math.random() * 10)) * GUN }; }); }
+        if (atla) { const u = unitById(id); if (u && !u.ara) shuffle(questionKeys(u)).slice(0, 2).forEach(k => { if (!S.srs[k]) S.srs[k] = { kutu: 2, dogru: 1, yanlis: 0, son: nowMs(), vade: nowMs() + (3 + Math.floor(Math.random() * 10)) * GUN }; }); }
       }
       for (const id of b.oner || []) {
-        if (atla && !gecti(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true, seviye: true, oner: true };
+        if (atla && !isPassed(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true, seviye: true, oner: true };
         if (!atla && S.ilerleme[id] && S.ilerleme[id].oner) delete S.ilerleme[id];
       }
     });
-    S.ayar.seviye = 'tespit'; if (beyan && beyan !== 'tespit') S.ayar.svBeyan = beyan; kaydet();
+    S.ayar.seviye = 'tespit'; if (beyan && beyan !== 'tespit') S.ayar.svBeyan = beyan; saveState();
   }
-  const SV_DURUM = () => ({ gecti: ['ok', t('Biliyorsun ✓')], kaldi: ['simdi', t('Çalışalım')], gormedim: ['simdi', t('Görmedin, çalışalım')], null: ['soluk', t('Sorulmadı')] });
+  const LEVEL_STATUS = () => ({ gecti: ['ok', t('Biliyorsun ✓')], kaldi: ['simdi', t('Çalışalım')], gormedim: ['simdi', t('Görmedin, çalışalım')], null: ['soluk', t('Sorulmadı')] });
   EKRAN.seviyeSonuc = function () {
-    const sv = S.ayar.svSonuc; if (!sv) return anaSayfa();
-    const sir = U.find(u => !gecti(u.id)), D = SV_DURUM();
-    app.innerHTML = `${ust(t('🧭 Seni tanıdık'), false)}<main>
+    const sv = S.ayar.svSonuc; if (!sv) return homePage();
+    const sir = U.find(u => !isPassed(u.id)), D = LEVEL_STATUS();
+    app.innerHTML = `${pageHeader(t('🧭 Seni tanıdık'), false)}<main>
       <section class="kart sv-sonuc"><h2 style="margin-top:0">${sir ? t('Buradan başlıyorsun: {0}', esc(sir.ad)) : t('Maşallah! Bütün konuları biliyorsun.')}</h2>
         ${sv.okuma ? `<p class="kucukyazi">🎙️ ${sv.okuma === 'iyi' ? t('Okuyuşun iyi.') : sv.okuma === 'orta' ? t('Okuyuşunda birkaç hata var; konuları çalıştıkça düzelir.') : t('Okuyuşunda hatalar var; "Harekeler ve işaretler" bölümünü çalışman önerilir.')}</p>` : ''}
-        <ul class="sv-konular">${SV_KONU.map((b, i) => { const x = sv.konular[i] || null, [cls, yazi] = D[x];
+        <ul class="sv-konular">${LEVEL_TOPICS.map((b, i) => { const x = sv.konular[i] || null, [cls, yazi] = D[x];
           return `<li><span class="bad">${esc(b.ad())}</span><span class="rozet ${cls}">${yazi}</span><button class="btn kucuk ikincil" data-sv-cevir="${i}">${x === 'gecti' ? t('Çalışmak istiyorum') : t('Biliyorum')}</button></li>`; }).join('')}</ul>
         <p class="soluk kucukyazi">${t('Bildiğin konuların bölümleri "Atlandı" olarak açık kalır; istediğin zaman çalışabilir, testlerine girebilirsin. Bir konuyu kendin de değiştirebilirsin.')}</p>
         <div class="satir sola">${sir ? `<button class="btn" data-git="${sir.ara ? 'sinavGiris|' + sir.id : 'ders|' + sir.id}">${t('Başla')}</button>` : ''}<button class="btn ikincil" id="svAna">${t('Ana sayfa')}</button></div>
       </section></main>`;
-    $('#svAna').onclick = () => anaSayfa();
-    app.querySelectorAll('[data-sv-cevir]').forEach(b => b.onclick = () => { const i = +b.dataset.svCevir; sv.konular[i] = sv.konular[i] === 'gecti' ? 'kaldi' : 'gecti'; seviyeYerlestir(); ciz(); });
+    $('#svAna').onclick = () => homePage();
+    app.querySelectorAll('[data-sv-cevir]').forEach(b => b.onclick = () => { const i = +b.dataset.svCevir; sv.konular[i] = sv.konular[i] === 'gecti' ? 'kaldi' : 'gecti'; placeByLevel(); renderScreen(); });
   };
-  const seviyeSorulmali = () => !cocukMu() && !S.ayar.seviye && !Object.keys(S.ilerleme).length && !S.gecmis.length;
+  const shouldAskLevel = () => !isChildProfile() && !S.ayar.seviye && !Object.keys(S.ilerleme).length && !S.gecmis.length;
   EKRAN.hosgeldin = function (adim = 'yas') {
     const p = AKTIF();
     if (adim === 'seviye') {
-      app.innerHTML = `${ust(t('Nereden başlayalım?'), false)}<main>
+      app.innerHTML = `${pageHeader(t('Nereden başlayalım?'), false)}<main>
         <p>${t('Kur\'an okumayı ne kadar biliyorsun? Buna göre seni doğru bölüme yerleştirelim. Atlanan bölümlerin testlerine istediğin zaman girebilirsin.')}</p>
         <div class="yas-kartlar">
           <button class="yas-kart" data-sv="sifir"><span>🔠</span><b>${t('Hiç bilmiyorum')}</b><small>${t('Harflerden (Elif-Ba) başla')}</small></button>
@@ -480,57 +480,57 @@
         </div>
         <p class="soluk kucukyazi" style="margin-top:14px">${t('Yazı boyutu')}</p>
         <div class="satir sola" id="hgYazi">${[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']].map(([v, ad]) => `<button class="cip ${(S.ayar.yazi || 1) === v ? 'aktif' : ''}" data-hg-yazi="${v}">${ad}</button>`).join('')}</div></main>`;
-      app.querySelectorAll('[data-hg-yazi]').forEach(b => b.onclick = () => { S.ayar.yazi = +b.dataset.hgYazi; temaUygula(); kaydet(); app.querySelectorAll('[data-hg-yazi]').forEach(x => x.classList.toggle('aktif', x === b)); });
+      app.querySelectorAll('[data-hg-yazi]').forEach(b => b.onclick = () => { S.ayar.yazi = +b.dataset.hgYazi; applyTheme(); saveState(); app.querySelectorAll('[data-hg-yazi]').forEach(x => x.classList.toggle('aktif', x === b)); });
       const kendim = sv => { const atla = { sifir: [], harf: ['e1'], okur: ['e1', 'u0'] }[sv];
-        atla.forEach(id => { if (!gecti(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true }; });
-        S.ayar.seviye = sv; if (sv === 'okur') S.ayar.anaTur = 'kuran'; kaydet();
-        if (sv === 'sifir') { ekranYigini = [[evKok(), []], ['elifba', []]]; ciz(); window.scrollTo(0, 0); } else anaSayfa(); };
+        atla.forEach(id => { if (!isPassed(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true }; });
+        S.ayar.seviye = sv; if (sv === 'okur') S.ayar.anaTur = 'kuran'; saveState();
+        if (sv === 'sifir') { screenStack = [[homeRoot(), []], ['elifba', []]]; renderScreen(); window.scrollTo(0, 0); } else homePage(); };
       app.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => {
         const sv = b.dataset.sv; if (sv === 'sifir') return kendim(sv);
         app.querySelector('main').innerHTML = `<p>${t('Bildiğin konuları kısa bir testle bulalım mı? Böylece bildiğin bölümleri atlarsın.')}</p>
           <div class="yas-kartlar"><button class="yas-kart" id="svTest"><span>🧭</span><b>${t('Seni tanıyalım')}</b><small>${t('8–12 dakikalık kısa test (önerilir)')}</small></button>
           <button class="yas-kart" id="svKendim"><span>✋</span><b>${t('Kendim seçeyim')}</b><small>${sv === 'okur' ? t('Doğrudan tecvid konularına geç') : t('Harekeler ve işaretlerle başla')}</small></button></div>`;
         $('#svKendim').onclick = () => kendim(sv);
-        $('#svTest').onclick = () => { S.ayar.seviye = sv; S.ayar.svBeyan = sv; kaydet(); ekranYigini = [[evKok(), []], ['seviyeTespit', []]]; ciz(); };
+        $('#svTest').onclick = () => { S.ayar.seviye = sv; S.ayar.svBeyan = sv; saveState(); screenStack = [[homeRoot(), []], ['seviyeTespit', []]]; renderScreen(); };
       });
       return;
     }
-    app.innerHTML = `${ust(t('Hoş geldin'), false)}<main class="hosgeldin">
-      <section class="hadis-kart"><p class="ar" dir="rtl" lang="ar">${HADIS_AR}</p><p>${hadisMetni()} <small>${hadisKaynak()}</small></p></section>
+    app.innerHTML = `${pageHeader(t('Hoş geldin'), false)}<main class="hosgeldin">
+      <section class="hadis-kart"><p class="ar" dir="rtl" lang="ar">${HADITH_AR}</p><p>${hadithText()} <small>${hadithSource()}</small></p></section>
       <h2>${PR.liste.length > 1 ? t('Bu profili kim kullanacak?') : t('Uygulamayı kim kullanacak?')}</h2>
       <label class="alan"><span>${t('Adı (isteğe bağlı)')}</span><input id="pAd" maxlength="20" value="${esc(p.ad || '')}" placeholder="${t('Örn. Beyza')}" autocomplete="off"></label>
-      <div class="yas-kartlar">${YAS_KART.map(([k, ik, ad, alt]) => `<button class="yas-kart y-${k}" data-yas="${k}"><span>${ik}</span><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>
+      <div class="yas-kartlar">${AGE_CARDS.map(([k, ik, ad, alt]) => `<button class="yas-kart y-${k}" data-yas="${k}"><span>${ik}</span><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>
       <p class="soluk kucukyazi">${t('Yaş grubu yalnızca uygulamayı yaşa göre ayarlamak için kullanılır ve bir daha sorulmaz. Profil → Profiller bölümünden değiştirilebilir.')}</p></main>`;
     app.querySelectorAll('[data-yas]').forEach(b => b.onclick = () => {
-      p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); profilKaydet(); profilleriEsitle();
+      p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); saveProfiles(); syncProfiles();
       if (p.yas !== 'buyuk') S.ayar.seviye = 'cocuk';
-      kaydet();
-      if (seviyeSorulmali()) { ekranYigini = [['hosgeldin', ['seviye']]]; ciz(); }
-      else if (cocukMu() && COCUK && EKRAN.cocukSeviye && !(S.cocuk && (S.cocuk.seviye || Object.keys(S.cocuk.d || {}).length))) { ekranYigini = [['cocukSeviye', []]]; ciz(); }
-      else anaSayfa();
+      saveState();
+      if (shouldAskLevel()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); }
+      else if (isChildProfile() && CHILD_MODE && EKRAN.cocukSeviye && !(S.cocuk && (S.cocuk.seviye || Object.keys(S.cocuk.d || {}).length))) { screenStack = [['cocukSeviye', []]]; renderScreen(); }
+      else homePage();
     });
   };
 
   // ------------------------------------------------------------ açılışta profil seçimi (birden çok profil varsa)
   EKRAN.kimCalisiyor = function () {
-    app.innerHTML = `${ust(t('Kim çalışıyor?'), false)}<main>
+    app.innerHTML = `${pageHeader(t('Kim çalışıyor?'), false)}<main>
       <div class="profil-sec">${PR.liste.map(p => `<button class="profil-kutu" data-p="${p.id}">${avatar(p)}<b>${esc(p.ad || t('Profil {0}', PR.liste.indexOf(p) + 1))}</b><small>${YAS_AD[p.yas] || t('Yaş seçilmedi')}</small></button>`).join('')}</div>
       <button class="btn ikincil genis" id="yonet">${t('⚙️ Profilleri yönet')}</button></main>`;
     app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => {
       try { sessionStorage.setItem('hk.secildi', '1'); } catch (e) { }
-      if (b.dataset.p !== PR.aktif) return profilDegistir(b.dataset.p);
-      if (!AKTIF().yas) { ekranYigini = [['hosgeldin', []]]; ciz(); } else anaSayfa();
+      if (b.dataset.p !== PR.aktif) return switchProfile(b.dataset.p);
+      if (!AKTIF().yas) { screenStack = [['hosgeldin', []]]; renderScreen(); } else homePage();
     });
-    $('#yonet').onclick = async () => { if (PR.liste.some(p => p.yas === 'kucuk' || p.yas === 'cocuk') && !(await window.ebeveynKilidi())) return; git('profiller'); };
+    $('#yonet').onclick = async () => { if (PR.liste.some(p => p.yas === 'kucuk' || p.yas === 'cocuk') && !(await window.ebeveynKilidi())) return; navigateTo('profiller'); };
   };
 
   // ------------------------------------------------------------ profilleri yönet
   EKRAN.profiller = function (duzenle) {
     const form = (p, yeni) => `<div class="profil-form kart" data-form="${yeni ? 'yeni' : p.id}">
       <label class="alan"><span>${t('Adı')}</span><input class="fAd" maxlength="20" value="${esc(p.ad || '')}" placeholder="${t('Örn. Beyza')}" autocomplete="off"></label>
-      <div class="cipler yas-cip">${YAS_KART.map(([k, ik, ad]) => `<button class="${p.yas === k ? 'aktif' : ''}" data-fy="${k}">${ik} ${ad}</button>`).join('')}</div>
+      <div class="cipler yas-cip">${AGE_CARDS.map(([k, ik, ad]) => `<button class="${p.yas === k ? 'aktif' : ''}" data-fy="${k}">${ik} ${ad}</button>`).join('')}</div>
       <div class="satir"><button class="btn" data-kaydet="${yeni ? 'yeni' : p.id}">${yeni ? t('Profil ekle') : t('Kaydet')}</button></div></div>`;
-    app.innerHTML = `${ust(t('Profiller'))}<main>
+    app.innerHTML = `${pageHeader(t('Profiller'))}<main>
       <p class="soluk">${t('Aynı telefonu kullanan herkesin ilerlemesi, yıldızları ve ayarları ayrı tutulur.')}</p>
       ${PR.liste.map(p => `<article class="kart profil-satir">${avatar(p)}<div class="bad"><b>${esc(p.ad || t('Profil {0}', PR.liste.indexOf(p) + 1))}</b><small>${YAS_AD[p.yas] || t('Yaş seçilmedi')}</small></div>
         ${p.id === PR.aktif ? `<span class="rozet ok">${t('Şu an')}</span>` : `<button class="btn kucuk" data-gec="${p.id}">${t('Geç')}</button>`}
@@ -545,34 +545,34 @@
         <p style="margin-top:16px"><b>${t('Büyükler PIN\'i')}</b></p><p class="soluk">${window.ebeveynPin && window.ebeveynPin.var() ? t('Büyükler bölümü 4 haneli PIN ile korunuyor. Açınca 5 dakika tekrar sorulmaz.') : t('Henüz PIN yok. Büyükler bölümüne ilk girişte belirlenir.')}</p>
         <div class="satir sola"><button class="btn ikincil" id="pinDegistir">${window.ebeveynPin && window.ebeveynPin.var() ? t('PIN\'i değiştir') : t('PIN belirle')}</button></div></section>` : ''}
       <p class="soluk kucukyazi">${t('Hesaba giriş yaptıysan profiller hesabında da saklanır. Profil değiştirince uygulama yeniden açılır.')}</p></main>`;
-    const yenile = d => { ekranYigini[ekranYigini.length - 1] = ['profiller', [d]]; ciz(); };
+    const yenile = d => { screenStack[screenStack.length - 1] = ['profiller', [d]]; renderScreen(); };
     app.querySelectorAll('[data-duz]').forEach(b => b.onclick = () => yenile(duzenle === b.dataset.duz ? undefined : b.dataset.duz));
-    if ($('#pinDegistir')) $('#pinDegistir').onclick = async () => { if (window.ebeveynPin && await window.ebeveynPin.degistir()) { toast(t('PIN kaydedildi ✓')); ciz(); } };
-    app.querySelectorAll('[data-sesli]').forEach(b => b.onclick = () => { S.ayar.sesliYonerge = b.dataset.sesli === '1'; kaydet(); if (S.ayar.sesliYonerge && window.Sesli) { window.Sesli.acik = true; window.Sesli.soyle(t('Sesli yönerge açık.')); } ciz(); });
-    app.querySelectorAll('[data-gec]').forEach(b => b.onclick = () => profilDegistir(b.dataset.gec));
+    if ($('#pinDegistir')) $('#pinDegistir').onclick = async () => { if (window.ebeveynPin && await window.ebeveynPin.degistir()) { toast(t('PIN kaydedildi ✓')); renderScreen(); } };
+    app.querySelectorAll('[data-sesli]').forEach(b => b.onclick = () => { S.ayar.sesliYonerge = b.dataset.sesli === '1'; saveState(); if (S.ayar.sesliYonerge && window.Sesli) { window.Sesli.acik = true; window.Sesli.soyle(t('Sesli yönerge açık.')); } renderScreen(); });
+    app.querySelectorAll('[data-gec]').forEach(b => b.onclick = () => switchProfile(b.dataset.gec));
     app.querySelectorAll('[data-fy]').forEach(b => b.onclick = () => { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('aktif', x === b)); });
     app.querySelectorAll('[data-kaydet]').forEach(b => b.onclick = () => {
       if (b.dataset.kilit) return;   // çift dokunuşta ikinci kayıt engellenir (mükerrer profil hatası)
       const f = b.closest('[data-form]'), ad = f.querySelector('.fAd').value.trim().slice(0, 20), yb = f.querySelector('[data-fy].aktif');
       if (!yb) { toast(t('Yaş grubunu seç.')); return; }
       b.dataset.kilit = '1';
-      const oncekiCocuk = cocukMu();
+      const oncekiCocuk = isChildProfile();
       if (b.dataset.kaydet === 'yeni') {
         const id = 'p' + Date.now().toString(36);
         PR.liste.push({ id, ad, yas: yb.dataset.fy, d: Date.now() }); toast(t('Profil eklendi ✓'));
       } else { const p = PR.liste.find(x => x.id === b.dataset.kaydet); p.ad = ad; p.yas = yb.dataset.fy; p.d = Date.now(); toast(t('Kaydedildi ✓')); }
-      profilKaydet(); profilleriEsitle();
-      if (oncekiCocuk !== cocukMu()) { anaSayfa(); return; }   // aktif profilin modu değişti
+      saveProfiles(); syncProfiles();
+      if (oncekiCocuk !== isChildProfile()) { homePage(); return; }   // aktif profilin modu değişti
       yenile();
     });
     app.querySelectorAll('[data-sil]').forEach(b => b.onclick = async () => {
       const p = PR.liste.find(x => x.id === b.dataset.sil); if (!p || PR.liste.length < 2) return;
-      const v = profilVerisi(p), ad = p.ad || t('Profil {0}', PR.liste.indexOf(p) + 1);
+      const v = profileData(p), ad = p.ad || t('Profil {0}', PR.liste.indexOf(p) + 1);
       const gecilen = Object.values(v.ilerleme || {}).filter(x => x && x.gecti).length;
       const yildiz = Object.values(((v.cocuk || {}).d) || {}).reduce((t2, d) => t2 + (d.y || 0), 0);
       const kayip = [gecilen ? t('{0} bölüm', gecilen) : '', yildiz ? t('{0} yıldız', yildiz) : '', (v.gecmis || []).length ? t('{0} test', v.gecmis.length) : ''].filter(Boolean).join(', ');
       const aktifMi = p.id === PR.aktif;
-      const ok = await onayPenceresi(t('“{0}” silinsin mi?', ad),
+      const ok = await confirmDialog(t('“{0}” silinsin mi?', ad),
         (kayip ? t('Bu profilin ilerlemesi silinecek: {0}.', kayip) : t('Bu profilde henüz ilerleme yok.')) + ' ' + (aktifMi ? t('Şu an bu profildesin; silince ilk profile geçilir. Geri alınamaz.') : t('10 saniye içinde geri alabilirsin.')),
         t('Sil'));
       if (!ok) return;
@@ -580,29 +580,29 @@
       // Silme HEMEN kalıcı işaretlenir (tombstone) ve buluta yazılır; böylece eşitleme profili geri getiremez.
       PR.liste = PR.liste.filter(x => x !== p);
       PR.silinen = (PR.silinen || []).filter(x => x.id !== p.id).concat([{ id: p.id, silindi: true, d: Date.now() }]);
-      profilKaydet(); profilleriEsitle();
+      saveProfiles(); syncProfiles();
       const kesinlestir = () => {   // geri alma süresi dolunca: yerel ilerleme verisini ve bulut veri belgesini sil
         try { localStorage.removeItem(anahtar); } catch (e) { }
-        if (girisli() && B().profilSil) B().profilSil(p.id).catch(() => { });
+        if (signedIn() && B().profilSil) B().profilSil(p.id).catch(() => { });
       };
-      if (aktifMi) { kesinlestir(); profilDegistir(PR.liste[0].id); return; }
+      if (aktifMi) { kesinlestir(); switchProfile(PR.liste[0].id); return; }
       yenile();
-      geriAlToast(t('“{0}” silindi.', ad), () => {   // geri al: tombstone kaldırılır, profil yeni tarihle geri gelir (eşitlemede kazanır)
+      undoToast(t('“{0}” silindi.', ad), () => {   // geri al: tombstone kaldırılır, profil yeni tarihle geri gelir (eşitlemede kazanır)
         PR.silinen = (PR.silinen || []).filter(x => x.id !== p.id);
         p.d = Date.now();
         PR.liste.splice(Math.min(sira, PR.liste.length), 0, p);
-        profilKaydet(); profilleriEsitle();
-        if (ekranYigini[ekranYigini.length - 1][0] === 'profiller') yenile();
+        saveProfiles(); syncProfiles();
+        if (screenStack[screenStack.length - 1][0] === 'profiller') yenile();
         toast(t('Geri alındı ✓'));
       }, kesinlestir);
     });
   };
 
   // ------------------------------------------------------------ yetişkin ilerleme tablosu
-  const GRUPLAR = [[t('Temel'), ['e1', 'u0']], [t('Mahreç ve sıfat'), ['m1', 'm2', 'm3']], [t('Medler'), ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'x1']], [t('Nûn, mîm, ğunne'), ['u7', 'u8', 'u9', 'u10', 'u11', 'u12', 'u13', 'x2']], [t('İleri konular'), ['u14', 'u15', 'u16', 'u17', 'u18', 'u19', 'u20', 'l1', 'a1', 'x3']], [t('Büyük final'), ['x4']]];
-  function rozetler() {
-    const g = S.gecmis.filter(h => h.tur !== 'alistirma'), gecilen = U.filter(u => gecti(u.id) && !(S.ilerleme[u.id] || {}).atla).length;
-    const araGecti = U.some(u => u.ara && !u.final && gecti(u.id) && !(S.ilerleme[u.id] || {}).atla);
+  const SECTION_GROUPS = [[t('Temel'), ['e1', 'u0']], [t('Mahreç ve sıfat'), ['m1', 'm2', 'm3']], [t('Medler'), ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'x1']], [t('Nûn, mîm, ğunne'), ['u7', 'u8', 'u9', 'u10', 'u11', 'u12', 'u13', 'x2']], [t('İleri konular'), ['u14', 'u15', 'u16', 'u17', 'u18', 'u19', 'u20', 'l1', 'a1', 'x3']], [t('Büyük final'), ['x4']]];
+  function badges() {
+    const g = S.gecmis.filter(h => h.tur !== 'alistirma'), gecilen = U.filter(u => isPassed(u.id) && !(S.ilerleme[u.id] || {}).atla).length;
+    const araGecti = U.some(u => u.ara && !u.final && isPassed(u.id) && !(S.ilerleme[u.id] || {}).atla);
     const ezb = Object.values(S.ezber || {}).filter(e => e.tam).length;
     return [
       ['🌱', t('İlk adım'), t('İlk testini çöz'), g.length >= 1],
@@ -612,17 +612,17 @@
       ['💯', t('Tam puan'), t('Bir testten 100 al'), g.some(h => h.yuzde === 100)],
       ['🧠', t('Hâfıza'), t('Bir sûreyi ezberle'), ezb >= 1],
       ['🎯', t('Azimli'), t('50 test çöz'), g.length >= 50],
-      ['🏆', t('Tecvid tamam'), t('Büyük finali geç'), gecti('x4') && !(S.ilerleme.x4 || {}).atla],
+      ['🏆', t('Tecvid tamam'), t('Büyük finali geç'), isPassed('x4') && !(S.ilerleme.x4 || {}).atla],
       ['🗓️', t('Soru haftası'), t('7 gün günün sorusunu cevapla'), ((S.gs || {}).gun || 0) >= 7],
       ['🌟', t('Soru ayı'), t('30 gün günün sorusunu cevapla'), ((S.gs || {}).gun || 0) >= 30]
     ];
   }
   // Bu hafta: gün hedefi (pazartesi–pazar) ve en çok zorlanılan 3 kural
-  function buHaftaKarti() {
+  function thisWeekCard() {
     const gun = new Set(Object.keys(S.gunler || {}));
     S.gecmis.forEach(h => gun.add(new Date(h.tarih).toISOString().slice(0, 10))); (S.okuma || []).forEach(o => gun.add(new Date(o.t).toISOString().slice(0, 10)));
     const pzt = new Date(); pzt.setHours(12, 0, 0, 0); pzt.setDate(pzt.getDate() - ((pzt.getDay() + 6) % 7));
-    const hafta = [...Array(7)].map((_, i) => { const d = new Date(pzt.getTime() + i * GUN); const k = d.toISOString().slice(0, 10); return { k, ad: d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'narrow' }), v: gun.has(k), bugun: k === bugun() }; });
+    const hafta = [...Array(7)].map((_, i) => { const d = new Date(pzt.getTime() + i * GUN); const k = d.toISOString().slice(0, 10); return { k, ad: d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'narrow' }), v: gun.has(k), bugun: k === isoToday() }; });
     const hedef = S.ayar.haftaHedef || 5, yapilan = hafta.filter(x => x.v).length;
     // kural bazında zayıflık (testlerdeki doğru oranı)
     const ist = {};
@@ -634,33 +634,33 @@
       <div class="hafta-gun">${hafta.map(x => `<span class="${x.v ? 'dolu' : ''} ${x.bugun ? 'bugun' : ''}"><i>${x.v ? '✓' : ''}</i><small>${esc(x.ad)}</small></span>`).join('')}</div>
       <p class="soluk kucukyazi">${t('Haftalık hedef:')} ${[3, 5, 7].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hhedef="${k}">${t('{0} gün', k)}</button>`).join(' ')}</p>
       ${(S.gs || {}).gun ? `<p class="kucukyazi">🎯 ${t('Günün sorusu: {0} gün cevapladın, {1} doğru.', S.gs.gun, S.gs.dogru || 0)}</p>` : ''}
-      ${zor.length ? `<h3>${t('🎯 En çok zorlandığın kurallar')}</h3>${zor.map(x => `<button class="hk" data-git="ders|${x.u}"><span>${esc(x.ad)}</span><b class="kirmizi">${yuzdeStr(x.oran)}</b></button>`).join('')}` : ''}
+      ${zor.length ? `<h3>${t('🎯 En çok zorlandığın kurallar')}</h3>${zor.map(x => `<button class="hk" data-git="ders|${x.u}"><span>${esc(x.ad)}</span><b class="kirmizi">${percentString(x.oran)}</b></button>`).join('')}` : ''}
     </article>`;
   }
   EKRAN.ilerleme = function () {
-    const toplam = U.length, gecilen = U.filter(u => gecti(u.id)).length, yuzde = Math.round(gecilen / toplam * 100);
+    const toplam = U.length, gecilen = U.filter(u => isPassed(u.id)).length, yuzde = Math.round(gecilen / toplam * 100);
     const g = S.gecmis.filter(h => h.tur !== 'alistirma');
     const ort = a => a.length ? Math.round(a.reduce((x, y) => x + y.yuzde, 0) / a.length) : null;
     const son10 = ort(g.slice(-10));
-    const hafta = ts => Math.floor((simdi() - ts) / (7 * GUN));
+    const hafta = ts => Math.floor((nowMs() - ts) / (7 * GUN));
     const buHafta = g.filter(h => hafta(h.tarih) === 0), gecenHafta = g.filter(h => hafta(h.tarih) === 1);
     const ezberAyet = Object.values(S.ezber || {}).reduce((a, e) => a + (e.tam ? (e.toplam || e.a || 0) : (e.a || 0)), 0);
-    const siradaki = U.find(u => !gecti(u.id));
-    const seviye = gecti('x4') ? t('Tamamlandı') : !siradaki ? '—' : ['e1', 'u0'].includes(siradaki.id) ? t('Başlangıç') : U.indexOf(siradaki) <= U.findIndex(u => u.id === 'x1') ? t('Temel') : U.indexOf(siradaki) <= U.findIndex(u => u.id === 'x2') ? t('Orta') : t('İleri');
+    const siradaki = U.find(u => !isPassed(u.id));
+    const seviye = isPassed('x4') ? t('Tamamlandı') : !siradaki ? '—' : ['e1', 'u0'].includes(siradaki.id) ? t('Başlangıç') : U.indexOf(siradaki) <= U.findIndex(u => u.id === 'x1') ? t('Temel') : U.indexOf(siradaki) <= U.findIndex(u => u.id === 'x2') ? t('Orta') : t('İleri');
     // son 12 hafta etkinlik ızgarası
     const sayi = {}; S.gecmis.forEach(h => { const k = new Date(h.tarih).toISOString().slice(0, 10); sayi[k] = (sayi[k] || 0) + 1; });
     const bugunD = new Date(); bugunD.setHours(12, 0, 0, 0); const haftaGunu = (bugunD.getDay() + 6) % 7;
     const bas = new Date(bugunD.getTime() - (77 + haftaGunu) * GUN);
     let izgara = ''; for (let i = 0; i < 84; i++) { const d = new Date(bas.getTime() + i * GUN); const k = d.toISOString().slice(0, 10); const n = sayi[k] || 0; const ileri = d > bugunD; izgara += `<i class="s${ileri ? 'x' : n >= 6 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : n ? 1 : 0}" title="${k}: ${n}"></i>`; }
-    const aktifGun = Object.keys(sayi).filter(k => (simdi() - new Date(k).getTime()) < 84 * GUN).length;
+    const aktifGun = Object.keys(sayi).filter(k => (nowMs() - new Date(k).getTime()) < 84 * GUN).length;
     // bölüm hâkimiyeti (aralıklı tekrar kutularından)
     const hakim = {}; Object.entries(S.srs).forEach(([k, v]) => { const id = k.split(':')[1]; if (!unitById(id)) return; (hakim[id] = hakim[id] || []).push(v.kutu || 0); });
     const hk = Object.entries(hakim).filter(([, l]) => l.length >= 3).map(([id, l]) => ({ u: unitById(id), p: Math.round(l.reduce((a, b) => a + b, 0) / l.length / 6 * 100) })).sort((a, b) => b.p - a.p);
     const guclu = hk.slice(0, 3), zayif = hk.slice(-3).reverse().filter(x => !guclu.includes(x) && x.p < 70);
-    const rz = rozetler();
-    app.innerHTML = `${ust(t('İlerleme tablosu'))}<main class="pano">
+    const rz = badges();
+    app.innerHTML = `${pageHeader(t('İlerleme tablosu'))}<main class="pano">
       <section class="pano-ust">
-        <div class="halka buyuk" style="--p:${yuzde}"><b>${yuzdeStr(yuzde)}</b><small>${gecilen}/${toplam} ${t('bölüm')}</small></div>
+        <div class="halka buyuk" style="--p:${yuzde}"><b>${percentString(yuzde)}</b><small>${gecilen}/${toplam} ${t('bölüm')}</small></div>
         <div><small class="soluk">${t('Seviye')}</small><h2>${seviye}</h2>
           <p class="soluk">${siradaki ? t('Sıradaki: ') + esc(siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</p>
           ${siradaki ? `<button class="btn kucuk" data-git="${siradaki.ara ? 'sinavGiris|' + siradaki.id : 'ders|' + siradaki.id}">${t('Devam et')}</button>` : ''}</div>
@@ -668,47 +668,47 @@
       <div class="pano-kutular">
         <div><span>🔥</span><b>${S.seri.gun || 0}</b><small>${t('gün seri')}${S.seri.en > (S.seri.gun || 0) ? ' · ' + t('en uzun {0}', S.seri.en) : ''}</small></div>
         <div><span>📝</span><b>${g.length}</b><small>${t('test')}</small></div>
-        <div><span>📈</span><b>${son10 == null ? '—' : yuzdeStr(son10)}</b><small>${t('son 10 ortalama')}</small></div>
+        <div><span>📈</span><b>${son10 == null ? '—' : percentString(son10)}</b><small>${t('son 10 ortalama')}</small></div>
         <div><span>🗓️</span><b>${buHafta.length}</b><small>${t('bu hafta test')}${gecenHafta.length ? ` · ${buHafta.length >= gecenHafta.length ? '▲' : '▼'} ${t('geçen hafta {0}', gecenHafta.length)}` : ''}</small></div>
         <div><span>🧠</span><b>${ezberAyet}</b><small>${t('ezber âyet')}</small></div>
-        <div><span>🔁</span><b>${vadesiGelenler().length}</b><small>${t('tekrar bekleyen')}</small></div>
+        <div><span>🔁</span><b>${dueItems().length}</b><small>${t('tekrar bekleyen')}</small></div>
       </div>
-      ${buHaftaKarti()}
+      ${thisWeekCard()}
       <h2 class="baslik">${t('Konu grupları')}</h2>
-      <article class="kart">${GRUPLAR.map(([ad, idler]) => { const l = idler.filter(unitById), b = l.filter(gecti).length; const p = l.length ? Math.round(b / l.length * 100) : 0; return `<div class="grup-cubuk"><div class="satir-bilgi"><b>${ad}</b><small>${b}/${l.length}</small></div><div class="pano-cubuk"><div style="width:${p}%"></div></div></div>`; }).join('')}</article>
+      <article class="kart">${SECTION_GROUPS.map(([ad, idler]) => { const l = idler.filter(unitById), b = l.filter(isPassed).length; const p = l.length ? Math.round(b / l.length * 100) : 0; return `<div class="grup-cubuk"><div class="satir-bilgi"><b>${ad}</b><small>${b}/${l.length}</small></div><div class="pano-cubuk"><div style="width:${p}%"></div></div></div>`; }).join('')}</article>
       <h2 class="baslik">${t('Etkinlik (son 12 hafta)')}</h2>
       <article class="kart"><div class="izgara">${izgara}</div><div class="izgara-alt"><small class="soluk">${t('{0} gün çalıştın', aktifGun)}</small><span class="izgara-lejant"><small>${t('Az')}</small><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><small>${t('Çok')}</small></span></div></article>
       ${hk.length ? `<h2 class="baslik">${t('Hâkimiyet')}</h2><div class="iki-sutun">
-        <article class="kart"><h3>${t('💪 Güçlü olduğun')}</h3>${guclu.map(x => `<div class="hk"><span>${x.u.ikon} ${esc(x.u.ad)}</span><b class="yesil">${yuzdeStr(x.p)}</b></div>`).join('')}</article>
-        <article class="kart"><h3>${t('🎯 Çalışman gereken')}</h3>${zayif.length ? zayif.map(x => `<button class="hk" data-git="ders|${x.u.id}"><span>${x.u.ikon} ${esc(x.u.ad)}</span><b class="kirmizi">${yuzdeStr(x.p)}</b></button>`).join('') : `<p class="soluk">${t('Zayıf konu görünmüyor. Böyle devam!')}</p>`}</article></div>` : ''}
+        <article class="kart"><h3>${t('💪 Güçlü olduğun')}</h3>${guclu.map(x => `<div class="hk"><span>${x.u.ikon} ${esc(x.u.ad)}</span><b class="yesil">${percentString(x.p)}</b></div>`).join('')}</article>
+        <article class="kart"><h3>${t('🎯 Çalışman gereken')}</h3>${zayif.length ? zayif.map(x => `<button class="hk" data-git="ders|${x.u.id}"><span>${x.u.ikon} ${esc(x.u.ad)}</span><b class="kirmizi">${percentString(x.p)}</b></button>`).join('') : `<p class="soluk">${t('Zayıf konu görünmüyor. Böyle devam!')}</p>`}</article></div>` : ''}
       <h2 class="baslik">${t('Rozetler')} <small class="soluk">${rz.filter(r => r[3]).length}/${rz.length}</small></h2>
       <div class="rozetler">${rz.map(([ik, ad, alt, ok]) => `<div class="${ok ? 'kazanildi' : ''}"><span>${ik}</span><b>${ad}</b><small>${alt}</small></div>`).join('')}</div>
       <button class="btn ikincil genis" data-git="gecmis" style="margin-top:14px">${t('📈 Bütün test geçmişi')}</button>
     </main>`;
-    app.querySelectorAll('[data-hhedef]').forEach(b => b.onclick = () => { S.ayar.haftaHedef = +b.dataset.hhedef; kaydet(); ciz(); });
+    app.querySelectorAll('[data-hhedef]').forEach(b => b.onclick = () => { S.ayar.haftaHedef = +b.dataset.hhedef; saveState(); renderScreen(); });
   };
 
-  function acilisGoster() {
+  function showOpening() {
     if (navigator.webdriver) return;   // otomatik testlerde atla
     try { if (sessionStorage.getItem('hk.acilisYok')) { sessionStorage.removeItem('hk.acilisYok'); return; } } catch (e) { }
     // Hadis günde bir kez tam süre gösterilir; sonraki açılışlarda kısa
-    let kisa = false; try { kisa = localStorage.getItem('hk.acilisGun') === bugun(); localStorage.setItem('hk.acilisGun', bugun()); } catch (e) { }
+    let kisa = false; try { kisa = localStorage.getItem('hk.acilisGun') === isoToday(); localStorage.setItem('hk.acilisGun', isoToday()); } catch (e) { }
     const d = document.createElement('div'); d.className = 'acilis';
     d.innerHTML = `<div class="acilis-ic"><img class="acilis-logo" src="icons/icon-512.png" alt=""><h1>${t('Kur\'an Yolum')}</h1>
-      <p class="acilis-ar" dir="rtl" lang="ar">${HADIS_AR}</p><p class="acilis-tr">${hadisMetni()}</p><p class="acilis-kaynak">${hadisKaynak()}</p>
+      <p class="acilis-ar" dir="rtl" lang="ar">${HADITH_AR}</p><p class="acilis-tr">${hadithText()}</p><p class="acilis-kaynak">${hadithSource()}</p>
       <p class="acilis-dokun">${t('Devam etmek için dokun')}</p></div>`;
     document.body.appendChild(d);
     const kapat = () => { if (!d.isConnected) return; d.classList.add('gizlen'); setTimeout(() => d.remove(), 450); };
     d.onclick = kapat; setTimeout(kapat, kisa ? 1000 : 2600);
   }
   // Çocuk modu (cocuk.js) bağlanır
-  const COCUK = window.CocukModu ? window.CocukModu({ EKRAN, git, anaSayfa, ust, kaydet, bugun, seriGuncelle, toast, S: () => S, profil: AKTIF, ciz: () => ciz(), ekranDegistir, buyugeGec: s_ => buyugeGec(s_), sureSes: n => sureSesDurum(n), ayetCal: (r, btn, bitince) => cal(ayetUrl(r), btn, ayetUrl(r, KARILER[0].klasor), bitince), odevler: () => cocukOdevleri(), sure: n => SURE(n), sureYukle: n => sureYukle(n), kelimeCal: (r, w, btn) => cal(kelimeUrl(r, w), btn), ayetOku: async (n, a, blob) => (await okumaHazirla()).ayetRaporu(n, a, blob) }) : null;
+  const CHILD_MODE = window.CocukModu ? window.CocukModu({ EKRAN, git: navigateTo, anaSayfa: homePage, ust: pageHeader, kaydet: saveState, bugun: isoToday, seriGuncelle: updateStreak, toast, S: () => S, profil: AKTIF, ciz: () => renderScreen(), ekranDegistir: switchScreen, buyugeGec: s_ => switchToAdult(s_), sureSes: n => surahAudioStatus(n), ayetCal: (r, btn, bitince) => cal(ayahUrl(r), btn, ayahUrl(r, RECITERS[0].klasor), bitince), odevler: () => childHomework(), sure: n => SURAH(n), sureYukle: n => loadSurah(n), kelimeCal: (r, w, btn) => cal(wordUrl(r, w), btn), ayetOku: async (n, a, blob) => (await prepareReading()).ayetRaporu(n, a, blob) }) : null;
   // ------------------------------------------------------------ MEŞK MODU (özel: Ayarlar'dan açılır)
   // Geleneksel meşk: hoca parça parça okur, öğrenci tekrar eder, hata düzeltilir; parça yeterince doğru
   // okununca sonrakine geçilir, sonunda ayetin tamamı birlikte okunur.
-  const MESK = { n: 0, a: 0, p: 0, dogru: 0, kayit: null, sonuc: null, bekliyor: false };
-  function meskParcalar(n, a) {
-    const w = SURE(n).ayet[a - 1].split(' '), l = [];
+  const MESHK_STATE = { n: 0, a: 0, p: 0, dogru: 0, kayit: null, sonuc: null, bekliyor: false };
+  function meshkParts(n, a) {
+    const w = SURAH(n).ayet[a - 1].split(' '), l = [];
     const boy = w.length <= 4 ? w.length : 3;
     for (let i = 0; i < w.length; i += boy) l.push([i, Math.min(w.length, i + boy) - 1]);
     if (l.length > 1 && l[l.length - 1][1] - l[l.length - 1][0] < 1) { const s = l.pop(); l[l.length - 1][1] = s[1]; }   // tek kelime kalmasın
