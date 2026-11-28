@@ -11,10 +11,10 @@ const parentAnswerOk = v => +v === PARENT_GATE.a * PARENT_GATE.b;
 // Gate screen: shown instead of the adult area while a child profile is active
 EKRAN.parentGate = function () {
   if (!PARENT_GATE.a) newParentQuestion();
-  app.innerHTML = `${ust(t('Ebeveyn kontrolü'))}<main class="parent-gate"><section class="kart"><h2>${t('Bu bölüm büyükler için')}</h2>
+  app.innerHTML = `${pageHeader(t('Ebeveyn kontrolü'))}<main class="parent-gate"><section class="kart"><h2>${t('Bu bölüm büyükler için')}</h2>
     <p class="soluk">${t('Devam etmek için işlemin sonucunu yaz.')}</p><p class="parent-q" aria-live="polite">${PARENT_GATE.a} × ${PARENT_GATE.b} = ?</p>
     <input id="pgInput" type="number" inputmode="numeric" autocomplete="off" aria-label="${t('Sonuç')}"><div class="satir sola"><button class="btn" id="pgOk">${t('Devam')}</button></div><p class="hata" id="pgHata" hidden>${t('Olmadı, tekrar dene.')}</p></section></main>`;
-  const go = () => { if (parentAnswerOk($('#pgInput').value)) { PARENT_GATE.until = Date.now() + PARENT_GATE_MINUTES * 60000; PARENT_GATE.a = 0; ciz(); } else { $('#pgHata').hidden = false; newParentQuestion(); $('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; $('#pgInput').value = ''; } };
+  const go = () => { if (parentAnswerOk($('#pgInput').value)) { PARENT_GATE.until = Date.now() + PARENT_GATE_MINUTES * 60000; PARENT_GATE.a = 0; renderScreen(); } else { $('#pgHata').hidden = false; newParentQuestion(); $('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; $('#pgInput').value = ''; } };
   $('#pgOk').onclick = go; $('#pgInput').onkeydown = e => { if (e.key === 'Enter') go(); };
 };
 // Wrap the profile screen: gate for child profiles, plus the daily-limit chooser for the parent
@@ -36,8 +36,8 @@ function childLimitSection() {
     <div class="satir sola">${CHILD_LIMITS.map(m => `<button class="cip ${cur === m ? 'aktif' : ''}" data-child-limit="${m}">${m ? t('{0} dk', m) : t('Sınırsız')}</button>`).join('')}</div>
     <h3 style="margin-top:16px">${t('Harf yolculuğu bölümleri')}</h3><p class="soluk kucukyazi">${t('Çocuk bir bölümü zaten biliyorsa kapat; yolculukta görünmez ve sonraki bölümler açılır.')}</p>
     <div class="satir sola">${CHILD_ISLANDS.map(([id, ad]) => { const off = !!((S.cocuk || {}).kapali || {})[id]; return `<button class="cip ${off ? '' : 'aktif'}" data-child-island="${id}" aria-pressed="${!off}">${off ? '✗' : '✓'} ${t(ad)}</button>`; }).join('')}</div></section>`);
-  main.querySelectorAll('[data-child-island]').forEach(b => b.onclick = () => { S.cocuk = S.cocuk || { d: {}, gun: {} }; S.cocuk.kapali = S.cocuk.kapali || {}; const id = b.dataset.childIsland; if (S.cocuk.kapali[id]) delete S.cocuk.kapali[id]; else S.cocuk.kapali[id] = true; saveState(); ciz(); });
-  main.querySelectorAll('[data-child-limit]').forEach(b => b.onclick = () => { S.ayar.cocukLimit = +b.dataset.childLimit; saveState(); childLimitCheck(); ciz(); });
+  main.querySelectorAll('[data-child-island]').forEach(b => b.onclick = () => { S.cocuk = S.cocuk || { d: {}, gun: {} }; S.cocuk.kapali = S.cocuk.kapali || {}; const id = b.dataset.childIsland; if (S.cocuk.kapali[id]) delete S.cocuk.kapali[id]; else S.cocuk.kapali[id] = true; saveState(); renderScreen(); });
+  main.querySelectorAll('[data-child-limit]').forEach(b => b.onclick = () => { S.ayar.cocukLimit = +b.dataset.childLimit; saveState(); childLimitCheck(); renderScreen(); });
 }
 // Time accounting: counts only while the child profile is active and the page is visible; saved once a minute
 let childTickCount = 0;

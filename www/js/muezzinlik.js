@@ -34,7 +34,7 @@
   const mzFonetik = () => MZF || (MZF = fetch('data/mz-fonetik.json').then(r => r.json()).catch(e => { MZF = null; throw e; }));
   function mzYukle(x, ekran) {
     const l = [...new Set((x.kuran || []).map(([s]) => s))];
-    Promise.all(l.map(s => loadSurah(s).then(() => DIL === 'en' ? null : mealYukle(s).catch(() => null)))).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === ekran) ciz(); })
+    Promise.all(l.map(s => loadSurah(s).then(() => DIL === 'en' ? null : loadMeal(s).catch(() => null)))).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === ekran) renderScreen(); })
       .catch(() => { const m = app.querySelector('main'); if (m) m.innerHTML = `<p class="hata">${t('Metin açılamadı. İnternet bağlantını kontrol et.')}</p>`; });
   }
   // seviye: 0 hiçbiri, 1 yarısı, 2 ilk kelime kalsın, 3 hepsi
@@ -96,7 +96,7 @@
   EKRAN.muezzin = function (k) {
     const dua = k === 'dua', l = MZ(k).M, tamam = l.filter(x => mzDurum(x.id).tam).length;
     const sonraki = l.find(x => !mzDurum(x.id).tam), vadeli = l.filter(x => mzVadeli(mzDurum(x.id)));
-    app.innerHTML = `${ust(dua ? t('🤲 Dualar') : t('🕌 Müezzinlik'))}<main>
+    app.innerHTML = `${pageHeader(dua ? t('🤲 Dualar') : t('🕌 Müezzinlik'))}<main>
       <section class="kart">
         <p>${dua ? t('Namazda okunan duaları ve günlük duaları sırayla ezberle: önce oku ve anlamına bak, sonra gizleyerek ezberden söyle.') : t('Ezan, kamet, selâ ve namaz sonrası tesbihatı sırayla ezberle. Sıra bir öneridir; istediğin metne geçebilirsin.')}</p>
         <div class="bar"><div class="iyi" style="width:${l.length ? Math.round(tamam / l.length * 100) : 0}%"></div></div>
@@ -120,9 +120,9 @@
   const MZ_GECME = 80;
   EKRAN.muezzinMetin = function (id) {
     mzTtsDur();
-    const x = mzBul(id); if (!x) { ekranYigini.pop(); return ciz(); }
+    const x = mzBul(id); if (!x) { screenStack.pop(); return renderScreen(); }
     const satirlar = mzSatirlar(x);
-    if (!satirlar) { app.innerHTML = `${ust(esc(x.ad))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; mzYukle(x, 'muezzinMetin'); return; }
+    if (!satirlar) { app.innerHTML = `${pageHeader(esc(x.ad))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; mzYukle(x, 'muezzinMetin'); return; }
     if (x.kuran && DIL !== 'en' && !MEAL['tr' + x.kuran[0][0]]) mzYukle(x, 'muezzinMetin');
     const d = mzDurum(x.id), l = MZ(mzKol(x)).M, i = l.indexOf(x), sonraki = l[i + 1];
     const sesler = satirlar.filter(s => s.ses).map(s => s.ses);
@@ -136,7 +136,7 @@
       : adim === 1 ? t('Metne bakarak her satırı 🎙️ ile oku. Sözler doğruysa satır ✓ olur.')
       : adim === 2 ? t('Kelimelerin yarısı gizli. Her satırı 🎙️ ile oku; takıldığın kelimeye dokunup bakabilirsin.')
       : t('Hepsi gizli. Her satırı ezberden 🎙️ ile oku. Hepsi ✓ olunca ezberlenmiş sayılır.');
-    app.innerHTML = `${ust(esc(x.ad))}
+    app.innerHTML = `${pageHeader(esc(x.ad))}
       <nav class="ez-adimlar" aria-label="${t('Adımlar')}" style="--n:${4 - ilkAdim}">${ADIM.slice(ilkAdim).map((ad, k) => { const j = k + ilkAdim; return `<button class="ez-adim ${j < adim || (d.tam && j === 3) ? 'tamam' : j === adim ? 'aktif' : ''}" data-mzadim="${j}" ${j === adim ? 'aria-current="step"' : ''}><span></span>${ad}</button>`; }).join('')}</nav>
       <main>
       <section class="kart ezber-ust">
@@ -159,18 +159,18 @@
       </section>
     </main>`;
     mzGizliBagla();
-    const adimaGec = j => { S.mzAdim[x.id] = j; saveState(); ciz(); window.scrollTo(0, 0); };
+    const adimaGec = j => { S.mzAdim[x.id] = j; saveState(); renderScreen(); window.scrollTo(0, 0); };
     app.querySelectorAll('[data-mzadim]').forEach(b => b.onclick = () => adimaGec(+b.dataset.mzadim));
     const h = $('#mzHepsi'); if (h) h.onclick = () => playSequence(sesler, h);
     const th = $('#mzTtsHepsi'); if (th) th.onclick = () => mzTtsOku(satirlar, 0, satirlar.length - 1, th);
     app.querySelectorAll('[data-mztts]').forEach(b => b.onclick = () => { const j = +b.dataset.mztts; mzTtsOku(satirlar, j, j, b); });
     const dn = $('#mzDinledim'); if (dn) dn.onclick = () => adimaGec(1);
     const ezberle = () => { mzIsaretle(x.id); toast(d.tam ? t('Tekrar kaydedildi ✓') : t('Maşallah! "{0}" ezberlendi 🎉', x.ad)); };
-    $('#mzEzber').onclick = () => { ezberle(); if (!d.tam && sonraki) { ekranYigini[ekranYigini.length - 1] = ['muezzinMetin', [sonraki.id]]; } ciz(); };
+    $('#mzEzber').onclick = () => { ezberle(); if (!d.tam && sonraki) { screenStack[screenStack.length - 1] = ['muezzinMetin', [sonraki.id]]; } renderScreen(); };
     app.querySelectorAll('[data-mzoku]').forEach(b => b.onclick = () => mzSatirOku(x, satirlar, +b.dataset.mzoku, b, () => {
       if (satirlar.every((_, j) => MZT.tamam[j])) {
-        if (adim < 3) { toast(t('Bütün satırlar doğru! Sonraki adım: {0}', ADIM[adim + 1])); setTimeout(() => { if (ekranYigini[ekranYigini.length - 1][0] === 'muezzinMetin') adimaGec(adim + 1); }, 1200); }
-        else { ezberle(); if (window.Konfeti) Konfeti.patlat(b, 24); setTimeout(() => { if (ekranYigini[ekranYigini.length - 1][0] === 'muezzinMetin') ciz(); }, 1200); }
+        if (adim < 3) { toast(t('Bütün satırlar doğru! Sonraki adım: {0}', ADIM[adim + 1])); setTimeout(() => { if (screenStack[screenStack.length - 1][0] === 'muezzinMetin') adimaGec(adim + 1); }, 1200); }
+        else { ezberle(); if (window.Konfeti) Konfeti.patlat(b, 24); setTimeout(() => { if (screenStack[screenStack.length - 1][0] === 'muezzinMetin') renderScreen(); }, 1200); }
       }
     }));
   };
@@ -215,11 +215,11 @@
   }
   // Namaz sonrası akışı: müezzinin farzdan sonra söyledikleri sırayla, ezberden
   EKRAN.muezzinProva = function (adim) {
-    adim = +adim || 0; const A = MZ().AKIS, x = mzBul(A[adim]); if (!x) { ekranYigini.pop(); return ciz(); }
+    adim = +adim || 0; const A = MZ().AKIS, x = mzBul(A[adim]); if (!x) { screenStack.pop(); return renderScreen(); }
     const satirlar = mzSatirlar(x);
-    if (!satirlar) { app.innerHTML = `${ust(t('🎭 Namaz sonrası provası'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; mzYukle(x, 'muezzinProva'); return; }
-    const git_ = k => { ekranYigini[ekranYigini.length - 1] = ['muezzinProva', [k]]; stopAudio(); ciz(); };
-    app.innerHTML = `${ust(t('🎭 Namaz sonrası provası'))}<main>
+    if (!satirlar) { app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; mzYukle(x, 'muezzinProva'); return; }
+    const git_ = k => { screenStack[screenStack.length - 1] = ['muezzinProva', [k]]; stopAudio(); renderScreen(); };
+    app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main>
       <div class="mz-adimlar">${A.map((k, j) => `<span class="${j < adim ? 'ok' : j === adim ? 'bugun' : ''}" title="${esc(mzBul(k).ad)}">${j + 1}</span>`).join('')}</div>
       <section class="kart">
         <h2>${adim + 1}. ${esc(x.ad)}</h2>
@@ -238,7 +238,7 @@
     $('#mzGoster').onclick = () => { app.querySelectorAll('.mz-kart .kelime.gizli').forEach(k => k.classList.remove('gizli')); app.querySelectorAll('.mz-ok-gizli').forEach(p => p.classList.remove('mz-ok-gizli')); };
     const o = $('#mzOnceki'); if (o) o.onclick = () => git_(adim - 1);
     const s = $('#mzSonraki'); if (s) s.onclick = () => git_(adim + 1);
-    const b = $('#mzBitti'); if (b) b.onclick = () => { toast(t('Allah kabul etsin! Prova tamamlandı 🤲')); geri(); };
+    const b = $('#mzBitti'); if (b) b.onclick = () => { toast(t('Allah kabul etsin! Prova tamamlandı 🤲')); goBack(); };
   };
 
   // ---- hocaya ezber dinletme (Firestore'da sınıfın altında, en fazla ~2 dakika)
@@ -246,7 +246,7 @@
   function dinletHTML() {
     if (DINLET.kayitci) return `<button class="sesbtn kirmizi-btn kaydediyor" id="dinletDur">${t('⏹ Kaydı bitir')}</button> <span class="soluk kucukyazi">${t('En fazla 2 dakika')}</span>`;
     if (DINLET.url) return `<p class="kucukyazi"><b>${t('Kaydın hazır:')}</b></p><audio controls src="${DINLET.url}" style="width:100%"></audio>
-      ${ogrSiniflari().length > 1 ? `<label class="kucukyazi">${t('Hangi sınıfa?')} <select id="dinletSinif">${ogrSiniflari().map(c => `<option value="${esc(c.kod)}">${esc(c.sinifAd || c.kod)}</option>`).join('')}</select></label>` : ''}
+      ${studentClasses().length > 1 ? `<label class="kucukyazi">${t('Hangi sınıfa?')} <select id="dinletSinif">${studentClasses().map(c => `<option value="${esc(c.kod)}">${esc(c.sinifAd || c.kod)}</option>`).join('')}</select></label>` : ''}
       <div class="satir sola"><button class="btn" id="dinletGonder">${t('📤 Hocama gönder')}</button><button class="btn ikincil" id="dinletSil">${t('Sil')}</button></div>`;
     return `<button class="lejant-ac" id="dinletBas">🎙️ ${t('Hocama ezber dinlet')}</button> <span class="soluk kucukyazi">${t('Ezberden oku, kaydını hocan dinlesin.')}</span>`;
   }
@@ -274,7 +274,7 @@
       g.disabled = true; g.textContent = t('Gönderiliyor…');
       const veri = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(DINLET.blob); });
       if (veri.length > 880000) { toast(t('Kayıt çok uzun. Daha kısa bir bölüm oku (yaklaşık 2 dakikadan az).')); g.disabled = false; g.textContent = t('📤 Hocama gönder'); return; }
-      const sec_ = $('#dinletSinif'); const c = ogrSiniflari().find(x => x.kod === (sec_ ? sec_.value : '')) || ogrSiniflari()[0];
+      const sec_ = $('#dinletSinif'); const c = studentClasses().find(x => x.kod === (sec_ ? sec_.value : '')) || studentClasses()[0];
       try { await B().dinletGonder(c.kod, { ad: c.ad, n, a1: 1, a2: son, ses: veri, mime: DINLET.blob.type || 'audio/webm', sure: DINLET.sure || 0 }); toast(t('Kaydın hocana gönderildi ✓')); if (DINLET.url) URL.revokeObjectURL(DINLET.url); DINLET.url = null; DINLET.blob = null; yenile(); }
       catch (x) { toast(x.message); g.disabled = false; g.textContent = t('📤 Hocama gönder'); }
     };
@@ -325,20 +325,20 @@
   let PK = null;   // { id, i, kayit: { url, blob }, sonuc, kayitci }
   const PK_KAT = () => [['harf', t('Harfler ve mahreç')], ['hareke', t('Harekeler')], ['med', t('Med')], ['diger', t('Diğer tecvid kuralları')]];
   EKRAN.pekistir = function (id, i) {
-    const u = unitById(id); if (!u) return geri();
+    const u = unitById(id); if (!u) return goBack();
     const l = pkOrnekler(u); i = Math.min(Math.max(0, +i || 0), l.length);
     if (!PK || PK.id !== id || PK.i !== i) { if (PK && PK.kayit) try { URL.revokeObjectURL(PK.kayit.url); } catch (e) { } PK = { id, i, kayit: null, sonuc: null }; }
     const sonuclar = (S.pekistir && S.pekistir[id] && S.pekistir[id].k) || {};
     // ---- seri sonu
     if (i >= l.length) {
       const yuz = l.map(ex => sonuclar[ex.r + '#' + ex.w.join('-')]).filter(x => x != null), ort = yuz.length ? Math.round(yuz.reduce((a, b) => a + b, 0) / yuz.length) : null;
-      app.innerHTML = `${ust(t('Okuyarak pekiştir'))}<main>
+      app.innerHTML = `${pageHeader(t('Okuyarak pekiştir'))}<main>
         <section class="kart pk-son"><h2>${esc(u.ad)}</h2>${ort != null ? `<div class="pk-halka" style="--p:${ort}"><b>%${ort}</b></div><p>${t('{0} kelimenin ortalaması', yuz.length)}</p>` : `<p>${t('Hiç kelime okunmadı.')}</p>`}
           <ul class="pk-liste">${l.map((ex, j) => { const y = sonuclar[ex.r + '#' + ex.w.join('-')]; return `<li><span class="ar">${esc(pkKelimeNo(ex).map(k => AYAH[ex.r].split(' ')[k - 1]).join(' ').replace(/\u06DE/g, ''))}</span><b class="${y == null ? 'soluk' : y >= 85 ? 'yesil' : y >= 60 ? 'turuncu' : 'kirmizi'}">${y == null ? '—' : '%' + y}</b><button class="link" data-pk-git="${j}">${t('Tekrar')}</button></li>`; }).join('')}</ul>
           <p class="soluk kucukyazi">${t('Yapay zekâ yanılabilir; son söz hocanındır.')}</p>
           <div class="satir"><button class="btn ikincil" data-pk-git="0">${t('Baştan oku')}</button><button class="btn" data-git-ders="${id}">${t('Alıştırmaya geç ›')}</button></div></section></main>`;
-      app.querySelectorAll('[data-pk-git]').forEach(b => b.onclick = () => { PK = null; ekranYigini[ekranYigini.length - 1] = ['pekistir', [id, +b.dataset.pkGit]]; ciz(); });
-      const dg = app.querySelector('[data-git-ders]'); if (dg) dg.onclick = () => { ekranYigini.pop(); ekranYigini[ekranYigini.length - 1] = ['ders', [id, 'alistirma']]; ciz(); };
+      app.querySelectorAll('[data-pk-git]').forEach(b => b.onclick = () => { PK = null; screenStack[screenStack.length - 1] = ['pekistir', [id, +b.dataset.pkGit]]; renderScreen(); });
+      const dg = app.querySelector('[data-git-ders]'); if (dg) dg.onclick = () => { screenStack.pop(); screenStack[screenStack.length - 1] = ['ders', [id, 'alistirma']]; renderScreen(); };
       return;
     }
     const ex = l[i], kn = pkKelimeNo(ex), kel = AYAH[ex.r].split(' ').map(k => k.replace(/\u06DE/g, '')), ofs = []; let o = 0; for (const k of kel) { ofs.push(o); o += k.length + 1; }
@@ -363,7 +363,7 @@
         <p class="soluk kucukyazi">${t('Yapay zekâ yanılabilir; son söz hocanındır.')}</p></section>`;
     }
     const kayitVar = !!(PK.kayit && PK.kayit.url);
-    app.innerHTML = `${ust(esc(u.ad), true, `<span class="pk-sayac">${i + 1}/${l.length}</span>`)}<div class="ilerleme"><div style="width:${Math.round(i / l.length * 100)}%"></div></div>
+    app.innerHTML = `${pageHeader(esc(u.ad), true, `<span class="pk-sayac">${i + 1}/${l.length}</span>`)}<div class="ilerleme"><div style="width:${Math.round(i / l.length * 100)}%"></div></div>
       <main class="pk-ekran">
         <section class="kart pk-kelime"><div class="ar pk-ar" dir="rtl" lang="ar">${kelimeYazi}</div><p class="okunus">🗣️ ${esc(ex.oku)}</p><p class="soluk kucukyazi">${esc(ex.n)}</p></section>
         <div class="pk-dugmeler"><button class="btn ikincil" id="pkKari">🔊 ${t('Kâriden dinle')}</button>${kayitVar ? `<button class="btn ikincil" id="pkBen">▶ ${t('Senin okuyuşun')}</button>` : ''}</div>
@@ -376,7 +376,7 @@
     const pb = $('#pkBen'); if (pb) pb.onclick = e => benCal(e.currentTarget);
     const k2 = $('#pkKari2'); if (k2) k2.onclick = e => kariCal(e.currentTarget);
     const b2 = $('#pkBen2'); if (b2) b2.onclick = e => benCal(e.currentTarget);
-    const ileri = () => { PK = null; ekranYigini[ekranYigini.length - 1] = ['pekistir', [id, i + 1]]; ciz(); window.scrollTo(0, 0); };
+    const ileri = () => { PK = null; screenStack[screenStack.length - 1] = ['pekistir', [id, i + 1]]; renderScreen(); window.scrollTo(0, 0); };
     const at = $('#pkAtla'); if (at) at.onclick = ileri;
     const dv = $('#pkDevam'); if (dv) dv.onclick = ileri;
     const kaydetBasla = async btn => {
@@ -402,12 +402,12 @@
           S.pekistir = S.pekistir || {}; const kayit = S.pekistir[id] = S.pekistir[id] || { k: {} };
           kayit.k[anahtar] = PK.sonuc.puan.yuzde; kayit.t = nowMs(); updateStreak(); saveState();
         } catch (e) { PK.sonuc = { hata: e.message || t('Değerlendirilemedi.') }; }
-        if (ekranYigini[ekranYigini.length - 1][0] === 'pekistir') { ciz(); setTimeout(() => { const r = $('.pk-sonuc'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
+        if (screenStack[screenStack.length - 1][0] === 'pekistir') { renderScreen(); setTimeout(() => { const r = $('.pk-sonuc'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
       };
       rec.start();
     };
     const ok_ = $('#pkOku'); if (ok_) ok_.onclick = e => kaydetBasla(e.currentTarget);
-    const tk = $('#pkTekrar'); if (tk) tk.onclick = e => { PK.sonuc = null; ciz(); const b = $('#pkOku'); if (b) kaydetBasla(b); };
+    const tk = $('#pkTekrar'); if (tk) tk.onclick = e => { PK.sonuc = null; renderScreen(); const b = $('#pkOku'); if (b) kaydetBasla(b); };
   };
   function raporKaydet(n, a, sonuc) {
     const K = sonuc.kelimeler, notlar = [];

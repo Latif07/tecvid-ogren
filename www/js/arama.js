@@ -19,7 +19,7 @@ function aramaYap(q, dizin) {
 }
 EKRAN.ayetAra = function () {
   const q = ARAMA.sorgu;
-  app.innerHTML = `${ust(t('Ayet ara'))}<main class="ara-ekran">
+  app.innerHTML = `${pageHeader(t('Ayet ara'))}<main class="ara-ekran">
     <input id="araGiris" class="not-ara" type="search" inputmode="search" autocomplete="off" placeholder="${t('Arapça kelime ya da Türkçe meal yaz…')}" value="${esc(q)}" aria-label="${t('Ayet ara')}">
     <p class="soluk kucukyazi">${t('Arapça yazarsan harekesiz kelimeyle ara; Türkçe yazarsan meal içinde ara. Birden çok kelimenin hepsi ayette geçmeli.')}</p>
     <div id="araSonuc"></div></main>`;
@@ -34,9 +34,9 @@ EKRAN.ayetAra = function () {
     if (!out.length) { kutu.innerHTML = `<p class="soluk">${t('Sonuç yok.')}</p>`; return; }
     const sat = out.slice(0, ARAMA.goster);
     // Türkçe sonuçlarda gerçek meal metni için ilgili sûrelerin meali yüklenir (küçük dosyalar)
-    if (!ar) { try { await Promise.all(unique(sat.map(x => x[0])).map(mealYukle)); } catch (e) { } if (giris.value.trim() !== s) return; }
+    if (!ar) { try { await Promise.all(unique(sat.map(x => x[0])).map(loadMeal)); } catch (e) { } if (giris.value.trim() !== s) return; }
     const metin = ([n, a]) => ar ? esc(dizin.ar[n - 1][a - 1]) : esc(((MEAL['tr' + n] || [])[a - 1]) || dizin.tr[n - 1][a - 1]);
-    kutu.innerHTML = `<p class="soluk kucukyazi">${out.length >= 300 ? t('300+ sonuç (ilk {0} gösteriliyor)', sat.length) : t('{0} sonuç', out.length)}</p><div class="bolumler">${sat.map(([n, a]) => `<button class="bolum ara-sonuc" data-git="sayfa|${sayfaBul(n, a)}|${n}:${a}"><span class="bad"><small>${esc(surahNumberName(n))} ${n}:${a} · ${t('Sayfa {0}', sayfaBul(n, a))}</small><span class="${ar ? 'ar' : ''} ara-metin" ${ar ? 'dir="rtl" lang="ar"' : ''}>${metin([n, a])}</span></span></button>`).join('')}</div>
+    kutu.innerHTML = `<p class="soluk kucukyazi">${out.length >= 300 ? t('300+ sonuç (ilk {0} gösteriliyor)', sat.length) : t('{0} sonuç', out.length)}</p><div class="bolumler">${sat.map(([n, a]) => `<button class="bolum ara-sonuc" data-git="sayfa|${findPage(n, a)}|${n}:${a}"><span class="bad"><small>${esc(surahNumberName(n))} ${n}:${a} · ${t('Sayfa {0}', findPage(n, a))}</small><span class="${ar ? 'ar' : ''} ara-metin" ${ar ? 'dir="rtl" lang="ar"' : ''}>${metin([n, a])}</span></span></button>`).join('')}</div>
       ${out.length > sat.length ? `<button class="btn ikincil genis" id="araDaha">${t('Daha fazla göster')}</button>` : ''}`;
     const d = $('#araDaha'); if (d) d.onclick = () => { ARAMA.goster += 40; goster(); };
   };

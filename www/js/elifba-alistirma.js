@@ -30,7 +30,7 @@ EKRAN.ebAlistirma = function (mod) {
   const toplam = ebHarfler().length, ogren = ebHarfler().filter(h => ebOgrendi(h[0])).length;
   if (!mod) {
     EBA.mod = null;
-    app.innerHTML = `${ust(t('Elif-Ba alıştırmaları'))}<main>
+    app.innerHTML = `${pageHeader(t('Elif-Ba alıştırmaları'))}<main>
       <section class="kart eb-ozet"><h2>${IKON.filiz} ${t('Harfleri pekiştir')}</h2><p class="soluk">${t('Sessiz alıştırmalar. Yanlış yaptığın harfler daha sık gelir.')}</p>
         <div class="bar"><div class="iyi" style="width:${Math.round(ogren / toplam * 100)}%"></div></div><small class="soluk">${t('{0}/{1} harf öğrenildi', ogren, toplam)}</small></section>
       <div class="bolumler">
@@ -46,22 +46,22 @@ EKRAN.ebAlistirma = function (mod) {
   const bitti = EBA.i >= EBA.sorular.length;
   if (bitti) {
     const hedefSay = mod === 'esles' ? EBA.sorular.length * 5 : EBA.sorular.length;
-    app.innerHTML = `${ust(t('Elif-Ba alıştırmaları'))}<main><section class="kart eb-bitti"><h2>${t('Bitti!')}</h2><p>${t('{0}/{1} doğru', EBA.dogru, hedefSay)}</p>
+    app.innerHTML = `${pageHeader(t('Elif-Ba alıştırmaları'))}<main><section class="kart eb-bitti"><h2>${t('Bitti!')}</h2><p>${t('{0}/{1} doğru', EBA.dogru, hedefSay)}</p>
       <div class="satir sola"><button class="btn" id="ebTekrar">${t('Tekrar')}</button><button class="btn ikincil" data-git="ebAlistirma">${t('Alıştırma listesi')}</button></div></section></main>`;
-    $('#ebTekrar').onclick = () => { EBA.mod = null; ciz(); };
+    $('#ebTekrar').onclick = () => { EBA.mod = null; renderScreen(); };
     return;
   }
   if (mod === 'esles') return ebEslesCiz();
   const q = EBA.sorular[EBA.i], cevap = EBA.cevap;
-  app.innerHTML = `${ust(t('Elif-Ba alıştırmaları'))}<main>
+  app.innerHTML = `${pageHeader(t('Elif-Ba alıştırmaları'))}<main>
     <p class="soluk kucukyazi ortala">${EBA.i + 1} / ${EBA.sorular.length}</p>
     <section class="kart eb-soru">${mod === 'tani' ? `<p class="ar eb-buyuk">${q.h}</p><p class="soluk">${t('Bu harfin adı nedir?')}</p>` : `<p class="eb-buyuk eb-ad">${esc(q.ad)}</p><p class="soluk">${t('Hangi harf?')}</p>`}
       <div class="eb-secenekler ${mod === 'ad' ? 'eb-harfli' : ''}">${q.secenek.map(s => `<button class="eb-secenek ${cevap != null ? (s === q.dogru ? 'dogru' : s === cevap ? 'yanlis' : '') : ''}" data-eb="${esc(s)}" ${cevap != null ? 'disabled' : ''}>${mod === 'ad' ? `<span class="ar">${s}</span>` : esc(s)}</button>`).join('')}</div>
       ${cevap != null ? `<button class="btn genis" id="ebIleri">${EBA.i + 1 >= EBA.sorular.length ? t('Bitir') : t('Sonraki ›')}</button>` : ''}</section></main>`;
   app.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => {
-    if (EBA.cevap != null) return; EBA.cevap = b.dataset.eb; const d = EBA.cevap === q.dogru; if (d) EBA.dogru++; ebIsle(q.h, d); ciz();
+    if (EBA.cevap != null) return; EBA.cevap = b.dataset.eb; const d = EBA.cevap === q.dogru; if (d) EBA.dogru++; ebIsle(q.h, d); renderScreen();
   });
-  const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; EBA.cevap = null; ciz(); };
+  const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; EBA.cevap = null; renderScreen(); };
 };
 // Eşleştir: her turda 5 harf ↔ 5 ad
 function ebEslesTur() {
@@ -69,17 +69,17 @@ function ebEslesTur() {
 }
 function ebEslesCiz() {
   const E = EBA.es;
-  app.innerHTML = `${ust(t('Elif-Ba alıştırmaları'))}<main><p class="soluk kucukyazi ortala">${t('Tur {0}/{1}', EBA.i + 1, EBA.sorular.length)}</p>
+  app.innerHTML = `${pageHeader(t('Elif-Ba alıştırmaları'))}<main><p class="soluk kucukyazi ortala">${t('Tur {0}/{1}', EBA.i + 1, EBA.sorular.length)}</p>
     <section class="kart eb-esles"><p class="soluk">${t('Bir harfe, sonra adına dokun.')}</p><div class="eb-esles-sutun">
       <div>${E.l.map(([h]) => `<button class="eb-esles-oge ar ${E.eslesen.includes(h) ? 'dogru' : E.sec === h ? 'secili' : ''}" data-ebh="${h}" ${E.eslesen.includes(h) ? 'disabled' : ''}>${h}</button>`).join('')}</div>
       <div>${E.adlar.map(ad => { const hh = E.l.find(x => x[1] === ad)[0]; return `<button class="eb-esles-oge ${E.eslesen.includes(hh) ? 'dogru' : ''}" data-eba="${esc(ad)}" ${E.eslesen.includes(hh) ? 'disabled' : ''}>${esc(ad)}</button>`; }).join('')}</div></div>
       ${E.eslesen.length === 5 ? `<button class="btn genis" id="ebIleri">${EBA.i + 1 >= EBA.sorular.length ? t('Bitir') : t('Sonraki tur ›')}</button>` : ''}</section></main>`;
-  app.querySelectorAll('[data-ebh]').forEach(b => b.onclick = () => { E.sec = b.dataset.ebh; ciz(); });
+  app.querySelectorAll('[data-ebh]').forEach(b => b.onclick = () => { E.sec = b.dataset.ebh; renderScreen(); });
   app.querySelectorAll('[data-eba]').forEach(b => b.onclick = () => {
     if (!E.sec) return toast(t('Önce bir harf seç.'));
     const h = E.l.find(x => x[0] === E.sec), d = h[1] === b.dataset.eba;
     if (d) { E.eslesen.push(h[0]); EBA.dogru++; ebIsle(h[0], true); E.sec = null; } else { ebIsle(h[0], false); E.hata++; toast(t('Olmadı, tekrar dene.')); E.sec = null; }
-    ciz();
+    renderScreen();
   });
-  const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; if (EBA.i < EBA.sorular.length) ebEslesTur(); ciz(); };
+  const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; if (EBA.i < EBA.sorular.length) ebEslesTur(); renderScreen(); };
 }

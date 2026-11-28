@@ -151,7 +151,7 @@
     try {
       const uzak = await B().indir(PR.aktif);
       if (uzak && (uzak.degisti || 0) > (S.degisti || 0) - 1) { S = birlestir(S, Object.assign(bos(), uzak)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); ozetiGonder();
+      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); sendSummary();
     } catch (e) { /* internet yoksa sonra tekrar denenir */ }
     finally { esitleniyor = false; }
   }
@@ -162,12 +162,12 @@
       const uzak = await B().indir(PR.aktif);
       if (uzak) S = birlestir(S, Object.assign(bos(), uzak));
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); applyTheme(); ozetiGonder();
+      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); applyTheme(); sendSummary();
       await syncProfiles();
       if (!sessiz) toast(t('Verilerin hesabınla eşitlendi ✓'));
     } catch (e) { if (!sessiz) toast(t('Eşitlenemedi: ') + (e.message || t('internet bağlantısı yok'))); }
     finally { esitleniyor = false; }
-    if (!oturum) ciz();
+    if (!practiceSession) renderScreen();
   }
   // Profil listesi hesapta da tutulur; yeni telefonda giriş yapınca profiller gelir
   async function syncProfiles() {
@@ -177,19 +177,19 @@
       const once = JSON.stringify(PR.liste);
       if (uzak && uzak.liste) { const r = mergeProfiles(PR, uzak); PR.liste = r.liste; PR.silinen = r.silinen; saveProfiles(); }
       await B().profilYukle({ liste: PR.liste.concat(PR.silinen || []) });
-      if (JSON.stringify(PR.liste) !== once && ekranYigini.length && ['profiller', 'kimCalisiyor'].includes(ekranYigini[ekranYigini.length - 1][0])) ciz();
+      if (JSON.stringify(PR.liste) !== once && screenStack.length && ['profiller', 'kimCalisiyor'].includes(screenStack[screenStack.length - 1][0])) renderScreen();
     } catch (e) { /* sonra tekrar */ }
   }
   function bindCloud() {
     if (!window.Bulut || bindCloud.tamam) return; bindCloud.tamam = true;
     let onceki = null;
     // Bulut sonradan yüklenir: yalnız hesapla ilgili ekranları yenile (ders/oyun ortasında ekran değişmesin)
-    const hesapEkrani = () => ekranYigini.length && ['hesap', 'sinif', 'profil', 'profiller', 'kimCalisiyor'].includes(ekranYigini[ekranYigini.length - 1][0]);
-    if (!oturum && hesapEkrani()) ciz();
+    const hesapEkrani = () => screenStack.length && ['hesap', 'sinif', 'profil', 'profiller', 'kimCalisiyor'].includes(screenStack[screenStack.length - 1][0]);
+    if (!practiceSession && hesapEkrani()) renderScreen();
     window.Bulut.dinle(u => {
       const uid = u ? u.uid : null; if (uid === onceki) return; onceki = uid;
       try { if (u) localStorage.setItem('tecvid-ogren.bulut', '1'); else localStorage.removeItem('tecvid-ogren.bulut'); } catch (e) { }
-      if (u) syncCloud(true); else if (!oturum && hesapEkrani()) ciz();
+      if (u) syncCloud(true); else if (!practiceSession && hesapEkrani()) renderScreen();
     });
   }
   window.addEventListener('bulut-hazir', bindCloud);
@@ -353,7 +353,7 @@
     await Promise.all([isci(), isci(), isci(), isci()]);
     saveLocalAudio(); downloadState = null;
     toast(is.agHatasi ? t('İndirme durdu: internet bağlantısı yok.') : is.iptal ? t('İndirme durduruldu.') : is.hata ? t('İndirme bitti ({0} dosya bulunamadı).', is.hata) : t('İndirme bitti ✓ Bu sesler artık internetsiz çalar.'));
-    if (ekranYigini.length && ['indir', 'sure'].includes(ekranYigini[ekranYigini.length - 1][0]) && !oturum) ciz();
+    if (screenStack.length && ['indir', 'sure'].includes(screenStack[screenStack.length - 1][0]) && !practiceSession) renderScreen();
   }
   function showDownload() {
     const el = document.getElementById('indirDurum'); if (!el || !downloadState) return;
@@ -455,7 +455,7 @@
     if (!yazimTr() || TR_FONT || !document.fonts || !window.FontFace) return;
     try {
       const f = new FontFace('Hamdullah', 'url(https://webdosya.diyanet.gov.tr/kuran/kuranikerim/dosyalar/font/KuranKerimFontHamdullah.ttf)');
-      f.load().then(ff => { document.fonts.add(ff); TR_FONT = true; document.documentElement.dataset.hfont = '1'; ciz(); }).catch(() => { });
+      f.load().then(ff => { document.fonts.add(ff); TR_FONT = true; document.documentElement.dataset.hfont = '1'; renderScreen(); }).catch(() => { });
     } catch (e) { }
   }
   setTimeout(loadTrFont, 0);

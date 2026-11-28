@@ -75,13 +75,13 @@ function anaKartBagla() {
   app.querySelectorAll('.ana-hizli-ayar [data-ha]').forEach(b => b.onclick = () => {
     const a = b.dataset.ha, v = +b.dataset.v;
     if (a === 'hedef') { S.ayar.hedefDk = v; gunlukPlan(true); } else if (a === 'arYazi') { S.ayar.arYazi = v; applyTheme(); } else if (a === 'renkli') S.ayar.renkli = v === 1; else if (a === 'durakIsik') S.ayar.durakIsik = v === 1;
-    saveState(); ciz();
+    saveState(); renderScreen();
   });
 }
 // Ana sayfayı düzenle: profil, kart sırası ve görünürlüğü, hızlı erişim seçimi
 EKRAN.anaDuzenle = function () {
   const d = anaDuzen(), oto = !ANA_VARSAYILAN[S.ayar.anaTur];
-  app.innerHTML = `${ust(t('Ana sayfayı düzenle'))}<main class="ana-duzenle">
+  app.innerHTML = `${pageHeader(t('Ana sayfayı düzenle'))}<main class="ana-duzenle">
     <section class="kart"><h3>${t('Başlangıç profili')}</h3><p class="soluk kucukyazi">${t('Ana sayfa buna göre dizilir; aşağıdan istediğini değiştirebilirsin.')}</p>
       <div class="cipler">${ANA_TURLER.map(([v, ik, ad]) => `<button class="cip ${d.tur === v && !oto ? 'aktif' : ''}" data-ana-tur="${v}">${ik} ${t(ad)}</button>`).join('')}<button class="cip ${oto ? 'aktif' : ''}" data-ana-tur="oto">${t('Otomatik')}${oto ? ' · ' + t(ANA_TURLER.find(x => x[0] === d.tur)[2]) : ''}</button></div></section>
     <section class="kart"><h3>${t('Kartlar')}</h3><ul class="ana-liste">${d.sira.map((id, i) => { const [, ik, ad] = ANA_KARTLAR.find(x => x[0] === id); const goster = !d.gizli.includes(id);
@@ -90,7 +90,7 @@ EKRAN.anaDuzenle = function () {
     <section class="kart"><h3>${t('Hızlı erişim')}</h3><p class="soluk kucukyazi">${t('En çok kullandığın en fazla 4 şeyi seç.')} (${d.hizli.length}/4)</p>
       <div class="cipler">${Object.entries(ANA_HIZLI).map(([id, [ik, ad]]) => `<button class="cip ${d.hizli.includes(id) ? 'aktif' : ''}" data-ana-hizli="${id}">${ik} ${esc(t(ad))}</button>`).join('')}</div></section>
     <div class="satir sola"><button class="btn ikincil" id="anaSifirla">${t('Varsayılana dön')}</button><button class="btn" data-git="geri">${t('Tamam')}</button></div></main>`;
-  const yaz = () => { saveState(); ciz(); };
+  const yaz = () => { saveState(); renderScreen(); };
   app.querySelectorAll('[data-ana-tur]').forEach(b => b.onclick = () => { const v = b.dataset.anaTur; if (v === 'oto') delete S.ayar.anaTur; else S.ayar.anaTur = v; delete S.ayar.anaSira; delete S.ayar.anaGizli; delete S.ayar.hizli; yaz(); });
   app.querySelectorAll('[data-ana-gor]').forEach(b => b.onchange = () => { const g = new Set(anaDuzen().gizli); if (b.checked) g.delete(b.dataset.anaGor); else g.add(b.dataset.anaGor); S.ayar.anaGizli = [...g]; S.ayar.anaSira = anaDuzen().sira; yaz(); });
   const tasi = (id, y) => { const s = anaDuzen().sira, i = s.indexOf(id), j = i + y; if (j < 0 || j >= s.length) return; [s[i], s[j]] = [s[j], s[i]]; S.ayar.anaSira = s; S.ayar.anaGizli = anaDuzen().gizli; yaz(); };
@@ -112,4 +112,4 @@ function homeStreakCard() {
   if (!STREAK_MILESTONES.includes(days) || S.ayar.seriKutlama === days) return '';
   return `<section class="kart seri-kart" id="seriKart"><div><b>${t('Maşallah! {0} gündür aralıksız çalışıyorsun.', days)}</b><p class="soluk kucukyazi">${t('Küçük adımlar büyük yol alır. Devam et.')}</p></div><button class="btn kucuk ikincil" id="seriKapat">${t('Teşekkürler')}</button></section>`;
 }
-function homeStreakBind() { const b = $('#seriKapat'); if (b) b.onclick = () => { S.ayar.seriKutlama = (S.seri && S.seri.gun) || 0; saveState(); ciz(); }; }
+function homeStreakBind() { const b = $('#seriKapat'); if (b) b.onclick = () => { S.ayar.seriKutlama = (S.seri && S.seri.gun) || 0; saveState(); renderScreen(); }; }

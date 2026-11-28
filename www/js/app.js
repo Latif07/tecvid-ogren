@@ -29,7 +29,7 @@
         ${dkHafta ? `<p class="soluk kucukyazi">⏱️ ${t('Bu hafta uygulamada yaklaşık {0} dakika geçirdi.', dkHafta)}</p>` : ''}
         <p class="oneri">💡 ${oneri}</p>${birlikte}</article>`;
     };
-    app.innerHTML = `${ust(t('Çocuk özeti'))}<main>
+    app.innerHTML = `${pageHeader(t('Çocuk özeti'))}<main>
       ${cocuklar.length ? cocuklar.map(kart).join('') : `<article class="kart"><p>${t('Henüz çocuk profili yok. Profiller bölümünden 4–6 ya da 7–12 yaş için profil ekleyebilirsin.')}</p><button class="btn" data-git="profiller">${t('Profiller')}</button></article>`}
       ${cocuklar.length && COCUK && COCUK.HarfSesSayi && COCUK.HarfSesSayi() === 0 ? `<article class="kart hesap-uyari"><div><h2>${t('🎙️ Harf sesleri henüz kaydedilmedi')}</h2><p>${t('Çocuğunuz harfleri sizin ya da hocasının sesinden duyarsa çok daha iyi öğrenir. Her harfi bir kez kaydetmeniz yeterli; “dinle ve bul” oyunları da açılır.')}</p></div><button class="btn" data-git="harfSesleri">${t('Harf seslerini kaydet')}</button></article>` : ''}
       ${cocuklar.length ? `<article class="kart"><h2>${t('📅 Haftalık hatırlatma')}</h2>${LN() ? `<p>${t('Her pazar akşamı bu özete birlikte bakmanız için telefonunuza bir bildirim gelsin.')}</p>
@@ -59,7 +59,7 @@
     } catch (e) { console.warn('haftalık özet', e); return false; }
   }
   (() => { const ln = LN(); if (!ln || !ln.addListener) return;
-    try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && !isChildProfile()) git(g); })).catch(() => { }); } catch (e) { } })();
+    try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && !isChildProfile()) navigateTo(g); })).catch(() => { }); } catch (e) { } })();
   // Pazar ve pazartesi: çocuk profili olan büyüklere ana sayfada haftalık özet kartı
   function haftaOzetKarti() {
     const g = new Date().getDay(); if (g !== 0 && g !== 1) return '';
@@ -73,14 +73,14 @@
   function sureSesDurum(n) {
     if (!FS()) return null;
     const l = downloadList(currentReciter().klasor, n).concat(n !== 1 ? [ayahUrl('1:1')] : []);
-    return { var: downloadedCount(l), toplam: l.length, indir: () => startDownload(l, '').then(() => { saveLocalAudio(); if (ekranYigini[ekranYigini.length - 1][0] === 'cocukDurak') ciz(); }) };
+    return { var: downloadedCount(l), toplam: l.length, indir: () => startDownload(l, '').then(() => { saveLocalAudio(); if (screenStack[screenStack.length - 1][0] === 'cocukDurak') renderScreen(); }) };
   }
   // Çocuk profili harf yolculuğunu bitirince: ebeveyn onayıyla tecvid derslerine geçiş
   async function buyugeGec(seviye) {
     if (!(await window.ebeveynKilidi())) return;
     const p = AKTIF(); p.yas = 'buyuk'; p.d = nowMs(); saveProfiles(); syncProfiles();
     (seviye === 'okur' ? ['e1', 'u0'] : ['e1']).forEach(id => { if (!isPassed(id)) S.ilerleme[id] = { en: 0, deneme: 0, gecti: true, atla: true }; });
-    S.ayar.seviye = seviye === 'okur' ? 'okur' : 'harf'; saveState(); toast(t('Tecvid derslerine geçtin. Bârekallah!')); anaSayfa();
+    S.ayar.seviye = seviye === 'okur' ? 'okur' : 'harf'; saveState(); toast(t('Tecvid derslerine geçtin. Bârekallah!')); homePage();
   }
 
   // İlk kez açan yetişkine kısa tanıtım (kapatılabilir kart)
@@ -98,13 +98,13 @@
 
   function basla() {
     let secildi = false; try { secildi = sessionStorage.getItem('hk.secildi') === '1'; } catch (e) { }
-    if (PR.liste.length > 1 && !secildi) { ekranYigini = [['kimCalisiyor', []]]; ciz(); return; }
-    if (!AKTIF().yas) { ekranYigini = [['hosgeldin', []]]; ciz(); return; }
-    if (seviyeSorulmali()) { ekranYigini = [['hosgeldin', ['seviye']]]; ciz(); return; }
-    anaSayfa();
+    if (PR.liste.length > 1 && !secildi) { screenStack = [['kimCalisiyor', []]]; renderScreen(); return; }
+    if (!AKTIF().yas) { screenStack = [['hosgeldin', []]]; renderScreen(); return; }
+    if (seviyeSorulmali()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); return; }
+    homePage();
   }
   acilisGoster();
   basla();
   bindCloud();
   hatirlatmaKur(false);
-  window.__TECVID = { PARENT_GATE, childLimitCheck, specialDayNow, shareRecording, KAYIT: RECORDINGS, eba: () => EBA, KELIME_MEAL_KAYNAK, MUSHAF_RESIM, yakinEsle, canliTolerans, canliOrtamKontrol, canliHizCarpani, tk: () => TK, TAKIP_HATA, MEAL_KAYNAK, canliTest: { kur: o => { CANLI = o; }, durum: () => canliDurumGuncelle(), gec: () => canliKelimeGec(), sira: () => canliSiraIsaretle(), durdur: x => canliDurdur(x) }, git: (...a) => git(...a), ana: () => anaSayfa(), S: () => S, PR: () => PR, COCUK, mujdeHTML, soruUret, anahtarlar, dogru: () => oturum && oturum.sorular[oturum.i] && oturum.sorular[oturum.i].dogru, U, kaydet: v => { S = v; saveState(); anaSayfa(); } }; // test için
+  window.__TECVID = { PARENT_GATE, childLimitCheck, specialDayNow, shareRecording, KAYIT: RECORDINGS, eba: () => EBA, KELIME_MEAL_KAYNAK: WORD_MEAL_SOURCES, MUSHAF_RESIM: MUSHAF_IMAGE, yakinEsle, canliTolerans, canliOrtamKontrol, canliHizCarpani, tk: () => repeatState, TAKIP_HATA, MEAL_KAYNAK: MEAL_SOURCES, canliTest: { kur: o => { CANLI = o; }, durum: () => canliDurumGuncelle(), gec: () => canliKelimeGec(), sira: () => canliSiraIsaretle(), durdur: x => canliDurdur(x) }, git: (...a) => navigateTo(...a), ana: () => homePage(), S: () => S, PR: () => PR, COCUK, mujdeHTML: encouragementHTML, soruUret: generateQuestion, anahtarlar: questionKeys, dogru: () => practiceSession && practiceSession.sorular[practiceSession.i] && practiceSession.sorular[practiceSession.i].dogru, U, kaydet: v => { S = v; saveState(); homePage(); } }; // test için

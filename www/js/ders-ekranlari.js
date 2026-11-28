@@ -52,13 +52,13 @@
   const STC = { r: '', acik: false, q: null, cevap: null };
   EKRAN.sureTecvid = function (n, a) {
     n = +n; a = +a || 1;
-    if (!SURAH(n)) { app.innerHTML = `${ust(t('Sûre sûre tecvid'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => ciz()).catch(() => toast(t('Sûre açılamadı.'))); return; }
+    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Sûre sûre tecvid'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => toast(t('Sûre açılamadı.'))); return; }
     const x = SURAH(n), N = x.ayet.length; a = Math.min(Math.max(1, a), N);
     const r = `${n}:${a}`, { l, w, ofs } = ayetKurallari(r);
     if (STC.r !== r) {
       const adaylar = l.filter(k => k.k !== 's');
       const sec = adaylar.length ? adaylar[Math.floor(Math.random() * adaylar.length)] : null;
-      Object.assign(STC, { r, acik: !sec || !S.ayar.kendiniDene, q: sec ? soruUret(`k:${n}:${a}:${sec.idx}`) : null, cevap: null });
+      Object.assign(STC, { r, acik: !sec || !S.ayar.kendiniDene, q: sec ? generateQuestion(`k:${n}:${a}:${sec.idx}`) : null, cevap: null });
     }
     if (STC.acik) { S.sureTecvid = S.sureTecvid || {}; if ((S.sureTecvid[n] || 0) < a) { S.sureTecvid[n] = a; saveState(); } }
     const OKU = (window.OKUNUS || {})[DIL === 'en' ? 'en' : 'tr'] || {};
@@ -76,7 +76,7 @@
     };
     const q = STC.q, bitti = STC.acik && a === N;
     const la = l.filter(k => k.k !== 's'), ls = l.filter(k => k.k === 's');
-    app.innerHTML = `${ust(t('{0} · ayet ayet tecvid', esc(surahName(x))))}<main class="stc">
+    app.innerHTML = `${pageHeader(t('{0} · ayet ayet tecvid', esc(surahName(x))))}<main class="stc">
       ${N <= 30 ? `<div class="stc-adim">${[...Array(N)].map((_, i) => `<button class="${i + 1 < a || (S.sureTecvid || {})[n] > i ? 'tamam' : ''} ${i + 1 === a ? 'simdi' : ''}" data-stc="${i + 1}" aria-label="${t('{0}. ayet', i + 1)}"></button>`).join('')}</div>`
         : `<div class="stc-uzun"><div class="pano-cubuk"><div style="width:${Math.round(a / N * 100)}%"></div></div><small>${t('{0}. ayet / {1}', a, N)}</small></div>`}
       <div class="stc-dene"><button class="cip ${S.ayar.kendiniDene ? 'aktif' : ''}" id="stcDene" aria-pressed="${!!S.ayar.kendiniDene}">🎯 ${t('Kendini dene')}</button><small class="soluk">${S.ayar.kendiniDene ? t('Kurallar, sen soruyu cevaplayınca açılır.') : t('Açarsan her ayette önce soruyu sen cevaplarsın.')}</small></div>
@@ -97,27 +97,27 @@
       </div>
       <p class="soluk kucukyazi">${t('Kural işaretleri açık kaynaklı tecvid verisinden (quran-tajweed) otomatik çıkarılır; açıklamalar ders içeriğindendir.')} ${t('Not: Renkli tecvid mushaflarında olduğu gibi her med-i tabîî işaretlenmez; burada yalnız verinin işaretlediği yerler gösterilir.')}</p>
     </main>`;
-    const ayetGit = b => { const yeni = +b; ekranYigini[ekranYigini.length - 1] = ['sureTecvid', [n, yeni]]; ciz(); window.scrollTo(0, 0); };
+    const ayetGit = b => { const yeni = +b; screenStack[screenStack.length - 1] = ['sureTecvid', [n, yeni]]; renderScreen(); window.scrollTo(0, 0); };
     app.querySelectorAll('[data-stc]').forEach(b => b.onclick = () => ayetGit(b.dataset.stc));
     app.querySelectorAll('[data-ardisik]').forEach(b => b.onclick = () => playSequence(b.dataset.ardisik.split(' '), b));
-    const atla = $('#csAtla'); if (atla) atla.onclick = () => { STC.acik = true; ciz(); };
-    $('#stcDene').onclick = () => { S.ayar.kendiniDene = !S.ayar.kendiniDene; saveState(); STC.r = ''; ciz(); };
-    const so = $('#stcOkunus'); if (so) so.onclick = () => { S.ayar.okunus = !okunusAcik(); saveState(); ciz(); };
+    const atla = $('#csAtla'); if (atla) atla.onclick = () => { STC.acik = true; renderScreen(); };
+    $('#stcDene').onclick = () => { S.ayar.kendiniDene = !S.ayar.kendiniDene; saveState(); STC.r = ''; renderScreen(); };
+    const so = $('#stcOkunus'); if (so) so.onclick = () => { S.ayar.okunus = !okunusAcik(); saveState(); renderScreen(); };
     app.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => {
       const sec_ = q.secenek[+b.dataset.cs], d = sec_ === q.dogru;
-      srsGuncelle(q.anahtar, d);
+      updateSrs(q.anahtar, d);
       STC.cevap = `<div class="geribildirim ${d ? 'iyi' : 'kotu'}"><b>${d ? t('✓ Doğru!') : t('✗ Yanlış.')}</b> ${d ? '' : t('Doğru cevap: ') + metin(q.dogru)}${q.ustRenkli ? q.ustRenkli : ''}<p>${q.aciklama}</p></div>`;
-      STC.acik = true; ciz();
+      STC.acik = true; renderScreen();
       if (d && window.Konfeti) window.Konfeti.patlat(document.querySelector('.geribildirim'), 18);
     });
     if (bitti && window.Konfeti && !STC.kutlandi) { STC.kutlandi = r; window.Konfeti.kutla(); }
-    app.querySelectorAll('.stc-bilgi, .cevap-sende, .geribildirim').forEach(k => sozlukBagla(k));
+    app.querySelectorAll('.stc-bilgi, .cevap-sende, .geribildirim').forEach(k => glossaryBind(k));
   };
   // Türkiye'de sık okunan sûre ve ayetler (yalnız sıralama önerisi; metin ve kurallar bütün Kur'an verisinden)
   const SIK_OKUNAN = [[2, 255, () => t('Âyetü\'l-Kürsî')], [2, 285, () => t('Âmenerrasûlü')], [36, 1, () => DIL === 'en' ? 'Ya-Sin' : 'Yâsîn'], [67, 1, () => DIL === 'en' ? 'Al-Mulk' : 'Mülk'], [78, 1, () => DIL === 'en' ? 'An-Naba' : 'Nebe\''], [55, 1, () => DIL === 'en' ? 'Ar-Rahman' : 'Rahmân'], [56, 1, () => DIL === 'en' ? 'Al-Waqi\'ah' : 'Vâkıa'], [48, 1, () => DIL === 'en' ? 'Al-Fath' : 'Fetih'], [18, 1, () => DIL === 'en' ? 'Al-Kahf' : 'Kehf']];
   EKRAN.sureTecvidSec = function () {
     const st = S.sureTecvid || {};
-    app.innerHTML = `${ust(t('Sûre sûre tecvid'))}<main>
+    app.innerHTML = `${pageHeader(t('Sûre sûre tecvid'))}<main>
       <article class="kart stc-giris"><p>${t('Bir sûre seç, ayet ayet ilerle: önce dinle, sonra ayetteki bütün tecvid kurallarını kelime kelime gör ve dinle. İstersen "Kendini dene"yi aç; kuralları görmeden önce sen bul.')}</p></article>
       <div class="bolumler">${SURAHS.map(x => { const v = st[x.n] || 0, N = x.ayet.length;
         return `<button class="bolum" data-git="sureTecvid|${x.n}|${v && v < N ? v + 1 : 1}"><span class="ikon ar">${esc(x.ar)}</span><span class="bad"><small>${t('{0} ayet', N)}</small>${esc(surahName(x))}</span>${v >= N ? `<span class="rozet ok">✓</span>` : v ? `<span class="rozet simdi">${v}/${N}</span>` : ''}</button>`; }).join('')}</div>
@@ -270,10 +270,10 @@
     });
   }
   EKRAN.harfKartlari = function (secili) {
-    const H = HKV(); if (!H) { app.innerHTML = `${ust(t('Harf kartları'))}<main><p class="hata">${t('Yüklenemedi.')}</p></main>`; return; }
+    const H = HKV(); if (!H) { app.innerHTML = `${pageHeader(t('Harf kartları'))}<main><p class="hata">${t('Yüklenemedi.')}</p></main>`; return; }
     secili = +secili || 0;
     const sm = secili ? H.MAHRECLER[secili - 1] : null;
-    app.innerHTML = `${ust(t('Harf kartları'))}<main>
+    app.innerHTML = `${pageHeader(t('Harf kartları'))}<main>
       <section class="kart"><h2 style="margin-top:0">${t('Mahreç şeması')}</h2>
         ${H.sema(secili)}
         <p class="soluk kucukyazi hkt-sema-ipucu">${t('Bir numaraya dokun: o mahreçten çıkan harfleri görürsün. Şematik çizimdir.')}</p>
@@ -287,7 +287,7 @@
       ${TEST_SURUM ? `<p class="soluk kucukyazi"><span class="rozet uyari">${t('Hoca onayı bekliyor')}</span></p>` : ''}
     </main>`;
     app.querySelectorAll('[data-hkses]').forEach(i => i.onclick = ev => { ev.stopPropagation(); harfSesCal(i.dataset.hkses, null, true); });
-    hkSemaBagla(app, n => { ekranYigini[ekranYigini.length - 1] = ['harfKartlari', [n === secili ? 0 : n]]; ciz(); const y = $('#hkSecili'); if (y) y.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    hkSemaBagla(app, n => { screenStack[screenStack.length - 1] = ['harfKartlari', [n === secili ? 0 : n]]; renderScreen(); const y = $('#hkSecili'); if (y) y.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   };
   const HK_TUR = { hareke: 'Harekeli', sakin: 'Cezimli (sakin)', sedde: 'Şeddeli', med: 'Uzatma (med)' };
   function hkVideolar(h) {
@@ -304,7 +304,7 @@
     const kel = (window.HARF_KELIME || {})[h] || [], vid = hkVideolar(h), kar = H.karisan(h), sira = hkSira(), j = sira.indexOf(h);
     const halHtml = H.halleri(h).map((x, i) => { const k = 'hr:' + h + ':' + i, var_ = window.HarfSes && HarfSes.var(k); return `<button class="${var_ ? '' : 'yok'}" data-hhal="${i}" aria-label="${esc(x)}"><span class="ar">${x}</span></button>`; }).join('');
     const ilkKelime = x => ((window.HARF_KELIME || {})[x] || [])[0];
-    app.innerHTML = `${ust(t('Harf kartı') + ' · ' + esc(H.AD[h]))}<main>
+    app.innerHTML = `${pageHeader(t('Harf kartı') + ' · ' + esc(H.AD[h]))}<main>
       <section class="kart hkt-bas">
         <button class="ar hkt-buyuk hkt-buyuk-ses ${kalin ? 'kalin' : ''}" id="hkHarfSes" aria-label="${t('Harfi dinle')}">${h}<small>🔊</small></button>
         <h2 style="margin:0">${esc(H.AD[h])}</h2>
@@ -338,12 +338,12 @@
       ${TEST_SURUM ? `<p class="soluk kucukyazi"><span class="rozet uyari">${t('Hoca onayı bekliyor')}</span></p>` : ''}
     </main>`;
     // Geri giderken sayfa yığını doğru kalsın: karttan karta geçişte yığın büyümesin
-    const ys = ekranYigini; if (ys.length >= 2 && ys[ys.length - 2][0] === 'harfKarti') ys.splice(ys.length - 2, 1);
+    const ys = screenStack; if (ys.length >= 2 && ys[ys.length - 2][0] === 'harfKarti') ys.splice(ys.length - 2, 1);
     app.querySelectorAll('[data-hhal]').forEach(b => b.onclick = async () => {
       const k = 'hr:' + h + ':' + b.dataset.hhal;
       if (!(window.HarfSes && await HarfSes.cal(k, b))) toast(t('Bu hecenin hoca sesi henüz yok. Videodan ya da aşağıdaki kelimelerden dinleyebilirsin.'));
     });
-    hkSemaBagla($('#hkSema'), n => git('harfKartlari', n));
+    hkSemaBagla($('#hkSema'), n => navigateTo('harfKartlari', n));
     const hs_ = $('#hkHarfSes'); if (hs_) hs_.onclick = () => harfSesCal(h, hs_, true);
     app.querySelectorAll('[data-hkv]').forEach(b => b.onclick = () => {
       const [kaynak, x] = vid[+b.dataset.hkv];
@@ -358,7 +358,7 @@
       mahrecOkut(h, r, w, b, $('#hkSonuc' + i));
     });
     app.querySelectorAll('[data-hk-ders]').forEach(b => b.onclick = () => {
-      const [id, sf] = b.dataset.hkDers.split('|'); EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[id] = +sf || 0; git('ders', id);
+      const [id, sf] = b.dataset.hkDers.split('|'); EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[id] = +sf || 0; navigateTo('ders', id);
     });
   };
   // ------------------------------------------------------------ hikâye dersleri (kısa anlatım: kart kart)
@@ -381,8 +381,8 @@
     return k;
   }
   EKRAN.hikaye = function (id, i) {
-    const u = unitById(id); if (!u) return anaSayfa();
-    if (HK.id !== id) Object.assign(HK, { id, kartlar: hikayeKartlar(u), q: (u.sorular || []).length ? soruUret(`c:${id}:${Math.floor(Math.random() * u.sorular.length)}`) : null, cevap: null });
+    const u = unitById(id); if (!u) return homePage();
+    if (HK.id !== id) Object.assign(HK, { id, kartlar: hikayeKartlar(u), q: (u.sorular || []).length ? generateQuestion(`c:${id}:${Math.floor(Math.random() * u.sorular.length)}`) : null, cevap: null });
     const K = HK.kartlar; i = Math.min(Math.max(0, +i || 0), K.length - 1);
     const k = K[i], son = i === K.length - 1;
     if (k.tip === 'son' && (S.okunan[id] || 0) < u.sayfalar.length) { S.okunan[id] = u.sayfalar.length; saveState(); }
@@ -399,16 +399,16 @@
       <article class="hk-kart hk-${k.tip}">${ic}</article>
       <div class="hk-alt"><button class="btn ikincil" data-hk="${i - 1}" ${i === 0 ? 'disabled' : ''} aria-label="${t('Önceki')}">‹</button><span class="soluk">${i + 1} / ${K.length}</span><button class="btn" data-hk="${i + 1}" ${son || (k.tip === 'soru' && !HK.cevap) ? 'disabled' : ''} aria-label="${t('Sonraki')}">›</button></div>
     </div>`;
-    const kartGit = j => { ekranYigini[ekranYigini.length - 1] = ['hikaye', [id, j]]; if (+j === 0 && son) Object.assign(HK, { id: '' }); ciz(); window.scrollTo(0, 0); };
+    const kartGit = j => { screenStack[screenStack.length - 1] = ['hikaye', [id, j]]; if (+j === 0 && son) Object.assign(HK, { id: '' }); renderScreen(); window.scrollTo(0, 0); };
     arSesBagla(app.querySelector('.hk-metin'), id);
     app.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => kartGit(+b.dataset.hk));
-    app.querySelectorAll('[data-hkgit]').forEach(b => b.onclick = () => { ekranYigini[ekranYigini.length - 1] = ['ders', [id, 'ders']]; ciz(); });
+    app.querySelectorAll('[data-hkgit]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['ders', [id, 'ders']]; renderScreen(); });
     app.querySelectorAll('[data-hks]').forEach(b => b.onclick = () => {
-      const q = HK.q, j = +b.dataset.hks, d = q.secenek[j] === q.dogru; srsGuncelle(q.anahtar, d); saveState();
+      const q = HK.q, j = +b.dataset.hks, d = q.secenek[j] === q.dogru; updateSrs(q.anahtar, d); saveState();
       HK.cevap = { sec: j, html: `<div class="geribildirim ${d ? 'iyi' : 'kotu'}"><b>${d ? t('✓ Doğru!') : t('✗ Yanlış.')}</b> ${d ? '' : t('Doğru cevap: ') + metin(q.dogru)}${q.aciklama ? `<p>${q.aciklama}</p>` : ''}</div>` };
-      ciz(); if (d && window.Konfeti) window.Konfeti.patlat(document.querySelector('.hk-kart .geribildirim'), 18);
+      renderScreen(); if (d && window.Konfeti) window.Konfeti.patlat(document.querySelector('.hk-kart .geribildirim'), 18);
     });
-    const kart = app.querySelector('.hk-kart'); sozlukBagla(kart);
+    const kart = app.querySelector('.hk-kart'); glossaryBind(kart);
     // Kaydırma: sola kaydır → sonraki, sağa → önceki (sağdan sola dil olsa da ekran düzeni soldan sağa)
     let x0 = null;
     kart.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -432,7 +432,7 @@
   // Günün sorusu: günde bir soru sayılır (doğru ya da yanlış fark etmez, toplam gün tutulur);
   // cevaptan sonra kart küçülür, kapatılabilir; en fazla 3 ek pratik sorusu (sayılmaz).
   const GS_EK = 3;
-  const gsSoru = k => { const c = gununSorusuKarti._c = gununSorusuKarti._c || {}; return c[k] || (c[k] = soruUret(k)); };
+  const gsSoru = k => { const c = gununSorusuKarti._c = gununSorusuKarti._c || {}; return c[k] || (c[k] = generateQuestion(k)); };
   const gsGeri = (q, sec, d) => `<div class="geribildirim ${d ? 'iyi' : 'kotu'}"><b>${d ? t('✓ Doğru!') : t('✗ Yanlış.')}</b> ${d ? '' : t('Doğru cevap: ') + metin(q.dogru)}${q.aciklama ? `<p>${q.aciklama}</p>` : ''}</div>`;
   const gsSecenek = (q, sec, kilit, ek) => `<div class="secenekler">${q.secenek.map((x, j) => `<button class="secenek ${kilit ? (x === q.dogru ? 'dogru' : sec === j ? 'yanlis' : '') : ''}" ${ek ? 'data-gse' : 'data-gs'}="${j}" ${kilit ? 'disabled' : ''}>${metin(x)}</button>`).join('')}</div>`;
   function gununSorusuKarti() {
@@ -459,40 +459,40 @@
       ${(g.ek || 0) < GS_EK ? `<button class="btn ikincil kucuk" id="gsEk">${t('➕ Bir soru daha ({0} kaldı)', GS_EK - (g.ek || 0))}</button>` : `<p class="soluk kucukyazi">${t('Bugünlük bu kadar. Yarın yeni soru gelecek.')}</p>`}</section>`;
   }
   function gununSorusuBagla() {
-    const kok = $('#gununSorusu'); if (!kok) return; sozlukBagla(kok);
+    const kok = $('#gununSorusu'); if (!kok) return; glossaryBind(kok);
     if (kok.tagName === 'DETAILS') kok.ontoggle = () => { gununSorusuKarti.acik = kok.open; };
     const g = S.gununSorusu && S.gununSorusu.g === isoToday() ? S.gununSorusu : null;
     kok.querySelectorAll('[data-gs]:not([disabled])').forEach(b => b.onclick = () => {
       const q = gsSoru(gununSorusuAnahtar()), j = +b.dataset.gs, d = q.secenek[j] === q.dogru;
       S.gununSorusu = { g: isoToday(), a: q.anahtar, sec: j, d };
       const gs = S.gs = S.gs || { gun: 0, dogru: 0 }; if (gs.son !== isoToday()) { gs.gun = (gs.gun || 0) + 1; gs.son = isoToday(); if (d) gs.dogru = (gs.dogru || 0) + 1; }
-      srsGuncelle(q.anahtar, d); saveState(); ciz();
+      updateSrs(q.anahtar, d); saveState(); renderScreen();
       const yeni = $('#gununSorusu'); if (yeni) { const det = yeni.querySelector('.gs-detay'); if (det) det.open = true; if (d && window.Konfeti) window.Konfeti.patlat(yeni, 22); }
     });
     kok.querySelectorAll('[data-gse]:not([disabled])').forEach(b => b.onclick = () => {
       const e = gsSoru(g.ekA), j = +b.dataset.gse, d = e.secenek[j] === e.dogru;
-      Object.assign(g, { ekSec: j, ekD: d }); srsGuncelle(e.anahtar, d); saveState(); ciz();
+      Object.assign(g, { ekSec: j, ekD: d }); updateSrs(e.anahtar, d); saveState(); renderScreen();
       if (d && window.Konfeti) window.Konfeti.patlat($('#gununSorusu'), 16);
     });
     const ek = $('#gsEk'); if (ek) ek.onclick = () => {
       const kullanilan = new Set([g.a].concat(g.ekler || [])), havuz = gununSorusuHavuz().filter(k => !kullanilan.has(k));
       if (!havuz.length) { toast(t('Şimdilik yeni soru yok.')); return; }
       const k = havuz[Math.floor(Math.random() * havuz.length)];
-      Object.assign(g, { ekA: k, ek: (g.ek || 0) + 1, ekSec: null, ekD: null, ekler: (g.ekler || []).concat([k]) }); saveState(); ciz();
+      Object.assign(g, { ekA: k, ek: (g.ek || 0) + 1, ekSec: null, ekD: null, ekler: (g.ekler || []).concat([k]) }); saveState(); renderScreen();
     };
-    const tm = $('#gsTamam'); if (tm) tm.onclick = () => { Object.assign(g, { ekA: null, ekSec: null }); saveState(); ciz(); };
-    const kp = $('#gsKapat'); if (kp) kp.onclick = () => { g.kapali = true; saveState(); ciz(); };
+    const tm = $('#gsTamam'); if (tm) tm.onclick = () => { Object.assign(g, { ekA: null, ekSec: null }); saveState(); renderScreen(); };
+    const kp = $('#gsKapat'); if (kp) kp.onclick = () => { g.kapali = true; saveState(); renderScreen(); };
   }
 
   EKRAN.mesk = function (n, a) {
     n = +n; a = +a;
-    if (!SURAH(n)) { app.innerHTML = `${ust(t('Meşk'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => ciz()).catch(() => toast(t('Sûre açılamadı.'))); return; }
+    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Meşk'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => toast(t('Sûre açılamadı.'))); return; }
     if (MESK.n !== n || MESK.a !== a) Object.assign(MESK, { n, a, p: 0, dogru: 0, sonuc: null });
     const x = SURAH(n), w = x.ayet[a - 1].split(' '), P = meskParcalar(n, a), [i, j] = P[MESK.p] || P[0];
     const hedef = S.ayar.meskTekrar || 3, tam = P.length > 1 && MESK.p === P.length - 1, bitti = MESK.p >= P.length;
     const r = `${n}:${a}`;
     const kelimeler = w.map((k, q) => `<span class="${!bitti && q >= i && q <= j ? 'mesk-simdi' : (bitti || P.slice(0, MESK.p).some(([s, e]) => q >= s && q <= e && !(s === 0 && e === w.length - 1)) ? 'mesk-tamam' : '')}">${esc(k)}</span>`).join(' ');
-    app.innerHTML = `${ust(t('Meşk · {0} {1}', esc(surahName(x)), a))}<main>
+    app.innerHTML = `${pageHeader(t('Meşk · {0} {1}', esc(surahName(x)), a))}<main>
       <div class="mesk-adimlar">${P.map((_, q) => `<span class="${q < MESK.p || bitti ? 'tamam' : q === MESK.p ? 'simdi' : ''}">${q === P.length - 1 && P.length > 1 ? '★' : q + 1}</span>`).join('')}</div>
       <article class="kart"><div class="ayet mesk-ayet" dir="rtl" lang="ar">${kelimeler} <span class="ayet-no">﴿${a.toLocaleString('ar-EG')}﴾</span></div></article>
       ${bitti ? `<article class="kart mesk-bitti"><h2>${t('🎉 Bu ayetin meşkini tamamladın!')}</h2><p>${t('Bârekallah. Yarın bu ayeti bir kez daha oku; tekrar, ezberi ve okuyuşu sağlamlaştırır.')}</p>
@@ -506,8 +506,8 @@
       <p class="soluk kucukyazi">${t('Meşk: hoca okur, sen tekrar edersin. Her parçayı {0} kez doğru okuyunca sonrakine geçilir. Yapay zekâ yanılabilir; son söz hocanındır.', hedef)}</p>
     </main>`;
     const d = $('#meskDinle'); if (d) d.onclick = () => { MESK.dinlendi = true; d.closest('li').classList.add('tamam'); tam ? cal(ayahUrl(r), d, ayahUrl(r, RECITERS[0].klasor)) : playSequence(w.slice(i, j + 1).map((_, q) => wordUrl(r, i + q + 1)), d); };
-    const sn = $('#meskSonraki'); if (sn) sn.onclick = () => ekranDegistir('mesk', n, a + 1);
-    const bb = $('#meskBastan'); if (bb) bb.onclick = () => { Object.assign(MESK, { p: 0, dogru: 0, sonuc: null, dinlendi: false }); ciz(); };
+    const sn = $('#meskSonraki'); if (sn) sn.onclick = () => switchScreen('mesk', n, a + 1);
+    const bb = $('#meskBastan'); if (bb) bb.onclick = () => { Object.assign(MESK, { p: 0, dogru: 0, sonuc: null, dinlendi: false }); renderScreen(); };
     const ok = $('#meskOku'); if (!ok) return;
     ok.onclick = async () => {
       if (MESK.kayit) { MESK.kayit.state !== 'inactive' && MESK.kayit.stop(); return; }
@@ -519,7 +519,7 @@
       O.modelAc(p => { const e = document.getElementById('modelYuzde'); if (e) e.textContent = t('(yapay zekâ modeli ilk kez hazırlanıyor: {0})', percentString(Math.round(p * 100))); }).catch(() => { });
       rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
       rec.onstop = async () => {
-        akis.getTracks().forEach(z => z.stop()); clearTimeout(MESK.z); MESK.kayit = null; MESK.bekliyor = true; ciz();
+        akis.getTracks().forEach(z => z.stop()); clearTimeout(MESK.z); MESK.kayit = null; MESK.bekliyor = true; renderScreen();
         try {
           const ses_ = await O.sesCoz(new Blob(parca, { type: rec.mimeType || 'audio/webm' }));
           if (ses_.length / 16000 < 0.5) throw new Error(t('Kayıt çok kısa.'));
@@ -541,15 +541,15 @@
             }
           } else MESK.sonuc = `<div class="rapor kotu"><p><b>${t('Bir daha dinle ve tekrar oku.')}</b></p><ul class="rapor-not">${satir}</ul></div>`;
         } catch (e) { MESK.bekliyor = false; MESK.sonuc = `<p class="hata">${esc(e.message || String(e))}</p>`; }
-        if (ekranYigini[ekranYigini.length - 1][0] === 'mesk') ciz();
+        if (screenStack[screenStack.length - 1][0] === 'mesk') renderScreen();
       };
-      rec.start(); MESK.z = setTimeout(() => rec.state !== 'inactive' && rec.stop(), tam ? 28000 : 12000); ciz();
+      rec.start(); MESK.z = setTimeout(() => rec.state !== 'inactive' && rec.stop(), tam ? 28000 : 12000); renderScreen();
     };
   };
   // Meşk için sûre/ayet seçimi
   EKRAN.meskSec = function () {
     const l = (window.SURELER || []);
-    app.innerHTML = `${ust(t('🎓 Meşk'))}<main>
+    app.innerHTML = `${pageHeader(t('🎓 Meşk'))}<main>
       <article class="kart"><p>${t('Hoca (kâri) ayeti parça parça okur, sen tekrar edersin; okuyuşun incelenir. Her parçayı birkaç kez doğru okuyunca sonrakine geçilir.')}</p>
         <p class="soluk kucukyazi">${t('Herhangi bir sûrede meşk yapmak için Kur\'an sekmesinde ayetin altındaki “🎓 Meşk” düğmesine dokun.')}</p></article>
       <div class="bolumler">${l.map(x => { const tamam = x.ayet.filter((_, i) => (S.mesk || {})[x.n + ':' + (i + 1)] && S.mesk[x.n + ':' + (i + 1)].tamam).length; return `<button class="bolum" data-git="mesk|${x.n}|${Math.min(x.ayet.length, tamam + 1)}"><span class="ikon ar">${esc(x.ar)}</span><span class="bad"><small>${t('{0}/{1} ayet', tamam, x.ayet.length)}</small>${esc(surahName(x))}</span><span class="rozet">›</span></button>`; }).join('')}</div>
@@ -559,7 +559,7 @@
   // ------------------------------------------------------------ yarım kalan test (kaldığın yerden devam)
   const OKEY = 'tecvid-ogren.oturum.' + PR.aktif;
   function oturumSakla() {
-    try { if (oturum && !oturum.bitti && !oturum.sonsuz) localStorage.setItem(OKEY, JSON.stringify(oturum)); else localStorage.removeItem(OKEY); } catch (e) { }
+    try { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz) localStorage.setItem(OKEY, JSON.stringify(practiceSession)); else localStorage.removeItem(OKEY); } catch (e) { }
   }
   function yarimOturum() { try { const o = JSON.parse(localStorage.getItem(OKEY) || 'null'); return o && o.sorular && o.sorular.length && !o.bitti ? o : null; } catch (e) { return null; } }
   function yarimKarti() {
@@ -569,8 +569,8 @@
       <div class="satir sola"><button class="btn" id="yarimDevam">${t('Kaldığın yerden devam et')}</button><button class="btn ikincil" id="yarimSil">${t('Sil')}</button></div></section>`;
   }
   function yarimBagla() {
-    const d = $('#yarimDevam'); if (d) d.onclick = () => { const o = yarimOturum(); if (!o) return ciz(); oturum = o; let ilk = 0; while (ilk < o.sorular.length - 1 && o.cevaplar[ilk]) ilk++; oturum.i = ilk; git('soru'); };
-    const s = $('#yarimSil'); if (s) s.onclick = () => { try { localStorage.removeItem(OKEY); } catch (e) { } ciz(); };
+    const d = $('#yarimDevam'); if (d) d.onclick = () => { const o = yarimOturum(); if (!o) return renderScreen(); practiceSession = o; let ilk = 0; while (ilk < o.sorular.length - 1 && o.cevaplar[ilk]) ilk++; practiceSession.i = ilk; navigateTo('soru'); };
+    const s = $('#yarimSil'); if (s) s.onclick = () => { try { localStorage.removeItem(OKEY); } catch (e) { } renderScreen(); };
   }
 
   // ------------------------------------------------------------ bugünkü dersim (günlük plan)
@@ -580,7 +580,7 @@
     const g = S.gunluk;
     if (g && g.tarih === isoToday() && !yeniden) return g;
     const dk = S.ayar.hedefDk || 10, h = HEDEF[dk] || HEDEF[10], adimlar = [];
-    if (vadesiGelenler().length) adimlar.push({ tur: 'tekrar', n: Math.min(h.tekrar, vadesiGelenler().length) });
+    if (dueItems().length) adimlar.push({ tur: 'tekrar', n: Math.min(h.tekrar, dueItems().length) });
     const su = U.find(u => !isPassed(u.id));
     if (su && su.ara) adimlar.push({ tur: 'sinav', id: su.id });
     else if (su) adimlar.push({ tur: 'ders', id: su.id });
@@ -603,28 +603,28 @@
     const g = gunlukPlan(), a = g.adimlar[i]; if (!a) return;
     GUNLUK_ADIM = null;
     if (a.tur === 'tekrar') {
-      const k = vadesiGelenler().sort((x, y) => zayiflik(y) - zayiflik(x)).slice(0, a.n);
-      if (!k.length) { gunlukAdimBitir(i); return ciz(); }
+      const k = dueItems().sort((x, y) => weakness(y) - weakness(x)).slice(0, a.n);
+      if (!k.length) { gunlukAdimBitir(i); return renderScreen(); }
       const lazim = unique(k.filter(x => x.startsWith('k:')).map(x => +x.split(':')[1]).filter(n => !SURAH(n)));
-      Promise.all(lazim.map(n => loadSurah(n).catch(() => null))).then(() => oturumBaslat({ tur: 'tekrar', kimlik: 'tekrar', baslik: t('Günlük tekrar'), anahtarlar: shuffle(k), puanli: true, gunluk: i }));
+      Promise.all(lazim.map(n => loadSurah(n).catch(() => null))).then(() => startSession({ tur: 'tekrar', kimlik: 'tekrar', baslik: t('Günlük tekrar'), anahtarlar: shuffle(k), puanli: true, gunluk: i }));
     } else if (a.tur === 'alistirma') {
       const u = unitById(a.id);
-      oturumBaslat({ tur: 'alistirma', id: a.id, kimlik: 'alistirma|' + a.id, baslik: t('Alıştırma: ') + u.ad, anahtarlar: sec(anahtarlar(u), a.n, true), puanli: false, gunluk: i });
-    } else if (a.tur === 'sinav') { GUNLUK_ADIM = { i, ekran: 'sinavGiris' }; git('sinavGiris', a.id); }
-    else if (a.tur === 'ders') { GUNLUK_ADIM = { i, ekran: 'ders' }; git('ders', a.id); }
-    else if (a.tur === 'ezber') { GUNLUK_ADIM = { i, ekran: 'ezber' }; git('ezber'); }
-    else if (a.tur === 'kuran') { GUNLUK_ADIM = { i, ekran: 'sayfa' }; const son = KO().son; git('sayfa', son ? son.p : S.sonSayfa || 1, son && son.n ? son.n + ':' + son.a : ''); }
+      startSession({ tur: 'alistirma', id: a.id, kimlik: 'alistirma|' + a.id, baslik: t('Alıştırma: ') + u.ad, anahtarlar: sec(questionKeys(u), a.n, true), puanli: false, gunluk: i });
+    } else if (a.tur === 'sinav') { GUNLUK_ADIM = { i, ekran: 'sinavGiris' }; navigateTo('sinavGiris', a.id); }
+    else if (a.tur === 'ders') { GUNLUK_ADIM = { i, ekran: 'ders' }; navigateTo('ders', a.id); }
+    else if (a.tur === 'ezber') { GUNLUK_ADIM = { i, ekran: 'ezber' }; navigateTo('ezber'); }
+    else if (a.tur === 'kuran') { GUNLUK_ADIM = { i, ekran: 'sayfa' }; const son = KO().son; navigateTo('sayfa', son ? son.p : S.sonSayfa || 1, son && son.n ? son.n + ':' + son.a : ''); }
   }
   // ders / sayfa / ezber ekranının üstüne "günlük ders" şeridi
   function gunlukSerit(ad) {
     if (!GUNLUK_ADIM || GUNLUK_ADIM.ekran !== ad || ad === 'sinavGiris') return;
     const g = gunlukPlan(), a = g.adimlar[GUNLUK_ADIM.i]; if (!a) return;
     const m = app.querySelector('main'); if (!m) return;
-    const donus = () => { GUNLUK_ADIM = null; ekranYigini = [['ana', []], ['gunluk', []]]; ciz(); window.scrollTo(0, 0); };
+    const donus = () => { GUNLUK_ADIM = null; screenStack = [['ana', []], ['gunluk', []]]; renderScreen(); window.scrollTo(0, 0); };
     // Ders: son sayfaya gelince adım kendiliğinden tamamlanır
-    if (!a.bitti && ad === 'ders') { const [id, sekme = 'ders'] = ekranYigini[ekranYigini.length - 1][1]; const u = unitById(id), i = +((EKRAN.ders._sayfa || {})[id] || 0); if (u && (sekme !== 'ders' || i >= u.sayfalar.length - 1)) gunlukAdimBitir(GUNLUK_ADIM.i); }
+    if (!a.bitti && ad === 'ders') { const [id, sekme = 'ders'] = screenStack[screenStack.length - 1][1]; const u = unitById(id), i = +((EKRAN.ders._sayfa || {})[id] || 0); if (u && (sekme !== 'ders' || i >= u.sayfalar.length - 1)) gunlukAdimBitir(GUNLUK_ADIM.i); }
     // Kur'an sayfası: 45 saniye okuyunca tamamlanır
-    if (!a.bitti && ad === 'sayfa' && !GUNLUK_ADIM.z) { const gi = GUNLUK_ADIM; gi.z = setTimeout(() => { gunlukAdimBitir(gi.i); if (GUNLUK_ADIM === gi && ekranYigini[ekranYigini.length - 1][0] === 'sayfa') { const sr = $('.gunluk-serit'); if (sr) sr.remove(); gunlukSerit('sayfa'); } }, 45000); }
+    if (!a.bitti && ad === 'sayfa' && !GUNLUK_ADIM.z) { const gi = GUNLUK_ADIM; gi.z = setTimeout(() => { gunlukAdimBitir(gi.i); if (GUNLUK_ADIM === gi && screenStack[screenStack.length - 1][0] === 'sayfa') { const sr = $('.gunluk-serit'); if (sr) sr.remove(); gunlukSerit('sayfa'); } }, 45000); }
     if (a.bitti) {
       m.insertAdjacentHTML('afterbegin', `<section class="gunluk-serit tamam"><span>✅ ${t('Bu adım tamamlandı')}</span><button class="btn kucuk" id="gunlukDon">${t('Günlük derse dön ›')}</button></section>`);
       $('#gunlukDon').onclick = donus; return;
@@ -650,7 +650,7 @@
   const kartUnit = uid => (window.KARTLAR || []).find(k => (k.unit || []).includes(uid));
   EKRAN.kartlar = function () {
     const L = window.KARTLAR || [];
-    app.innerHTML = `${ust(t('Hap bilgi kartları'))}<main>
+    app.innerHTML = `${pageHeader(t('Hap bilgi kartları'))}<main>
       <p class="soluk kucukyazi">${t('Her konunun tek bakışta özeti. Önce ders sayfalarından öğren; kartlar tekrar içindir.')}</p>
       <div class="kart-liste">${L.map(k => `<button class="tecvid-kutu kart-kutu" data-git="kart|${k.id}"><span>${k.ik}</span>${esc(t(k.ad))}</button>`).join('')}</div>
       <button class="btn genis ikincil" data-git="kartYazdir">${IKON.yazdir} ${t('Hepsini yazdır / PDF')}</button>
@@ -713,14 +713,14 @@
   EKRAN.kart = function (id) {
     const k = kartBul(id); if (!k) return EKRAN.kartlar();
     const kontrol = !!EKRAN.kart._kontrol;
-    app.innerHTML = `${ust(esc(t(k.ad)))}<main>
+    app.innerHTML = `${pageHeader(esc(t(k.ad)))}<main>
       <div class="satir sola kk-arac"><button class="lejant-ac ${kontrol ? 'aktif' : ''}" id="kkKontrol">${IKON.goz} ${t('Kontrol modu')}</button>${kontrol ? `<button class="lejant-ac" id="kkHepsi">${t('Hepsini göster')}</button>` : ''}<button class="lejant-ac" id="kkYazdir">${IKON.yazdir} ${t('Yazdır')}</button><button class="lejant-ac" id="kkPaylas">${IKON.paylas} ${t('Paylaş')}</button></div>
       <p class="soluk kucukyazi kk-ipucu">${IKON.ses} ${t('Harfe, heceye ya da kelimeye dokun: sesini dinle.')}</p>
       <article class="kart kk-kart" id="kkKart">${kartGovde(k, kontrol)}</article>
       ${k.unit && k.unit.length ? `<button class="ders-ince" data-git="ders|${k.unit[0]}"><span>${t('Konunun dersine git')}</span><b>›</b></button>` : ''}
       ${TEST_SURUM ? `<p class="soluk kucukyazi">${t('Hoca onayı bekliyor.')}</p>` : ''}</main>`;
     kartSesBagla(document.getElementById('kkKart'));
-    document.getElementById('kkKontrol').onclick = () => { EKRAN.kart._kontrol = !kontrol; ciz(); };
+    document.getElementById('kkKontrol').onclick = () => { EKRAN.kart._kontrol = !kontrol; renderScreen(); };
     const h = document.getElementById('kkHepsi'); if (h) h.onclick = () => app.querySelectorAll('.kk-gizli').forEach(x => x.classList.remove('kk-gizli'));
     app.querySelectorAll('.kk-gizli').forEach(x => { const ac = () => x.classList.remove('kk-gizli'); x.onclick = ac; x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') ac(); }; });
     document.getElementById('kkYazdir').onclick = () => { document.body.classList.add('yazdir-tek'); window.print(); setTimeout(() => document.body.classList.remove('yazdir-tek'), 500); };
@@ -728,7 +728,7 @@
   };
   EKRAN.kartYazdir = function () {
     const L = window.KARTLAR || [];
-    app.innerHTML = `${ust(t('Kartlar · Yazdır'))}<main class="kk-yazdir">
+    app.innerHTML = `${pageHeader(t('Kartlar · Yazdır'))}<main class="kk-yazdir">
       <div class="satir sola kk-arac"><button class="btn" id="kkYaz">${IKON.yazdir} ${t('Yazdır / PDF olarak kaydet')}</button></div>
       <div class="kk-izgara">${L.map(k => `<article class="kart kk-kart">${kartGovde(k, false)}</article>`).join('')}</div></main>`;
     document.getElementById('kkYaz').onclick = () => window.print();
@@ -739,32 +739,32 @@
     [['e1', 0], ['u0', 1]].forEach(([id, bas]) => { const u = unitById(id); if (!u) return; (u.sayfalar || []).forEach((s, i) => { if (i >= bas) adimlar.push({ id, i, ad: u.ad, ozet: String((s.h || s.t || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48) }); }); });
     const okunan = id => S.okunan[id] || 0, bitti = a => okunan(a.id) > a.i;
     const sira = adimlar.findIndex(a => !bitti(a)), ok = adimlar.filter(bitti).length;
-    app.innerHTML = `${ust(t('Elif-Ba'))}<main class="elifba">
+    app.innerHTML = `${pageHeader(t('Elif-Ba'))}<main class="elifba">
       <section class="pano-ust"><div class="halka buyuk" style="--p:${adimlar.length ? Math.round(ok / adimlar.length * 100) : 0}"><b>${ok}/${adimlar.length}</b><small>${t('adım')}</small></div>
         <div><h2>${t('Elif-Ba')}</h2><p class="soluk">${t('Harfleri ve harekeleri adım adım öğren.')}</p></div></section>
       <button class="btn genis c-btn" id="ebDevam">${ok ? t('▶ Devam et') : t('▶ Başla')}</button>
       <div class="satir sola">${window.HARFKART ? `<button class="lejant-ac" data-git="harfKartlari">🔤 ${t('Harf kartları')}</button>` : ''}<button class="lejant-ac" data-git="ebAlistirma">✍️ ${t('Alıştırma')}</button><button class="lejant-ac" data-git="testler">${t('Testler')}</button></div>
       <div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ad)} · ${a.i + 1}<small class="soluk"> ${esc(a.ozet)}</small></span></button>`).join('')}</div>
       <button class="btn genis ikincil" id="ebAna">${t('Ana uygulamaya dön')}</button></main>`;
-    const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; git('ders', a.id); };
+    const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; navigateTo('ders', a.id); };
     app.querySelectorAll('[data-eb]').forEach(x => x.onclick = () => git_(+x.dataset.eb));
     document.getElementById('ebDevam').onclick = () => git_(sira < 0 ? 0 : sira);
-    document.getElementById('ebAna').onclick = anaSayfa;
+    document.getElementById('ebAna').onclick = homePage;
   };
 
   EKRAN.gunluk = function () {
     const g = gunlukPlan(), b = g.adimlar.filter(a => a.bitti).length, n = g.adimlar.length, tamam = n && b === n;
     const siradaki = g.adimlar.findIndex(a => !a.bitti);
-    app.innerHTML = `${ust(t('Bugünkü dersim'))}<main>
+    app.innerHTML = `${pageHeader(t('Bugünkü dersim'))}<main>
       <section class="pano-ust"><div class="halka buyuk" style="--p:${n ? Math.round(b / n * 100) : 0}"><b>${b}/${n}</b><small>${t('adım')}</small></div>
         <div><small class="soluk">${t('Günlük hedef')}</small><h2>${t('{0} dakika', g.dk)}</h2><p class="soluk">${tamam ? t('Bugünkü dersin tamam. Yarın görüşürüz!') : t('Adımları sırayla yap; her biri birkaç dakika sürer.')}</p></div></section>
       <div class="cipler">${[10, 20, 30].map(d => `<button class="${g.dk === d ? 'aktif' : ''}" data-hedef="${d}">${t('{0} dk', d)}</button>`).join('')}</div>
       <div class="gunluk-adimlar">${g.adimlar.map((a, i) => `<button class="gunluk-adim ${a.bitti ? 'bitti' : i === siradaki ? 'simdi' : ''}" data-adim="${i}" ${a.bitti ? 'disabled' : ''}>
         <span class="gunluk-no">${a.bitti ? '✓' : i + 1}</span><span>${gunlukAdimAd(a)}</span></button>`).join('')}</div>
-      ${tamam ? mujdeHTML(new Date().getDate(), t('Bugünkü dersini tamamladın. Bârekallah!')) + (window.KARTLAR ? `<button class="ders-ince" data-git="kartlar"><span>${IKON.kart} ${t('Kartlara bak')}</span><b>›</b></button>` : '') : `<button class="btn genis c-btn" data-adim="${siradaki}">${b ? t('▶ Devam et') : t('▶ Başla')}</button>`}
+      ${tamam ? encouragementHTML(new Date().getDate(), t('Bugünkü dersini tamamladın. Bârekallah!')) + (window.KARTLAR ? `<button class="ders-ince" data-git="kartlar"><span>${IKON.kart} ${t('Kartlara bak')}</span><b>›</b></button>` : '') : `<button class="btn genis c-btn" data-adim="${siradaki}">${b ? t('▶ Devam et') : t('▶ Başla')}</button>`}
       ${!n ? `<p class="soluk">${t('Bugün için plan yok. Testler bölümünden istediğin testi çözebilirsin.')}</p>` : ''}
     </main>`;
     app.querySelectorAll('[data-adim]').forEach(x => x.onclick = () => gunlukAdimBaslat(+x.dataset.adim));
-    app.querySelectorAll('[data-hedef]').forEach(x => x.onclick = () => { S.ayar.hedefDk = +x.dataset.hedef; gunlukPlan(true); ciz(); });
+    app.querySelectorAll('[data-hedef]').forEach(x => x.onclick = () => { S.ayar.hedefDk = +x.dataset.hedef; gunlukPlan(true); renderScreen(); });
     if (tamam && g.tamamZaman && nowMs() - g.tamamZaman < 8000 && window.Konfeti) { g.tamamZaman = 0; saveState(); setTimeout(() => window.Konfeti.kutla(), 200); }
   };

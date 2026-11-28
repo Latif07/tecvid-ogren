@@ -336,30 +336,30 @@
     return [bas, bit];
   }
   // Dışarıdan açılış: her açılış yeni bir çalışma
-  function ezAc(n, mod, bas) { EZ = null; git('ezberCalis', n, mod || 'yeni', bas || ''); }
+  function ezAc(n, mod, bas) { EZ = null; navigateTo('ezberCalis', n, mod || 'yeni', bas || ''); }
   const ezGorevAd = g => g.mod === 'tekrar' ? t('{0} tekrarı', surahNumberName(g.n)) : t('{0} yeni ders', surahNumberName(g.n));
   EKRAN.ezberCalis = function (n, mod = 'yeni', bas, tek) {   // tek: yalnız 'bas' ayeti (zayıf ayet çalışması)
     n = +n; const x = SURAH(n);
     if (!x) {
-      app.innerHTML = `${ust(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
-      loadSurah(n).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) ciz(); }).catch(() => toast(t('Sûre açılamadı.')));
+      app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
+      loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); }).catch(() => toast(t('Sûre açılamadı.')));
       return;
     }
     if (CANLI) canliDurdur(true);
-    if (S.ayar.ezMeal && akMealYok !== n && !mealSecili().every(z => mealVeri(z, n))) {
-      Promise.all(mealSecili().map(z => mealKaynakYukle(z, n))).catch(() => { akMealYok = n; }).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) ciz(); });
+    if (S.ayar.ezMeal && akMealYok !== n && !selectedMeals().every(z => mealData(z, n))) {
+      Promise.all(selectedMeals().map(z => loadMealSource(z, n))).catch(() => { akMealYok = n; }).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); });
     }
-    ezberEkle(n); const e = ezb(n), top = x.ayet.length;
+    addMemorization(n); const e = memoState(n), top = x.ayet.length;
     if (mod === 'yeni' && !+bas && e.tam) mod = 'tekrar';
     if (mod === 'tekrar' && !e.tam && !e.a) mod = 'yeni';
-    if (!EZ || EZ.n !== n || EZ.mod !== mod || EZ.yigin !== ekranYigini.length) {
+    if (!EZ || EZ.n !== n || EZ.mod !== mod || EZ.yigin !== screenStack.length) {
       const [b1, b2] = mod === 'tekrar' ? [1, e.tam ? top : e.a] : +tek && +bas ? [+bas, +bas] : ezAralik(n, +bas || Math.min(top, Math.max(e.a + 1, e.son || 0)));
       if (mod === 'yeni') { e.son = b1; saveState(); }   // remember where the user was working, so reopening continues there
-      EZ = { n, mod, yigin: ekranYigini.length, bas: b1, bit: b2, adim: mod === 'tekrar' ? 3 : 0, bakis: 0, ilkKelime: false, bitti: false, sonuc: null };
+      EZ = { n, mod, yigin: screenStack.length, bas: b1, bit: b2, adim: mod === 'tekrar' ? 3 : 0, bakis: 0, ilkKelime: false, bitti: false, sonuc: null };
     }
     // Önceki sûreye bağlama: sûrenin ilk dersinde, önceki sûre (mushaf sırasıyla) tam ezberdeyse onun son ayetiyle birlikte okunur
-    const onceki = EZ.mod === 'yeni' && EZ.bas === 1 && n > 1 && ezb(n - 1) && ezb(n - 1).tam ? n - 1 : 0;
-    if (onceki && !SURAH(onceki)) { loadSurah(onceki).then(() => { const ek = ekranYigini[ekranYigini.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) ciz(); }).catch(() => { }); }
+    const onceki = EZ.mod === 'yeni' && EZ.bas === 1 && n > 1 && memoState(n - 1) && memoState(n - 1).tam ? n - 1 : 0;
+    if (onceki && !SURAH(onceki)) { loadSurah(onceki).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); }).catch(() => { }); }
     const onek = onceki && SURAH(onceki) ? { n: onceki, a: SURAH(onceki).ayet.length } : null;
     const Z = EZ, baglaVar = Z.mod === 'yeni' && (Z.bas > 1 || !!onek), adimSay = baglaVar ? 5 : 4, onekAktif = Z.adim === 4 && onek;
     const [okBas, okBit] = Z.adim === 4 ? [1, Z.bit] : [Z.bas, Z.bit];
@@ -367,8 +367,8 @@
     const baslik = Z.mod === 'tekrar' ? t('{0} · tekrar', esc(surahNumberName(n))) : `${esc(surahNumberName(n))} · ${Z.bas === Z.bit ? Z.bas : Z.bas + '–' + Z.bit}`;
     // ---- bitti görünümü
     if (Z.bitti) {
-      const sira = ezZincir[0], ee = ezb(n);
-      app.innerHTML = `${ust(baslik)}<main class="ez-ekran">
+      const sira = ezZincir[0], ee = memoState(n);
+      app.innerHTML = `${pageHeader(baslik)}<main class="ez-ekran">
         <section class="kart ez-bitti"><div class="ez-bitti-ikon" aria-hidden="true">✓</div>
           <h2>${Z.mod === 'tekrar' ? t('Tekrar tamam') : t('Bugünkü ezber tamam')}</h2>
           <p>${Z.mod === 'tekrar' ? (Z.zayif && Z.zayif.length ? t('{0} ayette takıldın; yarın yine sorulacak.', Z.zayif.length) : t('Hiç takılmadan okudun. Maşallah!')) : (Z.bas === Z.bit ? t('{0}, {1}. ayet ezberine eklendi.', esc(surahNumberName(n)), Z.bas) : t('{0}, {1}. ayetler ezberine eklendi.', esc(surahNumberName(n)), Z.bas + '–' + Z.bit))}</p>
@@ -379,11 +379,11 @@
             ${Z.mod === 'yeni' && ee && !ee.tam ? `<button class="btn genis ${sira ? 'ikincil' : ''}" id="ezDevam">${t('Sonraki ayetleri çalış ›')}</button>` : ''}
             <button class="btn genis ikincil" id="ezDon">${t('Ezber\'e dön')}</button>
           </div></section></main>`;
-      const sb = $('#ezSiradaki'); if (sb) sb.onclick = () => { const g = ezZincir.shift(); EZ = null; ekranDegistir('ezberCalis', g.n, g.mod, ''); };
-      const ac_ = $('#ezAtlananCalis'); if (ac_) ac_.onclick = () => { const b0 = Z.atlanan[0]; EZ = null; ekranDegistir('ezberCalis', n, 'yeni', b0); };
-      const db = $('#ezDevam'); if (db) db.onclick = () => { EZ = null; ekranDegistir('ezberCalis', n, 'yeni', ''); };
-      $('#ezDon').onclick = () => { ezZincir = []; geri(); };
-      app.querySelectorAll('[data-ez-calis]').forEach(b => b.onclick = () => { EZ = null; ekranDegistir('ezberCalis', n, 'yeni', +b.dataset.ezCalis, 1); });
+      const sb = $('#ezSiradaki'); if (sb) sb.onclick = () => { const g = ezZincir.shift(); EZ = null; switchScreen('ezberCalis', g.n, g.mod, ''); };
+      const ac_ = $('#ezAtlananCalis'); if (ac_) ac_.onclick = () => { const b0 = Z.atlanan[0]; EZ = null; switchScreen('ezberCalis', n, 'yeni', b0); };
+      const db = $('#ezDevam'); if (db) db.onclick = () => { EZ = null; switchScreen('ezberCalis', n, 'yeni', ''); };
+      $('#ezDon').onclick = () => { ezZincir = []; goBack(); };
+      app.querySelectorAll('[data-ez-calis]').forEach(b => b.onclick = () => { EZ = null; switchScreen('ezberCalis', n, 'yeni', +b.dataset.ezCalis, 1); });
       return;
     }
     // ---- adım çubuğu ve yönerge
@@ -395,7 +395,7 @@
     const ayetHTML = a => {
       const r = `${n}:${a}`; let o = 0;
       const kel = x.ayet[a - 1].split(' ').map((w, wi) => { const ic = wordHTML(r, w, o); o += w.length + 1; return gizle(a, wi) ? `<span class="kelime gizli" data-ac="${wordUrl(r, wi + 1)}">${ic}</span>` : `<span class="kelime" data-ses="${wordUrl(r, wi + 1)}">${ic}</span>`; }).join(' ');
-      return `<div class="ez-ayet" id="ayet-${a}"><div class="ayet" dir="rtl" lang="ar">${kel} <span class="ayet-no ayet-no-ses" role="button" tabindex="0" data-ez-oynat="${a}" aria-label="${t('Ayeti dinle')}">﴿${a.toLocaleString('ar-EG')}﴾</span></div>${Z.adim <= 1 && okunusAcik() && OKU[r] ? `<p class="okunus">${esc(OKU[r])}</p>` : ''}${S.ayar.ezMeal ? mealSecili().map(z => [z, (mealVeri(z, n) || [])[a - 1]]).filter(z => z[1]).map(([z, m]) => `<p class="ko-meal ez-meal">${esc(m)}</p>`).join('') : ''}<div class="rapor-kutu" id="rapor-${a}" hidden></div></div>`;
+      return `<div class="ez-ayet" id="ayet-${a}"><div class="ayet" dir="rtl" lang="ar">${kel} <span class="ayet-no ayet-no-ses" role="button" tabindex="0" data-ez-oynat="${a}" aria-label="${t('Ayeti dinle')}">﴿${a.toLocaleString('ar-EG')}﴾</span></div>${Z.adim <= 1 && okunusAcik() && OKU[r] ? `<p class="okunus">${esc(OKU[r])}</p>` : ''}${S.ayar.ezMeal ? selectedMeals().map(z => [z, (mealData(z, n) || [])[a - 1]]).filter(z => z[1]).map(([z, m]) => `<p class="ko-meal ez-meal">${esc(m)}</p>`).join('') : ''}<div class="rapor-kutu" id="rapor-${a}" hidden></div></div>`;
     };
     const ayetler = []; for (let a = okBas; a <= okBit; a++) ayetler.push(ayetHTML(a));
     let besmele = okBas === 1 && n !== 1 && n !== 9 ? `<div class="besmele" dir="rtl" lang="ar">${esc(trBasmala() || window.BESMELE || '')}</div>` : '';
@@ -407,7 +407,7 @@
         <p class="ez-bag-et"><span class="ez-bag-rozet yeni">${t('Yeni')}</span>${esc(surahNumberName(n))} ${Z.bit === 1 ? 1 : '1–' + Z.bit}</p>${besmele}`;
     }
     const tekrar = S.ayar.ezTekrar || 3, gizliAdim = Z.adim >= 2;
-    app.innerHTML = `${ust(baslik)}${cubuk}<main class="ez-ekran ${readingThemeClass()}">
+    app.innerHTML = `${pageHeader(baslik)}${cubuk}<main class="ez-ekran ${readingThemeClass()}">
       <p class="ez-yonerge">${yonerge}</p>
       <div class="satir sola ez-arac">${Z.mod === 'yeni' ? `<button class="cip" id="ezOnceki" aria-label="${t('Önceki ayet')}" ${Z.bas <= 1 ? 'disabled' : ''}>‹</button><button class="cip" id="ezNereden" aria-label="${t('Ayet seç')}">📍 ${Z.bas === Z.bit ? Z.bas : Z.bas + '–' + Z.bit}/${top}</button><button class="cip" id="ezSonraki" aria-label="${t('Sonraki ayet')}" ${Z.bit >= top ? 'disabled' : ''}>›</button>` : ''}${OKU[`${n}:1`] ? `<button class="cip ${okunusAcik() ? 'aktif' : ''}" id="ezOkunus">🔤 ${t('Okunuş')}</button>` : ''}<button class="cip ${S.ayar.ezMeal ? 'aktif' : ''}" id="ezMeal">📖 ${t('Meal')}</button><button class="cip" id="ezAa" data-aa-format aria-label="${t('Yazı ve renk')}">Aa</button>${Z.adim === 0 ? `<button class="cip ${S.ayar.ezPay !== false ? 'aktif' : ''}" id="ezPay">🗣️ ${t('Sen de tekrar et')}</button>` : ''}</div>
       ${Z.mod === 'yeni' ? `<div class="kart ez-nereden" id="ezNerePanel" hidden><p class="kucukyazi soluk">${t('Hangi ayetten çalışmak istiyorsun? (1–{0})', top)}</p>
@@ -430,22 +430,22 @@
       stopAudio();
       if (Z.mod === 'tekrar' || Z.adim >= adimSay - 1) return ezBitir();
       Z.adim++; if (Z.adim === 2 && ezAcemi()) Z.adim = 3;   // beginners skip the half-hidden step
-      Z.sonuc = null; ciz(); window.scrollTo(0, 0);
+      Z.sonuc = null; renderScreen(); window.scrollTo(0, 0);
     };
-    app.querySelectorAll('[data-ez-adim]').forEach(b => b.onclick = () => { if (CANLI) return; Z.adim = +b.dataset.ezAdim; ciz(); });
-    app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); ciz(); });
-    $('#ezMeal').onclick = () => { if (CANLI) return; S.ayar.ezMeal = !S.ayar.ezMeal; saveState(); ciz(); };
+    app.querySelectorAll('[data-ez-adim]').forEach(b => b.onclick = () => { if (CANLI) return; Z.adim = +b.dataset.ezAdim; renderScreen(); });
+    app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); renderScreen(); });
+    $('#ezMeal').onclick = () => { if (CANLI) return; S.ayar.ezMeal = !S.ayar.ezMeal; saveState(); renderScreen(); };
     const en = $('#ezNereden'); if (en) en.onclick = () => { const pn = $('#ezNerePanel'); pn.hidden = !pn.hidden; };
-    const nereyeGit = a => { a = Math.min(top, Math.max(1, +a || 1)); if (CANLI) return; stopAudio(); EZ = null; ekranDegistir('ezberCalis', n, 'yeni', a); };
+    const nereyeGit = a => { a = Math.min(top, Math.max(1, +a || 1)); if (CANLI) return; stopAudio(); EZ = null; switchScreen('ezberCalis', n, 'yeni', a); };
     const eo = $('#ezOnceki'); if (eo) eo.onclick = () => nereyeGit(Z.bas - 1);
     const es = $('#ezSonraki'); if (es) es.onclick = () => nereyeGit(Z.bit + 1);
     $('#ezAa').onclick = () => readingFormatPanel(app.querySelector('main.ez-ekran'));
-    const ep = $('#ezPay'); if (ep) ep.onclick = () => { S.ayar.ezPay = S.ayar.ezPay === false; saveState(); ciz(); };
-    const ok_ = $('#ezOkunus'); if (ok_) ok_.onclick = () => { if (CANLI) return; S.ayar.okunus = !okunusAcik(); saveState(); ciz(); };
+    const ep = $('#ezPay'); if (ep) ep.onclick = () => { S.ayar.ezPay = S.ayar.ezPay === false; saveState(); renderScreen(); };
+    const ok_ = $('#ezOkunus'); if (ok_) ok_.onclick = () => { if (CANLI) return; S.ayar.okunus = !okunusAcik(); saveState(); renderScreen(); };
     app.querySelectorAll('.ayet-no-ses').forEach(b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); } });
     const eg = $('#ezNereGit'); if (eg) eg.onclick = () => nereyeGit($('#ezNereNo').value);
     app.querySelectorAll('[data-ez-bas]').forEach(b => b.onclick = () => nereyeGit(b.dataset.ezBas));
-    const il = $('#ezIlk'); if (il) il.onclick = () => { Z.ilkKelime = !Z.ilkKelime; ciz(); };
+    const il = $('#ezIlk'); if (il) il.onclick = () => { Z.ilkKelime = !Z.ilkKelime; renderScreen(); };
     const at = $('#ezAtla'); if (at) at.onclick = ileri;
     const ia = $('#ezIleriAlt'); if (ia) ia.onclick = ileri;
     app.querySelectorAll('.ez-kart .kelime.gizli').forEach(k => k.onclick = ev => { if (CANLI || !k.classList.contains('gizli')) return; ev.stopPropagation(); k.classList.remove('gizli'); k.classList.add('canli-bakildi'); Z.bakis++; });
@@ -560,22 +560,22 @@
       $('#ezSonuc').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
     function ezBitir() {
-      const ee = ezb(n);
+      const ee = memoState(n);
       if (Z.mod === 'tekrar') {
         const zayif = Z.sonuc ? Z.sonuc.zayif : [];
         ee.zayif = zayif;
         if (zayif.length) { ee.son = nowMs(); ee.vade = nowMs() + GUN; updateStreak(); saveState(); }   // takılınca yarın yine
-        else tekrarEttim(n);
+        else markRepeated(n);
         Z.zayif = zayif;
       } else {
         // İleri bir ayetten başlandıysa arada atlanan ayetler çalışılmamıştır: ezberlenmiş sayılmaz, zayıf listesine (yarın yine sorulur) alınır
         const onceki_ = ee.a || 0, atlanan = !ee.tam && Z.bas > onceki_ + 1 ? Array.from({ length: Z.bas - onceki_ - 1 }, (_, i) => onceki_ + 1 + i) : [];
-        if (Z.bit > (ee.a || 0)) ezberIsaretle(n, Z.bit); else { updateStreak(); saveState(); }
+        if (Z.bit > (ee.a || 0)) markMemorized(n, Z.bit); else { updateStreak(); saveState(); }
         if (ee.zayif) ee.zayif = ee.zayif.filter(a => a < Z.bas || a > Z.bit);   // çalışılan zayıf ayetler listeden düşer
         if (atlanan.length) { ee.zayif = Array.from(new Set((ee.zayif || []).concat(atlanan))).sort((x, y) => x - y); Z.atlanan = atlanan; }
         ee.son = nowMs(); saveState();
       }
-      Z.bitti = true; ciz(); window.scrollTo(0, 0);
+      Z.bitti = true; renderScreen(); window.scrollTo(0, 0);
       if (window.Konfeti && (!Z.zayif || !Z.zayif.length)) window.Konfeti.patlat($('.ez-bitti'), 24);
     }
   };
@@ -620,7 +620,7 @@
     const son = l.filter(x => x.t > nowMs() - 14 * GUN), once = son.filter(x => x.t <= nowMs() - 7 * GUN), simdi_ = son.filter(x => x.t > nowMs() - 7 * GUN);
     const oran = a => a.length ? (a.reduce((s, x) => s + x.j + x.k, 0) / a.length) : null;
     const o1 = oran(once), o2 = oran(simdi_);
-    app.innerHTML = `${ust(t('Okuma raporu'))}<main>
+    app.innerHTML = `${pageHeader(t('Okuma raporu'))}<main>
       <article class="kart"><p>${t('Bir sûre aç, ayetin altındaki 🎤 düğmesine dokun ve oku. Yapay zekâ okuyuşunu dinler; kelime kelime harf, hareke, med, ğunne, ihfâ, iklâb, idğâm, şedde ve kalkale hatalarını gösterir.')}</p>
         <p class="soluk kucukyazi">${t('Model telefonda çalışır, ses hiçbir yere gönderilmez. Yapay zekâ yanılabilir; bir hocanın yerini tutmaz.')}</p>
         <button class="btn" data-sekme-git-ic="sureler">${t('Sûre seç ve oku')}</button></article>
@@ -632,5 +632,5 @@
           <div class="sag">${!x.j && !x.k ? '<span class="rozet ok">✓</span>' : `${x.j ? `<span class="kirmizi">🔴 ${x.j}</span>` : ''} ${x.k ? `<span class="turuncu">🟠 ${x.k}</span>` : ''}`}</div></button>`).join('')}</div>`
         : `<p class="soluk ortala">${t('Henüz okuma yapmadın.')}</p>`}
     </main>`;
-    const g = app.querySelector('[data-sekme-git-ic]'); if (g) g.onclick = () => { ekranYigini = [['sureler', []]]; ciz(); };
+    const g = app.querySelector('[data-sekme-git-ic]'); if (g) g.onclick = () => { screenStack = [['sureler', []]]; renderScreen(); };
   };
