@@ -4,7 +4,7 @@
   const SURUM = '1.0.79';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
-    { s: '1.0.79', t: '2026-11-28', sa: '00:22', l: [
+    { s: '1.0.79', t: '2026-11-29', sa: '00:22', l: [
       'Çocuk modu ilk ekranı sadeleşti: "Sesimi duyuyor musun?" tek satırlık küçük şerit oldu, "Devam et" hep en üstte; genel yolculuk ilerleme çubuğu eklendi',
       'Çocuk haritası kısaldı: yalnız şu anki ada açık, diğer adalar başlığa dokununca açılır (harita yaklaşık yarıya indi)',
       'Çocuk 🎨 panelinde avatar seçimi (🦁 🐱 🐰…) ve konuşma hızı (yavaş / normal / hızlı)',
