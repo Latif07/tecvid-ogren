@@ -14,7 +14,7 @@
       const buHaftaGun = Object.keys(gun).filter(k => new Date(k).getTime() >= hafta - GUN);
       const yildizHafta = buHaftaGun.reduce((a, k) => a + gun[k], 0);
       const durakHafta = Object.values(d).filter(x => x.t >= hafta).length;
-      const harfTop = DURAK.filter(x => x.tur === 'harf').length, harf = c.gec && c.gec.harf ? harfTop : DURAK.filter(x => x.tur === 'harf' && d[x.id] && d[x.id].y).length;
+      const harfTop = DURAK.filter(x => x.ada === 'harf').length, harf = c.gec && c.gec.harf ? harfTop : DURAK.filter(x => x.ada === 'harf' && d[x.id] && d[x.id].y).length;
       const sira = DURAK.find(x => !(d[x.id] && d[x.id].y));
       const karisan = Object.entries(c.hata || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
       const dkHafta = Math.round(Object.entries(c.sure || {}).filter(([k]) => new Date(k).getTime() >= hafta - GUN).reduce((a, [, v]) => a + v, 0));

@@ -364,10 +364,10 @@
       { id: 'sure', ikon: '📖', ad: t('Sûreler Adası'), renk: '#a77bf3' }
     ];
     const DURAK = [];
-    HARF.forEach((h, i) => {
-      DURAK.push({ id: 'h' + i, ada: 'harf', tur: 'harf', harf: h, ad: adi(h), ikon: h });
-      if (i % 4 === 3 || i === HARF.length - 1) DURAK.push({ id: 'ht' + i, ada: 'harf', tur: 'tekrar', son: i, ad: t('Tekrar'), ikon: '🔁' });
-    });
+    // Letter families: similar shapes are taught together (one station per family instead of one per letter).
+    const AILE = [['ا', 'ب', 'ت', 'ث'], ['ج', 'ح', 'خ'], ['د', 'ذ'], ['ر', 'ز'], ['س', 'ش'], ['ص', 'ض'], ['ط', 'ظ'], ['ع', 'غ'], ['ف', 'ق'], ['ك', 'ل'], ['م', 'ن'], ['و', 'ه', 'لا', 'ي']];
+    AILE[AILE.length - 1].push(...HARF.filter(h => !AILE.flat().includes(h)));   // safety: any letter not listed goes to the last family
+    AILE.forEach((L, i) => DURAK.push({ id: 'f' + i, ada: 'harf', tur: 'aile', harfler: L, ad: L.map(adi).join(' · '), ikon: L.join(' ') }));
     [[0, 'k1'], [1, 'k2'], [2, 'k3']].forEach(([i, id]) => DURAK.push({ id, ada: 'hareke', tur: 'hareke', h: i, ad: HAREKE_AD[i], ikon: 'بَ بِ بُ'.split(' ')[i] }));
     DURAK.push({ id: 'k4', ada: 'hareke', tur: 'hareke', h: -1, ad: t('Karışık'), ikon: 'بَ بِ بُ' });
     [['o1', 'hece', t('Hece'), 'بَتَ'], ['o2', 'cezm', t('Cezm'), 'بَتْ'], ['o3', 'tenvin', t('Tenvin'), 'بٌ'], ['o4', 'med', t('Med (uzatma)'), 'بَا'], ['o5', 'sedde', t('Şedde'), 'بَّ'], ['o7', 'isaret', t('Mushaftaki işaretler'), 'بۡ'], ['o6', 'karma', t('Büyük tekrar'), '🏆']]
@@ -386,9 +386,17 @@
       103: "Al-'Asr", 95: 'At-Tin', 97: 'Al-Qadr', 99: 'Az-Zalzalah', 94: 'Ash-Sharh', 93: 'Ad-Duha', 104: 'Al-Humazah', 102: 'At-Takathur', 101: "Al-Qari'ah", 100: "Al-'Adiyat", 96: "Al-'Alaq", 98: 'Al-Bayyinah' };
     const SURE_TR_TAM = { 96: 'Alak (İkra)', 94: 'İnşirâh', 111: 'Tebbet' };
     SURE_ADA.forEach(([n, ad, ar_, id]) => { const yerel = EN ? SURE_EN[n] || ad : SURE_TR_TAM[n] || ad; DURAK.push({ id: id || 's' + n, ada: 'sure', tur: 'sure', n, ad: yerel, ar: ar_, ikon: yerel }); });
-    const durakBul = id => DURAK.find(d => d.id === id);
+    // Old per-letter station ids (h0…, ht3…) still resolve to the family that now holds that letter (teacher homework, saved sessions)
+    const durakBul = id => DURAK.find(d => d.id === id) || (/^h\d+$/.test(id || '') ? DURAK.find(d => d.tur === 'aile' && d.harfler.includes(HARF[+id.slice(1)])) : /^ht\d+$/.test(id || '') ? DURAK.find(d => d.tur === 'aile' && d.harfler.includes(HARF[+id.slice(2)])) : undefined);
     const C = () => { const s = S(); s.cocuk = s.cocuk || { d: {}, gun: {} }; s.cocuk.d = s.cocuk.d || {}; s.cocuk.gun = s.cocuk.gun || {}; return s.cocuk; };
-    const yildiz = id => (C().d[id] && C().d[id].y) || 0;
+    // A family counts as done when it has its own stars, or when every letter of it was finished in the old per-letter path (progress is kept)
+    const yildiz = id => {
+      const own = (C().d[id] && C().d[id].y) || 0; if (own) return own;
+      const d = DURAK.find(x => x.id === id);
+      if (d && d.tur === 'aile') { const e = d.harfler.map(h => ((C().d['h' + HARF.indexOf(h)] || {}).y) || 0); return e.every(y => y > 0) ? Math.min(...e) : 0; }
+      return 0;
+    };
+    const kendiYildiz = id => (C().d[id] && C().d[id].y) || 0;
     // Sûreler Adası baştan açıktır (kısa sûreleri bilen çocuk harf yolculuğunu beklemez)
     // Yoklamayla geçilen adalar: C().gec = { harf: ts, hareke: ts, okuma: ts }. Duraklar açılır, yıldız verilmez.
     const adaKapali = ada => !!(C().kapali && C().kapali[ada]);   // switched off by the parent (child-guard.js)
@@ -397,7 +405,8 @@
     const acik = d => { const i = DURAK.indexOf(d); return i === 0 || d.ada === 'sure' || tamam(DURAK[i - 1]) || tamam(d); };
     // Yoklama yıldızları (c.yk[ada] = en iyi doğru sayısı) da toplamda sayılır: bildiğini gösteren çocuk da ödüllenir
     const yoklamaYildiz = () => Object.values(C().yk || {}).reduce((a, v) => a + (+v || 0), 0);
-    const toplamYildiz = () => DURAK.reduce((a, d) => a + yildiz(d.id), 0) + yoklamaYildiz();
+    const eskiHarfYildiz = () => Object.keys(C().d).filter(k => /^(h|ht)\d+$/.test(k)).reduce((a, k) => a + kendiYildiz(k), 0);   // stars earned in the old per-letter path stay counted
+    const toplamYildiz = () => DURAK.reduce((a, d) => a + kendiYildiz(d.id), 0) + eskiHarfYildiz() + yoklamaYildiz();
     // Consecutive days with at least one finished station (today may still be empty)
     const seriGun = () => { let n = 0, g = new Date(); if (!(C().gun[bugun()] > 0)) g.setDate(g.getDate() - 1); for (; ; g.setDate(g.getDate() - 1)) { if (C().gun[g.toISOString().slice(0, 10)] > 0) n++; else break; } return n; };
     let acikAdalar = null;   // islands opened on the map (default: only the current one)
@@ -539,6 +548,13 @@
         const son = hi < 2 ? 'golge' : ['eslestir', 'golge', 'dizi', 'kelime'][hi % 4];
         const turler = kk ? ['ayni', 'nokta', hi % 2 ? 'sepet' : 'yagmur', hi % 2 ? 'golge' : 'ayni'] : ['ad', 'ayni', hi % 2 ? 'sepet' : 'yagmur', 'nokta', 'sekil', son];
         q = turler.map(x => uret(x, d.harf, havuz));
+      } else if (d.tur === 'aile') {
+        const L = d.harfler, hi = Math.max(...L.map(h => HARF.indexOf(h))), havuz = HARF.slice(0, hi + 1), ilk = kk ? 'ayni' : 'ad';
+        L.slice(0, 4).forEach(h => q.push(uret(ilk, h, havuz)));
+        karistir(L).slice(0, 2).forEach(h => q.push(uret('nokta', h, havuz)));
+        q.push(uret(kk ? 'hafiza' : 'eslestir', L[0], havuz));
+        q.push(uret('golge', sec1(L), havuz));
+        if (!kk) q.push(uret('sekil', sec1(L.filter(h => h !== 'لا')), havuz));
       } else if (d.tur === 'tekrar') {
         const havuz = HARF.slice(0, d.son + 1), yeni = havuz.slice(-8);
         const turler = kk ? ['ayni', 'hafiza', 'golge', 'yagmur', 'ayni'] : ['ad', 'sekil', 'hafiza', 'eslestir', 'dizi', 'kelime', 'yagmur'];
@@ -559,6 +575,7 @@
       q = q.filter(Boolean);
       // Hocanın kaydettiği ses varsa "dinle ve bul" soruları eklenir
       if (d.tur === 'harf' && HarfSes.var('h:' + d.harf)) q.splice(1, 0, harfSorusu('dinle', d.harf));
+      if (d.tur === 'aile') { const l = d.harfler.filter(h => HarfSes.var('h:' + h)); if (l.length) q.splice(1, 0, harfSorusu('dinle', sec1(l))); }
       if (d.tur === 'tekrar') { const l = HARF.slice(0, d.son + 1).filter(h => HarfSes.var('h:' + h)); if (l.length) q.splice(1, 0, harfSorusu('dinle', sec1(l))); }
       if (d.tur === 'hareke') { const i = d.h >= 0 ? d.h : rnd(3); const l = HAREKE_HARF.filter(h => HarfSes.var('hr:' + h + ':' + i)); if (l.length) q.splice(1, 0, harekeSorusu('dinleV', i, sec1(l))); }
       return q;
@@ -598,6 +615,11 @@
     api.durakBaslat = durakBaslat;
 
     function tanisHTML(d) {
+      if (d.tur === 'aile') {
+        const kart = h => { const b = BILGI[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
+          return `<div class="c-aile-kart">${ar(h, 'dev')}<b>${esc(adi(h))}</b><small>${nokta}</small>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(adi(h))}">🗣️ ${t('Adını duy')}</button>`}</div>`; };
+        return `<div class="c-tanis"><h2>${d.harfler.map(h => ar(h)).join(' ')}</h2><p>${t('Bu harfleri birlikte tanıyalım. Her harfe bak, adını dinle; şekillerine ve noktalarına dikkat et!')}</p><div class="c-aile">${d.harfler.map(kart).join('')}</div></div>`;
+      }
       if (d.tur === 'harf') {
         const h = d.harf, b = BILGI[h];
         // (besmele satırı EKRAN.cocukDurak içinde eklenir)
@@ -777,7 +799,7 @@
       if (D.adim === 'tanis') {
         // Her derse besmeleyle başlanır
         // Besmele kartta Arapça yazılı ve sesli okunur (Husarî); balonda tekrar yazılmaz
-        balon = d.tur === 'harf' ? t('Bu harfle tanışalım!') : t('Yeni bir şey öğreniyoruz!');
+        balon = d.tur === 'harf' ? t('Bu harfle tanışalım!') : d.tur === 'aile' ? t('Bu harflerle tanışalım!') : t('Yeni bir şey öğreniyoruz!');
         govde = `<article class="kart c-kart"><p class="besmele" lang="ar" dir="rtl">${BESMELE}</p>${tanisHTML(d)}</article><button class="btn genis c-btn" id="cIleri">${d.tur === 'harf' ? t('Hadi çizelim ✏️') : d.tur === 'sure' ? t('Dinleyelim 🎧') : t('Hadi oynayalım 🎯')}</button>`;
       }
       else if (D.adim === 'dinle') {

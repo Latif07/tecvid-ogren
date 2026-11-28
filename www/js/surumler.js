@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.79';
+  const SURUM = '1.0.80';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.80', t: '2026-11-29', sa: '01:01', l: [
+      'Çocuk Harf Adası yenilendi: 29 ayrı harf durağı yerine 12 "harf ailesi" (ا ب ت ث · ج ح خ · د ذ · ر ز …). Her durakta benzer harfler birlikte tanıtılır, adları dinlenir, sonra oyunlar ve mini sınav gelir; harita çok kısaldı',
+      'Eski ilerleme korunur: eski harf duraklarını bitirmiş çocuğun ilgili ailesi bitmiş sayılır, kazandığı yıldızlar silinmez; hocanın eski harf ödevleri de ilgili aileye gider',
+    ] },
     { s: '1.0.79', t: '2026-11-29', sa: '00:22', l: [
       'Çocuk modu ilk ekranı sadeleşti: "Sesimi duyuyor musun?" tek satırlık küçük şerit oldu, "Devam et" hep en üstte; genel yolculuk ilerleme çubuğu eklendi',
       'Çocuk haritası kısaldı: yalnız şu anki ada açık, diğer adalar başlığa dokununca açılır (harita yaklaşık yarıya indi)',

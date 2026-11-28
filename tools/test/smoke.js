@@ -921,6 +921,17 @@ const EKRANLAR = [
         delete S.ayar.konusmaHizi; S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { grup, sec, kutlama, seri };
       });
       kontrol('çocuk modu: haritada yalnız şimdiki ada açık, genel ilerleme çubuğu var; avatar ve konuşma hızı seçilebiliyor; günlük hedefte seri ve kutlama çıkıyor', cg2.grup.acik === 1 && cg2.grup.toplam === 4 && cg2.grup.bar && cg2.sec.avatar === '🦁' && cg2.sec.hiz === 0.7 && cg2.kutlama && cg2.seri, JSON.stringify(cg2));
+      const fa = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms));
+        p.yas = 'cocuk'; S.cocuk = { d: { h0: { y: 3 }, h1: { y: 2 }, h2: { y: 3 }, h3: { y: 1 } }, gun: {} }; T.git('cocuk'); await w(700);
+        const harf = [...document.querySelectorAll('details.c-ada-grup')].find(d => /Harf Ada|Letter Island/.test(d.textContent));
+        const say = T.CHILD && T.CHILD.DURAK ? T.CHILD.DURAK.filter(d => d.ada === 'harf').length : document.querySelectorAll('details.c-ada-grup[data-ada="harf"] .c-durak').length;
+        const ilkTamam = !!document.querySelector('details.c-ada-grup[data-ada="harf"] .c-durak.tamam');
+        T.git('cocukDurak', 'f1'); await w(900);
+        const kartlar = document.querySelectorAll('.c-aile-kart').length;
+        S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { say, ilkTamam, kartlar };
+      });
+      kontrol('çocuk modu: harf adasında 12 aile durağı var; eski harf ilerlemesi ailede korunuyor; aile tanıtımı harf kartlarını gösteriyor', fa.say === 12 && fa.ilkTamam && fa.kartlar === 3, JSON.stringify(fa));
       await sayfa.evaluate(async () => { const T = window.__TECVID; T.KAYIT['mz-deneme'] = URL.createObjectURL(new Blob([new Uint8Array(120)], { type: 'audio/webm' })); navigator.canShare = () => false; delete window.__sharedRecording; await T.shareRecording('mz-deneme'); });
       kontrol('kendi okuyuşunu paylaş: kayıt dosyası hazırlanıyor (paylaşım yoksa indirme)', await sayfa.evaluate(() => !!window.__sharedRecording && window.__sharedRecording.size === 120 && /okuyusum\.webm/.test(window.__sharedRecording.name)));
       const sp = await sayfa.evaluate(() => { window.__TECVID.git('ana'); return getComputedStyle(document.querySelector('.kart')).marginBottom; });
