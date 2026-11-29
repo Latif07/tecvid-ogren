@@ -659,10 +659,11 @@
     pl.uzak.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'uzak' }));
     const yeniAd = g => { const e = memoState(g.n), bas = (e ? e.a : 0) + 1, x = SURAH(g.n); if (!x) return t('{0}, {1}. ayetten', esc(surahNumberName(g.n)), bas); const [b1, b2] = memorizationRange(g.n, Math.min(bas, x.ayet.length)); return `${esc(surahNumberName(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
     const yakinlar = gorevler.filter(g => g.tur === 'yakin'), uzaklar = gorevler.filter(g => g.tur === 'uzak'), yeniG = gorevler.find(g => g.mod === 'yeni');
+    const chip = g => `<button class="cip ez-gun-sure" data-ez-gun="${g.n}">${esc(surahNumberName(g.n))}</button>`;   // tap a due surah to repeat just that one
     const satirlar = [
       yeniG ? [t('Sabak · yeni ders'), yeniAd(yeniG)] : null,
-      yakinlar.length ? [t('Sabakî · yakın tekrar'), yakinlar.map(g => esc(surahNumberName(g.n))).join(', ')] : null,
-      uzaklar.length ? [t('Münzil · uzak tekrar'), uzaklar.map(g => esc(surahNumberName(g.n))).join(', ')] : null,
+      yakinlar.length ? [t('Sabakî · yakın tekrar'), yakinlar.map(g => chip(g)).join(' ')] : null,
+      uzaklar.length ? [t('Münzil · uzak tekrar'), uzaklar.map(g => chip(g)).join(' ')] : null,
     ].filter(Boolean);
     const dk = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length) * 3;
     const liste = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
@@ -694,6 +695,7 @@
     bindQuranTabs();
     const eb = $('#ezBasla'); if (eb) eb.onclick = () => { const l = gorevler.slice(); if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod); };
     app.querySelectorAll('[data-ez-sure]').forEach(b => b.onclick = () => { memorizationChain = []; const e = memoState(+b.dataset.ezSure); openMemorization(+b.dataset.ezSure, e && e.tam ? 'tekrar' : 'yeni'); });
+    app.querySelectorAll('[data-ez-gun]').forEach(b => b.onclick = () => { memorizationChain = []; openMemorization(+b.dataset.ezGun, 'tekrar'); });
     $('#yoklama').onclick = startMemorizationQuiz;
     app.querySelectorAll('[data-hedef]').forEach(b => b.onclick = () => { S.ayar.ezberHedef = +b.dataset.hedef; saveState(); renderScreen(); });
     // Ezber raporu: hocaya göndermek için düz metin (paylaş menüsü ya da panoya kopyala)

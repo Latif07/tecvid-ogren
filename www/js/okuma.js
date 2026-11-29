@@ -13,8 +13,8 @@
   const SR = 16000, NFFT = 400, HOP = 160, NMEL = 80, LEAD = Math.round(SR * 0.4);
 
   // ------------------------------------------------------------------ log-mel (faster-whisper FeatureExtractor ile aynı)
-  let MEL = null, PENCERE = null, COS = null, SIN = null;
-  function hazirla() {
+  let MEL = null, WINDOW = null, COS = null, SIN = null;
+  function prepareAudio() {
     if (MEL) return;
     const nb = NFFT / 2 + 1;
     const fft = Float64Array.from({ length: nb }, (_, k) => k * SR / NFFT);
@@ -30,13 +30,13 @@
       }
       MEL.push(w);
     }
-    PENCERE = Float32Array.from({ length: NFFT }, (_, n) => 0.5 - 0.5 * Math.cos(2 * Math.PI * n / NFFT));
+    WINDOW = Float32Array.from({ length: NFFT }, (_, n) => 0.5 - 0.5 * Math.cos(2 * Math.PI * n / NFFT));
     COS = new Float64Array(nb * NFFT); SIN = new Float64Array(nb * NFFT);
     for (let k = 0; k < nb; k++) for (let n = 0; n < NFFT; n++) { const a = 2 * Math.PI * k * n / NFFT; COS[k * NFFT + n] = Math.cos(a); SIN[k * NFFT + n] = Math.sin(a); }
   }
   // ses: Float32Array (16 kHz, mono). Dönüş: { veri: Float32Array [80 × kare], kare }
   function logMel(ses) {
-    hazirla();
+    prepareAudio();
     const pad = NFFT / 2, n = ses.length, x = new Float32Array(n + 2 * pad);
     x.set(ses, pad);
     for (let i = 0; i < pad; i++) { x[pad - 1 - i] = ses[Math.min(n - 1, i + 1)]; x[pad + n + i] = ses[Math.max(0, n - 2 - i)]; }   // reflect
@@ -45,7 +45,7 @@
     const log = new Float32Array(NMEL * kare); let enb = -Infinity;
     for (let f = 0; f < kare; f++) {
       const o = f * HOP;
-      for (let i = 0; i < NFFT; i++) cerceve[i] = x[o + i] * PENCERE[i];
+      for (let i = 0; i < NFFT; i++) cerceve[i] = x[o + i] * WINDOW[i];
       for (let k = 0; k < nb; k++) {
         let re = 0, im = 0; const b = k * NFFT;
         for (let i = 0; i < NFFT; i++) { re += cerceve[i] * COS[b + i]; im -= cerceve[i] * SIN[b + i]; }
@@ -61,10 +61,10 @@
   }
 
   // ------------------------------------------------------------------ model
-  let oturum = null;
-  function scriptYukle(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('yüklenemedi: ' + src)); document.head.appendChild(s); }); }
-  async function ortHazir() {
-    if (!window.ort) await scriptYukle('js/ort/ort.wasm.min.js');
+  let session = null;
+  function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('yüklenemedi: ' + src)); document.head.appendChild(s); }); }
+  async function ortReady() {
+    if (!window.ort) await loadScript('js/ort/ort.wasm.min.js');
     window.ort.env.wasm.wasmPaths = new URL('js/ort/', location.href).href;
     window.ort.env.wasm.numThreads = 1;
     // Model ayrı bir iş parçacığında (Web Worker) çalışır: Durdur ve düğmeler model hesaplarken donmaz (8 sn sesin hesabında ekran kilidi ~870 ms → ~125 ms)
@@ -72,7 +72,7 @@
     return window.ort;
   }
   // Model uygulamayla birlikte gelir; web sürümünde service worker önbelleğe alır
-  async function modelIndir(ilerleme) {
+  async function downloadModel(ilerleme) {
     const r = await fetch(MODEL_URL); if (!r.ok) throw new Error('HTTP ' + r.status);
     if (!r.body || !r.body.getReader) return r.arrayBuffer();
     const top = +r.headers.get('content-length') || 23173931; const okuyucu = r.body.getReader(); const parca = []; let gelen = 0;
@@ -82,14 +82,14 @@
   // Model bir kez açılır; aynı anda gelen çağrılar aynı işi bekler, ilerleme herkese bildirilir
   let acilis = null; const izleyen = new Set();
   async function modelAc(ilerleme) {
-    if (oturum) return oturum;
+    if (session) return session;
     if (ilerleme) izleyen.add(ilerleme);
     if (!acilis) {
       acilis = (async () => {
-        const ort = await ortHazir();
-        const buf = await modelIndir(p => izleyen.forEach(f => { try { f(p); } catch (e) { } }));
-        oturum = await ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: ['wasm'] });
-        izleyen.clear(); return oturum;
+        const ort = await ortReady();
+        const buf = await downloadModel(p => izleyen.forEach(f => { try { f(p); } catch (e) { } }));
+        session = await ort.InferenceSession.create(new Uint8Array(buf), { executionProviders: ['wasm'] });
+        izleyen.clear(); return session;
       })();
       acilis.catch(() => { acilis = null; });
     }
@@ -169,11 +169,11 @@
     LeenMaddRule: [[2, 4, 6], 'Med-i lîn', 'madd līn'], BadalMadd: [[2], 'Med-i bedel', 'madd badal'], LeenHamzaMadd: [[4, 6], 'Hemzeli lîn', 'līn before a hamza']
   };
   const EN = () => window.DIL === 'en';
-  const maddAd = r => MADD[r] ? MADD[r][EN() ? 2 : 1] : r;
+  const madName = r => MADD[r] ? MADD[r][EN() ? 2 : 1] : r;
   // Türk usulü: 2 hareke = 1 elif
   const sayi = n => !n ? (EN() ? 'no lengthening' : 'uzatmadan') : EN() ? `${n} counts` : `${n / 2} elif`;
-  const SESLI = { 'َ': ['üstün', 'fatḥah'], 'ُ': ['ötre', 'ḍammah'], 'ِ': ['esre', 'kasrah'] };
-  function mesaj(tur, k) {
+  const VOWELS = { 'َ': ['üstün', 'fatḥah'], 'ُ': ['ötre', 'ḍammah'], 'ِ': ['esre', 'kasrah'] };
+  function messageOf(tur, k) {
     const T = {
       madd_short: ['{name} kısa: {heard} uzattın, {want} olmalı', '{name} too short: {heard} instead of {want}'],
       madd_long: ['{name} uzun: {heard} uzattın, {want} olmalı', '{name} too long: {heard} instead of {want}'],
@@ -223,8 +223,8 @@
     const s = [...src].sort((x, y) => x - y); return s[Math.floor(s.length / 2)] / 2;
   }
   function stripLen(s) { const o = []; for (const c of s) { if (o.length && o[o.length - 1] === c) continue; o.push(c); } return o.filter(c => !LONG[c] && !'ںڇ۾'.includes(c)).join(''); }
-  const kume = s => new Set(Array.from(s));
-  const altKume = (a, b) => { for (const x of a) if (!b.has(x)) return false; return true; };
+  const clusterOf = s => new Set(Array.from(s));
+  const subCluster = (a, b) => { for (const x of a) if (!b.has(x)) return false; return true; };
 
   // ref: { p: fonetik yazı, sp: kelime aralıkları, u: birimler, words: kelime sayısı } — heard: modelin yazısı
   function listen(ref, heard, probs, times, opt = {}) {
@@ -234,7 +234,7 @@
     const notes = Array.from({ length: W }, () => []); const covered = new Array(P.length).fill(false);
     let pos = null, span = [0, 0];
     const unsure = (hs, he, thr) => { if (!probs || !probs.length) return false; const seg = probs.slice(Math.max(0, hs - 1), Math.min(probs.length, he + 1)); return seg.length > 0 && Math.min(...seg) < (thr != null ? thr : minProb); };
-    const add = (w, rule, sev, exp, got, tur, k = {}) => { if (unsure(span[0], span[1])) return; notes[w].push({ rule, severity: sev, expected: exp, heard: got, pos, msg: mesaj(tur, k) }); };
+    const add = (w, rule, sev, exp, got, tur, k = {}) => { if (unsure(span[0], span[1])) return; notes[w].push({ rule, severity: sev, expected: exp, heard: got, pos, msg: messageOf(tur, k) }); };
     const moreNun = (u, hs, he) => heard.slice(Math.max(0, hs - 2), he).filter(c => c === 'ن').length > P.slice(Math.max(0, u[0] - 2), u[1]).filter(c => c === 'ن').length;
     const maddSeen = {}, maddHeard = Array.from({ length: W }, () => []);
     const birim = tempo({ units: ref.u, words: W }, heard, b, times, opt.birikim);
@@ -249,10 +249,10 @@
         if (birim && (n === 4 || n === 5)) { const tc = dur(heard, times, rs, re) / birim; n = tc >= TIME_SIX ? 6 : tc >= TIME_FIVE ? 5 : 4; shown = tc >= TIME_SIX ? 6 : 4; }
         const near = allowed.reduce((x, y) => Math.abs(y - n) < Math.abs(x - n) ? y : x);
         (maddSeen[rule] = maddSeen[rule] || []).push([word, sym]);
-        if (shown && rule !== 'NormalMaddRule') maddHeard[word].push({ rule, heard: shown, name: maddAd(rule) });
-        if (n === 0 && !rule.startsWith('Leen')) add(word, rule, 'jali', golden, 0, 'madd_missing', { name: maddAd(rule) });
+        if (shown && rule !== 'NormalMaddRule') maddHeard[word].push({ rule, heard: shown, name: madName(rule) });
+        if (n === 0 && !rule.startsWith('Leen')) add(word, rule, 'jali', golden, 0, 'madd_missing', { name: madName(rule) });
         else if (Math.abs(n - near) > 1 && !unsure(hs, he)) {
-          notes[word].push({ rule, severity: 'khafi', expected: allowed, heard: n, pos: us, msg: mesaj(n > near ? 'madd_long' : 'madd_short', { name: maddAd(rule), heard: sayi(n), want: sayi(allowed.includes(golden) ? golden : near) }) });
+          notes[word].push({ rule, severity: 'khafi', expected: allowed, heard: n, pos: us, msg: messageOf(n > near ? 'madd_long' : 'madd_short', { name: madName(rule), heard: sayi(n), want: sayi(allowed.includes(golden) ? golden : near) }) });
         }
       } else if (kind === 'qalqalah') {
         if (!heard.slice(Math.max(0, hs - 1), he + 1).includes('ڇ')) add(word, 'qalqalah', 'khafi', 'ڇ', '', 'qalqalah_missing', { letter: us ? P[us - 1] : '' });
@@ -276,8 +276,8 @@
     for (const [tag, i1, i2, j1, j2] of opcodes(P, heard)) {
       if (tag === 'equal') continue;
       const exp = P.slice(i1, i2).join(''), got = heard.slice(j1, j2).join('');
-      if (i2 > i1 && covered.slice(i1, i2).every(Boolean)) { const ge = kume(got), ek = kume(exp); if (!got || altKume(ge, new Set([...ek, ...izin]))) continue; }
-      if (tag === 'insert' && ref.u.some(u => u[2] === 'madd' && u[0] <= i1 && i1 <= u[1] && altKume(kume(got), new Set([u[7]])))) continue;
+      if (i2 > i1 && covered.slice(i1, i2).every(Boolean)) { const ge = clusterOf(got), ek = clusterOf(exp); if (!got || subCluster(ge, new Set([...ek, ...izin]))) continue; }
+      if (tag === 'insert' && ref.u.some(u => u[2] === 'madd' && u[0] <= i1 && i1 <= u[1] && subCluster(clusterOf(got), new Set([u[7]])))) continue;
       let w = ref.sp.findIndex(([a, z]) => a <= i1 && i1 < z); if (w < 0) w = W - 1;
       pos = i1; span = [j1, j2];
       if (i1 < ONSET) continue;
@@ -285,24 +285,24 @@
       if (ec === gc) continue;
       if (unsure(j1, j2, minJali)) continue;
       if (tag === 'replace' && Array.from(ec).length === 1 && Array.from(gc).length === 1 && HARAKAT.has(ec) && HARAKAT.has(gc)) {
-        notes[w].push({ rule: 'vowel', severity: 'jali', expected: exp, heard: got, pos: i1, msg: mesaj('vowel', { want: SESLI[ec][EN() ? 1 : 0], heard: SESLI[gc][EN() ? 1 : 0] }) });
+        notes[w].push({ rule: 'vowel', severity: 'jali', expected: exp, heard: got, pos: i1, msg: messageOf('vowel', { want: VOWELS[ec][EN() ? 1 : 0], heard: VOWELS[gc][EN() ? 1 : 0] }) });
       } else if (tag === 'replace') add(w, 'letter', 'jali', exp, got, 'letter', { want: exp, heard: got });
-      else if (tag === 'delete') { if (altKume(kume(exp), new Set([...Object.keys(LONG), ...HARAKAT])) && Array.from(exp).length === 1) continue; add(w, 'dropped', 'jali', exp, '', 'dropped', { want: exp }); }
+      else if (tag === 'delete') { if (subCluster(clusterOf(exp), new Set([...Object.keys(LONG), ...HARAKAT])) && Array.from(exp).length === 1) continue; add(w, 'dropped', 'jali', exp, '', 'dropped', { want: exp }); }
       else if (tag === 'insert') {
         if (i1 === 0 || i1 === P.length) continue;
-        if (altKume(kume(got), new Set(Object.keys(LONG)))) { if (Array.from(got).length >= 2) add(w, 'madd_added', 'khafi', '', got, 'madd_added'); continue; }
+        if (subCluster(clusterOf(got), new Set(Object.keys(LONG)))) { if (Array.from(got).length >= 2) add(w, 'madd_added', 'khafi', '', got, 'madd_added'); continue; }
         if (Array.from(got).length === 1 && HARAKAT.has(got)) continue;
         add(w, 'added', 'jali', '', got, 'added', { heard: got });
       }
     }
-    ref.sp.forEach(([a, z], k) => { if (z > a && b[z] - b[a] <= Math.max(0, Math.floor((z - a) / 4))) notes[k] = [{ rule: 'word', severity: 'jali', expected: P.slice(a, z).join(''), heard: heard.slice(b[a], b[z]).join(''), pos: a, msg: mesaj('word_missing', {}) }]; });
+    ref.sp.forEach(([a, z], k) => { if (z > a && b[z] - b[a] <= Math.max(0, Math.floor((z - a) / 4))) notes[k] = [{ rule: 'word', severity: 'jali', expected: P.slice(a, z).join(''), heard: heard.slice(b[a], b[z]).join(''), pos: a, msg: messageOf('word_missing', {}) }]; });
     for (const [rule, seen] of Object.entries(maddSeen)) {
       if (['MonfaselMaddRule', 'MottaselMaddRule', 'AaredMaddRule', 'BadalMadd'].includes(rule) && seen.length >= 2) {
         const lens = seen.map(x => x[1]).filter(Boolean);
         if (lens.length && Math.max(...lens) - Math.min(...lens) >= 2) {
           const ort = pyRound(lens.reduce((s, x) => s + x, 0) / lens.length);
           const w = seen.reduce((x, y) => Math.abs(y[1] - ort) > Math.abs(x[1] - ort) ? y : x)[0];
-          notes[w].push({ rule: rule + ':uneven', severity: 'khafi', expected: 'same', heard: lens, pos: null, msg: mesaj('madd_uneven', { name: maddAd(rule), lens: lens.join(' / ') }) });
+          notes[w].push({ rule: rule + ':uneven', severity: 'khafi', expected: 'same', heard: lens, pos: null, msg: messageOf('madd_uneven', { name: madName(rule), lens: lens.join(' / ') }) });
         }
       }
     }
@@ -310,8 +310,8 @@
   }
 
   // ------------------------------------------------------------------ dışa açık
-  const FON = {};
-  async function fonetik(n) { if (!FON[n]) FON[n] = await (await fetch(`kuran/fonetik/${String(n).padStart(3, '0')}.json`)).json(); return FON[n]; }
+  const PHONETIC_MAP = {};
+  async function fonetik(n) { if (!PHONETIC_MAP[n]) PHONETIC_MAP[n] = await (await fetch(`kuran/fonetik/${String(n).padStart(3, '0')}.json`)).json(); return PHONETIC_MAP[n]; }
   async function ayetRaporu(n, a, sesBlob, opt = {}) {
     const ref = (await fonetik(n))[a - 1]; if (!ref) throw new Error('fonetik yok');
     const ses = sesBlob instanceof Float32Array ? sesBlob : await sesCoz(sesBlob);
@@ -323,9 +323,9 @@
   // ------------------------------------------------------------------ kelime değerlendirmesi ("Okuyarak pekiştir")
   // Ayetin fonetik referansından yalnız istenen kelimeler kesilir. Ayet ortasındaki kelime tek başına okununca sonda durulur
   // (vakıf): son hareke düşer, üstün tenvin elife döner, kalkale harfinde kalkale olur. İki biçim de (geçiş/vakıf) denenir, iyi olan alınır.
-  const KALKALE = 'قطبجد', SESSIZ_DISI = new Set([...HARAKAT, ...Object.keys(LONG), 'ڇ', 'ں', '۾']);
+  const KALKALE = 'قطبجد', SILENT_LETTERS = new Set([...HARAKAT, ...Object.keys(LONG), 'ڇ', 'ں', '۾']);
   // ibtida: kelime ayet ortasından tek başına okununca başındaki vasl hemzesi okunur (ٱلۡعَٰلَمِينَ → "el-âlemîn", ٱلدِّينِ → "ed-dîn")
-  function kelimeRef(ref, w0, w1, vakif, tenvin, ibtida) {
+  function wordReference(ref, w0, w1, vakif, tenvin, ibtida) {
     const bas = ref.sp[w0][0], son = ref.sp[w1][1];
     let p = ref.p.slice(bas, son), on = 0;
     if (ibtida && !p.startsWith('ء')) { p = ibtida + p; on = ibtida.length; }
@@ -342,13 +342,13 @@
     return { p, sp, u };
   }
   // Puan: harf (her sessiz 2), hareke (her biri 1), med (her med 3), diğer tecvid (her kural yeri 3). Açık hata tam, ince hata yarım düşer.
-  const KAT_HARF = new Set(['letter', 'dropped', 'added', 'word']), KAT_DIGER = new Set(['ghunnah', 'idgham_ghunnah', 'ikhfa', 'iqlab', 'qalqalah', 'idgham', 'shadda']);
-  const notKategori = r => { r = r.replace(':uneven', ''); return KAT_HARF.has(r) ? 'harf' : r === 'vowel' ? 'hareke' : KAT_DIGER.has(r) ? 'diger' : /madd|Madd/.test(r) ? 'med' : 'diger'; };
+  const CATEGORY_LETTER = new Set(['letter', 'dropped', 'added', 'word']), CATEGORY_OTHER = new Set(['ghunnah', 'idgham_ghunnah', 'ikhfa', 'iqlab', 'qalqalah', 'idgham', 'shadda']);
+  const noteCategory = r => { r = r.replace(':uneven', ''); return CATEGORY_LETTER.has(r) ? 'harf' : r === 'vowel' ? 'hareke' : CATEGORY_OTHER.has(r) ? 'diger' : /madd|Madd/.test(r) ? 'med' : 'diger'; };
   // Harf ve hareke puanı duyulanla beklenenin hizalanmasından gelir (uzatma ve ğunne tekrarları sadeleştirilir); başka bir kelime okunursa düşük çıkar.
   // Med ve diğer tecvid puanı kural yerlerinden gelir: açık hata tam, ince hata yarım düşer.
-  const sadele = l => { const o = []; for (const c of l) { if (LONG[c] || 'ڇںۛ۾'.includes(c)) continue; if (o.length && o[o.length - 1] === c) continue; o.push(c); } return o; };
+  const simplifyText = l => { const o = []; for (const c of l) { if (LONG[c] || 'ڇںۛ۾'.includes(c)) continue; if (o.length && o[o.length - 1] === c) continue; o.push(c); } return o; };
   function puanla(ref, kelimeler, heard) {
-    const E = sadele(Array.from(ref.p)), H = sadele(Array.from((heard || '').replace(/ /g, '')));
+    const E = simplifyText(Array.from(ref.p)), H = simplifyText(Array.from((heard || '').replace(/ /g, '')));
     const sessiz = c => !HARAKAT.has(c);
     const top = { harf: E.filter(sessiz).length * 2, hareke: E.filter(c => !sessiz(c)).length };
     const kaz = { harf: 0, hareke: 0 }; let fazla = 0;
@@ -361,7 +361,7 @@
     kaz.harf = Math.max(0, kaz.harf - fazla * 2);
     const A = { med: 3, diger: 3 }, toplam = { med: 0, diger: 0 }, kayip = { med: 0, diger: 0 };
     ref.u.forEach(x => { toplam[x[2] === 'madd' ? 'med' : 'diger'] += 3; });
-    kelimeler.forEach(w => w.notes.forEach(z => { const k = notKategori(z.rule); if (k === 'med' || k === 'diger') kayip[k] += A[k] * (z.severity === 'jali' ? 1 : 0.5); }));
+    kelimeler.forEach(w => w.notes.forEach(z => { const k = noteCategory(z.rule); if (k === 'med' || k === 'diger') kayip[k] += A[k] * (z.severity === 'jali' ? 1 : 0.5); }));
     const kat = {}; let t = 0, e = 0;
     const ekle = (k, kz, tp) => { if (!tp) { kat[k] = null; return; } kz = Math.max(0, Math.min(tp, kz)); kat[k] = [Math.round(kz * 10) / 10, tp]; t += tp; e += kz; };
     ekle('harf', kaz.harf, top.harf); ekle('hareke', kaz.hareke, top.hareke);
@@ -380,7 +380,7 @@
     const ilk = (opt.ilkKelime || '').replace(/[^\u0621-\u064A\u0671\u064E-\u0650]/g, '');
     const ibtida = w0 > 0 && /^[\u0671]/.test(opt.ilkKelime || '') ? (/^\u0671\u0644/.test(ilk) ? 'ءَ' : /\u064F/.test(Array.from(ilk).filter(c => !/[\u064E-\u0650]/.test(c)).length >= 3 ? ilk.split(/(?=[\u0621-\u064A])/)[2] || '' : '') ? 'ءُ' : 'ءِ') : '';
     const adaylar = [];
-    for (const vk of sonda ? [false] : [false, true]) for (const ib of ibtida ? ['', ibtida] : ['']) adaylar.push(kelimeRef(ref, w0, w1, vk, opt.tenvin, ib));
+    for (const vk of sonda ? [false] : [false, true]) for (const ib of ibtida ? ['', ibtida] : ['']) adaylar.push(wordReference(ref, w0, w1, vk, opt.tenvin, ib));
     let en = null;
     for (const r of adaylar) {
       const kelimeler = listen(r, d.heard, d.probs, d.times, opt), puan = puanla(r, kelimeler, d.heard);
@@ -397,7 +397,7 @@
     if (parca) {
       const ar = (await fonetik(parca.n))[parca.a - 1]; if (!ar) throw new Error('fonetik yok');
       const sonda = parca.w1 === ar.sp.length - 1, ibtida = parca.w0 > 0 && /^\u0671/.test(parca.ilk || '') ? (/^\u0671\u0644/.test(parca.ilk) ? 'ءَ' : 'ءِ') : '';
-      ref = kelimeRef(ar, parca.w0, parca.w1, !sonda, /[\u064B-\u064D\u08F0-\u08F2]/.test(parca.son || ''), ibtida);
+      ref = wordReference(ar, parca.w0, parca.w1, !sonda, /[\u064B-\u064D\u08F0-\u08F2]/.test(parca.son || ''), ibtida);
     }
     if (!ref) throw new Error('fonetik yok');
     const ses = sesBlob instanceof Float32Array ? sesBlob : await sesCoz(sesBlob);
@@ -406,8 +406,8 @@
     const d = await dinle(ses), kelimeler = listen(ref, d.heard, d.probs, d.times), puan = puanla(ref, kelimeler, d.heard);
     const h = puan.kat.harf || [0, 0], k = puan.kat.hareke || [0, 0], soz = h[1] + k[1] ? Math.round((h[0] + k[0]) / (h[1] + k[1]) * 100) : 0;
     // Kelime renkleri de yalnız sözlere göre: harf ve hareke hataları (uzatma, ğunne gibi tecvid notları ezberi düşürmez)
-    const sozKelime = kelimeler.map(w => ({ ...w, notes: w.notes.filter(z => ['harf', 'hareke'].includes(notKategori(z.rule))) }));
+    const sozKelime = kelimeler.map(w => ({ ...w, notes: w.notes.filter(z => ['harf', 'hareke'].includes(noteCategory(z.rule))) }));
     return { heard: d.heard, kelimeler: sozKelime, puan, soz, sure: ses.length / SR };
   }
-  window.Okuma = { MODEL_URL, hazir: () => !!oturum, modelAc, sesCoz, logMel, dinle, listen, opcodes, editops, fonetik, ayetRaporu, kelimeRaporu, puanla, metinRaporu };
+  window.Okuma = { MODEL_URL, hazir: () => !!session, modelAc, sesCoz, logMel, dinle, listen, opcodes, editops, fonetik, ayetRaporu, kelimeRaporu, puanla, metinRaporu };
 })();

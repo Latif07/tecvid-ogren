@@ -479,6 +479,11 @@ const EKRANLAR = [
       await sayfa.waitForSelector('.geri'); await sayfa.click('.geri');
       await sayfa.waitForSelector('details.bolum-grup');
       kontrol('Tecvid sekmesi: derse girip geri dönünce "İleri konular" açık kalıyor', await sayfa.evaluate(() => document.querySelector('details.bolum-grup[data-grup-ad="İleri konular"]').open));
+      // Ezber: due surahs are tappable chips
+      await sayfa.evaluate(() => { const S = window.__TECVID.S(); const old = Date.now() - 40 * 864e5; S.ezber = { 114: { a: 6, tam: true, eklendi: old, bitti: old, son: old, kutu: 1, vade: 0 } }; window.__TECVID.git('ezber'); });
+      await sayfa.waitForSelector('[data-ez-gun="114"]'); await sayfa.click('[data-ez-gun="114"]');
+      await sayfa.waitForSelector('#ayet-1');
+      kontrol('ezber: Bugün listesindeki sûre adına dokununca o sûre tekrarı açılıyor', await sayfa.evaluate(() => /114|Nâs|Nas/.test(document.querySelector('.ust').innerText) || !!document.querySelector('#ayet-6')));
       // Ezber: istenen ayetten başla + ezberde meal
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.ezber = {}; delete S.ayar.ezMeal; window.__TECVID.git('ezberCalis', 2, 'yeni'); });
       await sayfa.waitForSelector('#ezNereden');
@@ -486,6 +491,11 @@ const EKRANLAR = [
       await sayfa.fill('#ezNereNo', '5'); await sayfa.click('#ezNereGit');
       await sayfa.waitForFunction(() => /·\s*5/.test(document.querySelector('.ust').innerText) && document.querySelector('#ayet-5'));
       kontrol('ezber: Ayet seç ile istenen ayetten (5) başlıyor', await sayfa.evaluate(() => !document.querySelector('#ayet-1') && !!document.querySelector('#ayet-5')));
+      // range: from 3 to 6 shows exactly ayahs 3..6
+      await sayfa.click('#ezNereden'); await sayfa.fill('#ezNereNo', '3'); await sayfa.fill('#ezNereBit', '6'); await sayfa.click('#ezAralik');
+      await sayfa.waitForSelector('#ayet-6');
+      kontrol('ezber: ayet aralığı seçimi (3–6) yalnız o ayetleri gösteriyor', await sayfa.evaluate(() => !document.querySelector('#ayet-2') && !!document.querySelector('#ayet-3') && !!document.querySelector('#ayet-6') && !document.querySelector('#ayet-7')));
+      await sayfa.evaluate(() => window.__TECVID.git('ezberCalis', 2, 'yeni', 5)); await sayfa.waitForSelector('#ayet-5');
       await sayfa.click('#ezMeal');
       await sayfa.waitForSelector('.ez-meal', { timeout: 8000 });
       kontrol('ezber: Meal açılınca ayetlerin altında meal görünüyor', (await sayfa.$$('.ez-meal')).length >= 1);

@@ -338,7 +338,7 @@
   // Dışarıdan açılış: her açılış yeni bir çalışma
   function openMemorization(n, mod, bas) { EZ = null; navigateTo('ezberCalis', n, mod || 'yeni', bas || ''); }
   const memorizationTaskName = g => g.mod === 'tekrar' ? t('{0} tekrarı', surahNumberName(g.n)) : t('{0} yeni ders', surahNumberName(g.n));
-  EKRAN.ezberCalis = function (n, mod = 'yeni', bas, tek) {   // tek: yalnız 'bas' ayeti (zayıf ayet çalışması)
+  EKRAN.ezberCalis = function (n, mod = 'yeni', bas, tek, endAyah) {   // endAyah: explicit range end chosen in the 'From–to' panel   // tek: yalnız 'bas' ayeti (zayıf ayet çalışması)
     n = +n; const x = SURAH(n);
     if (!x) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
@@ -353,7 +353,7 @@
     if (mod === 'yeni' && !+bas && e.tam) mod = 'tekrar';
     if (mod === 'tekrar' && !e.tam && !e.a) mod = 'yeni';
     if (!EZ || EZ.n !== n || EZ.mod !== mod || EZ.yigin !== screenStack.length) {
-      const [b1, b2] = mod === 'tekrar' ? [1, e.tam ? top : e.a] : +tek && +bas ? [+bas, +bas] : memorizationRange(n, +bas || Math.min(top, Math.max(e.a + 1, e.son || 0)));
+      const [b1, b2] = mod === 'tekrar' ? [1, e.tam ? top : e.a] : +tek && +bas ? [+bas, +bas] : +endAyah > +bas ? [+bas, Math.min(top, +endAyah)] : memorizationRange(n, +bas || Math.min(top, Math.max(e.a + 1, e.son || 0)));
       if (mod === 'yeni') { e.son = b1; saveState(); }   // remember where the user was working, so reopening continues there
       EZ = { n, mod, yigin: screenStack.length, bas: b1, bit: b2, adim: mod === 'tekrar' ? 3 : 0, bakis: 0, ilkKelime: false, bitti: false, sonuc: null };
     }
@@ -412,6 +412,7 @@
       <div class="satir sola ez-arac">${Z.mod === 'yeni' ? `<button class="cip" id="ezOnceki" aria-label="${t('Önceki ayet')}" ${Z.bas <= 1 ? 'disabled' : ''}>‹</button><button class="cip" id="ezNereden" aria-label="${t('Ayet seç')}">📍 ${Z.bas === Z.bit ? Z.bas : Z.bas + '–' + Z.bit}/${top}</button><button class="cip" id="ezSonraki" aria-label="${t('Sonraki ayet')}" ${Z.bit >= top ? 'disabled' : ''}>›</button>` : ''}${OKU[`${n}:1`] ? `<button class="cip ${pronunciationShown() ? 'aktif' : ''}" id="ezOkunus">🔤 ${t('Okunuş')}</button>` : ''}<button class="cip ${S.ayar.ezMeal ? 'aktif' : ''}" id="ezMeal">📖 ${t('Meal')}</button><button class="cip" id="ezAa" data-aa-format aria-label="${t('Yazı ve renk')}">Aa</button>${Z.adim === 0 ? `<button class="cip ${S.ayar.ezPay !== false ? 'aktif' : ''}" id="ezPay">🗣️ ${t('Sen de tekrar et')}</button>` : ''}</div>
       ${Z.mod === 'yeni' ? `<div class="kart ez-nereden" id="ezNerePanel" hidden><p class="kucukyazi soluk">${t('Hangi ayetten çalışmak istiyorsun? (1–{0})', top)}</p>
         <div class="satir sola"><input id="ezNereNo" type="number" min="1" max="${top}" value="${Z.bas}" inputmode="numeric" aria-label="${t('Ayet numarası')}"><button class="btn kucuk" id="ezNereGit">${t('Buradan başla')}</button></div>
+        <div class="satir sola ez-aralik"><label class="kucukyazi soluk" for="ezNereBit">${t('Şu ayete kadar')}</label><input id="ezNereBit" type="number" min="1" max="${top}" value="${Z.bit}" inputmode="numeric" aria-label="${t('Son ayet')}"><button class="btn kucuk ikincil" id="ezAralik">${t('Aralığı çalış')}</button></div>
         <div class="satir sola"><button class="cip" data-ez-bas="1">${t('Baştan')}</button>${e.a ? `<button class="cip" data-ez-bas="${Math.min(top, e.a + 1)}">${t('Kaldığım yer ({0}. ayet)', Math.min(top, e.a + 1))}</button>` : ''}</div></div>` : ''}
       ${Z.adim === 0 ? `<p class="kucukyazi soluk ez-tekrar-sec" title="${t('Her ayet kaç kez okunsun?')}"><span>${t('Tekrar')}:</span>${[1, 3, 5, 10, 20].map(k => `<button class="cip ${tekrar === k ? 'aktif' : ''}" data-ez-tekrar="${k}" aria-label="${t('Her ayet kaç kez okunsun?')} ${k}">${k}×</button>`).join('')}</p>` : ''}
       ${Z.adim === 3 && Z.mod === 'yeni' ? `<p class="kucukyazi"><button class="cip ${Z.ilkKelime ? 'aktif' : ''}" id="ezIlk">${t('İlk kelime görünsün')}</button></p>` : ''}
@@ -437,6 +438,7 @@
     $('#ezMeal').onclick = () => { if (LIVE) return; S.ayar.ezMeal = !S.ayar.ezMeal; saveState(); renderScreen(); };
     const en = $('#ezNereden'); if (en) en.onclick = () => { const pn = $('#ezNerePanel'); pn.hidden = !pn.hidden; };
     const nereyeGit = a => { a = Math.min(top, Math.max(1, +a || 1)); if (LIVE) return; stopAudio(); EZ = null; switchScreen('ezberCalis', n, 'yeni', a); };
+    const ea = $('#ezAralik'); if (ea) ea.onclick = () => { const b = Math.min(top, Math.max(1, +$('#ezNereNo').value || 1)), c = Math.min(top, Math.max(b, +$('#ezNereBit').value || b)); if (LIVE) return; stopAudio(); EZ = null; switchScreen('ezberCalis', n, 'yeni', b, '', c); };
     const eo = $('#ezOnceki'); if (eo) eo.onclick = () => nereyeGit(Z.bas - 1);
     const es = $('#ezSonraki'); if (es) es.onclick = () => nereyeGit(Z.bit + 1);
     $('#ezAa').onclick = () => readingFormatPanel(app.querySelector('main.ez-ekran'));
