@@ -93,21 +93,27 @@ let bookRun = null;   // running page test: { id, q, i, dogru, cevap }
 window.ELIFBA_BOOK.run = () => bookRun;
 const bookExamplesHTML = p => {
   const ex = ELIFBA_BOOK.examples(p);
-  if (p.kind === 'forms') return `<div class="kt-formlar">${ex.map(e => `<div class="kt-sekiller">${e.forms.map(([k, f]) => `<div><span class="ar buyuk" lang="ar">${f}</span><small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div>`).join('')}</div>`;
+  if (p.kind === 'forms') return `<div class="kt-formlar">${ex.map(e => `<div class="kt-sekiller"><b class="kt-ad">${esc(e.name || '')}</b>${e.forms.map(([k, f]) => `<div><span class="ar buyuk" lang="ar">${f}</span><small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div>`).join('')}</div>`;
   if (!ex.length) return '';
-  return `<div class="kt-ornekler ${['dua', 'allah', 'names'].includes(p.kind) ? 'kt-uzun' : ''}">${ex.map(e => `<div><span class="ar buyuk" lang="ar">${e.ar}</span><b>${esc(e.read)}</b></div>`).join('')}</div>`;
+  return `<div class="kt-ornekler ${['dua', 'allah', 'names'].includes(p.kind) ? 'kt-uzun' : ''}">${ex.map(e => `<div><span class="ar buyuk" lang="ar">${e.ar}</span><b>${esc(e.read)}</b>${e.note ? `<small class="soluk">${esc(e.note)}</small>` : ''}</div>`).join('')}</div>`;
 };
-function bookSectionHTML() {
+// Book groups as collapsible sections; `acik` is the set of open group ids (kept by the Elif-Ba screen)
+function bookSectionHTML(acik) {
   const L = ELIFBA_BOOK.PAGES, done = L.filter(p => bookPageDone(p.id)).length;
-  return `<h2 class="baslik">${t('Elif-Ba kitabı')} <small class="soluk">${done}/${L.length}</small></h2>` + ELIFBA_BOOK.GROUPS.map(([g, ad]) => `<div class="kt-grup"><p class="kucukyazi soluk">${t(ad)}</p><div class="gunluk-adimlar">${L.filter(p => p.group === g).map(p => `<button class="gunluk-adim ${bookPageDone(p.id) ? 'bitti' : ''}" data-kt="${p.id}"><span class="gunluk-no">${bookPageDone(p.id) ? '✓' : p.page}</span><span>${esc(p.title())}<small class="soluk"> · ${t('sayfa {0}', p.page)}</small></span></button>`).join('')}</div></div>`).join('');
+  return `<h2 class="baslik">${t('Elif-Ba kitabı')} <small class="soluk">${done}/${L.length}</small></h2>` + ELIFBA_BOOK.GROUPS.map(([g, ad]) => {
+    const pages = L.filter(p => p.group === g), ok = pages.filter(p => bookPageDone(p.id)).length;
+    return `<details class="kart bolum-grup eb-grup" data-eb-grup="kt-${g}" ${acik && acik.has('kt-' + g) ? 'open' : ''}><summary><span class="bad"><b>${t(ad)}</b></span><span class="${ok === pages.length ? 'yesil' : 'soluk'} kucukyazi">${ok}/${pages.length}</span></summary><div class="gunluk-adimlar">${pages.map(p => `<button class="gunluk-adim ${bookPageDone(p.id) ? 'bitti' : ''}" data-kt="${p.id}"><span class="gunluk-no">${bookPageDone(p.id) ? '✓' : p.page}</span><span>${esc(p.title())}<small class="soluk"> · ${t('sayfa {0}', p.page)}</small></span></button>`).join('')}</div></details>`;
+  }).join('');
 }
+// Group id that holds the first unfinished book page (opened by default)
+const bookCurrentGroup = () => { const p = ELIFBA_BOOK.PAGES.find(x => !bookPageDone(x.id)); return p ? 'kt-' + p.group : null; };
 EKRAN.kitapSayfa = function (id, test) {
   const p = ELIFBA_BOOK.PAGES.find(x => x.id === id); if (!p) return EKRAN.elifba();
   if (test) return bookTestScreen(p);
   const pr = S.ilerleme[bookProgressKey(id)], sonraki = ELIFBA_BOOK.PAGES[ELIFBA_BOOK.PAGES.indexOf(p) + 1];
   app.innerHTML = `${pageHeader(esc(p.title()))}<main class="kitap-sayfa">
     <p class="soluk kucukyazi">${t('Kitap · sayfa {0}', p.page)}</p>
-    <article class="kart"><p>${p.rule()}</p>${bookExamplesHTML(p)}<p class="soluk kucukyazi">${t('Önce kendin oku, sonra okunuşa bak.')}</p></article>
+    <article class="kart"><p>${p.rule()}</p>${bookExamplesHTML(p)}${ELIFBA_BOOK.extra(p)}<p class="soluk kucukyazi">${t('Önce kendin oku, sonra okunuşa bak.')}</p></article>
     ${p.link ? `<button class="btn genis ikincil" id="ktLink">${t('Duaları oku')}</button>` : ''}
     ${pr && pr.gecti ? `<p><span class="rozet ok">✓ ${t('Geçtin')} · ${percentString(pr.en)}</span></p>` : ''}
     <button class="btn genis c-btn" id="ktTest">${t('Sayfa testini çöz')}</button>

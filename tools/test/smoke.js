@@ -801,7 +801,7 @@ const EKRANLAR = [
       const enKitap = await enSayfa.evaluate(() => {
         const B = window.ELIFBA_BOOK, bad = [], tr = /[ÇĞİÖŞÜçğıöşü]/;
         B.PAGES.forEach(p => {
-          if (tr.test(p.title().replace(/[ا-ي]/g, '')) || tr.test(p.rule().replace(/<[^>]+>/g, ''))) bad.push(p.id + ' başlık/kural Türkçe');
+          if (tr.test(p.title().replace(/[ا-ي]/g, '')) || tr.test(p.rule().replace(/<[^>]+>/g, '')) || tr.test(p.simple().replace(/<[^>]+>/g, '').replace(/[ا-ي]/g, ''))) bad.push(p.id + ' başlık/kural/sade Türkçe');
           for (let n = 0; n < 30; n++) B.questions(p, 6).forEach(q => { const o = q.secenek; if (!q.soru || !o.includes(q.dogru) || new Set(o).size !== o.length || tr.test(q.soru.replace(/<[^>]+>/g, '')) || (!q.arSec && o.some(x => tr.test(x)))) bad.push(p.id + ' ' + JSON.stringify(q).slice(0, 100)); });
         });
         return { bad: [...new Set(bad)].slice(0, 4) };
@@ -980,6 +980,26 @@ const EKRANLAR = [
         S.ilerleme = eski; return { hepsi: Object.values(sonuc).every(Boolean), basarisiz: Object.keys(sonuc).filter(k => !sonuc[k]), liste, bitti };
       });
       kontrol('Elif-Ba kitabı (büyükler): her sayfa açılıyor, testi çözülüyor, geçilen sayfa kaydoluyor; Elif-Ba ekranında 24 sayfa listeleniyor', kitapBuyuk.hepsi && kitapBuyuk.liste === 24 && kitapBuyuk.bitti === 24, JSON.stringify(kitapBuyuk));
+      const kitapKucuk = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms)), B = window.ELIFBA_BOOK, sonuc = {};
+        S.cocuk = { d: {}, gun: {} };
+        for (const yas of ['kucuk', 'cocuk']) { p.yas = yas; T.git('cocukDurak', 'p30'); await w(500); sonuc[yas] = (document.querySelector('.c-tanis p:not(.c-kitap-sayfa)') || {}).textContent || ''; }
+        const sade = B.PAGES.find(x => x.id === 'p30').simple().replace(/<[^>]+>/g, ''), tam = B.PAGES.find(x => x.id === 'p30').rule().replace(/<[^>]+>/g, '');
+        S.cocuk = { d: { k1: { y: 3, t: Date.now() }, p16: { y: 2, t: Date.now() } }, gun: {} }; p.yas = 'cocuk'; T.git('ebeveynOzet'); await w(500);
+        const ozet = /2\/24 sayfa|2\/\d+ page/.test(document.body.innerText) && !!document.querySelector('.ozet-sayfalar li');
+        S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { kucuk: sonuc.kucuk === sade, buyuk: sonuc.cocuk === tam, ozet, uz: [sade.length, tam.length] };
+      });
+      kontrol('Elif-Ba kitabı: 4–6 yaşta sade kural cümlesi, 7+ yaşta tam cümle; çocuk özetinde kitap ilerlemesi sayfa sayfa görünüyor', kitapKucuk.kucuk && kitapKucuk.buyuk && kitapKucuk.ozet && kitapKucuk.uz[0] < kitapKucuk.uz[1], JSON.stringify(kitapKucuk));
+      const kitapKatla = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)); T.git('elifba'); await w(250);
+        const grup = () => [...document.querySelectorAll('details.eb-grup')], acik0 = grup().filter(d => d.open).length, toplam = grup().length;
+        const hedef = grup().find(d => !d.open); hedef.open = true; await w(100);
+        T.git('kitapSayfa', 'p12'); await w(200); T.git('elifba'); await w(300);
+        const kalan = grup().find(d => d.dataset.ebGrup === hedef.dataset.ebGrup).open;
+        const harfler = !!(window.ELIFBA_BOOK.extra({ kind: 'sun' }).match(/kt-chip/g) || []).length;
+        return { acik0, toplam, kalan, harfler };
+      });
+      kontrol('Elif-Ba ekranı: bölümler açılır-kapanır (1 bölüm açık başlar, 10 bölüm), açılan bölüm sayfadan dönünce açık kalır; harfler okunuşlarıyla listeleniyor', kitapKatla.acik0 === 1 && kitapKatla.toplam === 10 && kitapKatla.kalan && kitapKatla.harfler, JSON.stringify(kitapKatla));
       const kitapCocuk = await sayfa.evaluate(async () => {
         const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms)), sonuc = {};
         p.yas = 'cocuk'; S.cocuk = { d: {}, gun: {} };

@@ -1836,3 +1836,12 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .c-secenek .ar, .secenek .ar { white-space: normal; }
 
 .kt-harf-liste { display: block; direction: rtl; text-align: center; font-size: calc(1.5rem * var(--ar-olcek, 1)); line-height: 1.8; margin: 2px 0 10px; letter-spacing: .08em; }
+
+/* Letter chips with names (sun/moon page) and letter names above joined forms */
+.kt-chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 4px 0 12px; }
+.kt-chip { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; border: 1.5px solid var(--cizgi); border-radius: 12px; background: var(--bg); }
+.kt-chip .ar { font-size: calc(1.7rem * var(--ar-olcek, 1)); line-height: 1.5; } .kt-chip small { color: var(--soluk); font-size: .8rem; }
+.kt-ad, .c-kitap-ad { display: block; text-align: center; margin: 0 0 4px; }
+.kt-sekiller { grid-template-columns: repeat(4, 1fr); } .kt-sekiller .kt-ad { grid-column: 1 / -1; }
+
+.kt-chips3 { grid-template-columns: repeat(3, 1fr); }

@@ -46,3 +46,11 @@ Kitabın 12–31. sayfaları (24 ders) hem büyükler (Elif-Ba odak ekranı) hem
 | Kitap kelimeleri, "kalın ve peltek" notları | Hoca ve izin |
 | Sayfa örneklerine hoca sesi | Hoca kaydı gelince |
 | Kural cümlelerinin hoca onayı | Bekliyor |
+
+## Toplantı sonuçları (uygulananlar)
+- **Sayfa başına "10 kez oku" sayacı:** istenmedi, yapılmadı.
+- **4–6 yaş:** bütün sayfalar kalıyor (amaç Kur'an'a geçmeden her şeyi bilmek); yalnız kural cümlesi kısa ve sade gösteriliyor. 7+ yaşta tam cümle.
+- **Okunuş her yerde:** şemsî/kamerî harfler adlarıyla, bitişik yazılışta harf adı, Allah lafzı ve dua örneklerinde okunuş; üstün, esre ve ötre sayfalarında peltek harfler okunuşlarıyla.
+- **Elif-Ba ekranı:** bölümler açılır-kapanır, açık bölümler hatırlanır, sayfadan dönünce kaldığı yere iner.
+- **Veli özeti:** Elif-Ba kitabı ilerlemesi ve sayfa sayfa döküm.
+- **Kural cümlelerinin Diyanet kontrolü:** resmi PDF'e ağ izni verilmedi; PDF yüklenirse ya da izin verilirse yapılacak. Bekliyor.

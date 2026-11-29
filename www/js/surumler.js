@@ -1,9 +1,15 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.82';
+  const SURUM = '1.0.83';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.83', t: '2026-11-29', sa: '10:17', l: [
+      'Elif-Ba ekranı: bölümler açılır-kapanır; yalnız şu anki bölüm açık başlar, açtığın bölüm sayfadan dönünce açık kalır ve ekran kaldığın yere iner',
+      'Elif-Ba kitabı: harflerin okunuşu her yerde — şemsî/kamerî harfler adlarıyla, bitişik yazılışta harf adı, Allah lafzı ve dualarda okunuş; üstün/esre/ötre sayfalarında peltek harfler (ث ذ ظ) okunuşlarıyla',
+      '4–6 yaş çocuklara kitap sayfalarında kısa ve sade kural cümlesi gösterilir; 7+ yaşta tam cümle (bütün sayfalar herkeste var)',
+      'Çocuk özeti: Elif-Ba kitabı ilerlemesi ve sayfa sayfa döküm',
+    ] },
     { s: '1.0.82', t: '2026-11-29', sa: '02:00', l: [
       'Elif-Ba kitabı yolu: kitabın 12–31. sayfaları (üstün, esre, ötre, bitişik yazılış, elif/ye/vav ile uzatma, cezm, şedde, tenvin, kelime sonundaki he, gizli medler, okunmayan harfler, uzatma/kısaltma işaretleri, şemsî–kamerî, adı ile okunan harfler, Allah lafzı, duruşlar, namaz duaları) her sayfa için ders metni, örnekler ve sayfa testiyle eklendi',
       'Büyükler: Elif-Ba odak ekranında "Elif-Ba kitabı" bölümü (24 ders); sayfayı oku, testi çöz (6 sorudan en az 5 doğru), geçilen sayfa kaydolur',

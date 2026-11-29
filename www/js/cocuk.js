@@ -627,9 +627,9 @@
     function tanisHTML(d) {
       if (d.tur === 'kitap') {
         const p = d.book, ex = BOOK.examples(p);
-        const kartlar = p.kind === 'forms' ? ex.map(e => `<div class="c-kitap-sekil"><div class="c-sekiller">${e.forms.map(([k, f]) => `<div>${ar(f, 'buyuk')}<small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div></div>`).join('')
-          : ex.map(e => `<div>${ar(e.ar, 'buyuk')}<b>${esc(e.read)}</b></div>`).join('');
-        return `<div class="c-tanis"><p class="kucukyazi soluk c-kitap-sayfa">${t('Kitap · sayfa {0}', p.page)}</p><h2>${esc(p.title())}</h2><p>${p.rule()}</p>${ex.length ? `<div class="c-ornekler ${p.kind === 'forms' ? 'c-formlar' : ''} ${['dua', 'allah', 'names'].includes(p.kind) ? 'c-uzun' : ''}">${kartlar}</div>` : ''}</div>`;
+        const kartlar = p.kind === 'forms' ? ex.map(e => `<div class="c-kitap-sekil"><p class="c-kitap-ad"><b>${esc(e.name || '')}</b></p><div class="c-sekiller">${e.forms.map(([k, f]) => `<div>${ar(f, 'buyuk')}<small>${{ alone: t('Tek'), start: t('Başta'), middle: t('Ortada'), end: t('Sonda') }[k]}</small></div>`).join('')}</div></div>`).join('')
+          : ex.map(e => `<div>${ar(e.ar, 'buyuk')}<b>${esc(e.read)}</b>${e.note ? `<small>${esc(e.note)}</small>` : ''}</div>`).join('');
+        return `<div class="c-tanis"><p class="kucukyazi soluk c-kitap-sayfa">${t('Kitap · sayfa {0}', p.page)}</p><h2>${esc(p.title())}</h2><p>${kucuk() && p.simple && p.simple() ? p.simple() : p.rule()}</p>${BOOK.extra ? BOOK.extra(p) : ''}${ex.length ? `<div class="c-ornekler ${p.kind === 'forms' ? 'c-formlar' : ''} ${['dua', 'allah', 'names'].includes(p.kind) ? 'c-uzun' : ''}">${kartlar}</div>` : ''}</div>`;
       }
       if (d.tur === 'aile') {
         const kart = h => { const b = BILGI[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
