@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.82';
+  const SURUM = '1.0.83';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.83', t: '2026-11-29', sa: '12:00', l: [
+      'Kur\'an okuma: bir sayfada 30 saniye beklemek artık sayfayı "okundu" saymıyor; sayfa yalnız "Okudum", Sen oku ya da bütün ayetler okununca işaretlenir',
+      'Dinle (hoca okuyor): sıradaki ayet önceden yükleniyor, ayetler arasındaki bekleme kalktı; sayfa bitince sonraki sayfaya geçip dinlemeye devam ediyor',
+    ] },
     { s: '1.0.82', t: '2026-11-29', sa: '02:00', l: [
       'Elif-Ba kitabı yolu: kitabın 12–31. sayfaları (üstün, esre, ötre, bitişik yazılış, elif/ye/vav ile uzatma, cezm, şedde, tenvin, kelime sonundaki he, gizli medler, okunmayan harfler, uzatma/kısaltma işaretleri, şemsî–kamerî, adı ile okunan harfler, Allah lafzı, duruşlar, namaz duaları) her sayfa için ders metni, örnekler ve sayfa testiyle eklendi',
       'Büyükler: Elif-Ba odak ekranında "Elif-Ba kitabı" bölümü (24 ders); sayfayı oku, testi çöz (6 sorudan en az 5 doğru), geçilen sayfa kaydolur',

@@ -5,7 +5,7 @@
   // ------------------------------------------------------------ Kur'an okuma (karar: claude/toplanti-2026-11-18-kuran-okuma-ve-hocami-bul.md)
   // S.kuran = { hedef: günlük sayfa (0: yok), gun: { 'YYYY-MM-DD': [okunan sayfalar] }, son: { n, a, p }, imler: [{ n, a, renk, t }], gorunum, tema }
   // Görünüm: mushaf (sayfa, kâğıt) · modern (ayet ayet büyük) · meal (ayet + meal). Tema: acik · sepya · gece.
-  // Sayfa "okundu" sayılır: "Okudum" denince ya da sayfada en az 30 sn kalınınca. Kaldığın yer: ekrandaki ilk ayet.
+  // Sayfa "okundu" sayılır: "Okudum" denince, Sen oku ile bitince ya da bütün ayetleri okununca (sayfada beklemek sayılmaz). Kaldığın yer: ekrandaki ilk ayet.
   const KAYDIR_ENG = { f: null };
   window.addEventListener('scroll', () => { if (KAYDIR_ENG.f) KAYDIR_ENG.f(); }, { passive: true });
   const READER_THEMES = [['acik', 'Açık'], ['yumusak', 'Yumuşak aydınlık'], ['sepya', 'Saman kâğıdı'], ['gece', 'Karanlık'], ['galaksi', 'Galaksi'], ['gunbatimi', 'Gün batımı'], ['amber', 'Amber gece']];
@@ -370,6 +370,7 @@
       const son_ = k.son && k.son.p === p && parcalar.some(x => x.n === k.son.n && k.son.a >= x.bas && k.son.a <= x.bit) ? k.son : null;
       takip(son_ ? son_.n : parcalar[0].n, son_ ? son_.a : parcalar[0].bas);
     };
+    if (hedef === 'dinle') setTimeout(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p && !koSure) $('#koDinle').click(); }, 400);
     if (hedef === 'takip') setTimeout(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p && !LIVE) takip(parcalar[0].n, parcalar[0].bas); }, 400);
     app.querySelectorAll('[data-ko-git]').forEach(b => b.onclick = () => git_(+b.dataset.koGit));
     // ›: yalnız sonraki sayfaya geç (okundu sayılmaz); ✓ Okudum: sayfayı okundu say ve sonrakine geç
@@ -397,18 +398,17 @@
       otoBtn.onclick = () => zm ? dur() : basla();
       document.removeEventListener('touchstart', EKRAN.sayfa._otoDur); EKRAN.sayfa._otoDur = dur; document.addEventListener('touchstart', dur, { passive: true });
     }
-    // Sayfada 30 sn kalınca okunmuş sayılır (hızlıca geçmek sayılmaz)
+    // A page is never marked read just by staying on it (it used to count after 30 s); only "Okudum", Sen oku, or all ayahs read count.
     clearTimeout(EKRAN.sayfa._zaman);
-    if (!okundu) EKRAN.sayfa._zaman = setTimeout(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p && markPageRead(p, true)) { const s_ = $('.ko-serit'); if (s_ && !LIVE) renderScreen(); } }, 30000);
     // Kaldığın yer: ekranın üst kısmındaki ilk ayet
     const ayetEller = [...app.querySelectorAll('.ko-a')];
     const yerBul = () => { if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return; const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
     window.removeEventListener('scroll', EKRAN.sayfa._kaydir); EKRAN.sayfa._kaydir = () => { if (screenStack[screenStack.length - 1][0] !== 'sayfa') return window.removeEventListener('scroll', EKRAN.sayfa._kaydir); clearTimeout(EKRAN.sayfa._kz); EKRAN.sayfa._kz = setTimeout(yerBul, 250); };
     window.addEventListener('scroll', EKRAN.sayfa._kaydir, { passive: true });
     EKRAN.sayfa._yoksay = 0;
-    if (hedef && hedef !== 'takip') { const el = app.querySelector(`.ko-a[data-ayet="${hedef}"]`); if (el) { EKRAN.sayfa._yoksay = Date.now() + 2500; const kaydir = () => { if (!document.body.contains(el)) return; const [hn, ha] = String(hedef).split(':').map(Number); const hd = ha === 1 && document.getElementById('sb-' + hn) || el; window.scrollTo(0, Math.max(0, hd.getBoundingClientRect().top + scrollY - 128)); };
+    if (hedef && hedef !== 'takip' && hedef !== 'dinle') { const el = app.querySelector(`.ko-a[data-ayet="${hedef}"]`); if (el) { EKRAN.sayfa._yoksay = Date.now() + 2500; const kaydir = () => { if (!document.body.contains(el)) return; const [hn, ha] = String(hedef).split(':').map(Number); const hd = ha === 1 && document.getElementById('sb-' + hn) || el; window.scrollTo(0, Math.max(0, hd.getBoundingClientRect().top + scrollY - 128)); };
       setTimeout(() => { kaydir(); el.classList.add('ko-vurgu'); setTimeout(() => el.classList.remove('ko-vurgu'), 2200); }, 60); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(kaydir, 50)); setTimeout(kaydir, 500); const [n, a] = String(hedef).split(':').map(Number); saveLastReaderPosition(n, a, p); } }
-    else if (hedef === 'takip') saveLastReaderPosition(n0, a0, p);
+    else if (hedef === 'takip' || hedef === 'dinle') saveLastReaderPosition(n0, a0, p);
     else if (k.son && k.son.p === p && k.son.n) { const el = app.querySelector(`.ko-a[data-ayet="${k.son.n}:${k.son.a}"]`); if (el && (k.son.n !== n0 || k.son.a !== a0)) { EKRAN.sayfa._yoksay = Date.now() + 1000; setTimeout(() => { const y = el.getBoundingClientRect().top + scrollY - 120; window.scrollTo(0, Math.max(0, y)); }, 30); } }
     else saveLastReaderPosition(n0, a0, p);
     // Kaydırarak sayfa çevirme (mushaf gibi: sağa kaydır → sonraki sayfa)
@@ -456,14 +456,15 @@
       };
       const oynat = j => {
         if (is.iptal || !document.body.contains(btn)) return bitir();
-        temizle(); if (j >= ay.length) return bitir(); if (j < 0) j = 0;
+        temizle(); if (j >= ay.length) { bitir(); if (p < 604) setTimeout(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p) git_(p + 1, 'dinle'); }, 200); return; } if (j < 0) j = 0;
         is.j = j; const [n, a] = ay[j], el = app.querySelector(`.ko-a[data-ayet="${n}:${a}"]`); if (el) { el.classList.add('calan'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         const m = mini(); m.querySelector('#koMiniYer').textContent = `${surahNumberName(n)} · ${t('{0}. ayet', a)}`; m.querySelector('#koMiniYer2').textContent = `${surahNumberName(n)} ${n}:${a}`;
         const y = SURAH(n); m.querySelector('#koMiniAr').textContent = y ? y.ayet[a - 1] : '';
         m.querySelector('#koMiniMeal').textContent = selectedMeals().map(z => (mealData(z, n) || [])[a - 1]).filter(Boolean).join(' ');
         const bar = m.querySelector('#koMiniBar'); if (bar) bar.style.width = '0%';
-        const au = new Audio(audioSource(ayahUrl(`${n}:${a}`))); ses = au; is.au = au; au.playbackRate = S.ayar.hiz || 1;
-        au.onended = () => setTimeout(() => oynat(j + 1), 300); au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
+        const u_ = audioSource(ayahUrl(`${n}:${a}`)), au = is.pre && is.pre._u === u_ ? is.pre : new Audio(u_); is.pre = null; ses = au; is.au = au; au.playbackRate = S.ayar.hiz || 1;
+        const nx = ay[j + 1]; if (nx) { const pu = audioSource(ayahUrl(`${nx[0]}:${nx[1]}`)); is.pre = new Audio(); is.pre._u = pu; is.pre.preload = 'auto'; is.pre.src = pu; }   // preload the next ayah so there is no wait between ayahs
+        au.onended = () => oynat(j + 1); au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
       };
       stopAudio(); oynat(0);
     };

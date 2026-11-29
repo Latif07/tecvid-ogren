@@ -634,10 +634,10 @@ const EKRANLAR = [
       await sayfa.click('#koMiniGeri');
       kontrol('mini oynatıcı: önceki ayet düğmesi geri dönüyor', (await sayfa.evaluate(() => document.querySelector('#koMiniYer').textContent)) === yer0);
       await sayfa.click('#koMiniArti');
-      const hz = await sayfa.evaluate(() => ({ yazi: document.querySelector('#koMiniHiz').textContent, au: window.__au[window.__au.length - 1].playbackRate, kayit: window.__TECVID.S().ayar.hiz }));
+      const hz = await sayfa.evaluate(() => ({ yazi: document.querySelector('#koMiniHiz').textContent, au: window.__au.filter(x => !x.preload).pop().playbackRate, kayit: window.__TECVID.S().ayar.hiz }));
       kontrol('mini oynatıcı: hız + düğmesi 1.25× yapıyor ve sesi etkiliyor', hz.yazi === '1.25×' && hz.au === 1.25 && hz.kayit === 1.25, JSON.stringify(hz));
       await sayfa.click('#koMiniOyna');
-      kontrol('mini oynatıcı: duraklat sesi durduruyor', await sayfa.evaluate(() => window.__au[window.__au.length - 1].paused === true && document.querySelector('#koMiniOyna').textContent === '▶'));
+      kontrol('mini oynatıcı: duraklat sesi durduruyor', await sayfa.evaluate(() => window.__au.filter(x => !x.preload).pop().paused === true && document.querySelector('#koMiniOyna').textContent === '▶'));
       await sayfa.click('#koMiniTam');
       const tam = await sayfa.evaluate(() => ({ cls: document.querySelector('#koMini').classList.contains('tam'), ar: document.querySelector('#koMiniAr').textContent.length > 5, pos: getComputedStyle(document.querySelector('#koMini')).top }));
       kontrol('mini oynatıcı: büyütünce tam ekran, Arapça ayet görünüyor', tam.cls && tam.ar && tam.pos === '0px', JSON.stringify(tam));
