@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.84';
+  const SURUM = '1.0.85';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.85', t: '2026-11-29', sa: '11:31', l: [
+      'Kur\'an Dinle: başka ekrana geçince çıkan oynatıcı çubuğu ekranda kalıyordu (ve hiçbir şeyi çalmıyordu); artık dinleme durunca çubuk da kapanır',
+      'Elif-Ba: zamanı gelen kitap sayfaları "Tekrar zamanı" kartında çıkar; testi geçtikçe tekrar aralığı uzar (1, 3, 7, 14, 30 gün), yanlış yapılan sayfa ertesi gün yeniden sorulur',
+      'Çocuk modu: soru ekranının altında ilerleme yıldızları (4–6 yaşta 4, 7+ yaşta 6 soru)',
+    ] },
     { s: '1.0.84', t: '2026-11-29', sa: '11:17', l: [
       'Kur\'an Dinle: sayfanın son ayetinden sonra otomatik olarak sonraki sayfaya geçip çalmaya devam eder; yalnız dinlerken sayfa kendiliğinden "okundu" işaretlenmez, bütün ayetler çalınca işaretlenir',
       'Elif-Ba: adımlar bitince "Devam et" ilk bitmemiş kitap sayfasını açar; ilerleme halkası kitap sayfalarını da sayar; testte yanlış cevapta kısa kural ipucu çıkar',

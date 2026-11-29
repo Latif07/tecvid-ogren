@@ -89,6 +89,9 @@ function renderAlphabetMatch() {
 const BOOK_PASS_RATIO = 0.8;
 const bookProgressKey = id => 'kitap-' + id;
 const bookPageDone = id => !!(S.ilerleme[bookProgressKey(id)] && S.ilerleme[bookProgressKey(id)].gecti);
+const BOOK_INTERVALS = [1, 3, 7, 14, 30];   // days until a passed page is asked again (grows with each pass in a row); a failed page returns after 1 day
+// Pages whose repeat time has come, oldest first
+const bookDuePages = () => ELIFBA_BOOK.PAGES.map(p => ({ p, r: S.ilerleme[bookProgressKey(p.id)] })).filter(x => x.r && x.r.son && nowMs() >= x.r.son + BOOK_INTERVALS[Math.min(Math.max((x.r.gecti ? x.r.dz : 0) || 1, 1), BOOK_INTERVALS.length) - 1] * GUN).sort((a, b) => a.r.son - b.r.son).map(x => x.p);
 let bookRun = null;   // running page test: { id, q, i, dogru, cevap }
 window.ELIFBA_BOOK.run = () => bookRun;
 const bookExamplesHTML = p => {
@@ -98,6 +101,10 @@ const bookExamplesHTML = p => {
   return `<div class="kt-ornekler ${['dua', 'allah', 'names'].includes(p.kind) ? 'kt-uzun' : ''}">${ex.map(e => `<div><span class="ar buyuk" lang="ar">${e.ar}</span><b>${esc(e.read)}</b>${e.note ? `<small class="soluk">${esc(e.note)}</small>` : ''}</div>`).join('')}</div>`;
 };
 // Book groups as collapsible sections; `acik` is the set of open group ids (kept by the Elif-Ba screen)
+function bookDueHTML() {
+  const due = bookDuePages(); if (!due.length) return '';
+  return `<section class="kart kt-tekrar"><h2>${t('Tekrar zamanı')}</h2><p>${t('{0} sayfa tekrar bekliyor', due.length)}</p><div class="satir sola">${due.slice(0, 3).map(p => `<button class="cip" data-kt-tekrar="${p.id}">${esc(p.title())}</button>`).join('')}</div><button class="btn genis" id="ktTekrarBaslat" data-kt-tekrar="${due[0].id}">${t('Tekrar et')}</button></section>`;
+}
 function bookSectionHTML(acik) {
   const L = ELIFBA_BOOK.PAGES, done = L.filter(p => bookPageDone(p.id)).length;
   return `<h2 class="baslik">${t('Elif-Ba kitabı')} <small class="soluk">${done}/${L.length}</small></h2>` + ELIFBA_BOOK.GROUPS.map(([g, ad]) => {
@@ -129,7 +136,7 @@ function bookTestScreen(p) {
   const R = bookRun, q = R.q[R.i], n = R.q.length;
   if (!q) {   // result
     const oran = R.dogru / n, gecti = oran >= BOOK_PASS_RATIO, pr = S.ilerleme[bookProgressKey(p.id)] = S.ilerleme[bookProgressKey(p.id)] || { en: 0, deneme: 0 };
-    if (!R.kaydedildi) { R.kaydedildi = true; pr.deneme++; pr.en = Math.max(pr.en || 0, Math.round(oran * 100)); if (gecti) pr.gecti = true; saveState(); if (typeof updateStreak === 'function') updateStreak(); }
+    if (!R.kaydedildi) { R.kaydedildi = true; pr.deneme++; pr.en = Math.max(pr.en || 0, Math.round(oran * 100)); if (gecti) pr.gecti = true; pr.son = nowMs(); pr.dz = gecti ? (pr.dz || 0) + 1 : 0; saveState(); if (typeof updateStreak === 'function') updateStreak(); }
     const sonraki = ELIFBA_BOOK.PAGES[ELIFBA_BOOK.PAGES.indexOf(p) + 1];
     app.innerHTML = `${pageHeader(esc(p.title()))}<main class="kitap-sayfa"><article class="kart ortala"><h2>${gecti ? t('Maşallah! Geçtin 🎉') : t('Bir daha deneyelim')}</h2><p>${t('{0} / {1} doğru', R.dogru, n)}</p>
       ${gecti ? '' : `<p class="soluk">${t('Geçmek için en az {0} doğru gerekir. Sayfayı bir daha oku, sonra testi tekrar çöz.', Math.ceil(n * BOOK_PASS_RATIO))}</p>`}</article>
