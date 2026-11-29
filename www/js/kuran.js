@@ -399,7 +399,9 @@
     }
     // Sayfada 30 sn kalınca okunmuş sayılır (hızlıca geçmek sayılmaz)
     clearTimeout(EKRAN.sayfa._zaman);
-    if (!okundu) EKRAN.sayfa._zaman = setTimeout(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p && markPageRead(p, true)) { const s_ = $('.ko-serit'); if (s_ && !LIVE) renderScreen(); } }, 30000);
+    // While the page is only being listened to (Dinle), staying on it does not count as reading it: the check waits until the playback stops
+    const okunduKontrol = () => { const ek = screenStack[screenStack.length - 1]; if (ek[0] !== 'sayfa' || +ek[1][0] !== p) return; if (koSure) { EKRAN.sayfa._zaman = setTimeout(okunduKontrol, 30000); return; } if (markPageRead(p, true)) { const s_ = $('.ko-serit'); if (s_ && !LIVE) renderScreen(); } };
+    if (!okundu) EKRAN.sayfa._zaman = setTimeout(okunduKontrol, 30000);
     // Kaldığın yer: ekranın üst kısmındaki ilk ayet
     const ayetEller = [...app.querySelectorAll('.ko-a')];
     const yerBul = () => { if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return; const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
@@ -415,6 +417,8 @@
     const ekran = $('#okuEkran'); let dx0 = null, dy0 = null;
     ekran.addEventListener('touchstart', e => { const t_ = e.touches[0]; dx0 = t_.clientX; dy0 = t_.clientY; }, { passive: true });
     ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); }, { passive: true });
+    // Continue listening: the previous page finished and moved here
+    if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); }, 500); }
     // Sayfayı dinle: sayfadaki ayetler sırayla
     // Sayfayı dinle: mini oynatıcı (önceki / duraklat / sonraki ayet, hız, ilerleme) ve tam ekran görünümü
     $('#koDinle').onclick = ev => {
@@ -456,7 +460,13 @@
       };
       const oynat = j => {
         if (is.iptal || !document.body.contains(btn)) return bitir();
-        temizle(); if (j >= ay.length) return bitir(); if (j < 0) j = 0;
+        temizle();
+        if (j >= ay.length) {   // end of the page: the whole page was listened to; continue with the next page
+          const devam = p < 604 && !is.iptal; bitir(); markPageRead(p, true);
+          if (devam) { EKRAN.sayfa._dinleDevam = true; git_(p + 1); } else if (p >= 604) toast(t('Mushafın sonuna geldin. Allah kabul etsin! 🤲'));
+          return;
+        }
+        if (j < 0) j = 0;
         is.j = j; const [n, a] = ay[j], el = app.querySelector(`.ko-a[data-ayet="${n}:${a}"]`); if (el) { el.classList.add('calan'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         const m = mini(); m.querySelector('#koMiniYer').textContent = `${surahNumberName(n)} · ${t('{0}. ayet', a)}`; m.querySelector('#koMiniYer2').textContent = `${surahNumberName(n)} ${n}:${a}`;
         const y = SURAH(n); m.querySelector('#koMiniAr').textContent = y ? y.ayet[a - 1] : '';

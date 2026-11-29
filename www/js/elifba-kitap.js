@@ -165,7 +165,7 @@ function bookQuestions(p, count = 6) {
   }
   // 4 generated questions, then the rule questions, topped up with generated ones up to `count`
   const gen = q.slice(), out = bookShuffle(gen).slice(0, Math.max(0, count - ruleQs.length)).concat(ruleQs);
-  return bookShuffle(out).slice(0, count).map(x => Object.assign({}, x, { soru: bookBidi(x.soru) }));
+  return bookShuffle(out).slice(0, count).map(x => Object.assign({}, x, { soru: bookBidi(x.soru), ipucu: p.simple() }));
 }
 
 // ---- the pages (book order). Pages 25–31 follow in the next step. -----------------------------------

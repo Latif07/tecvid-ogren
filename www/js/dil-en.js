@@ -2285,5 +2285,6 @@ window.__EN_SOZLUK = {
  "Bazı sûrelerin başındaki harfler <b>adlarıyla</b> okunur.": "The letters at the start of some surahs are read <b>by their names</b>.",
  "Allah’tan önce üstün ya da ötre varsa “lam” <b>kalın</b>, esre varsa <b>ince</b> okunur.": "If a fatha or damma comes before Allah, the “lam” is <b>thick</b>; with a kasra it is <b>thin</b>.",
  "Durunca son harf <b>cezimli</b> okunur. İki üstünlü kelimede <b>“â”</b> okunur.": "When stopping, the last letter is read <b>with a sukun</b>. With a double fatha, <b>“ā”</b> is read.",
- "Namaz dualarını oku: <b>Subhâneke, Tahiyyât, Allâhumme Salli, Allâhumme Bârik</b>.": "Read the prayers of the prayer: <b>Subhaneke, Tahiyyat, Allahumme Salli, Allahumme Barik</b>."
+ "Namaz dualarını oku: <b>Subhâneke, Tahiyyât, Allâhumme Salli, Allâhumme Bârik</b>.": "Read the prayers of the prayer: <b>Subhaneke, Tahiyyat, Allahumme Salli, Allahumme Barik</b>.",
+ "Mushafın sonuna geldin. Allah kabul etsin! 🤲": "You have reached the end of the Mushaf. May Allah accept it! 🤲"
 };
