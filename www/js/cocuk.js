@@ -1081,7 +1081,7 @@
     };
     EKRAN.cocuk = function () {
       mascotColor = C().renk || 'altin'; applySoundSettings();
-      const p = profil(), yarim = unfinishedStation(), s = yarim ? findStation(yarim.id) : siradaki(), bugunY = C().gun[bugun()] || 0;
+      const p = profil(), halfStep = unfinishedStation(), s = halfStep ? findStation(halfStep.id) : siradaki(), bugunY = C().gun[bugun()] || 0;
       let harita = '', k = 0;
       if (!openIslands) openIslands = new Set([s ? s.ada : 'sure']);
       let toplamD = 0, bitenD = 0;
@@ -1108,7 +1108,7 @@
         <section class="c-kahraman">${MASKOT(86, 'zipla')}<div><p class="c-selam">${C().avatar ? C().avatar + ' ' : ''}${ad ? t('Selâmün aleyküm {0}!', ad) : t('Selâmün aleyküm!')}</p>
           <p>${s ? t('Sıradaki durak: <b>{0}</b>', esc(s.ad)) : t('Bütün durakları bitirdin! Maşallah! 🎉')}</p>
           <div class="c-hedef"><span>${bugunY ? '✅' : '🎯'}</span>${bugunY ? t('Bugünkü hedef tamam! Yarın görüşürüz.') : t('Bugünkü hedef: 1 durak')}</div>${streakDays() > 1 ? `<div class="c-hedef c-seri"><span>🔥</span>${t('{0} gün üst üste', streakDays())}</div>` : ''}</div></section>
-        ${s ? `<button class="btn genis c-btn" data-durak="${s.id}">${yarim ? t('▶ Kaldığın yerden devam et') : t('▶ Devam et')}</button>` : ''}
+        ${s ? `<button class="btn genis c-btn" data-durak="${s.id}">${halfStep ? t('▶ Kaldığın yerden devam et') : t('▶ Devam et')}</button>` : ''}
         <div class="c-toplam" aria-label="${t('Yolculuk ilerlemesi')}"><div class="c-toplam-bar"><div style="width:${toplamD ? Math.round(bitenD / toplamD * 100) : 0}%"></div></div><small>${t('Yolculuk: {0}/{1} durak', bitenD, toplamD)}</small></div>
         ${S().ayar.sesKontrol ? '' : `<section class="c-ses-kontrol"><div class="c-ses-serit"><b>🔊 ${t('Sesimi duyuyor musun?')}</b><span><button class="btn ikincil kucuk" id="sesDene">${t('Dene')}</button><button class="btn kucuk" id="sesVar" aria-label="${t('Duyuyorum')}">✓</button><button class="btn ikincil kucuk" id="sesYok" aria-label="${t('Duymuyorum')}">✗</button></span></div><div id="sesYardim"></div></section>`}
         <div id="cOdev"></div>

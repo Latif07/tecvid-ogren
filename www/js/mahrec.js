@@ -32,16 +32,16 @@
     },
   };
   // Harfi Kur'an'dan dinle: [ayet, kelime sırası, kelime] (gerçek kâri, kelime kelime ses)
-  const KELIME = { 'ا': ['1:5', 1, 'إِيَّاكَ'], 'ء': ['1:5', 1, 'إِيَّاكَ'], 'ب': ['1:1', 1, 'بِسۡمِ'], 'ت': ['105:1', 2, 'تَرَ'], 'ث': ['101:6', 3, 'ثَقُلَتۡ'], 'ج': ['106:4', 4, 'جُوعٖ'], 'ح': ['111:4', 2, 'حَمَّالَةَ'],
+  const WORDS = { 'ا': ['1:5', 1, 'إِيَّاكَ'], 'ء': ['1:5', 1, 'إِيَّاكَ'], 'ب': ['1:1', 1, 'بِسۡمِ'], 'ت': ['105:1', 2, 'تَرَ'], 'ث': ['101:6', 3, 'ثَقُلَتۡ'], 'ج': ['106:4', 4, 'جُوعٖ'], 'ح': ['111:4', 2, 'حَمَّالَةَ'],
     'خ': ['106:4', 7, 'خَوۡفِۭ'], 'د': ['109:6', 2, 'دِينُكُمۡ'], 'ذ': ['111:3', 3, 'ذَاتَ'], 'ر': ['1:2', 3, 'رَبِّ'], 'ز': ['102:2', 2, 'زُرۡتُمُ'], 'س': ['105:4', 4, 'سِجِّيلٖ'], 'ش': ['108:3', 2, 'شَانِئَكَ'],
     'ص': ['1:7', 1, 'صِرَٰطَ'], 'ض': ['100:1', 2, 'ضَبۡحٗا'], 'ط': ['105:3', 3, 'طَيۡرًا'], 'ظ': ['94:3', 3, 'ظَهۡرَكَ'], 'ع': ['1:7', 4, 'عَلَيۡهِمۡ'], 'غ': ['1:7', 5, 'غَيۡرِ'], 'ف': ['105:1', 4, 'فَعَلَ'],
     'ق': ['106:1', 2, 'قُرَيۡشٍ'], 'ك': ['105:1', 3, 'كَيۡفَ'], 'ل': ['1:2', 2, 'لِلَّهِ'], 'م': ['1:4', 1, 'مَٰلِكِ'], 'ن': ['1:5', 2, 'نَعۡبُدُ'], 'و': ['1:5', 3, 'وَإِيَّاكَ'], 'ه': ['106:3', 3, 'هَٰذَا'], 'ي': ['1:4', 2, 'يَوۡمِ'] };
   // Sayfaya özel örnek: cevf sayfasında ا و ي med harfi olarak
-  const KELIME_SAYFA = { 2: { 'ا': ['106:3', 3, 'هَٰذَا'], 'و': ['1:7', 6, 'ٱلۡمَغۡضُوبِ'], 'ي': ['1:5', 4, 'نَسۡتَعِينُ'] } };
-  const VIDEO_AD = { mhg13Qx5YSk: 'Tecvid ilmine giriş', '1DZINs1sOOM': 'Boğaz bölgesi (halk)', hEMYIWvipbo: 'Kâf ve Kef', gby842585tA: 'Cîm, Şîn, Yâ', '6Gq5aTwgphE': 'Dâd', y2CGC83DTNU: 'Lâm, Nûn, Râ', '84sUS6ByhZY': 'Tâ, Dâl, Te', '1ShD2hztOcY': 'Sâd, Sîn, Zây', ttfEYTkXvFk: 'Zâ, Zel, Sâ', 'Y-caH_s3hQo': 'Fâ, Vâv, Bâ, Mîm',
+  const WORD_PAGE = { 2: { 'ا': ['106:3', 3, 'هَٰذَا'], 'و': ['1:7', 6, 'ٱلۡمَغۡضُوبِ'], 'ي': ['1:5', 4, 'نَسۡتَعِينُ'] } };
+  const VIDEO_NAMES = { mhg13Qx5YSk: 'Tecvid ilmine giriş', '1DZINs1sOOM': 'Boğaz bölgesi (halk)', hEMYIWvipbo: 'Kâf ve Kef', gby842585tA: 'Cîm, Şîn, Yâ', '6Gq5aTwgphE': 'Dâd', y2CGC83DTNU: 'Lâm, Nûn, Râ', '84sUS6ByhZY': 'Tâ, Dâl, Te', '1ShD2hztOcY': 'Sâd, Sîn, Zây', ttfEYTkXvFk: 'Zâ, Zel, Sâ', 'Y-caH_s3hQo': 'Fâ, Vâv, Bâ, Mîm',
     dGiqhF5XziY: '3. Bölüm: ا ب ت ث', JoSehOoZQ3o: '4. Bölüm: ج ح خ', fo61Tg9MJOw: '5. Bölüm: د ذ ر ز', XIiOvXo_4zg: '6. Bölüm: س ش ص ض', Kw4nPEMYQyk: '7. Bölüm: ط ظ ع غ', kxNCMdeEjLY: '8. Bölüm: ف ق ك ل', Byk2xrz_7ps: '9. Bölüm: م ن و ه ى' };
   // Hisset: bedenle kontrol ipuçları (sayfa başına)
-  const HISSET = {
+  const FEEL = {
     0: ['Harfi sakin yap, önüne üstünlü hemze getir: <span class="ar">أَبۡ · أَتۡ · أَقۡ</span>. Sesin kesildiği yer, harfin mahrecidir.'],
     2: ['<b>Boğaza parmak:</b> Parmaklarını hafifçe gırtlağına koy. <span class="ar">ع</span> derken boğaz sıkışır; <span class="ar">ح</span> derken nefes sürtünerek akar, sıkışma olmaz.',
       '<b>Derin → yakın:</b> <span class="ar">ء ه</span> en derinden, <span class="ar">ع ح</span> ortadan, <span class="ar">غ خ</span> ağza en yakın yerden çıkar. Sırayla <span class="ar">أَءۡ · أَحۡ · أَخۡ</span> de ve sesin yukarı çıktığını hisset.'],
@@ -53,9 +53,9 @@
     5: ['<b>Ayna:</b> <span class="ar">ب م</span> derken dudaklar tam kapanır; <span class="ar">ف</span> derken alt dudak üst dişlere değer.',
       '<b><span class="ar">و</span> Türkçe "v" değildir:</b> dişler dudağa değmez, dudaklar yuvarlanır (İngilizce "w" gibi).'],
   };
-  const SAYFA = { m1: true };
-  const HARF_SIRA = { 2: 'ا و ي ء ه ع ح غ خ', 3: 'ق ك ج ش ي', 4: 'ض ل ن ر ط د ت ص س ز ظ ذ ث', 5: 'ف ب م و' };
+  const PAGE = { m1: true };
+  const LETTER_ORDER = { 2: 'ا و ي ء ه ع ح غ خ', 3: 'ق ك ج ش ي', 4: 'ض ل ن ر ط د ت ص س ز ظ ذ ث', 5: 'ف ب م و' };
   const zaman = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-  const kelime = (i, h) => (KELIME_SAYFA[i] || {})[h] || KELIME[h];
-  window.MAHREC = { KANAL, V, KELIME, KELIME_SAYFA, kelime, VIDEO_AD, HISSET, SAYFA, HARF_SIRA, zaman, onay: false };
+  const kelime = (i, h) => (WORD_PAGE[i] || {})[h] || WORDS[h];
+  window.MAHREC = { KANAL, V, KELIME: WORDS, KELIME_SAYFA: WORD_PAGE, kelime, VIDEO_AD: VIDEO_NAMES, HISSET: FEEL, SAYFA: PAGE, HARF_SIRA: LETTER_ORDER, zaman, onay: false };
 })();

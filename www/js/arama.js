@@ -23,7 +23,7 @@ EKRAN.ayetAra = function () {
     <input id="araGiris" class="not-ara" type="search" inputmode="search" autocomplete="off" placeholder="${t('Arapça kelime ya da Türkçe meal yaz…')}" value="${esc(q)}" aria-label="${t('Ayet ara')}">
     <p class="soluk kucukyazi">${t('Arapça yazarsan harekesiz kelimeyle ara; Türkçe yazarsan meal içinde ara. Birden çok kelimenin hepsi ayette geçmeli.')}</p>
     <div id="araSonuc"></div></main>`;
-  const giris = $('#araGiris'), kutu = $('#araSonuc'); let zaman = null;
+  const giris = $('#araGiris'), kutu = $('#araSonuc'); let timeline = null;
   const goster = async () => {
     const s = giris.value.trim(); SEARCH_CONFIG.sorgu = s;
     if (s.length < 2) { kutu.innerHTML = ''; return; }
@@ -40,6 +40,6 @@ EKRAN.ayetAra = function () {
       ${out.length > sat.length ? `<button class="btn ikincil genis" id="araDaha">${t('Daha fazla göster')}</button>` : ''}`;
     const d = $('#araDaha'); if (d) d.onclick = () => { SEARCH_CONFIG.goster += 40; goster(); };
   };
-  giris.oninput = () => { SEARCH_CONFIG.goster = 40; clearTimeout(zaman); zaman = setTimeout(goster, 250); };
+  giris.oninput = () => { SEARCH_CONFIG.goster = 40; clearTimeout(timeline); timeline = setTimeout(goster, 250); };
   if (q.length >= 2) goster(); else setTimeout(() => giris.focus(), 50);
 };
