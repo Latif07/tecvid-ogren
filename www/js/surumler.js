@@ -6,6 +6,7 @@
   const LISTE = [
     { s: '1.0.86', t: '2026-11-29', sa: '16:05', l: [
       'Ezber: ayet seçme panelinde "Şu ayete kadar" ile istediğin ayet aralığını (ör. 3–6) çalışabilirsin',
+      'Harf ve hece sesi: hoca kaydı yoksa artık cihazın Arapça sesi harfin Arapça adını (بَاء) ve heceyi okur; Arapça ses yoksa eskisi gibi Türkçe okur. Çocuk modundaki harf düğmeleri de sessiz kalmaz',
       'Ezber: "Bugün" kartında tekrar zamanı gelen sûrelerin adına dokununca o sûrenin tekrarı açılır',
     ] },
     { s: '1.0.85', t: '2026-11-29', sa: '11:31', l: [
