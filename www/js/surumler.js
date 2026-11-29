@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.83';
+  const SURUM = '1.0.84';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.84', t: '2026-11-29', sa: '11:17', l: [
+      'Kur\'an Dinle: sayfanın son ayetinden sonra otomatik olarak sonraki sayfaya geçip çalmaya devam eder; yalnız dinlerken sayfa kendiliğinden "okundu" işaretlenmez, bütün ayetler çalınca işaretlenir',
+      'Elif-Ba: adımlar bitince "Devam et" ilk bitmemiş kitap sayfasını açar; ilerleme halkası kitap sayfalarını da sayar; testte yanlış cevapta kısa kural ipucu çıkar',
+      'Çocuk modu: seçenek düğmeleri daha büyük; yanlış cevapta kısa kural ipucu da okunur',
+    ] },
     { s: '1.0.83', t: '2026-11-29', sa: '10:17', l: [
       'Elif-Ba ekranı: bölümler açılır-kapanır; yalnız şu anki bölüm açık başlar, açtığın bölüm sayfadan dönünce açık kalır ve ekran kaldığın yere iner',
       'Elif-Ba kitabı: harflerin okunuşu her yerde — şemsî/kamerî harfler adlarıyla, bitişik yazılışta harf adı, Allah lafzı ve dualarda okunuş; üstün/esre/ötre sayfalarında peltek harfler (ث ذ ظ) okunuşlarıyla',

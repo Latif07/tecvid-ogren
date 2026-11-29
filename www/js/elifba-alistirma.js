@@ -146,6 +146,7 @@ function bookTestScreen(p) {
     <div class="ilerleme"><div style="width:${Math.round(R.i / n * 100)}%"></div></div><p class="soluk kucukyazi">${t('Soru {0} / {1}', R.i + 1, n)}</p>
     <article class="kart"><p class="kt-soru"><b>${q.soru}</b></p>${q.goster ? `<div class="kt-goster">${q.goster}</div>` : ''}
       <div class="kt-secenekler">${q.secenek.map((s, i) => `<button class="secenek ${cevaplandi ? (s === q.dogru ? 'dogru' : i === R.cevap ? 'yanlis' : '') : ''}" data-bi="${i}" ${cevaplandi ? 'disabled' : ''}>${q.arSec ? `<span class="ar" lang="ar">${s}</span>` : esc(s)}</button>`).join('')}</div></article>
+    ${cevaplandi && q.secenek[R.cevap] !== q.dogru && q.ipucu ? `<p class="kt-ipucu">💡 ${q.ipucu}</p>` : ''}
     ${cevaplandi ? `<button class="btn genis c-btn" id="ktIleri">${R.i + 1 >= n ? t('Sonucu gör') : t('Sonraki soru ›')}</button>` : ''}</main>`;
   app.querySelectorAll('[data-bi]').forEach(b => b.onclick = () => { R.cevap = +b.dataset.bi; if (q.secenek[R.cevap] === q.dogru) R.dogru++; renderScreen(); });
   const il = $('#ktIleri'); if (il) il.onclick = () => { R.i++; R.cevap = null; renderScreen(); window.scrollTo(0, 0); };

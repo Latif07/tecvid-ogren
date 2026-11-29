@@ -990,6 +990,31 @@ const EKRANLAR = [
         S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { kucuk: sonuc.kucuk === sade, buyuk: sonuc.cocuk === tam, ozet, uz: [sade.length, tam.length] };
       });
       kontrol('Elif-Ba kitabı: 4–6 yaşta sade kural cümlesi, 7+ yaşta tam cümle; çocuk özetinde kitap ilerlemesi sayfa sayfa görünüyor', kitapKucuk.kucuk && kitapKucuk.buyuk && kitapKucuk.ozet && kitapKucuk.uz[0] < kitapKucuk.uz[1], JSON.stringify(kitapKucuk));
+      // Kur'an Dinle: plays the ayahs of the page in order, then continues on the next page; listening alone does not mark the page read before it ends
+      const dinleDevam = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)), oynayan = [], A0 = window.Audio, S = T.S();
+        window.Audio = function (src) { this.src = src; this.play = () => { oynayan.push(+((/(\d+)\.mp3/.exec(src) || [])[1] || 0)); setTimeout(() => this.onended && this.onended(), 40); return Promise.resolve(); }; this.pause = () => { }; };
+        S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [] };
+        T.git('sayfa', 28); await w(1200); const ilkSayfa = /Sayfa 28/.test(document.querySelector('.ust h1').textContent), ayet28 = document.querySelectorAll('.ko-a').length;
+        document.querySelector('#koDinle').click();
+        let sayfa29 = false; for (let i = 0; i < 80 && !sayfa29; i++) { await w(100); sayfa29 = /Sayfa 29/.test(document.querySelector('.ust h1').textContent); }
+        await w(1200); const calan = !!document.querySelector('.ko-a.calan'), sonra = oynayan.length;
+        const okundu28 = ((S.kuran.gun || {})[new Date().toISOString().slice(0, 10)] || []).includes(28);
+        document.querySelector('#koDinle').click(); window.Audio = A0;
+        return { ilkSayfa, ayet28, sayfa29, calan, sonra, okundu28 };
+      });
+      kontrol('Kur\'an Dinle: sayfadaki ayetler sırayla çalıp sonraki sayfaya devam ediyor; sayfa bitince okundu sayılıyor', dinleDevam.ilkSayfa && dinleDevam.sayfa29 && dinleDevam.calan && dinleDevam.sonra > dinleDevam.ayet28 && dinleDevam.okundu28, JSON.stringify(dinleDevam));
+      const kitapAkis = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, B = window.ELIFBA_BOOK, S = T.S(), w = ms => new Promise(r => setTimeout(r, ms)), eskiO = S.okunan, eskiI = S.ilerleme;
+        S.okunan = Object.assign({}, S.okunan, { e1: 99, u0: 99 }); S.ilerleme = {};
+        T.git('elifba'); await w(250); document.querySelector('#ebDevam').click(); await w(300);
+        const sayfaAcildi = !!document.querySelector('.kitap-sayfa') && /sayfa 12|page 12/.test(document.querySelector('.kitap-sayfa').textContent);
+        document.querySelector('#ktTest').click(); await w(150);
+        const R = B.run(), q = R.q[R.i], yanlis = q.secenek.findIndex(x => x !== q.dogru); document.querySelectorAll('[data-bi]')[yanlis].click(); await w(150);
+        const ipucu = !!document.querySelector('.kt-ipucu');
+        S.okunan = eskiO; S.ilerleme = eskiI; return { sayfaAcildi, ipucu };
+      });
+      kontrol('Elif-Ba: adımlar bitince "Devam et" ilk bitmemiş kitap sayfasını açıyor; yanlış cevapta kısa kural ipucu çıkıyor', kitapAkis.sayfaAcildi && kitapAkis.ipucu, JSON.stringify(kitapAkis));
       const kitapKatla = await sayfa.evaluate(async () => {
         const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)); T.git('elifba'); await w(250);
         const grup = () => [...document.querySelectorAll('details.eb-grup')], acik0 = grup().filter(d => d.open).length, toplam = grup().length;

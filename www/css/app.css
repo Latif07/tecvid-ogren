@@ -1845,3 +1845,6 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .kt-sekiller { grid-template-columns: repeat(4, 1fr); } .kt-sekiller .kt-ad { grid-column: 1 / -1; }
 
 .kt-chips3 { grid-template-columns: repeat(3, 1fr); }
+
+.kt-ipucu { padding: 10px 12px; border-radius: 12px; background: var(--altin-acik, #fff3d6); border: 1.5px solid var(--altin, #d9a21a); }
+.c-secenek { min-height: 84px; }

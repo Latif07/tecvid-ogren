@@ -742,17 +742,20 @@
     if (!EKRAN.elifba._acik) { EKRAN.elifba._acik = new Set(); const hepsiBitti = adimlar.every(bitti); EKRAN.elifba._acik.add(hepsiBitti && typeof bookCurrentGroup === 'function' && bookCurrentGroup() ? bookCurrentGroup() : 'adimlar'); }
     const acik = EKRAN.elifba._acik;
     const sira = adimlar.findIndex(a => !bitti(a)), ok = adimlar.filter(bitti).length;
+    // Overall progress counts the lesson steps and the book pages together; "continue" goes to the first unfinished one
+    const kitapSayfalar = window.ELIFBA_BOOK && typeof bookPageDone === 'function' ? ELIFBA_BOOK.PAGES : [], kitapOk = kitapSayfalar.filter(p => bookPageDone(p.id)).length, siradakiSayfa = kitapSayfalar.find(p => !bookPageDone(p.id));
+    const toplamAdim = adimlar.length + kitapSayfalar.length, toplamOk = ok + kitapOk;
     app.innerHTML = `${pageHeader(t('Elif-Ba'))}<main class="elifba">
-      <section class="pano-ust"><div class="halka buyuk" style="--p:${adimlar.length ? Math.round(ok / adimlar.length * 100) : 0}"><b>${ok}/${adimlar.length}</b><small>${t('adım')}</small></div>
+      <section class="pano-ust"><div class="halka buyuk" style="--p:${toplamAdim ? Math.round(toplamOk / toplamAdim * 100) : 0}"><b>${toplamOk}/${toplamAdim}</b><small>${t('adım')}</small></div>
         <div><h2>${t('Elif-Ba')}</h2><p class="soluk">${t('Harfleri ve harekeleri adım adım öğren.')}</p></div></section>
-      <button class="btn genis c-btn" id="ebDevam">${ok ? t('▶ Devam et') : t('▶ Başla')}</button>
+      <button class="btn genis c-btn" id="ebDevam">${toplamOk ? t('▶ Devam et') : t('▶ Başla')}</button>
       <div class="satir sola">${window.HARFKART ? `<button class="lejant-ac" data-git="harfKartlari">🔤 ${t('Harf kartları')}</button>` : ''}<button class="lejant-ac" data-git="ebAlistirma">✍️ ${t('Alıştırma')}</button><button class="lejant-ac" data-git="testler">${t('Testler')}</button></div>
       <details class="kart bolum-grup eb-grup" data-eb-grup="adimlar" ${acik.has('adimlar') ? 'open' : ''}><summary><span class="bad"><b>${t('Harfler ve harekeler')}</b></span><span class="${ok === adimlar.length ? 'yesil' : 'soluk'} kucukyazi">${ok}/${adimlar.length}</span></summary><div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ad)} · ${a.i + 1}<small class="soluk"> ${esc(a.ozet)}</small></span></button>`).join('')}</div></details>
       ${window.ELIFBA_BOOK && typeof bookSectionHTML === 'function' ? bookSectionHTML(acik) : ''}
       <button class="btn genis ikincil" id="ebAna">${t('Ana uygulamaya dön')}</button></main>`;
     const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.elifba._kaydir = { y: window.scrollY, t: Date.now() }; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; navigateTo('ders', a.id); };
     app.querySelectorAll('[data-eb]').forEach(x => x.onclick = () => git_(+x.dataset.eb));
-    document.getElementById('ebDevam').onclick = () => git_(sira < 0 ? 0 : sira);
+    document.getElementById('ebDevam').onclick = () => { if (sira >= 0 || !siradakiSayfa) return git_(sira < 0 ? 0 : sira); EKRAN.elifba._kaydir = { y: window.scrollY, t: Date.now() }; navigateTo('kitapSayfa', siradakiSayfa.id); };
     const kaydir = () => { EKRAN.elifba._kaydir = { y: window.scrollY, t: Date.now() }; };   // coming back lands where the user left
     app.querySelectorAll('[data-kt]').forEach(x => x.onclick = () => { kaydir(); navigateTo('kitapSayfa', x.dataset.kt); });
     app.querySelectorAll('details.eb-grup').forEach(d => d.addEventListener('toggle', () => { if (d.open) acik.add(d.dataset.ebGrup); else acik.delete(d.dataset.ebGrup); }));
