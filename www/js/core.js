@@ -101,7 +101,7 @@
     const r = bos(); r.ayar = Object.assign({}, bos().ayar, b.ayar, a.ayar);
     for (const id of new Set([...Object.keys(a.ilerleme || {}), ...Object.keys(b.ilerleme || {})])) {
       const x = (a.ilerleme || {})[id] || {}, y = (b.ilerleme || {})[id] || {};
-      r.ilerleme[id] = { en: Math.max(x.en || 0, y.en || 0), deneme: Math.max(x.deneme || 0, y.deneme || 0), gecti: !!(x.gecti || y.gecti) };
+      r.ilerleme[id] = { en: Math.max(x.en || 0, y.en || 0), deneme: Math.max(x.deneme || 0, y.deneme || 0), gecti: !!(x.gecti || y.gecti), son: Math.max(x.son || 0, y.son || 0), dz: (x.son || 0) >= (y.son || 0) ? (x.dz || 0) : (y.dz || 0) };
       if ((x.atla || y.atla) && !r.ilerleme[id].deneme) r.ilerleme[id].atla = true;
     }
     for (const id of new Set([...Object.keys(a.okunan || {}), ...Object.keys(b.okunan || {})])) r.okunan[id] = Math.max((a.okunan || {})[id] || 0, (b.okunan || {})[id] || 0);

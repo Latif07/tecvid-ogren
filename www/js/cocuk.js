@@ -845,7 +845,7 @@
           ${!kalan ? `<article class="kart c-kart"><h2>${t('🎓 Harf yolculuğunu bitirdin!')}</h2><p>${t('Artık tecvid derslerine hazırsın. Bir büyüğünle birlikte derslere geçebilirsin.')}</p><button class="btn genis" id="cBuyuge">${t('📘 Tecvid derslerine geç')}</button></article>` : ''}`;
       }
       app.innerHTML = `${ust(esc(d.ad), true, sessizDugme())}<div class="ilerleme c-ilerleme"><div style="width:${ilerle}%"></div></div>
-        <main class="cocuk-ekran"><div class="c-maskot-satir">${MASKOT(64, 'zipla')}<div class="c-balon"><span class="c-balon-yazi">${balon}</span><button class="c-hoparlor" aria-label="${t('Sesli oku')}">🔊</button></div></div>${govde}</main>`;
+        <main class="cocuk-ekran"><div class="c-maskot-satir">${MASKOT(64, 'zipla')}<div class="c-balon"><span class="c-balon-yazi">${balon}</span><button class="c-hoparlor" aria-label="${t('Sesli oku')}">🔊</button></div></div>${govde}${D.adim === 'oyun' ? `<div class="c-soru-sira" aria-label="${t('Soru {0} / {1}', D.i + 1, D.sorular.length)}"><div aria-hidden="true">${D.sorular.map((_, n) => `<span class="${n < D.i ? 'dolu' : n === D.i ? 'simdi' : ''}">★</span>`).join('')}</div><small>${t('Soru {0} / {1}', D.i + 1, D.sorular.length)}</small></div>` : ''}</main>`;
       sesAyarla();
       const sq = D.adim === 'oyun' ? D.sorular[D.i] : null;
       const mj = D.adim === 'bitti' ? app.querySelector('[data-mujde]') : null;
