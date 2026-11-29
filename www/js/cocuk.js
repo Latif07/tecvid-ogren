@@ -851,7 +851,7 @@
       const mj = D.adim === 'bitti' ? app.querySelector('[data-mujde]') : null;
       const sesliMetin = sq ? (sq.sesli || sq.soru) : (D.adim === 'tanis' ? t('Bismillâhir-rahmânir-rahîm.') + ' ' : '') + balon + (mj && isYoungChild() ? ' ' + mj.dataset.mujde : '');
       if (mj) mj.onclick = () => Sesli.dugmeyle(mj, mj.dataset.mujde);
-      const hop = app.querySelector('.c-hoparlor'); hop.onclick = () => { if (sq && sq.ses) HarfSes.cal(sq.ses, hop); else if (sq && sq.ayetSes) api.ayetCal(sq.ayetSes, hop); else balloonSpeak(hop, sesliMetin); };
+      const hop = app.querySelector('.c-hoparlor'); hop.onclick = () => { if (sq && sq.ses) { HarfSes.cal(sq.ses, hop).then(ok => { if (!ok && window.speakArabicLetter) window.speakArabicLetter(sq.ses, hop); }); } else if (sq && sq.ayetSes) api.ayetCal(sq.ayetSes, hop); else balloonSpeak(hop, sesliMetin); };
       app.querySelectorAll('[data-ayet]').forEach(b => b.onclick = () => api.ayetCal(b.dataset.ayet, b));
       app.querySelectorAll('[data-oku]').forEach(b => b.onclick = () => { b.outerHTML = `<b class="oku-acik">${b.dataset.oku}</b>`; });
       app.querySelectorAll('[data-tekrar]').forEach(b => b.onclick = () => { const i = +b.dataset.tekrar; D.tekrar[i] = !D.tekrar[i]; if (D.tekrar[i]) { tik(true); Konfeti.patlat(b, 14); } saveStation(); b.classList.toggle('tamam', !!D.tekrar[i]); b.textContent = D.tekrar[i] ? '✓' : t('Tekrar ettim'); b.closest('.c-ayet').classList.toggle('tamam', !!D.tekrar[i]); });
@@ -861,7 +861,7 @@
       const si = document.getElementById('sureIndir'); if (si) si.onclick = () => { api.sureSes(d.n).indir(); si.disabled = true; si.textContent = t('İndiriliyor…'); };
       const co = document.getElementById('cOyuna'); if (co) co.onclick = () => { D.adim = 'oyun'; api.ciz(); window.scrollTo(0, 0); };
       if (isMuted()) { /* kendiliğinden ses yok */ } else if (sq && sq.ses) setTimeout(() => HarfSes.cal(sq.ses, app.querySelector('.c-goster [data-hses]') || hop), 250); else if (sq && sq.ayetSes) setTimeout(() => api.ayetCal(sq.ayetSes, app.querySelector('[data-ayet]')), 250); else if (D.sonSoylenen !== suan + D.adim && !(sq && sq.yk && spokenInstruction.has(sq.yk))) { D.sonSoylenen = suan + D.adim; if (sq && sq.yk) spokenInstruction.add(sq.yk); setTimeout(() => { if (Sesli.acik && document.body.contains(hop)) balloonSpeak(hop, sesliMetin); }, 200); }
-      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = () => HarfSes.cal(b.dataset.hses, b));
+      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (!(await HarfSes.cal(b.dataset.hses, b)) && window.speakArabicLetter) window.speakArabicLetter(b.dataset.hses, b); });
       app.querySelectorAll('[data-hadi]').forEach(b => b.onclick = () => Sesli.dugmeyle(b, b.dataset.hadi));
       app.querySelectorAll('[data-kelime]').forEach(b => b.onclick = () => { const [r, w] = b.dataset.kelime.split('|'); Sesli.sus(); HarfSes.dur(); api.kelimeCal(r, +w, b); });
       saveStation();
@@ -1190,7 +1190,7 @@
         <div class="sekmeler"><button class="${sekme === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${HarfSes.sayi('h:')}/${LETTERS.length})</button><button class="${sekme === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${HarfSes.sayi('hr:')}/${VOWEL_LETTERS.length * 3})</button></div>
         <div class="ses-izgara ${sekme}">${izgara}</div></main>`;
       app.querySelectorAll('[data-ssekme]').forEach(b => b.onclick = () => api.ekranDegistir('harfSesleri', b.dataset.ssekme));
-      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = () => HarfSes.cal(b.dataset.hses, b));
+      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (!(await HarfSes.cal(b.dataset.hses, b)) && window.speakArabicLetter) window.speakArabicLetter(b.dataset.hses, b); });
       app.querySelectorAll('[data-ssil]').forEach(b => b.onclick = async () => { await HarfSes.sil(b.dataset.ssil).catch(() => { }); api.ciz(); });
       app.querySelectorAll('[data-skayit]').forEach(b => b.onclick = async () => {
         const k = b.dataset.skayit;

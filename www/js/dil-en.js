@@ -2287,5 +2287,7 @@ window.__EN_SOZLUK = {
  "Durunca son harf <b>cezimli</b> okunur. İki üstünlü kelimede <b>“â”</b> okunur.": "When stopping, the last letter is read <b>with a sukun</b>. With a double fatha, <b>“ā”</b> is read.",
  "Namaz dualarını oku: <b>Subhâneke, Tahiyyât, Allâhumme Salli, Allâhumme Bârik</b>.": "Read the prayers of the prayer: <b>Subhaneke, Tahiyyat, Allahumme Salli, Allahumme Barik</b>.",
  "Mushafın sonuna geldin. Allah kabul etsin! 🤲": "You have reached the end of the Mushaf. May Allah accept it! 🤲",
- "{0} sayfa tekrar bekliyor": "{0} pages waiting for review"
+ "{0} sayfa tekrar bekliyor": "{0} pages waiting for review",
+ "Şu ayete kadar": "Up to ayah",
+ "Aralığı çalış": "Study this range"
 };

@@ -479,6 +479,14 @@ const EKRANLAR = [
       await sayfa.waitForSelector('.geri'); await sayfa.click('.geri');
       await sayfa.waitForSelector('details.bolum-grup');
       kontrol('Tecvid sekmesi: derse girip geri dönünce "İleri konular" açık kalıyor', await sayfa.evaluate(() => document.querySelector('details.bolum-grup[data-grup-ad="İleri konular"]').open));
+      // Letter sounds: with no recorded sound the device's Arabic voice speaks the letter name / syllable
+      const arSes = await sayfa.evaluate(async () => { const got = []; const ss = window.speechSynthesis; const orig = ss.speak.bind(ss); ss.speak = u => { got.push([u.text, u.lang]); setTimeout(() => u.onend && u.onend(), 5); }; const r = [await window.speakArabicLetter('h:ب'), await window.speakArabicLetter('hr:ب:1'), await window.speakArabicLetter('h:x')]; ss.speak = orig; return { r, got }; });
+      kontrol('harf sesi: kayıt yoksa Arapça ses harf adını (بَاء) ve hece (بِ) okuyor', arSes.r[0] === true && arSes.r[1] === true && arSes.r[2] === false && arSes.got[0][0] === 'بَاء' && arSes.got[0][1] === 'ar-SA' && arSes.got[1][0] === 'بِ', JSON.stringify(arSes));
+      // Ezber: due surahs are tappable chips
+      await sayfa.evaluate(() => { const S = window.__TECVID.S(); const old = Date.now() - 40 * 864e5; S.ezber = { 114: { a: 6, tam: true, eklendi: old, bitti: old, son: old, kutu: 1, vade: 0 } }; window.__TECVID.git('ezber'); });
+      await sayfa.waitForSelector('[data-ez-gun="114"]'); await sayfa.click('[data-ez-gun="114"]');
+      await sayfa.waitForSelector('#ayet-1');
+      kontrol('ezber: Bugün listesindeki sûre adına dokununca o sûre tekrarı açılıyor', await sayfa.evaluate(() => /114|Nâs|Nas/.test(document.querySelector('.ust').innerText) || !!document.querySelector('#ayet-6')));
       // Ezber: istenen ayetten başla + ezberde meal
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.ezber = {}; delete S.ayar.ezMeal; window.__TECVID.git('ezberCalis', 2, 'yeni'); });
       await sayfa.waitForSelector('#ezNereden');
@@ -486,6 +494,11 @@ const EKRANLAR = [
       await sayfa.fill('#ezNereNo', '5'); await sayfa.click('#ezNereGit');
       await sayfa.waitForFunction(() => /·\s*5/.test(document.querySelector('.ust').innerText) && document.querySelector('#ayet-5'));
       kontrol('ezber: Ayet seç ile istenen ayetten (5) başlıyor', await sayfa.evaluate(() => !document.querySelector('#ayet-1') && !!document.querySelector('#ayet-5')));
+      // range: from 3 to 6 shows exactly ayahs 3..6
+      await sayfa.click('#ezNereden'); await sayfa.fill('#ezNereNo', '3'); await sayfa.fill('#ezNereBit', '6'); await sayfa.click('#ezAralik');
+      await sayfa.waitForSelector('#ayet-6');
+      kontrol('ezber: ayet aralığı seçimi (3–6) yalnız o ayetleri gösteriyor', await sayfa.evaluate(() => !document.querySelector('#ayet-2') && !!document.querySelector('#ayet-3') && !!document.querySelector('#ayet-6') && !document.querySelector('#ayet-7')));
+      await sayfa.evaluate(() => window.__TECVID.git('ezberCalis', 2, 'yeni', 5)); await sayfa.waitForSelector('#ayet-5');
       await sayfa.click('#ezMeal');
       await sayfa.waitForSelector('.ez-meal', { timeout: 8000 });
       kontrol('ezber: Meal açılınca ayetlerin altında meal görünüyor', (await sayfa.$$('.ez-meal')).length >= 1);
@@ -554,7 +567,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { window.__tts.length = 0; document.querySelector('.harf-tablo .ar-ses').click(); });
       await sayfa.waitForFunction(() => window.__tts.length >= 1);
       const ha = await sayfa.evaluate(() => window.__tts[0]);
-      kontrol('Elif-Ba: harfe dokununca harfin adı okunuyor (Elif), Kur\'an kelimesi (İyyâke) değil', /\|Elif/.test(ha), ha);
+      kontrol('Elif-Ba: harfe dokununca harfin adı okunuyor (Elif), Kur\'an kelimesi (İyyâke) değil', /\|(Elif|أَلِف)/.test(ha), ha);
       // Çocuk modu sesi: â/î/û düzeltmesi, "Selâmün aleyküm" doğal okunur
       const ok_ = await sayfa.evaluate(() => [window.Sesli.okunus('Selâmün aleyküm! Bârekallah, Fâtiha'), window.Sesli.okunus('Ayn ve Ğayn')]);
       kontrol('çocuk sesi: okunuş düzeltmesi (â→a, Selamün aleyküm)', ok_[0] === 'Selamün aleyküm! Barekallah, Fatiha' && ok_[1] === 'Ayın ve Gayın', JSON.stringify(ok_));
@@ -820,7 +833,7 @@ const EKRANLAR = [
       kontrol('hap kart: nûn kartında harfler ve örnek kelimeler dokunulur (≥ 30 öğe)', nSes >= 30, String(nSes));
       await sayfa.evaluate(() => { [...document.querySelectorAll('#kkKart .kk-ses')].find(x => x.textContent.trim() === 'ب').click(); });
       await sayfa.waitForFunction(() => window.__tts.length >= 1);
-      kontrol('hap kart: harfe (ب) dokununca harf adı okunuyor', await sayfa.evaluate(() => /\|Be/.test(window.__tts[0])), await sayfa.evaluate(() => window.__tts[0]));
+      kontrol('hap kart: harfe (ب) dokununca harf adı okunuyor', await sayfa.evaluate(() => /\|(Be|بَاء)/.test(window.__tts[0])), await sayfa.evaluate(() => window.__tts[0]));
       await sayfa.evaluate(() => { const e = [...document.querySelectorAll('#kkKart .kk-ses')].find(x => x.textContent.trim().length > 5 && !/\s/.test(x.textContent.trim()) === false); (e || [...document.querySelectorAll('#kkKart .kk-ornek .kk-ses')][0]).click(); });
       await sayfa.waitForFunction(() => window.__sesCalan.length >= 1 || window.__tts.length >= 2, null, { timeout: 5000 }).catch(() => { });
       kontrol('hap kart: örnek kelime/ifadeye dokununca Kur\'an sesi çalıyor (ya da sesi yoksa uyarı)', await sayfa.evaluate(() => window.__sesCalan.length >= 1 || !!document.querySelector('.toast')), await sayfa.evaluate(() => JSON.stringify(window.__sesCalan)));

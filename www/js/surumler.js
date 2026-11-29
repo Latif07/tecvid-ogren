@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.85';
+  const SURUM = '1.0.86';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.86', t: '2026-11-29', sa: '16:05', l: [
+      'Ezber: ayet seçme panelinde "Şu ayete kadar" ile istediğin ayet aralığını (ör. 3–6) çalışabilirsin',
+      'Harf ve hece sesi: hoca kaydı yoksa artık cihazın Arapça sesi harfin Arapça adını (بَاء) ve heceyi okur; Arapça ses yoksa eskisi gibi Türkçe okur. Çocuk modundaki harf düğmeleri de sessiz kalmaz',
+      'Ezber: "Bugün" kartında tekrar zamanı gelen sûrelerin adına dokununca o sûrenin tekrarı açılır',
+    ] },
     { s: '1.0.85', t: '2026-11-29', sa: '11:31', l: [
       'Kur\'an Dinle: başka ekrana geçince çıkan oynatıcı çubuğu ekranda kalıyordu (ve hiçbir şeyi çalmıyordu); artık dinleme durunca çubuk da kapanır',
       'Elif-Ba: zamanı gelen kitap sayfaları "Tekrar zamanı" kartında çıkar; testi geçtikçe tekrar aralığı uzar (1, 3, 7, 14, 30 gün), yanlış yapılan sayfa ertesi gün yeniden sorulur',
