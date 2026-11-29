@@ -738,19 +738,25 @@
     const adimlar = [];
     [['e1', 0], ['u0', 1]].forEach(([id, bas]) => { const u = unitById(id); if (!u) return; (u.sayfalar || []).forEach((s, i) => { if (i >= bas) adimlar.push({ id, i, ad: u.ad, ozet: String((s.h || s.t || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48) }); }); });
     const okunan = id => S.okunan[id] || 0, bitti = a => okunan(a.id) > a.i;
+    // Open sections are remembered while the app runs: the current step's group is open the first time, the rest are folded
+    if (!EKRAN.elifba._acik) { EKRAN.elifba._acik = new Set(); const hepsiBitti = adimlar.every(bitti); EKRAN.elifba._acik.add(hepsiBitti && typeof bookCurrentGroup === 'function' && bookCurrentGroup() ? bookCurrentGroup() : 'adimlar'); }
+    const acik = EKRAN.elifba._acik;
     const sira = adimlar.findIndex(a => !bitti(a)), ok = adimlar.filter(bitti).length;
     app.innerHTML = `${pageHeader(t('Elif-Ba'))}<main class="elifba">
       <section class="pano-ust"><div class="halka buyuk" style="--p:${adimlar.length ? Math.round(ok / adimlar.length * 100) : 0}"><b>${ok}/${adimlar.length}</b><small>${t('adım')}</small></div>
         <div><h2>${t('Elif-Ba')}</h2><p class="soluk">${t('Harfleri ve harekeleri adım adım öğren.')}</p></div></section>
       <button class="btn genis c-btn" id="ebDevam">${ok ? t('▶ Devam et') : t('▶ Başla')}</button>
       <div class="satir sola">${window.HARFKART ? `<button class="lejant-ac" data-git="harfKartlari">🔤 ${t('Harf kartları')}</button>` : ''}<button class="lejant-ac" data-git="ebAlistirma">✍️ ${t('Alıştırma')}</button><button class="lejant-ac" data-git="testler">${t('Testler')}</button></div>
-      <div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ad)} · ${a.i + 1}<small class="soluk"> ${esc(a.ozet)}</small></span></button>`).join('')}</div>
-      ${window.ELIFBA_BOOK && typeof bookSectionHTML === 'function' ? bookSectionHTML() : ''}
+      <details class="kart bolum-grup eb-grup" data-eb-grup="adimlar" ${acik.has('adimlar') ? 'open' : ''}><summary><span class="bad"><b>${t('Harfler ve harekeler')}</b></span><span class="${ok === adimlar.length ? 'yesil' : 'soluk'} kucukyazi">${ok}/${adimlar.length}</span></summary><div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ad)} · ${a.i + 1}<small class="soluk"> ${esc(a.ozet)}</small></span></button>`).join('')}</div></details>
+      ${window.ELIFBA_BOOK && typeof bookSectionHTML === 'function' ? bookSectionHTML(acik) : ''}
       <button class="btn genis ikincil" id="ebAna">${t('Ana uygulamaya dön')}</button></main>`;
-    const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; navigateTo('ders', a.id); };
+    const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.elifba._kaydir = { y: window.scrollY, t: Date.now() }; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; navigateTo('ders', a.id); };
     app.querySelectorAll('[data-eb]').forEach(x => x.onclick = () => git_(+x.dataset.eb));
     document.getElementById('ebDevam').onclick = () => git_(sira < 0 ? 0 : sira);
-    app.querySelectorAll('[data-kt]').forEach(x => x.onclick = () => navigateTo('kitapSayfa', x.dataset.kt));
+    const kaydir = () => { EKRAN.elifba._kaydir = { y: window.scrollY, t: Date.now() }; };   // coming back lands where the user left
+    app.querySelectorAll('[data-kt]').forEach(x => x.onclick = () => { kaydir(); navigateTo('kitapSayfa', x.dataset.kt); });
+    app.querySelectorAll('details.eb-grup').forEach(d => d.addEventListener('toggle', () => { if (d.open) acik.add(d.dataset.ebGrup); else acik.delete(d.dataset.ebGrup); }));
+    const ks = EKRAN.elifba._kaydir; if (ks && Date.now() - ks.t < 600000) { EKRAN.elifba._kaydir = null; requestAnimationFrame(() => window.scrollTo(0, ks.y)); }
     document.getElementById('ebAna').onclick = homePage;
   };
 
