@@ -1049,7 +1049,7 @@ const EKRANLAR = [
       const cocukYildiz = await sayfa.evaluate(async () => {
         const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms)), sonuc = {};
         S.cocuk = { d: {}, gun: {} };
-        for (const yas of ['kucuk', 'cocuk']) { p.yas = yas; T.git('cocukDurak', 'p16'); await w(400); document.querySelector('#cIleri').click(); await w(300); sonuc[yas] = [document.querySelectorAll('.c-soru-sira span').length, T.CHILD.D().sorular.length, document.querySelectorAll('.c-soru-sira span.simdi').length]; }
+        for (const [yas, durak] of [['kucuk', 'p16'], ['cocuk', 'p17']]) { p.yas = yas; try { localStorage.removeItem('tecvid-ogren.durak.' + p.id); } catch (e) { } T.git('cocukDurak', durak); await w(400); const ileri = document.querySelector('#cIleri'); if (!ileri) { sonuc[yas] = ['yok', document.querySelector('#app').innerText.slice(0, 80), (T.CHILD.D() || {}).adim]; continue; } ileri.click(); await w(300); sonuc[yas] = [document.querySelectorAll('.c-soru-sira span').length, T.CHILD.D().sorular.length, document.querySelectorAll('.c-soru-sira span.simdi').length]; }
         S.cocuk = { d: {}, gun: {} }; p.yas = eski; return sonuc;
       });
       kontrol('Çocuk: soru ekranında ilerleme yıldızları (4–6 yaşta 4, 7+ yaşta 6 soru)', cocukYildiz.kucuk[0] === 4 && cocukYildiz.kucuk[1] === 4 && cocukYildiz.cocuk[0] === 6 && cocukYildiz.cocuk[1] === 6 && cocukYildiz.kucuk[2] === 1, JSON.stringify(cocukYildiz));
