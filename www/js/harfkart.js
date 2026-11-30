@@ -78,7 +78,7 @@
   function drawDiagram(aktif, ops = {}) {
     const a = n => n === aktif ? ' aktif' : '';
     const m = n => ARTICULATION_POINTS[n - 1], bolgeAktif = b => aktif && m(aktif).bolge === b ? ' aktif' : '';
-    const nokta = ([n, x, y]) => `<g class="ms-nokta${a(n)}" data-mno="${n}" role="button" tabindex="0" aria-label="${n}. mahreç: ${m(n).ad}${m(n).harfler.length ? ' — ' + m(n).harfler.join(' ') : ''}"><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 3.5}">${n}</text></g>`;
+    const nokta = ([n, x, y]) => `<g class="ms-nokta${a(n)}" data-mno="${n}" role="button" tabindex="0" aria-label="${n}. mahreç: ${m(n).ad}${m(n).harfler.length ? ' — ' + m(n).harfler.join(' ') : ''}"><circle class="ms-hit" cx="${x}" cy="${y}" r="15"/><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 3.5}">${n}</text></g>`;
     const ucAktif = aktif >= 9 && aktif <= 14;
     return `<svg viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" class="msema${ops.kucuk ? ' kucuk' : ''}" role="group" aria-label="Mahreç şeması">
   <path class="ms-yuz" d="M92 6 C70 10 58 30 54 52 L46 70 C40 78 22 88 20 96 C19 102 26 106 38 108 L40 120 C30 124 26 130 27 138 C28 144 32 147 40 150 C32 154 28 158 29 166 C30 176 36 184 40 194 C42 206 46 214 60 220 L120 230 C136 236 144 252 148 300"/>

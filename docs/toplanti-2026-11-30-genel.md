@@ -27,7 +27,7 @@ Not: Bu bir **simüle edilmiş inceleme**dir. Veli, hoca ve arayüz tasarımcıs
 4. **Sûreler ekranı yoğun.** Bir ekranda 183 denetim, 272 küçük (13 px altı) yazı; arama kutusu ve bazı satırlar 40 px altı dokunma alanında.
 5. **Harf kartları şeması.** 48 dokunma alanı 19×19 px; parmakla isabet zor.
 6. **İlk açılış.** Ana sayfada hoş geldin kartı ilk ekranı dolduruyor; asıl kart (Elif-Ba "Başla") ekranın altında kalıyor.
-7. Oyun çeşitliliği az (rakiplerde "harfi bul" gibi kısa oyunlar).
+7. Oyun çeşitliliği az. "Adı bul" (harfi bul) alıştırması zaten vardı; dinleme alıştırması yoktu → "Sesi tanı" eklendi (1.0.87).
 
 ## Kullanıcı dostu muyuz?
 - Olumlu: tek elle kullanılabilir düğmeler, büyük başlangıç düğmeleri, kısa ana sayfa kartları, koyu tema ve yazı boyutu ayarı, yatay kaydırma yok (denetlenen 7 ekranda).
@@ -39,4 +39,4 @@ Not: Bu bir **simüle edilmiş inceleme**dir. Veli, hoca ve arayüz tasarımcıs
 3. Sûreler ekranını sadeleştirme (küçük yazı ve dokunma alanları), harf şemasında dokunma alanını büyütme.
 4. Ana sayfada ilk açılışta hoş geldin kartını kısaltma / Elif-Ba "Başla"yı yukarı alma.
 5. 2–3 kişiyle (bir çocuk, bir yetişkin, bir hoca) 10'ar dakikalık gözlem.
-6. Kısa "harfi bul" oyunu.
+6. Dinleyerek harfi seçme alıştırması ("Sesi tanı") — yapıldı.

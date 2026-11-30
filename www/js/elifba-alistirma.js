@@ -20,6 +20,7 @@ function alphabetWrong(hedef, adet, anahtar) {   // anahtar: 0 harf, 1 ad
   const rnd = a => a.slice().sort(() => Math.random() - 0.5);
   return [...rnd(once), ...rnd(diger)].slice(0, adet);
 }
+const listenAvailable = () => !!window.speakArabicLetter && typeof muezzinTtsAvailable === 'function' && muezzinTtsAvailable();   // listening drill needs the device's Arabic voice
 function makeAlphabetQuestion(mod) {
   return alphabetPool(10).map(h => {
     const yan = alphabetWrong(h, 3), sec = [h, ...yan].sort(() => Math.random() - 0.5);
@@ -36,6 +37,7 @@ EKRAN.ebAlistirma = function (mod) {
       <div class="bolumler">
         <button class="bolum" data-git="ebAlistirma|tani"><span class="ikon ar">ب</span><span class="bad"><small>${t('Harfi gör, adını seç')}</small>${t('Harfi tanı')}</span><span class="rozet">›</span></button>
         <button class="bolum" data-git="ebAlistirma|ad"><span class="ikon">Aa</span><span class="bad"><small>${t('Adı gör, harfi seç')}</small>${t('Adı bul')}</span><span class="rozet">›</span></button>
+        ${listenAvailable() ? `<button class="bolum" data-git="ebAlistirma|ses"><span class="ikon">🔊</span><span class="bad"><small>${t('Sesi dinle, harfi seç')}</small>${t('Sesi tanı')}</span><span class="rozet">›</span></button>` : ''}
         <button class="bolum" data-git="ebAlistirma|esles"><span class="ikon">🔗</span><span class="bad"><small>${t('Harfleri adlarıyla eşleştir')}</small>${t('Eşleştir')}</span><span class="rozet">›</span></button>
       </div>
       <div class="eb-harf-izgara">${alphabetLetters().map(([h, ad]) => `<span class="eb-harf ${alphabetLearned(h) ? 'tamam' : ''}" title="${esc(ad)}"><b class="ar">${h}</b></span>`).join('')}</div>
@@ -55,12 +57,13 @@ EKRAN.ebAlistirma = function (mod) {
   const q = EBA.sorular[EBA.i], cevap = EBA.cevap;
   app.innerHTML = `${pageHeader(t('Elif-Ba alıştırmaları'))}<main>
     <p class="soluk kucukyazi ortala">${EBA.i + 1} / ${EBA.sorular.length}</p>
-    <section class="kart eb-soru">${mod === 'tani' ? `<p class="ar eb-buyuk">${q.h}</p><p class="soluk">${t('Bu harfin adı nedir?')}</p>` : `<p class="eb-buyuk eb-ad">${esc(q.ad)}</p><p class="soluk">${t('Hangi harf?')}</p>`}
-      <div class="eb-secenekler ${mod === 'ad' ? 'eb-harfli' : ''}">${q.secenek.map(s => `<button class="eb-secenek ${cevap != null ? (s === q.dogru ? 'dogru' : s === cevap ? 'yanlis' : '') : ''}" data-eb="${esc(s)}" ${cevap != null ? 'disabled' : ''}>${mod === 'ad' ? `<span class="ar">${s}</span>` : esc(s)}</button>`).join('')}</div>
+    <section class="kart eb-soru">${mod === 'tani' ? `<p class="ar eb-buyuk">${q.h}</p><p class="soluk">${t('Bu harfin adı nedir?')}</p>` : mod === 'ses' ? `<button class="btn genis" id="ebDinle">🔊 ${t('Dinle')}</button><p class="soluk">${t('Hangi harfi duydun?')}</p>` : `<p class="eb-buyuk eb-ad">${esc(q.ad)}</p><p class="soluk">${t('Hangi harf?')}</p>`}
+      <div class="eb-secenekler ${mod !== 'tani' ? 'eb-harfli' : ''}">${q.secenek.map(s => `<button class="eb-secenek ${cevap != null ? (s === q.dogru ? 'dogru' : s === cevap ? 'yanlis' : '') : ''}" data-eb="${esc(s)}" ${cevap != null ? 'disabled' : ''}>${mod !== 'tani' ? `<span class="ar">${s}</span>` : esc(s)}</button>`).join('')}</div>
       ${cevap != null ? `<button class="btn genis" id="ebIleri">${EBA.i + 1 >= EBA.sorular.length ? t('Bitir') : t('Sonraki ›')}</button>` : ''}</section></main>`;
   app.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => {
     if (EBA.cevap != null) return; EBA.cevap = b.dataset.eb; const d = EBA.cevap === q.dogru; if (d) EBA.dogru++; alphabetProcess(q.h, d); renderScreen();
   });
+  const dn = $('#ebDinle'); if (dn) { dn.onclick = () => window.speakArabicLetter('h:' + q.h, dn); if (cevap == null) setTimeout(() => { if ($('#ebDinle') === dn) window.speakArabicLetter('h:' + q.h, dn); }, 350); }
   const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; EBA.cevap = null; renderScreen(); };
 };
 // Eşleştir: her turda 5 harf ↔ 5 ad

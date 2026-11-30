@@ -2289,5 +2289,8 @@ window.__EN_SOZLUK = {
  "Mushafın sonuna geldin. Allah kabul etsin! 🤲": "You have reached the end of the Mushaf. May Allah accept it! 🤲",
  "{0} sayfa tekrar bekliyor": "{0} pages waiting for review",
  "Şu ayete kadar": "Up to ayah",
- "Aralığı çalış": "Study this range"
+ "Aralığı çalış": "Study this range",
+ "Sesi dinle, harfi seç": "Listen, pick the letter",
+ "Sesi tanı": "Know the sound",
+ "Hangi harfi duydun?": "Which letter did you hear?"
 };
