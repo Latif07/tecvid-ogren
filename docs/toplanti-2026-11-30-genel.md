@@ -24,7 +24,7 @@ Not: Bu bir **simüle edilmiş inceleme**dir. Veli, hoca ve arayüz tasarımcıs
 1. **Gerçek ses kaydı yok.** Rakiplerin en belirgin farkı sesli harf dersi. Hoca kaydı gelene kadar yedek: cihazın Arapça sesi. Telefonda Arapça ses paketi yoksa Türkçe okur.
 2. **İçerik onayı yok.** Kural cümleleri Diyanet kitabıyla karşılaştırılmadı (PDF yok, ağ erişimi yok); hoca onayı yok; kitap kelimeleri için yayıncı izni yok.
 3. **Gerçek kullanıcı gözlemi yok.** Çocuk modu, Ezber ve Elif-Ba yolu hiç gerçek kullanıcıyla denenmedi. Kullanılabilirlik iddiaları ekran incelemesine dayanır.
-4. **Sûreler ekranı yoğun.** Bir ekranda 183 denetim, 272 küçük (13 px altı) yazı; arama kutusu ve bazı satırlar 40 px altı dokunma alanında.
+4. **Sûreler ekranı yoğun** (ilk ölçüm). Sonradan kontrol ettim: otomatik denetim kapalı cüz gruplarını da sayıyordu; ekranda yalnız bir cüz açık, başlıklar 52 px, arama kutusu 48 px. Gerçek bir sorun bulunamadı; küçük yazılar 13 px'e çıkarıldı.
 5. **Harf kartları şeması.** 48 dokunma alanı 19×19 px; parmakla isabet zor.
 6. **İlk açılış.** Ana sayfada hoş geldin kartı ilk ekranı dolduruyor; asıl kart (Elif-Ba "Başla") ekranın altında kalıyor.
 7. Oyun çeşitliliği az. "Adı bul" (harfi bul) alıştırması zaten vardı; dinleme alıştırması yoktu → "Sesi tanı" eklendi (1.0.87).
