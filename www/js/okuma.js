@@ -323,7 +323,7 @@
   // ------------------------------------------------------------------ kelime değerlendirmesi ("Okuyarak pekiştir")
   // Ayetin fonetik referansından yalnız istenen kelimeler kesilir. Ayet ortasındaki kelime tek başına okununca sonda durulur
   // (vakıf): son hareke düşer, üstün tenvin elife döner, kalkale harfinde kalkale olur. İki biçim de (geçiş/vakıf) denenir, iyi olan alınır.
-  const KALKALE = 'قطبجد', SILENT_LETTERS = new Set([...HARAKAT, ...Object.keys(LONG), 'ڇ', 'ں', '۾']);
+  const KALKALE = 'قطبجد';
   // ibtida: kelime ayet ortasından tek başına okununca başındaki vasl hemzesi okunur (ٱلۡعَٰلَمِينَ → "el-âlemîn", ٱلدِّينِ → "ed-dîn")
   function wordReference(ref, w0, w1, vakif, tenvin, ibtida) {
     const bas = ref.sp[w0][0], son = ref.sp[w1][1];

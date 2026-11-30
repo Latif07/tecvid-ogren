@@ -618,7 +618,6 @@
     const enCok = Object.entries(sayac).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const maks = enCok.length ? enCok[0][1] : 1;
     // son 7 günün eğilimi: ayet başına hata
-    const gun = d => new Date(d).toISOString().slice(0, 10);
     const son = l.filter(x => x.t > nowMs() - 14 * GUN), once = son.filter(x => x.t <= nowMs() - 7 * GUN), simdi_ = son.filter(x => x.t > nowMs() - 7 * GUN);
     const oran = a => a.length ? (a.reduce((s, x) => s + x.j + x.k, 0) / a.length) : null;
     const o1 = oran(once), o2 = oran(simdi_);
