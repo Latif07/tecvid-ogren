@@ -1853,3 +1853,12 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .c-soru-sira { text-align: center; margin: 22px 0 8px; } .c-soru-sira span { font-size: 2.2rem; color: var(--cizgi); margin: 0 3px; display: inline-block; }
 .c-soru-sira span.dolu { color: #f2a516; } .c-soru-sira span.simdi { color: #ffd24a; transform: scale(1.25); } .c-soru-sira small { display: block; color: var(--soluk); margin-top: 4px; }
 .kt-tekrar { border-color: var(--altin, #d9a21a); }
+
+/* Usability audit (30 Nov): small text no smaller than 13px; bigger touch area on the articulation diagram points */
+#app small { font-size: max(13px, .8125rem); }
+.msema .ms-nokta circle.ms-hit { fill: transparent; stroke: none; pointer-events: all; r: 15px; }
+.msema .ms-nokta.aktif circle.ms-hit { fill: transparent; r: 15px; }
+.tanitim-ozet > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; }
+.tanitim-ozet > summary::-webkit-details-marker { display: none; }
+.tanitim-ozet > summary::after { content: '›'; font-size: 1.3rem; color: var(--soluk); transform: rotate(90deg); transition: transform .2s; }
+.tanitim-ozet[open] > summary::after { transform: rotate(-90deg); }

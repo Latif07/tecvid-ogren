@@ -93,10 +93,10 @@
       ['📖', t('Tecvid'), t('Bölümler sırayla açılır; biliyorsan doğrudan teste gir.'), 'tecvid'],
       ['🕌', t('Kur\'an'), t('Renkli tecvid, kâri sesi ve yapay zekâ okuma kontrolü.'), 'sureler'],
       ['🧭', t('Sûre sûre tecvid'), t('Ayet ayet: önce sen bul, sonra öğren.'), 'sureTecvidSec']];
-    return `<section class="kart tanitim"><h2>${t('👋 Hoş geldin! Uygulamada neler var?')}</h2>
+    return `<details class="kart tanitim tanitim-ozet"><summary><b>${t('👋 Hoş geldin! Uygulamada neler var?')}</b></summary>
       <div class="tanitim-izgara">${k.map(([ik, ad, ac, g]) => `<button data-git="${g}"><span>${ik}</span><b>${ad}</b><small>${ac}</small></button>`).join('')}</div>
       <p class="soluk kucukyazi">${t('Ezber Kur\'an sekmesinde; testler Tecvid sekmesinde; ayarlar ve sınıf Ben sekmesinde.')}</p>
-      <button class="btn kucuk" id="tanitimKapat">${t('Anladım')}</button></section>`;
+      <button class="btn kucuk" id="tanitimKapat">${t('Anladım')}</button></details>`;   // collapsed by default so the first screen shows the main Elif-Ba card
   }
 
   function startApp() {
