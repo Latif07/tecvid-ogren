@@ -93,6 +93,23 @@ const EKRANLAR = [
   await cevapla('bölüm testi', () => window.__TECVID.git('testBasla', 'bolum', TC.U.filter(u => !u.ara)[0].id), 1);
   await cevapla('alıştırma', () => window.__TECVID.git('alistirmaBasla', TC.U.filter(u => !u.ara)[0].id), 1);
 
+  // Okuma sayfası alt kartı: kelimeye dokununca kelime kartı (ayet çalmaz, okundu işaretlenmez); ayet numarasına dokununca meal
+  {
+    try {
+      const A0 = await sayfa.evaluate(() => { window.__sheetPlays = []; const Orig = window.Audio; window.__AudioOrig = Orig; window.Audio = function (u) { window.__sheetPlays.push(u); return { play: () => Promise.resolve(), pause() { }, addEventListener() { }, set onended(f) { }, set onerror(f) { } }; }; window.__TECVID.S().kuran = Object.assign(window.__TECVID.S().kuran || {}, { ay: {} }); window.__TECVID.git('sayfa', 27); return 1; });
+      await sayfa.waitForSelector('.ko-sayfa .kelime'); await sayfa.click('.ko-sayfa .kelime >> nth=3'); await sayfa.waitForSelector('.ko-sheet .rs-kelime');
+      const ks = await sayfa.evaluate(() => ({ plays: window.__sheetPlays.length, ar: !!document.querySelector('.rs-kelime-ar'), btn: !!document.querySelector('[data-rs="kelimeCal"]'), ay: document.querySelectorAll('.rs-ayet .rs-k').length, okundu: Object.values(window.__TECVID.S().kuran.ay || {}).flat().length }));
+      kontrol('okuma: kelimeye dokununca kelime kartı açılıyor, ayet çalmıyor ve okundu işaretlenmiyor', ks.plays === 0 && ks.ar && ks.btn && ks.ay > 3 && ks.okundu === 0, JSON.stringify(ks));
+      await sayfa.waitForFunction(() => document.querySelector('#rsMeal .rs-meal-m'), null, { timeout: 8000 });
+      await sayfa.click('[data-rs="kelimeCal"]'); const cal1 = await sayfa.evaluate(() => window.__sheetPlays.slice(-1)[0] || '');
+      kontrol('okuma: kelime kartında ayetin meali görünüyor ve ▶ yalnız o kelimenin sesini çalıyor', /wbw\/\d+_\d+_\d+\.mp3/.test(cal1), cal1);
+      await sayfa.click('[data-rs="kapat"]'); await sayfa.click('.ko-no >> nth=2'); await sayfa.waitForSelector('.ko-sheet');
+      const as = await sayfa.evaluate(() => ({ kelime: !!document.querySelector('.rs-kelime'), meal: !!document.querySelector('#rsMeal'), eylem: document.querySelectorAll('.rs-eylem [data-km]').length }));
+      kontrol('okuma: ayet numarasına dokununca ayet kartı (meal ve eylemler) açılıyor', !as.kelime && as.meal && as.eylem === 6, JSON.stringify(as));
+      await sayfa.click('[data-rs="kapat"]'); await sayfa.evaluate(() => { window.Audio = window.__AudioOrig; });
+    } catch (e) { kontrol('okuma alt kartı', false, e.message.split('\n')[0]); }
+  }
+
   // Kur'an takip modu: ‹ › okları, kesin hata altı çizgisi, "Hatalarımı göster" paneli
   {
     const once = hatalar.length;
@@ -112,6 +129,7 @@ const EKRANLAR = [
       kontrol('takip: Hatalarımı göster paneli açılıyor', /Hatalarım/.test(panel) && /1\. ayet/.test(panel) && /Hareke hatası/.test(panel), panel.slice(0, 80));
       const hp = await sayfa.evaluate(() => ({ lock: document.body.classList.contains('modal-acik'), det: !!document.querySelector('.ko-hatalar details.ko-hata'), alt: (() => { const r = document.querySelector('.ko-hatalar-alt').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height > 0; })() }));
       kontrol('Hatalarım: ayetler aç/kapa, alt düğmeler görünür, arka sayfa kilitli', hp.lock && hp.det && hp.alt, JSON.stringify(hp));
+      kontrol('Hatalarım: tekrar düğmesi yalnız o ayeti okutuyor ("Bu ayeti tekrar oku")', await sayfa.evaluate(() => /Bu ayeti tekrar oku/.test((document.querySelector('.ko-hatalar [data-tekrar="1:1"]') || {}).innerText || '')));
       await sayfa.click('.ko-hatalar [data-c="temizle"]');
       kontrol('takip: liste temizlenince panel kapanıyor, hata kalmıyor', !(await sayfa.$('.ko-hatalar')) && (await sayfa.evaluate(() => window.__TECVID.TAKIP_HATA.size)) === 0);
       kontrol('takip: sayfa hatasız çizildi', hatalar.length === once, hatalar.slice(once).join(' | '));
