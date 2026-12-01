@@ -169,7 +169,8 @@
   async function speakArabicLetter(key, btn) {
     const [tur, h, i] = String(key).split(':'); if (!h || !ARABIC_LETTER_NAMES[h] || typeof muezzinTtsAvailable !== 'function' || !muezzinTtsAvailable()) return false;
     const metin = tur === 'hr' ? h + ['\u064E', '\u0650', '\u064F'][+i || 0] : ARABIC_LETTER_NAMES[h];
-    try { Sesli.sus(); if (window.stopAudio) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); const D = window.SesDugme; if (btn && D) D.caliyor(btn); await muezzinTtsSpeak(metin).catch(() => { }); if (btn && D) D.birak(btn); return true; } catch (e) { return false; }
+    try { Sesli.sus(); if (window.stopAudio) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); const D = window.SesDugme; if (btn && D) D.caliyor(btn); const ok = await muezzinTtsSpeak(metin).then(() => true, e => !!e && /^(canceled|interrupted)$/.test(e.error || ''));   // a cut-off by another sound is fine; a real failure (no Arabic voice) falls back to the Turkish name
+      if (btn && D) D.birak(btn); return ok; } catch (e) { return false; }
   }
   window.speakArabicLetter = speakArabicLetter;
   async function playLetterSound(h, btn, yedek) {
