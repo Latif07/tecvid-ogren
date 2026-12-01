@@ -307,7 +307,7 @@
       d.innerHTML = `<div class="modal kart ko-hatalar" role="dialog" aria-modal="true"><div class="ko-hatalar-ust"><h2>${t('Hatalarım')}</h2>${l.length > 1 ? `<button class="link" data-c="hepsi">${t('Hepsini aç')}</button>` : ''}</div>
         <div class="ko-hatalar-govde">` + (l.length
         ? l.map(h => `<details class="ko-hata" ${l.length === 1 ? 'open' : ''}><summary><b>${esc(surahNumberName(h.n))} · ${t('{0}. ayet', h.a)}</b> <small>(${t('Sayfa {0}', h.p)})</small></summary>${reportHTML(h.n, h.a, h.s)}
-            <div class="satir sola">${h.p === p ? `<button class="btn kucuk" data-tekrar="${h.n}:${h.a}">${t('🔁 Tekrar oku')}</button>` : `<button class="btn kucuk ikincil" data-sayfa="${h.p}" data-hedef="${h.n}:${h.a}">${t('{0}. sayfaya git', h.p)}</button>`}</div></details>`).join('')
+            <div class="satir sola">${h.p === p ? `<button class="btn kucuk" data-tekrar="${h.n}:${h.a}">${t('🔁 Bu ayeti tekrar oku')}</button>` : `<button class="btn kucuk ikincil" data-sayfa="${h.p}" data-hedef="${h.n}:${h.a}">${t('{0}. sayfaya git', h.p)}</button>`}</div></details>`).join('')
         : `<p>${t('Açık hata yok. Maşallah!')}</p>`) + `</div><div class="ko-hatalar-alt"><button class="btn ikincil" data-c="temizle">${t('Listeyi temizle')}</button><button class="btn" data-c="kapat">${t('Kapat')}</button></div></div>`;
       document.body.appendChild(d);
       const kapat = () => d.remove();
@@ -315,17 +315,17 @@
         if (e.target === d) return kapat();
         const c = e.target.closest('[data-c]'); if (c && c.dataset.c === 'hepsi') { const ds = d.querySelectorAll('details.ko-hata'), ac = [...ds].some(x => !x.open); ds.forEach(x => { x.open = ac; }); c.textContent = ac ? t('Hepsini kapat') : t('Hepsini aç'); return; }
         if (c) { if (c.dataset.c === 'temizle') { TAKIP_HATA.clear(); document.querySelectorAll('.kelime.hata-alt').forEach(x => x.classList.remove('hata-alt')); const b = $('#koHatalar'); if (b) b.parentNode.remove(); } return kapat(); }
-        const tk = e.target.closest('[data-tekrar]'); if (tk) { kapat(); const [n_, a_] = tk.dataset.tekrar.split(':').map(Number); return takip(n_, a_); }
+        const tk = e.target.closest('[data-tekrar]'); if (tk) { kapat(); const [n_, a_] = tk.dataset.tekrar.split(':').map(Number); return takip(n_, a_, true); }
         const sf = e.target.closest('[data-sayfa]'); if (sf) { kapat(); git_(+sf.dataset.sayfa, sf.dataset.hedef); }
       };
     };
-    const takip = (n, bas) => {
-      if (LIVE) { stopLive(true); return setTimeout(() => takip(n, bas), 300); }
+    const takip = (n, bas, tek) => {   // tek: read only this one ayah (used to practise a mistake)
+      if (LIVE) { stopLive(true); return setTimeout(() => takip(n, bas, tek), 300); }
       const j = parcalar.findIndex(x => x.n === n && bas >= x.bas && bas <= x.bit); if (j < 0) return;
       const pr = parcalar[j];
       resetLiveBar(ok); $('#koTakip').textContent = '⏹ ' + t('Sen oku');
       startLive(n, bas, {
-        bit: pr.bit, gizle: () => false,
+        bit: tek ? bas : pr.bit, gizle: () => false,
         hataKaydet: (a, s) => {   // kesin hata varsa listeye gir; aynı ayet sonradan doğru okunursa listeden çık
           if (!s || !s.kelimeler) return; const k = n + ':' + a;
           if (s.kelimeler.some(w => w.notes.some(z => z.severity === 'jali'))) TAKIP_HATA.set(k, { n, a, p, s }); else TAKIP_HATA.delete(k);
@@ -335,6 +335,14 @@
         bitince: C_ => {
           const tb = $('#koTakip'); if (tb) tb.textContent = '🎙️ ' + t('Sen oku');
           const tamam = C_.bitenAyet >= C_.AY.length, elle = !!C_.elleDurdu, sonParca = !parcalar[j + 1];
+          if (tek) {   // single ayah practice: stay on this page, offer to read it again, continue from the next ayah, or see the mistakes
+            const bar1 = $('#canliBar'); if (!bar1) return; const sonrakiAyet = ay[ay.findIndex(x => x[0] === n && x[1] === bas) + 1];
+            bar1.innerHTML = `<div class="canli-sonuc"><p class="canli-baslik">${tamam ? t('{0}. ayet bitti.', bas) : t('Okuma durdu.')}</p>
+              <div class="satir sola"><button class="btn" id="koTekYine">🔁 ${t('Bu ayeti yine oku')}</button>${sonrakiAyet ? `<button class="btn ikincil" id="koTekSonraki">${t('Sonraki ayetten devam et ›')}</button>` : ''}</div>
+              <div class="satir sola">${TAKIP_HATA.size ? `<button class="btn ikincil" id="koHatalarBar">🔍 ${t('Hatalarımı göster ({0})', TAKIP_HATA.size)}</button>` : ''}<button class="btn ikincil" id="canliKapat">${t('Kapat')}</button></div></div>`;
+            $('#koTekYine').onclick = () => takip(n, bas, true); if ($('#koTekSonraki')) $('#koTekSonraki').onclick = () => takip(sonrakiAyet[0], sonrakiAyet[1]);
+            if ($('#koHatalarBar')) $('#koHatalarBar').onclick = hataPaneli; $('#canliKapat').onclick = () => { resetLiveBar(); bar1.hidden = true; }; return;
+          }
           if (tamam && !sonParca && !elle) return takip(parcalar[j + 1].n, parcalar[j + 1].bas);
           const sayfaBitti = tamam && sonParca;
           if (sayfaBitti) {
@@ -477,34 +485,22 @@
       };
       stopAudio(); oynat(0);
     };
-    // Ayet menüsü: dinle, yer imi (3 renk), meal, tecvidini çalış
-    app.querySelectorAll('[data-ko-ayet]').forEach(b => b.onclick = async ev => {
-      ev.stopPropagation(); document.querySelectorAll('.ko-menu').forEach(x => x.remove());
-      const [n, a] = b.dataset.koAyet.split(':').map(Number), im = findBookmark(n, a);
-      const m = document.createElement('div'); m.className = 'ko-menu kart'; m.setAttribute('role', 'dialog');
-      m.innerHTML = `<p class="ko-menu-baslik">${esc(surahNumberName(n))} ${a}</p>
-        <div class="ko-menu-dugmeler"><button data-km="okudum">✓ ${t('Bu ayeti okudum')}</button><button data-km="ayet">📄 ${t('Ayet ekranı')}</button><button data-km="dinle">▶ ${t('Dinle')}</button><button data-km="meal">📖 ${t('Meal')}</button><button data-km="tecvid">🎨 ${t('Tecvidini çalış')}</button><button data-km="not">${IKON.not} ${t('Not')}</button><button data-km="takip">🎙️ ${t('Buradan sen oku')}</button></div>
-        <p class="kucukyazi soluk" style="margin:8px 0 4px">${t('Yer imi')}</p>
-        <div class="ko-menu-renk">${READER_COLORS.map(rk => `<button class="ko-renk ko-im-${rk} ${im && im.renk === rk ? 'aktif' : ''}" data-km-renk="${rk}" aria-label="${t('Yer imi')} ${rk}"></button>`).join('')}${im ? `<button data-km="imsil">${t('Kaldır')}</button>` : ''}</div>
-        <div class="ko-menu-meal" hidden></div>`;
-      document.body.appendChild(m);
-      const r = b.getBoundingClientRect(); m.style.top = Math.min(innerHeight - 230, Math.max(70, r.bottom + 6)) + 'px';
-      const kapat = () => { m.remove(); document.removeEventListener('click', disari, true); };
-      const disari = e => { if (!m.contains(e.target)) kapat(); }; setTimeout(() => document.addEventListener('click', disari, true), 0);
-      m.querySelector('[data-km="okudum"]').onclick = () => {
-        kapat(); markAyahRead(n, a); saveLastReaderPosition(n, a, p);
+    // Ayet numarasına ya da kelimeye dokununca alt kart (kuran-sheet.js): kelime kartı, meal, dinle, yer imi, not
+    const sheetOptions = (n, a, w) => ({ n, a, w, ay, p,
+      takip: (n_, a_) => { if (koSure) $('#koDinle').click(); takip(n_, a_); },
+      openAyah: (n_, a_) => ayahScreen(n_, a_, { ayetler: ay, takip: (n2, a2) => { if (koSure) $('#koDinle').click(); takip(n2, a2); } }),
+      onRead: (n_, a_) => {
+        markAyahRead(n_, a_); saveLastReaderPosition(n_, a_, p);
         const gunAy = quranState().ay[isoToday()] || [];
         if (pageAyahs(p).every(([nn, aa]) => gunAy.includes(`${nn}:${aa}`))) markPageRead(p, true);
-        checkAyahGoal(); updateStreak(); saveState(); b.classList.add('ko-read');
-      };
-      m.querySelector('[data-km="ayet"]').onclick = () => { kapat(); ayahScreen(n, a, { ayetler: ay, takip: (n_, a_) => { if (koSure) $('#koDinle').click(); takip(n_, a_); } }); };
-      m.querySelector('[data-km="dinle"]').onclick = () => cal(ayahUrl(`${n}:${a}`), null, ayahUrl(`${n}:${a}`, RECITERS[0].klasor));
-      m.querySelector('[data-km="tecvid"]').onclick = () => { kapat(); navigateTo('sureTecvid', n, a); };
-      m.querySelector('[data-km="not"]').onclick = () => { kapat(); noteDialog('ayet', `${n}:${a}`); };
-      m.querySelector('[data-km="takip"]').onclick = () => { kapat(); if (koSure) $('#koDinle').click(); takip(n, a); };
-      m.querySelector('[data-km="meal"]').onclick = async () => { const y = m.querySelector('.ko-menu-meal'); y.hidden = false; y.textContent = t('Yükleniyor…'); try { const ml = await Promise.all(selectedMeals().map(async k => [k, ((await loadMealSource(k, n)) || [])[a - 1] || ''])); y.innerHTML = ml.map(([k, m]) => `<p>${esc(m)}</p><p class="kucukyazi soluk">${esc(k.ad)}</p>`).join(''); } catch (e) { y.textContent = t('Meal açılamadı.'); } };
-      m.querySelectorAll('[data-km-renk]').forEach(x => x.onclick = () => { const rk = x.dataset.kmRenk; k.imler = k.imler.filter(y => !(y.n === n && y.a === a)); k.imler.push({ n, a, renk: rk, t: nowMs() }); saveState(); kapat(); toast(t('Yer imi eklendi: {0} {1}', surahNumberName(n), a)); b.className = `ayet-no ko-no ko-im-${rk}`; });
-      const sil = m.querySelector('[data-km="imsil"]'); if (sil) sil.onclick = () => { k.imler = k.imler.filter(y => !(y.n === n && y.a === a)); saveState(); kapat(); b.className = 'ayet-no ko-no'; toast(t('Yer imi kaldırıldı')); };
+        checkAyahGoal(); updateStreak(); saveState(); const nb = app.querySelector(`[data-ko-ayet="${n_}:${a_}"]`); if (nb) nb.classList.add('ko-read');
+      },
+      onBookmark: (n_, a_, rk) => { const nb = app.querySelector(`[data-ko-ayet="${n_}:${a_}"]`); if (nb) nb.className = rk ? `ayet-no ko-no ko-im-${rk}` : 'ayet-no ko-no'; } });
+    app.querySelectorAll('[data-ko-ayet]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [n, a] = b.dataset.koAyet.split(':').map(Number); readerSheet(sheetOptions(n, a, 0)); });
+    // Kelimeye dokununca: ayeti okutmak yerine kelime kartı açılır (sesi karttan çalınır)
+    if (gor !== 'resim') app.querySelectorAll('.ko-sayfa .kelime').forEach(b => b.onclick = ev => {
+      const m = /wbw\/(\d+)_(\d+)_(\d+)\.mp3/.exec(b.dataset.ses || ''); if (!m) return;
+      ev.stopPropagation(); ev.preventDefault(); readerSheet(sheetOptions(+m[1], +m[2], +m[3]));
     });
     // Görünüm menüsü
     // Sürüklenebilir kaydırma çubuğu: uzun sayfalarda hızlı gezinme

@@ -180,6 +180,7 @@
     // Ekran değişince sûrenin "tamamını dinle" çalması dursun
     const anahtar = ad + '|' + JSON.stringify(arg);
     document.querySelectorAll('.ko-menu').forEach(x => x.remove());
+    if (typeof closeReaderSheet === 'function' && anahtar !== renderScreen.son) closeReaderSheet();
     if (koSure && anahtar !== renderScreen.son) { if (koSure.dur) koSure.dur(); else { koSure.iptal = true; koSure = null; if (ses) { ses.pause(); ses = null; } } }   // stops the playback and removes its player bar
     if (ad !== 'sayfa') clearTimeout(EKRAN.sayfa && EKRAN.sayfa._zaman);
     if (surahPlayback && anahtar !== renderScreen.son) { surahPlayback.iptal = true; surahPlayback = null; if (ses) { ses.pause(); ses = null; } }

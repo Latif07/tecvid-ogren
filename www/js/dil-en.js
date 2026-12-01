@@ -2292,5 +2292,13 @@ window.__EN_SOZLUK = {
  "Aralığı çalış": "Study this range",
  "Sesi dinle, harfi seç": "Listen, pick the letter",
  "Sesi tanı": "Know the sound",
- "Hangi harfi duydun?": "Which letter did you hear?"
+ "Hangi harfi duydun?": "Which letter did you hear?",
+ "Kelimeyi dinle": "Listen to the word",
+ "Bu kelimedeki tecvid": "Tajweed in this word",
+ "Kelimeyi ayetlerde göster": "Show the word in the ayahs",
+ "🔁 Bu ayeti tekrar oku": "🔁 Read this ayah again",
+ "{0}. ayet bitti.": "Ayah {0} finished.",
+ "Bu ayeti yine oku": "Read this ayah again",
+ "Sonraki ayetten devam et ›": "Continue from the next ayah ›",
+ "Okuma durdu.": "Reading stopped."
 };

@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.88';
+  const SURUM = '1.0.89';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.89', t: '2026-12-01', sa: '23:30', l: [
+      'Kur\'an okuma: kelimeye dokununca ayet baştan okunmaz ve sayfa "okundu" olmaz; kelime kartı açılır (kelime, tecvid renkleri, kelimeyi/ayeti dinle, ayetin meali, kelimeyi ayetlerde ara)',
+      'Kur\'an okuma: ayet numarasına dokununca alt kartta ayetin mealı hemen görünür; ‹ › ile ayetler arasında gezilir, dinle, yer imi, not ve "buradan sen oku" aynı kartta',
+      'Hatalarım: "Bu ayeti tekrar oku" yalnız hatalı ayeti okutur; bitince "yine oku" veya sonraki ayetten devam seçilir',
+    ] },
     { s: '1.0.88', t: '2026-12-01', sa: '09:30', l: [
       'Harf sesi: cihazda Arapça ses yoksa harfe dokununca sessiz kalmak yerine harfin adı Türkçe okunur',
     ] },
