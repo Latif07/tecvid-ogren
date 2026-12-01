@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.87';
+  const SURUM = '1.0.88';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.88', t: '2026-12-01', sa: '09:30', l: [
+      'Harf sesi: cihazda Arapça ses yoksa harfe dokununca sessiz kalmak yerine harfin adı Türkçe okunur',
+    ] },
     { s: '1.0.87', t: '2026-11-30', sa: '10:20', l: [
       'Elif-Ba alıştırmaları: yeni "Sesi tanı" — harfin sesini dinle, hangi harf olduğunu seç (cihazda Arapça ses varsa görünür)',
       'Ana sayfa: hoş geldin kartı küçük bir satır olarak açılır; Elif-Ba "Başla" ilk ekranda görünür',
