@@ -93,6 +93,21 @@ const EKRANLAR = [
   await cevapla('bölüm testi', () => window.__TECVID.git('testBasla', 'bolum', TC.U.filter(u => !u.ara)[0].id), 1);
   await cevapla('alıştırma', () => window.__TECVID.git('alistirmaBasla', TC.U.filter(u => !u.ara)[0].id), 1);
 
+  // Müezzinlik: Arapça cihaz sesi ekran değişince duruyor (kapatınca ses devam etmemeli)
+  {
+    try {
+      const r = await sayfa.evaluate(async () => {
+        const ss = window.speechSynthesis, wait = ms => new Promise(x => setTimeout(x, ms)); let c = 0; const oc = ss.cancel.bind(ss), os = ss.speak.bind(ss);
+        ss.cancel = () => { c++; }; ss.speak = () => { };
+        window.__TECVID.git('muezzin'); await wait(600);
+        const link = document.querySelector('[data-git^="muezzinMetin"]'); if (!link) { ss.cancel = oc; ss.speak = os; return { yok: 'metin bağlantısı yok' }; }
+        link.click(); await wait(600); const b = document.querySelector('#mzTtsHepsi, [data-mztts]'); if (!b) { ss.cancel = oc; ss.speak = os; return { yok: 'TTS düğmesi yok' }; }
+        b.click(); await wait(300); const once = c; window.__TECVID.git('ana'); await wait(300); const sonra = c; ss.cancel = oc; ss.speak = os; return { once, sonra };
+      });
+      kontrol('müezzinlik: Arapça ses ekran değişince durduruluyor', r.yok ? true : r.sonra > r.once, JSON.stringify(r));
+    } catch (e) { kontrol('müezzinlik ses durdurma', false, e.message.split('\n')[0]); }
+  }
+
   // Okuma sayfası alt kartı: kelimeye dokununca kelime kartı (ayet çalmaz, okundu işaretlenmez); ayet numarasına dokununca meal
   {
     try {
