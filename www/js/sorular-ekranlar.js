@@ -320,7 +320,7 @@
   }
   const letterCardsEntry = () => window.HARFKART ? `<button class="ders-ince hkt-giris" data-git="harfKartlari"><span>🔤 ${t('Harf kartları · Mahreç şeması')}</span><b>›</b></button>` : '';
   // Tecvid sekmesi: kısayollar + bölüm grupları (açılır); Testler sekmesi buraya taşındı
-  // Shared page for the Tecvid tab and the full curriculum (Müfredat): shortcuts + collapsible section groups. katla: fold sections for complete beginners.
+  // Shared page for the Tecvid tab and the home-page shortcut to it: shortcuts + collapsible section groups. katla: fold sections for complete beginners.
   function tajweedPage(baslik, katla) {
     const gecilen = U.filter(u => isPassed(u.id)).length, siradaki = U.find(u => !isPassed(u.id));
     const kutu = (git_, ik, ad) => `<button class="tecvid-kutu" data-git="${git_}"><span>${ik}</span>${ad}</button>`;
@@ -347,7 +347,7 @@
     }));
   }
   EKRAN.tecvid = () => tajweedPage(t('Tecvid'), true);
-  EKRAN.mufredat = () => tajweedPage(t('Müfredat'), false);
+  EKRAN.mufredat = () => tajweedPage(t('Tecvid'), false);   // same page and same name as the Tecvid tab (only the beginner fold differs)
   // ------------------------------------------------------------ sürüm ve yenilikler
   const SRM = () => window.SURUMLER || { SURUM: '', YAYIN: '', LISTE: [] };
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());

@@ -2335,4 +2335,5 @@ window.__EN_SOZLUK = {
  "Ayarlar, ilerleme, hocan ve sınıf burada. Bu turu ana sayfadaki \"Uygulama turu\" düğmesiyle tekrar açabilirsin.": "Settings, progress, your teacher and class are here. You can reopen this tour with the \"App tour\" button on the home page.",
  "Bu duanın hoca kaydı henüz yok.": "There is no teacher recording of this dua yet.",
  "Kayıt gelince burada hocanın sesiyle dinleyebileceksin.": "Once it is recorded you will be able to listen to the teacher here.",
+ "Tecvid, notlar, ilerleme": "Tajweed, notes, progress",
 };

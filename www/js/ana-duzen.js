@@ -5,7 +5,7 @@
 const HOME_TYPES = [['sifirdan', '🌱', 'Sıfırdan başlıyorum'], ['harf', '🔤', 'Harfleri biliyorum'], ['kuran', '📖', 'Kur\'an okuyorum']];
 // Düzenlenebilir ana kartlar (sistem kartları — tanıtım, yükle, hatırlatma, haftalık özet, ödev, hesap uyarısı, sürüm — sabit kalır)
 const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', 'Kaldığım yer (Kur\'an)'], ['hizli', '⚡', 'Hızlı erişim'], ['hadis', '🕌', 'Günün hadisi'], ['gunluk', '📅', 'Bugünkü dersim'],
-  ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Müfredat, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
+  ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Tecvid, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
 const HOME_DEFAULTS = {
   sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
   harf: { sira: ['gunluk', 'hizli', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
@@ -13,7 +13,7 @@ const HOME_DEFAULTS = {
 };
 const HOME_QUICK = {
   kaldim: [IKON.kuran, 'Kaldığım yer'], tekrarla: [IKON.tekrar, 'Tekrarla'], ezber: [IKON.ezber, 'Ezber'], notlar: [IKON.not, 'Notlarım'], elifba: [IKON.filiz, 'Elif-Ba'], gunluk: [IKON.takvim, 'Bugünkü ders'],
-  kartlar: [IKON.kart, 'Hap kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], dua: [IKON.minare, 'Namaz duaları'], mufredat: [IKON.liste, 'Müfredat'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
+  kartlar: [IKON.kart, 'Hap kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], dua: [IKON.minare, 'Namaz duaları'], mufredat: [IKON.liste, 'Tecvid'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
 };
 function homeQuickTargets(id) {
   const k = quranState(), s = k.son || {};
@@ -42,7 +42,7 @@ function homeCardHTML(id, c) {
       <div><h2>${t('🔁 Günlük tekrar')}</h2><p>${t('<b>{0}</b> soru tekrar zamanı geldi. Unutmamak için şimdi çöz.', c.vade)}</p></div>
       <button class="btn" data-git="tekrarBasla">${t('Başla')}</button></section>` : '';
     case 'satirlar': return `<div class="bolumler ana-satirlar">
-      <button class="bolum" data-git="mufredat"><span class="halka kucuk" style="--p:${Math.round(c.gecilen / c.toplam * 100)}"><b>${c.gecilen}/${c.toplam}</b></span><span class="bad"><small>${c.siradaki ? t('Sıradaki: ') + esc(c.siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</small>${t('Müfredat')}</span><span class="rozet">›</span></button>
+      <button class="bolum" data-git="mufredat"><span class="halka kucuk" style="--p:${Math.round(c.gecilen / c.toplam * 100)}"><b>${c.gecilen}/${c.toplam}</b></span><span class="bad"><small>${c.siradaki ? t('Sıradaki: ') + esc(c.siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</small>${t('Tecvid')}</span><span class="rozet">›</span></button>
       <button class="bolum" data-git="notlar"><span class="ikon">${IKON.not}</span><span class="bad"><small>${notesList().length + k.imler.length ? t('{0} kayıt', notesList().length + k.imler.length) : t('Yer imleri ve notlar')}</small>${t('Notlarım')}</span></button>
       <button class="bolum" data-git="ilerleme"><span class="ikon">${IKON.grafik}</span><span class="bad"><small>${S.seri.gun ? t('🔥 {0} günlük seri', S.seri.gun) : t('Gelişimin')}</small>${t('İlerleme')}</span><span class="rozet">›</span></button></div>`;
     case 'soru': return dailyQuestionCard();
