@@ -19,7 +19,7 @@ function closeAppTour(done) {
   if (!APP_TOUR) return; const tour = APP_TOUR; APP_TOUR = null; tour.stop = true; tour.el.remove(); document.removeEventListener('keydown', tour.onKey); window.removeEventListener('resize', tour.place); window.removeEventListener('scroll', tour.place, true);
   if (done) { S.ayar.tur = 1; saveState(); if (typeof homePage === 'function') homePage(); }
 }
-const appTourWait = (sel, tour) => new Promise(ok => { let n = 0; const iv = setInterval(() => { const e = document.querySelector(sel); if (e && e.getClientRects().length || ++n > 25 || tour.stop) { clearInterval(iv); ok(e && e.getClientRects().length ? e : null); } }, 100); });
+const appTourWait = (sel, tour) => new Promise(ok => { let n = 0; const iv = setInterval(() => { const e = document.querySelector(sel); if (e && e.getClientRects().length || ++n > 50 || tour.stop) { clearInterval(iv); ok(e && e.getClientRects().length ? e : null); } }, 100); });
 function openAppTour() {
   closeAppTour(false);
   const steps = APP_TOUR_STEPS(); let i = 0;

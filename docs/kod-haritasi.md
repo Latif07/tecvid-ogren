@@ -72,8 +72,8 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
 
-## muezzinlik.js (421 satır)
-Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 muezzinLines:20 MZF:35 muezzinPhonetic:36 loadMuezzin:37 MUEZZIN_TTS:44 muezzinTtsStop:45 muezzinTtsSpeak:51 muezzinTtsAvailable:62 muezzinTtsRead:67 muezzinLineHTML:82 bindMuezzinHidden:95 MZT:122 MUEZZIN_PASS:123 MUEZZIN_RECORDINGS:180 readMuezzinLine:181 DINLET:248 listeningHTML:249 bindListening:256 listeningStatus:285 readingLoading:289 prepareReading:290 RULE_NAMES:295 RULE_SECTIONS:302 ruleName:304 READING_RECORDS:305 reportHTML:306 PK_ADET:324 pkKelimeNo:325 pkOrnekler:326 pkVar:327 PK_KAT:329 saveReport:415
+## muezzinlik.js (403 satır)
+Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 muezzinLines:20 MZF:35 muezzinPhonetic:36 loadMuezzin:37 MUEZZIN_TTS:44 muezzinTtsStop:45 muezzinTtsSpeak:51 muezzinTtsAvailable:62 muezzinLineHTML:67 bindMuezzinHidden:80 MZT:107 MUEZZIN_PASS:108 MUEZZIN_RECORDINGS:162 readMuezzinLine:163 DINLET:230 listeningHTML:231 bindListening:238 listeningStatus:267 readingLoading:271 prepareReading:272 RULE_NAMES:277 RULE_SECTIONS:284 ruleName:286 READING_RECORDS:287 reportHTML:288 PK_ADET:306 pkKelimeNo:307 pkOrnekler:308 pkVar:309 PK_KAT:311 saveReport:397
 
 ## okuma.js (414 satır)
 Üst düzey: MODEL_URL:11 MEL:16 prepareAudio:17 logMel:38 session:64 loadScript:65 ortReady:66 downloadModel:75 acilis:83 modelAc:84 sesCoz:100 dinle:113 editops:135 opcodes:150 LONG:164 MADD:165 madName:172 sayi:174 VOWELS:175 messageOf:176 boundaries:199 pyRound:204 run:205 dur:211 tempo:212 stripLen:225 clusterOf:226 subCluster:227 listen:230 PHONETIC_MAP:313 fonetik:314 ayetRaporu:315 KALKALE:326 wordReference:328 CATEGORY_LETTER:345 noteCategory:346 simplifyText:349 puanla:350 kelimeRaporu:371 metinRaporu:396
@@ -87,5 +87,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (352 satır)
+## surumler.js (358 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

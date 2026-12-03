@@ -1,102 +1,108 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.92';
+  const SURUM = '1.0.93';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
-    { s: '1.0.92', t: '2026-12-03', sa: '18:00', l: [
+    { s: '1.0.93', t: '2026-12-03', sa: '23:40', l: [
+      'Sürüm notlarındaki tarih ve saatler düzeltildi: artık gerçek yayın saatini (Türkiye saati) gösterir; yeni sürümlerde saat yayın anında otomatik yazılır',
+      'İsimler sadeleşti: "Müfredat" ile "Tecvid" aynı sayfaydı; artık her yerde "Tecvid" denir (ana sayfadaki satır "Tecvid, notlar, ilerleme")',
+      'Yapay sesle dinleme kaldırıldı: Müezzinlik ve namaz dualarında yapay ses yok; Kur\'an\'dan olan metinler hep seçili kâriyle, diğerleri hoca kaydı gelince dinlenir (kayıt yoksa not görünür)',
+      'Uygulama turu: hedef bulma süresi uzatıldı (yavaş telefonlarda adım atlanmasın)',
+    ] },
+    { s: '1.0.92', t: '2026-12-03', sa: '23:09', l: [
       'Uygulama turu yenilendi: gerçek ekranlarda, dokunulacak yeri parlak çerçeve ve okla gösteriyor (ana sayfa, Tecvid, Kur\'an, okuma, Ezber, namaz duaları, Ben)',
       'Yetişkin profilde emoji ikonlar sönükleştirildi; çizgi ikonlarla uyumlu, daha ciddi görünüm (çocuk modu renkli kalır)',
       'Namaz duaları: Kur\'an dışı dualar için hoca kaydı eklenince otomatik çalacak altyapı hazır (docs/dua-sesleri.md); Kur\'an\'dan olan dualar seçili kâriyle okunur',
     ] },
-    { s: '1.0.91', t: '2026-12-03', sa: '15:00', l: [
+    { s: '1.0.91', t: '2026-12-03', sa: '22:52', l: [
       'Kur\'an okuma: sayfanın sonunda yukarı çekince sonraki sayfa, başında aşağı çekince önceki sayfa açılır (kesintisiz okuma)',
       'Ezber: tekrarı gelen namaz duaları Bugün kartında görünür, dokununca açılır',
     ] },
-    { s: '1.0.90', t: '2026-12-03', sa: '12:00', l: [
+    { s: '1.0.90', t: '2026-12-03', sa: '22:15', l: [
       'İlk açılışta kısa uygulama turu (6 adım, atlanabilir); sonradan ana sayfadaki "Uygulama turu" düğmesiyle tekrar açılır',
       'Mahreç: harfe dokununca harfin kendisi okunur (hoca kaydı, yoksa Arapça ses, yoksa Türkçe harf adı); Kur\'an kelimesi yalnız son çare',
       'Namaz duaları: Ezber ekranında ve ana sayfa hızlı erişimde tek dokunuşla; bekleyen tekrar sayısı görünür',
       'Dua dinleme: Arapça ses paketi yoksa uyarı yerine okunuş Türkçe sesle okunur. Kur\'an\'dan olan dualar seçili kâriyle okunmaya devam eder',
     ] },
-    { s: '1.0.89', t: '2026-12-01', sa: '23:30', l: [
+    { s: '1.0.89', t: '2026-12-02', sa: '02:26', l: [
       'Kur\'an okuma: kelimeye dokununca ayet baştan okunmaz ve sayfa "okundu" olmaz; kelime kartı açılır (kelime, tecvid renkleri, kelimeyi/ayeti dinle, ayetin meali, kelimeyi ayetlerde ara)',
       'Kur\'an okuma: ayet numarasına dokununca alt kartta ayetin mealı hemen görünür; ‹ › ile ayetler arasında gezilir, dinle, yer imi, not ve "buradan sen oku" aynı kartta',
       'Hatalarım: "Bu ayeti tekrar oku" yalnız hatalı ayeti okutur; bitince "yine oku" veya sonraki ayetten devam seçilir',
     ] },
-    { s: '1.0.88', t: '2026-12-01', sa: '09:30', l: [
+    { s: '1.0.88', t: '2026-12-01', sa: '14:13', l: [
       'Harf sesi: cihazda Arapça ses yoksa harfe dokununca sessiz kalmak yerine harfin adı Türkçe okunur',
     ] },
-    { s: '1.0.87', t: '2026-11-30', sa: '10:20', l: [
+    { s: '1.0.87', t: '2026-11-30', sa: '17:14', l: [
       'Elif-Ba alıştırmaları: yeni "Sesi tanı" — harfin sesini dinle, hangi harf olduğunu seç (cihazda Arapça ses varsa görünür)',
       'Ana sayfa: hoş geldin kartı küçük bir satır olarak açılır; Elif-Ba "Başla" ilk ekranda görünür',
       'Küçük yazılar en az 13 px; mahreç şemasındaki numaralı noktalara dokunmak kolaylaştı',
     ] },
-    { s: '1.0.86', t: '2026-11-29', sa: '16:05', l: [
+    { s: '1.0.86', t: '2026-11-29', sa: '19:13', l: [
       'Ezber: ayet seçme panelinde "Şu ayete kadar" ile istediğin ayet aralığını (ör. 3–6) çalışabilirsin',
       'Harf ve hece sesi: hoca kaydı yoksa artık cihazın Arapça sesi harfin Arapça adını (بَاء) ve heceyi okur; Arapça ses yoksa eskisi gibi Türkçe okur. Çocuk modundaki harf düğmeleri de sessiz kalmaz',
       'Ezber: "Bugün" kartında tekrar zamanı gelen sûrelerin adına dokununca o sûrenin tekrarı açılır',
     ] },
-    { s: '1.0.85', t: '2026-11-29', sa: '11:31', l: [
+    { s: '1.0.85', t: '2026-11-29', sa: '11:47', l: [
       'Kur\'an Dinle: başka ekrana geçince çıkan oynatıcı çubuğu ekranda kalıyordu (ve hiçbir şeyi çalmıyordu); artık dinleme durunca çubuk da kapanır',
       'Elif-Ba: zamanı gelen kitap sayfaları "Tekrar zamanı" kartında çıkar; testi geçtikçe tekrar aralığı uzar (1, 3, 7, 14, 30 gün), yanlış yapılan sayfa ertesi gün yeniden sorulur',
       'Çocuk modu: soru ekranının altında ilerleme yıldızları (4–6 yaşta 4, 7+ yaşta 6 soru)',
     ] },
-    { s: '1.0.84', t: '2026-11-29', sa: '11:17', l: [
+    { s: '1.0.84', t: '2026-11-29', sa: '11:23', l: [
       'Kur\'an Dinle: sayfanın son ayetinden sonra otomatik olarak sonraki sayfaya geçip çalmaya devam eder; yalnız dinlerken sayfa kendiliğinden "okundu" işaretlenmez, bütün ayetler çalınca işaretlenir',
       'Elif-Ba: adımlar bitince "Devam et" ilk bitmemiş kitap sayfasını açar; ilerleme halkası kitap sayfalarını da sayar; testte yanlış cevapta kısa kural ipucu çıkar',
       'Çocuk modu: seçenek düğmeleri daha büyük; yanlış cevapta kısa kural ipucu da okunur',
     ] },
-    { s: '1.0.83', t: '2026-11-29', sa: '10:17', l: [
+    { s: '1.0.83', t: '2026-11-29', sa: '10:28', l: [
       'Elif-Ba ekranı: bölümler açılır-kapanır; yalnız şu anki bölüm açık başlar, açtığın bölüm sayfadan dönünce açık kalır ve ekran kaldığın yere iner',
       'Elif-Ba kitabı: harflerin okunuşu her yerde — şemsî/kamerî harfler adlarıyla, bitişik yazılışta harf adı, Allah lafzı ve dualarda okunuş; üstün/esre/ötre sayfalarında peltek harfler (ث ذ ظ) okunuşlarıyla',
       '4–6 yaş çocuklara kitap sayfalarında kısa ve sade kural cümlesi gösterilir; 7+ yaşta tam cümle (bütün sayfalar herkeste var)',
       'Çocuk özeti: Elif-Ba kitabı ilerlemesi ve sayfa sayfa döküm',
     ] },
-    { s: '1.0.82', t: '2026-11-29', sa: '02:00', l: [
+    { s: '1.0.82', t: '2026-11-29', sa: '02:09', l: [
       'Elif-Ba kitabı yolu: kitabın 12–31. sayfaları (üstün, esre, ötre, bitişik yazılış, elif/ye/vav ile uzatma, cezm, şedde, tenvin, kelime sonundaki he, gizli medler, okunmayan harfler, uzatma/kısaltma işaretleri, şemsî–kamerî, adı ile okunan harfler, Allah lafzı, duruşlar, namaz duaları) her sayfa için ders metni, örnekler ve sayfa testiyle eklendi',
       'Büyükler: Elif-Ba odak ekranında "Elif-Ba kitabı" bölümü (24 ders); sayfayı oku, testi çöz (6 sorudan en az 5 doğru), geçilen sayfa kaydolur',
       'Çocuklar: Hareke Adası ve Okuma Adası kitap sırasına göre yeniden dizildi; her sayfa bir durak (tanıtım + sayfa testi)',
       'İngilizce arayüzde bazı yeni metinler Türkçe görünüyordu; 330\'dan fazla çeviri eklendi',
     ] },
-    { s: '1.0.80', t: '2026-11-29', sa: '01:01', l: [
+    { s: '1.0.80', t: '2026-11-29', sa: '01:02', l: [
       'Çocuk Harf Adası yenilendi: 29 ayrı harf durağı yerine 12 "harf ailesi" (ا ب ت ث · ج ح خ · د ذ · ر ز …). Her durakta benzer harfler birlikte tanıtılır, adları dinlenir, sonra oyunlar ve mini sınav gelir; harita çok kısaldı',
       'Eski ilerleme korunur: eski harf duraklarını bitirmiş çocuğun ilgili ailesi bitmiş sayılır, kazandığı yıldızlar silinmez; hocanın eski harf ödevleri de ilgili aileye gider',
     ] },
-    { s: '1.0.79', t: '2026-11-29', sa: '00:22', l: [
+    { s: '1.0.79', t: '2026-11-29', sa: '00:38', l: [
       'Çocuk modu ilk ekranı sadeleşti: "Sesimi duyuyor musun?" tek satırlık küçük şerit oldu, "Devam et" hep en üstte; genel yolculuk ilerleme çubuğu eklendi',
       'Çocuk haritası kısaldı: yalnız şu anki ada açık, diğer adalar başlığa dokununca açılır (harita yaklaşık yarıya indi)',
       'Çocuk 🎨 panelinde avatar seçimi (🦁 🐱 🐰…) ve konuşma hızı (yavaş / normal / hızlı)',
       'Günün ilk durağı bitince kutlama ve "N gün üst üste" serisi; ana ekranda 🔥 seri rozeti',
       'Durak ekranında altta kalan boş şerit giderildi',
     ] },
-    { s: '1.0.78', t: '2026-11-28', sa: '14:25', l: [
+    { s: '1.0.78', t: '2026-11-28', sa: '15:15', l: [
       'Çocuk modu: çocuk kendi ekranından 🎨 düğmesiyle ekran rengini (açık/koyu), yazı boyunu ve yıldızının rengini değiştirebilir; ebeveyn kilidi gerekmez',
       'Çocuk modu: ebeveyn, çocuğun Harf, Hareke ve Okuma adalarını tek tek kapatabilir (çocuk Elif-Ba harflerini zaten biliyorsa); kapalı bölüm yolculukta görünmez, sonrakiler açılır',
     ] },
-    { s: '1.0.77', t: '2026-11-26', sa: '18:50', l: [
+    { s: '1.0.77', t: '2026-11-27', sa: '02:26', l: [
       'Müfredat ekranı Tecvid sayfasıyla aynı düzene geçti: kısayol kutuları (Harf kartları, Hap kartlar, Testler…), açılır bölüm grupları ve "Şu an buradasın" işareti',
     ] },
-    { s: '1.0.76', t: '2026-11-26', sa: '18:20', l: [
+    { s: '1.0.76', t: '2026-11-26', sa: '19:38', l: [
       'Yenilikler: sürümün tarihine dokununca yayın saati de görünür',
       'Ezber ekranı: asıl düğme artık büyük "▶ Dinle" (Sonraki küçük düğme oldu); tekrar sayısı tek satırda; üstteki araç çubuğu daha az yer kaplıyor',
       'Tekrarla: telefonda alttaki "Tekrar +" düğmesi ekrandan taşıyordu, düzeltildi',
     ] },
-    { s: '1.0.75', t: '2026-11-26', sa: '17:30', durum: 'Web', l: [
+    { s: '1.0.75', t: '2026-11-26', sa: '17:52', durum: 'Web', l: [
       'Kelimeye dokununca artık seçtiğin kârinin sesiyle o ayet okunur; ses her yerde aynı. İstersen Ayarlar > Ses bölümünden "Yalnız o kelimeyi çal"a geçebilirsin',
       'Ezber ve Tekrarla ekranlarında "Aa" düğmesi: Arapça yazı boyutu ve sayfa rengi (açık, sepya, karanlık, galaksi…) buradan seçilir',
     ] },
-    { s: '1.0.74', t: '2026-11-26', sa: '17:12', durum: 'Web', l: [
+    { s: '1.0.74', t: '2026-11-26', sa: '17:22', durum: 'Web', l: [
       'Ezber (dinleme adımı): ayet numarasına dokununca o ayet seçtiğin sayıda (örn. 5 kez) tekrarlanır, sonra sıradaki ayete geçip aynı şekilde devam eder; hangi ayetin kaçıncı tekrarda olduğu altta görünür',
       'Ezber dinlemesinde "🗣️ Sen de tekrar et": her ayetten sonra ayet süresi kadar sessizlik olur, sen de yüksek sesle tekrar edersin (kapatılabilir)',
       'Sûreyi yeniden açınca en son çalıştığın ayetten devam eder',
       'Yeni başlayanlar için ezber adımları kısaldı: "yarı gizli" adımı atlanır (ilk 10 ayetten sonra tüm adımlar gelir)',
     ] },
-    { s: '1.0.73', t: '2026-11-26', sa: '16:56', durum: 'Web', l: [
+    { s: '1.0.73', t: '2026-11-26', sa: '17:00', durum: 'Web', l: [
       'Ezber: ayet numarasına (﴿٢﴾) dokununca o ayetin tamamı okunur; üstteki ‹ › düğmeleriyle önceki/sonraki ayete tek dokunuşla geçilir',
       'Ezber ve Tekrarla: "🔤 Okunuş" (Latin) ve "📖 Meal" tek dokunuşluk düğmeler olarak ekranın üstünde; ayarları açmaya gerek yok',
     ] },
-    { s: '1.0.72', t: '2026-11-26', sa: '16:06', durum: 'Web', l: [
+    { s: '1.0.72', t: '2026-11-26', sa: '16:10', durum: 'Web', l: [
       'Sen oku: Durdur\'a basınca sayfa kendiliğinden değişmez; hatalarına bakabilir, "Sonraki sayfa ›" ile devam edebilirsin',
       'Hatalarım: ayetler aç/kapa listesi (Hepsini aç/kapat); "Listeyi temizle" ve "Kapat" düğmeleri hep görünür; pencere açıkken arkadaki sayfa kaymaz',
       'Aa görünüm menüsü sadeleşti: okuma modu ve sayfa rengi küçük, aynı boyda seçenekler; az kullanılanlar "Daha fazla ayar" altında',
