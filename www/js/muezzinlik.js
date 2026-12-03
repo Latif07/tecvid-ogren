@@ -15,8 +15,10 @@
     S.muezzin[id] = { tam: true, ilk: d.ilk || nowMs(), son: nowMs(), kutu: k, vade: nowMs() + MUEZZIN_INTERVALS[k] * GUN }; saveState();
   }
   // Metnin satırları; Kur'an parçaları uygulamanın Kur'an verisinden (yüklenmemişse null)
+  // Human recordings of non-Qur'an duas: { "<dua id>": <line count> }; files are sesler/dua/<id>-<line>.mp3 (line numbers start at 0). Empty until the recordings are added (see docs/dua-sesleri.md).
+  const DUA_SES = {};
   function muezzinLines(x) {
-    if (x.satir) return x.satir.map((s_, i) => Object.assign({}, s_, { fkey: x.id + '#' + i }));
+    if (x.satir) { const recorded = (DUA_SES[x.id] || 0) >= x.satir.length; return x.satir.map((s_, i) => Object.assign({}, s_, { fkey: x.id + '#' + i }, recorded ? { ses: `sesler/dua/${x.id}-${i}.mp3`, yedek: '' } : {})); }
     if (x.kuran.some(([s]) => !SURAH(s) || (yazimTr() && !TR_YAZI[s]))) return null;
     const OKU = ((window.OKUNUS || {}).tr) || {};
     // Uzun ayet (Âyetü'l-Kürsî gibi) durak işaretlerinden parçalara bölünür: ekranda kısa kartlar, her parça ayrı okunur

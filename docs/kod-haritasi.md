@@ -2,12 +2,15 @@
 
 Otomatik üretilir (`node tools/build_kod_haritasi.js`). Önce buraya bak, sonra yalnız gereken satırları `Read` ile `offset`/`limit` kullanarak oku. `ad:satır` biçimindedir.
 
+## adult-icons.js (23 satır)
+Üst düzey: KEEP:5 EMOJI:6 SKIP:7 queued:8 wrap:9 run:19
+
 ## ana-duzen.js (117 satır)
 Ekranlar: anaDuzenle:83
 Üst düzey: HOME_TYPES:5 HOME_CARDS:7 HOME_DEFAULTS:9 HOME_QUICK:14 homeQuickTargets:18 homeTypeAuto:24 homeType:29 homeLayout:30 sira:32 gizli:33 homeCardHTML:36 homeCards:70 bindHomeCards:74 yaz:94 tasi:97 greetingByTime:109 STREAK_MILESTONES:110 homeStreakCard:111 days:112 homeStreakBind:116
 
-## app-tour.js (45 satır)
-Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:4 closeAppTour:12 openAppTour:16 steps:18 onKey:21 draw:23 maybeOpenAppTour:40
+## app-tour.js (73 satır)
+Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:5 closeAppTour:18 appTourWait:22 openAppTour:23 steps:25 tour:28 show:42 maybeOpenAppTour:68
 
 ## app.js (114 satır)
 Üst düzey: profileData:5 WEEK_ID:47 setupWeeklySummary:48 weeklySummaryCard:67 surahAudioStatus:76 switchToAdult:82 introCard:90 startApp:102
@@ -69,8 +72,8 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
 
-## muezzinlik.js (419 satır)
-Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 muezzinLines:18 MZF:33 muezzinPhonetic:34 loadMuezzin:35 MUEZZIN_TTS:42 muezzinTtsStop:43 muezzinTtsSpeak:49 muezzinTtsAvailable:60 muezzinTtsRead:65 muezzinLineHTML:80 bindMuezzinHidden:93 MZT:120 MUEZZIN_PASS:121 MUEZZIN_RECORDINGS:178 readMuezzinLine:179 DINLET:246 listeningHTML:247 bindListening:254 listeningStatus:283 readingLoading:287 prepareReading:288 RULE_NAMES:293 RULE_SECTIONS:300 ruleName:302 READING_RECORDS:303 reportHTML:304 PK_ADET:322 pkKelimeNo:323 pkOrnekler:324 pkVar:325 PK_KAT:327 saveReport:413
+## muezzinlik.js (421 satır)
+Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 muezzinLines:20 MZF:35 muezzinPhonetic:36 loadMuezzin:37 MUEZZIN_TTS:44 muezzinTtsStop:45 muezzinTtsSpeak:51 muezzinTtsAvailable:62 muezzinTtsRead:67 muezzinLineHTML:82 bindMuezzinHidden:95 MZT:122 MUEZZIN_PASS:123 MUEZZIN_RECORDINGS:180 readMuezzinLine:181 DINLET:248 listeningHTML:249 bindListening:256 listeningStatus:285 readingLoading:289 prepareReading:290 RULE_NAMES:295 RULE_SECTIONS:302 ruleName:304 READING_RECORDS:305 reportHTML:306 PK_ADET:324 pkKelimeNo:325 pkOrnekler:326 pkVar:327 PK_KAT:329 saveReport:415
 
 ## okuma.js (414 satır)
 Üst düzey: MODEL_URL:11 MEL:16 prepareAudio:17 logMel:38 session:64 loadScript:65 ortReady:66 downloadModel:75 acilis:83 modelAc:84 sesCoz:100 dinle:113 editops:135 opcodes:150 LONG:164 MADD:165 madName:172 sayi:174 VOWELS:175 messageOf:176 boundaries:199 pyRound:204 run:205 dur:211 tempo:212 stripLen:225 clusterOf:226 subCluster:227 listen:230 PHONETIC_MAP:313 fonetik:314 ayetRaporu:315 KALKALE:326 wordReference:328 CATEGORY_LETTER:345 noteCategory:346 simplifyText:349 puanla:350 kelimeRaporu:371 metinRaporu:396
@@ -84,5 +87,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (347 satır)
+## surumler.js (352 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
