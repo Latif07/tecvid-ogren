@@ -1157,7 +1157,7 @@ const EKRANLAR = [
       await sayfa.waitForSelector('.tur-kart [data-tur="ileri"]', { timeout: 6000 }).catch(() => { });
       if (!await sayfa.$('.tur-arka')) break;
       const d = await sayfa.evaluate(() => { const v = document.querySelector('.tur-vurgu'), k = document.querySelector('.tur-kart'), r = v && !v.hidden ? v.getBoundingClientRect() : null, c = k.getBoundingClientRect(); return { h: k.querySelector('h2').textContent, vur: !!r, ic: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth }; });
-      adim.push(d); await sayfa.click('[data-tur="ileri"]'); await sayfa.waitForTimeout(150);
+      adim.push(d); await sayfa.click('[data-tur="ileri"]'); await sayfa.waitForFunction(h => !document.querySelector('.tur-arka') || (document.querySelector('.tur-kart h2') || {}).textContent !== h, d.h, { timeout: 9000 }).catch(() => { });
     }
     const bitti = await sayfa.evaluate(() => ({ kapali: !document.querySelector('.tur-arka'), gordu: window.__TECVID.S().ayar.tur === 1 }));
     const gosterilen = adim.filter(a => a.vur).length;

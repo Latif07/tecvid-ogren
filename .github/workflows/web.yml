@@ -40,6 +40,9 @@ jobs:
         run: |
           sed -i "s/SURUM_YER/${{ github.run_number }}-${GITHUB_SHA::7}/" www/sw.js
           sed -i "s/YAYIN_YER/#${{ github.run_number }}/" www/js/surumler.js
+          # the newest release note gets the real publish date and time (Turkey time), never a hand-written one
+          V=$(grep -o "SURUM = '[^']*'" www/js/surumler.js | cut -d"'" -f2)
+          sed -i "s/{ s: '$V', t: '[0-9-]*', sa: '[0-9:]*'/{ s: '$V', t: '$(TZ=Europe/Istanbul date +%F)', sa: '$(TZ=Europe/Istanbul date +%H:%M)'/" www/js/surumler.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
