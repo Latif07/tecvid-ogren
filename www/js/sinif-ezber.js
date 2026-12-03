@@ -660,42 +660,52 @@
     const yeniAd = g => { const e = memoState(g.n), bas = (e ? e.a : 0) + 1, x = SURAH(g.n); if (!x) return t('{0}, {1}. ayetten', esc(surahNumberName(g.n)), bas); const [b1, b2] = memorizationRange(g.n, Math.min(bas, x.ayet.length)); return `${esc(surahNumberName(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
     const yakinlar = gorevler.filter(g => g.tur === 'yakin'), uzaklar = gorevler.filter(g => g.tur === 'uzak'), yeniG = gorevler.find(g => g.mod === 'yeni');
     const chip = g => `<button class="cip ez-gun-sure" data-ez-gun="${g.n}">${esc(surahNumberName(g.n))}</button>`;   // tap a due surah to repeat just that one
-    const satirlar = [
-      yeniG ? [t('Sabak · yeni ders'), yeniAd(yeniG)] : null,
-      yakinlar.length ? [t('Sabakî · yakın tekrar'), yakinlar.map(g => chip(g)).join(' ')] : null,
-      uzaklar.length ? [t('Münzil · uzak tekrar'), uzaklar.map(g => chip(g)).join(' ')] : null,
-    ].filter(Boolean);
-    const dk = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length) * 3;
     const liste = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
     const halka = e => { const top = ayahCount(e.n) || 1, p = e.tam ? 1 : Math.min(1, (e.a || 0) / top), C = 119.4;
       return `<svg class="ez-halka" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"></circle><circle class="dolu ${e.tam ? 'tam' : ''}" cx="23" cy="23" r="19" stroke-dasharray="${(p * C).toFixed(1)} ${C}" transform="rotate(-90 23 23)"></circle></svg>`; };
     const durum = e => { const top = ayahCount(e.n); if (e.zayif && e.zayif.length) return t('{0} zayıf ayet', e.zayif.length); if (e.tam) return (e.vade || 0) <= nowMs() ? t('Tekrar zamanı') : t('Ezberde'); return top ? t('{0}/{1} ayet', e.a || 0, top) : t('{0} ayet', e.a || 0); };
+    // Prayer duas live in the same tab: one list with sûres, own progress ring and review state
+    const duaList = MZ('dua').M, duaState = x => muezzinStatus(x.id), duaDue = duaList.filter(x => muezzinDue(duaState(x))), duaDone = duaList.filter(x => duaState(x).tam);
+    const duaStatus = x => { const d = duaState(x); return d.tam ? (muezzinDue(d) ? t('Tekrar zamanı') : t('Ezberde')) : (d.ilk || d.son ? t('Çalışıyorsun') : t('Başlamadın')); };
+    const tab = ['hepsi', 'sure', 'dua'].includes(S.ayar.ezberSekme) ? S.ayar.ezberSekme : 'hepsi';
+    const rowSure = e => `<button class="ez-satir" data-ez-sure="${e.n}">${halka(e)}<span class="ez-ad"><b>${esc(surahNumberName(e.n))}</b><small>${durum(e)}</small></span><span class="ez-ok" aria-hidden="true">›</span></button>`;
+    const rowDua = x => `<button class="ez-satir" data-git="muezzinMetin|${x.id}">${halka({ n: 0, tam: !!duaState(x).tam, a: 0 })}<span class="ez-ad"><b>${esc(x.ad)}</b><small>${duaStatus(x)}</small></span><span class="ez-ok" aria-hidden="true">›</span></button>`;
+    const duaStarted = duaList.filter(x => duaState(x).tam || duaState(x).ilk || duaState(x).son);
+    const rows = tab === 'sure' ? liste.map(rowSure) : tab === 'dua' ? duaList.map(rowDua) : [...liste.map(rowSure), ...duaStarted.map(rowDua)];
+    const bosKart = tab !== 'dua' && !rows.length;
+    const duaChips = duaDue.map(x => `<button class="cip" data-git="muezzinMetin|${x.id}">${esc(x.ad)}</button>`).join(' ');
+    const tekrarChips = [...yakinlar, ...uzaklar].map(g => chip(g)).join(' ') + (duaChips ? ' ' + duaChips : '');
+    const bugunSatir = [yeniG ? [t('Yeni ders'), yeniAd(yeniG)] : null, tekrarChips ? [t('Tekrar'), tekrarChips] : null].filter(Boolean);
+    const dkBugun = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length + duaDue.length) * 3;
+    const arac = (id, ik, ad, alt, git) => `<button class="ez-arac" ${id ? `id="${id}"` : `data-git="${git}"`}><span class="ez-arac-ik">${ik}</span><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</button>`;
     app.innerHTML = `${isRootScreen() ? pageHeader(t('Kur\'an')) : pageHeader(t('Ezber'))}<main>${isRootScreen() ? quranTabs('ezber') : ''}
       <section class="kart ez-bugun"><p class="ez-etiket">${t('Bugün')}</p>
-        ${satirlar.length ? `<ol class="ez-gorevler">${satirlar.map(([ad, ne]) => `<li><b>${ad}:</b> ${ne}</li>`).join('')}</ol>
-          <button class="btn genis ez-basla" id="ezBasla">${t('Başla · yaklaşık {0} dk', dk)}</button>
-          <p class="kucukyazi ez-bugun-not">${t('Sırayla gider; biri bitince sıradakine geçersin.')}</p>
-          <details class="kucukyazi ez-terim"><summary>${t('Sabak, sabakî, münzil ne demek?')}</summary><p>${t('Sabak: bugünkü yeni ders. Sabakî: son günlerde ezberlediklerinin tekrarı. Münzil: eski derslerin tekrarı.')}</p></details>`
-        : `<p>${t('Bugün için ezber planı yok. Aşağıdan bir sûre ekle.')}</p>`}
-        ${(() => { const dd = MZ('dua').M.filter(x => muezzinDue(muezzinStatus(x.id))); return dd.length ? `<p class="ez-dua-bugun"><b>${t('Dua tekrarı')}:</b> ${dd.map(x => `<button class="cip" data-git="muezzinMetin|${x.id}">${esc(x.ad)}</button>`).join(' ')}</p>` : ''; })()}
-        <p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p>
+        ${bugunSatir.length ? `<ul class="ez-gorevler">${bugunSatir.map(([ad, ne]) => `<li><b>${ad}</b><span>${ne}</span></li>`).join('')}</ul>
+          <button class="btn genis ez-basla" id="ezBasla">${t('Başla · yaklaşık {0} dk', dkBugun)}</button>`
+        : `<p class="ez-bos-not">${t('Bugün için ezber planı yok. Aşağıdan bir sûre ya da dua ekle.')}</p>`}
+        <details class="ez-ayar"><summary>${t('Günlük yeni ders ayarı')}</summary><p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p></details>
       </section>
-      <button class="btn genis ez-tekrarla" data-git="tekrarlaSec">${IKON.tekrar} ${t('Tekrarla')} <small>${t('bir sûreyi istediğin kadar tekrarla')}</small></button>
-      <button class="btn genis ikincil ez-dua" data-git="muezzin|dua">🤲 ${t('Namaz duaları')} <small>${(() => { const l = MZ('dua').M, due = l.filter(x => muezzinDue(muezzinStatus(x.id))).length; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length + (due ? ' · ' + t('{0} tekrar bekliyor', due) : ''); })()}</small></button>
-      <h2 class="baslik">${t('Ezberlerim')} ${liste.length ? `<button class="link ez-rapor" id="ezRapor">${IKON.paylas} ${t('Ezber raporu')}</button>` : ''}</h2>
-      ${liste.length ? `<div class="ez-izgara">${liste.map(e => `<button class="ez-sure" data-ez-sure="${e.n}">${halka(e)}<b>${esc(surahNumberName(e.n))}</b><small>${durum(e)}</small></button>`).join('')}</div>` : `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p class="soluk">${t('Kısa sûrelerden (Nâs\'tan geriye doğru) başlamak kolaydır.')}</p><button class="btn genis" data-git="ezberEkle">➕ ${t('Süre ekle')}</button></section>`}
-      <button class="btn genis ikincil ez-ekle" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>
-      <h2 class="baslik">${t('Diğer')}</h2>
-      <div class="ez-diger kart">
-        <button id="yoklama"><span>${t('Ezber yoklaması')}</span><small>${due ? t('{0} soru bekliyor', due) : ''} ›</small></button>
-        <button data-git="muezzin|dua"><span>${t('Dualar')}</span><small>${(() => { const l = MZ('dua').M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })()} ›</small></button>
-        <button data-git="muezzin"><span>${t('Müezzinlik')}</span><small>${(() => { const l = MZ().M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })()} ›</small></button>
-        <button data-git="hatim"><span>${t('Sayfa ve hatim')}</span><small>${hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : ''} ›</small></button>
-        <button data-git="okumaRaporu"><span>${t('Okuma raporu')}</span><small>${(S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : ''} ›</small></button>
+      <h2 class="baslik">${t('Ezberlerim')}</h2>
+      <div class="ez-sekme" role="tablist">${[['hepsi', t('Hepsi'), liste.length + duaStarted.length], ['sure', t('Sûreler'), liste.length], ['dua', t('Dualar'), duaDone.length + '/' + duaList.length]].map(([k, ad, say]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'aktif' : ''}" data-ez-sekme="${k}">${ad} <small>${say}</small></button>`).join('')}</div>
+      ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${t('➕ Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Namaz dualarına bak')}</button></section>`
+        : `<div class="ez-liste">${rows.join('')}</div>`}
+      ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Dua ekle')}</button>` : ''}</div>` : ''}
+      <h2 class="baslik">${t('Araçlar')}</h2>
+      <div class="ez-araclar">
+        ${arac('', IKON.tekrar, t('Tekrarla'), t('bir sûreyi istediğin kadar'), 'tekrarlaSec')}
+        ${arac('yoklama', IKON.test, t('Ezber yoklaması'), due ? t('{0} soru bekliyor', due) : '', '')}
+        ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : '', 'hatim')}
+        ${arac('', IKON.grafik, t('Okuma raporu'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : '', 'okumaRaporu')}
+        ${arac('', IKON.minare, t('Müezzinlik'), (() => { const l = MZ().M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })(), 'muezzin')}
+        ${liste.length ? arac('ezRapor', IKON.paylas, t('Ezber raporu'), t('hocana gönder'), '') : ''}
       </div>
     </main>`;
     bindQuranTabs();
-    const eb = $('#ezBasla'); if (eb) eb.onclick = () => { const l = gorevler.slice(); if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod); };
+    const eb = $('#ezBasla'); if (eb) eb.onclick = () => {
+      const l = gorevler.slice(); if (!l.length) return navigateTo('muezzinMetin', duaDue[0].id);   // only dua reviews are due
+      if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);
+    };
+    app.querySelectorAll('[data-ez-sekme]').forEach(b => b.onclick = () => { S.ayar.ezberSekme = b.dataset.ezSekme; saveState(); renderScreen(); });
     app.querySelectorAll('[data-ez-sure]').forEach(b => b.onclick = () => { memorizationChain = []; const e = memoState(+b.dataset.ezSure); openMemorization(+b.dataset.ezSure, e && e.tam ? 'tekrar' : 'yeni'); });
     app.querySelectorAll('[data-ez-gun]').forEach(b => b.onclick = () => { memorizationChain = []; openMemorization(+b.dataset.ezGun, 'tekrar'); });
     $('#yoklama').onclick = startMemorizationQuiz;

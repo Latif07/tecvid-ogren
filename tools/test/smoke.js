@@ -289,7 +289,7 @@ const EKRANLAR = [
       await sayfa.click('#tkGizleOku'); await sayfa.waitForFunction(() => !document.getElementById('tkAlt').hidden, null, { timeout: 15000 });
       kontrol('tekrarla: Gizle ve oku mikrofon yokken sorunsuz geri dönüyor', true);
       // ezber sekmesi: Hepsi
-      await sayfa.evaluate(() => window.__TECVID.git('ezber')); await sayfa.waitForSelector('[data-hedef="999"]'); await sayfa.click('[data-hedef="999"]');
+      await sayfa.evaluate(() => window.__TECVID.git('ezber')); await sayfa.waitForSelector('.ez-ayar'); await sayfa.evaluate(() => { document.querySelector('.ez-ayar').open = true; }); await sayfa.click('[data-hedef="999"]');
       kontrol('ezber: günlük yeni ders için "Hepsi" seçilebiliyor', (await sayfa.evaluate(() => window.__TECVID.S().ayar.ezberHedef)) === 999);
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.ezberHedef = 3; delete window.__TECVID.S().ayar.tk; delete window.__TECVID_HIZLI; });
       kontrol('tekrarla hatasız', hatalar.length === once, hatalar.slice(once).join(' | '));
@@ -814,7 +814,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.ezber = { 114: { a: 6, tam: true, eklendi: Date.now() - 20 * 864e5, bitti: Date.now() - 20 * 864e5, son: Date.now() - 3 * 864e5, kutu: 2, vade: Date.now() + 864e5, zayif: [2] }, 112: { a: 2, tam: false, eklendi: Date.now(), son: 0, kutu: 0, vade: 0 } }; delete window.__ezberRapor; window.__TECVID.git('ezber'); });
       await sayfa.waitForSelector('#ezRapor');
       const sb = await sayfa.evaluate(() => document.querySelector('.ez-gorevler').innerText + (document.querySelector('.ez-terim') ? ' [terim]' : ''));
-      kontrol('ezber: bugünkü planda Sabak (yeni) satırı ve açıklama var', /Sabak · yeni ders/.test(sb) && /\[terim\]/.test(sb), sb.slice(0, 80));
+      kontrol('ezber: bugünkü planda "Yeni ders" satırı var, sadeleşmiş Sabak/münzil terimleri yok', /YEN[Iİiı] DERS/i.test(sb) && !/sabak|münzil/i.test(sb), sb.slice(0, 80));
       await sayfa.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); });
       await sayfa.click('#ezRapor');
       const rap = await sayfa.evaluate(() => window.__ezberRapor);
