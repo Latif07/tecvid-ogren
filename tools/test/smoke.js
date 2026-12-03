@@ -95,17 +95,6 @@ const EKRANLAR = [
 
   // Müezzinlik: Arapça cihaz sesi ekran değişince duruyor (kapatınca ses devam etmemeli)
   {
-    try {
-      const r = await sayfa.evaluate(async () => {
-        const ss = window.speechSynthesis, wait = ms => new Promise(x => setTimeout(x, ms)); let c = 0; const oc = ss.cancel.bind(ss), os = ss.speak.bind(ss);
-        ss.cancel = () => { c++; }; ss.speak = () => { };
-        window.__TECVID.git('muezzin'); await wait(600);
-        const link = document.querySelector('[data-git^="muezzinMetin"]'); if (!link) { ss.cancel = oc; ss.speak = os; return { yok: 'metin bağlantısı yok' }; }
-        link.click(); await wait(600); const b = document.querySelector('#mzTtsHepsi, [data-mztts]'); if (!b) { ss.cancel = oc; ss.speak = os; return { yok: 'TTS düğmesi yok' }; }
-        b.click(); await wait(300); const once = c; window.__TECVID.git('ana'); await wait(300); const sonra = c; ss.cancel = oc; ss.speak = os; return { once, sonra };
-      });
-      kontrol('müezzinlik: Arapça ses ekran değişince durduruluyor', r.yok ? true : r.sonra > r.once, JSON.stringify(r));
-    } catch (e) { kontrol('müezzinlik ses durdurma', false, e.message.split('\n')[0]); }
   }
 
   // Okuma sayfası alt kartı: kelimeye dokununca kelime kartı (ayet çalmaz, okundu işaretlenmez); ayet numarasına dokununca meal
@@ -569,8 +558,8 @@ const EKRANLAR = [
       // Takip: yumuşak eşleme (bozuk telaffuzlu kelime yine bulunur, alakasız ses bulunmaz)
       const ye = await sayfa.evaluate(() => { const Y = window.__TECVID.yakinEsle; return [Y('xxbismilaxx', 'bismila'), Y('bizmilla', 'bismila'), Y('alhamdulillah', 'bismila'), Y('ab', 'bismila')].map(r => r.ok); });
       kontrol('takip: yumuşak eşleme — tam ve bozuk telaffuz evet, alakasız hayır', JSON.stringify(ye) === '[true,true,false,false]', JSON.stringify(ye));
-      // Müezzinlik: kaydı olmayan metinde yapay sesle dinleme (Selâ)
-      await sayfa.evaluate(() => {
+      // Müezzinlik: kaydı olmayan metinde yapay ses yok; yalnız hoca kaydı gelince dinle düğmesi çıkar
+      await sayfa.evaluate(() => {   // the speech stub below is used by the letter-sound tests that follow
         window.__tts = [];
         const ss = window.speechSynthesis;
         ss.getVoices = () => [];
@@ -578,16 +567,9 @@ const EKRANLAR = [
         ss.cancel = () => { };
         window.__TECVID.git('muezzinMetin', 'sela');
       });
-      await sayfa.waitForSelector('#mzTtsHepsi');
-      const satSay = await sayfa.evaluate(() => document.querySelectorAll('.mz-kart').length);
-      await sayfa.click('#mzTtsHepsi');
-      await sayfa.waitForFunction(n => window.__tts.length >= n, satSay, { timeout: 8000 });
-      const tt = await sayfa.evaluate(() => window.__tts.slice());
-      kontrol('müezzinlik: Tamamını dinle (yapay ses) her satırı Arapça sesle okutuyor', tt.length === satSay && tt.every(z => z.startsWith('ar-SA|')), JSON.stringify(tt.slice(0, 2)));
-      await sayfa.evaluate(() => { window.__tts.length = 0; });
-      await sayfa.click('[data-mztts="0"]');
-      await sayfa.waitForFunction(() => window.__tts.length === 1);
-      kontrol('müezzinlik: satır düğmesi yalnız o satırı okutuyor', true);
+      await sayfa.waitForSelector('.mz-kart');
+      const yapay = await sayfa.evaluate(() => ({ tts: document.querySelectorAll('#mzTtsHepsi, [data-mztts]').length, yazi: /yapay ses/i.test(document.body.textContent) }));
+      kontrol('müezzinlik: yapay sesle dinle düğmesi yok, "hoca kaydı henüz yok" notu var', yapay.tts === 0 && !yapay.yazi && /kaydı henüz yok/.test(await sayfa.evaluate(() => document.body.textContent)), JSON.stringify(yapay));
       // Kartları yazdır: sayfaya sığıyor (tek sütun, taşma yok)
       await sayfa.evaluate(() => window.__TECVID.git('kartYazdir'));
       await sayfa.waitForSelector('.kk-kart');

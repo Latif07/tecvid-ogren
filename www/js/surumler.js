@@ -6,6 +6,7 @@
   const LISTE = [
     { s: '1.0.93', t: '2026-12-03', sa: '23:40', l: [
       'Sürüm notlarındaki tarih ve saatler düzeltildi: artık gerçek yayın saatini (Türkiye saati) gösterir; yeni sürümlerde saat yayın anında otomatik yazılır',
+      'Yapay sesle dinleme kaldırıldı: Müezzinlik ve namaz dualarında yapay ses yok; Kur\'an\'dan olan metinler hep seçili kâriyle, diğerleri hoca kaydı gelince dinlenir (kayıt yoksa not görünür)',
       'Uygulama turu: hedef bulma süresi uzatıldı (yavaş telefonlarda adım atlanmasın)',
     ] },
     { s: '1.0.92', t: '2026-12-03', sa: '23:09', l: [
