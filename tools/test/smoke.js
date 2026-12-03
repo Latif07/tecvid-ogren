@@ -1148,6 +1148,14 @@ const EKRANLAR = [
     kontrol('kartlar bölümünde konsol hatası yok', hatalar.length === once, hatalar.slice(once).join(' | '));
   }
 
+  // first-run app tour: opens, steps through, finishing marks it seen
+  try {
+    await sayfa.evaluate(() => { window.__TECVID.S().ayar.tur = 0; window.openAppTour(); });
+    const adim = [];
+    for (let k = 0; k < 8 && await sayfa.$('.tur-arka'); k++) { adim.push(await sayfa.$eval('.tur-kart h2', e => e.textContent)); await sayfa.click('[data-tur="ileri"]'); }
+    const bitti = await sayfa.evaluate(() => ({ kapali: !document.querySelector('.tur-arka'), gordu: window.__TECVID.S().ayar.tur === 1 }));
+    kontrol('uygulama turu: ' + adim.length + ' adım, Başla ile kapanır ve bir daha çıkmaz', adim.length === 6 && bitti.kapali && bitti.gordu, JSON.stringify({ adim, bitti }));
+  } catch (e) { kontrol('uygulama turu', false, e.message.split('\n')[0]); }
   kontrol('konsolda yakalanmamış hata yok', hatalar.length === 0, hatalar.slice(0, 3).join(' | '));
 
   if (KAPSAM) {

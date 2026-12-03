@@ -386,6 +386,8 @@
     app.querySelectorAll('[data-gunluk-basla]').forEach(x => x.onclick = ev => { ev.stopPropagation(); startDailyStep(+x.dataset.gunlukBasla); });
     const hk_ = $('#haftaKapat'); if (hk_) hk_.onclick = () => { S.ayar.haftaKartKapali = Date.now(); saveState(); renderScreen(); };
     const tk = $('#tanitimKapat'); if (tk) tk.onclick = () => { S.ayar.tanitim = 1; saveState(); renderScreen(); };
+    const tur = $('#turAc'); if (tur) tur.onclick = () => openAppTour();
+    if (typeof maybeOpenAppTour === 'function') maybeOpenAppTour();
     const he = $('#hatirEvet'); if (he) he.onclick = async () => { S.ayar.hatirSoruldu = true; S.ayar.hatirlat = { acik: true, saat: '20:00' }; saveState();
       const ok = await scheduleReminder(true); if (!ok) { S.ayar.hatirlat.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else toast(t('Hatırlatma kuruldu: her gün {0}', '20:00')); renderScreen(); };
     const hss = $('#hatirSaatSec'); if (hss) hss.onclick = () => { S.ayar.hatirSoruldu = true; saveState(); SETTINGS_OPEN.add('3'); navigateTo('ayarlar'); };

@@ -5,6 +5,7 @@
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
     { s: '1.0.90', t: '2026-12-03', sa: '12:00', l: [
+      'İlk açılışta kısa uygulama turu (6 adım, atlanabilir); sonradan ana sayfadaki "Uygulama turu" düğmesiyle tekrar açılır',
       'Mahreç: harfe dokununca harfin kendisi okunur (hoca kaydı, yoksa Arapça ses, yoksa Türkçe harf adı); Kur\'an kelimesi yalnız son çare',
       'Namaz duaları: Ezber ekranında ve ana sayfa hızlı erişimde tek dokunuşla; bekleyen tekrar sayısı görünür',
       'Dua dinleme: Arapça ses paketi yoksa uyarı yerine okunuş Türkçe sesle okunur. Kur\'an\'dan olan dualar seçili kâriyle okunmaya devam eder',

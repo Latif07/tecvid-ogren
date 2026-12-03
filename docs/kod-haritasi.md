@@ -6,6 +6,9 @@ Otomatik üretilir (`node tools/build_kod_haritasi.js`). Önce buraya bak, sonra
 Ekranlar: anaDuzenle:83
 Üst düzey: HOME_TYPES:5 HOME_CARDS:7 HOME_DEFAULTS:9 HOME_QUICK:14 homeQuickTargets:18 homeTypeAuto:24 homeType:29 homeLayout:30 sira:32 gizli:33 homeCardHTML:36 homeCards:70 bindHomeCards:74 yaz:94 tasi:97 greetingByTime:109 STREAK_MILESTONES:110 homeStreakCard:111 days:112 homeStreakBind:116
 
+## app-tour.js (45 satır)
+Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:4 closeAppTour:12 openAppTour:16 steps:18 onKey:21 draw:23 maybeOpenAppTour:40
+
 ## app.js (114 satır)
 Üst düzey: profileData:5 WEEK_ID:47 setupWeeklySummary:48 weeklySummaryCard:67 surahAudioStatus:76 switchToAdult:82 introCard:90 startApp:102
 
@@ -75,11 +78,11 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## sinif-ezber.js (900 satır)
 Üst düzey: studentClasses:6 homeworkDueString:8 prepareSummary:9 recentReadingDays:21 readingDayCount:22 readingWeek:23 sendSummary:24 fetchClassInfo:28 childHomework:39 fillHomeworkCard:44 applyReadingHomework:61 readingHomeworkCard:65 SIRALA:73 rankingHTML:74 bindRanking:83 requireSignIn:91 busyFlag:96 ISLAND_NAMES:180 stationLabel:181 homeworkName:182 homeworkDone:183 SURAH_NICKNAMES:330 surahSearchText:331 surahRow:332 quranTabs:334 bindQuranTabs:335 isRootScreen:336 goToFields:339 goToCard:344 fillGoToSurah:345 bindGoTo:346 goToDialog:361 memoState:429 ayahCount:430 addMemorization:431 markMemorized:432 markRepeated:438 startOfToday:442 memorizationPlan:444 hDue:451 nextSuggestion:453 khatmStatus:456 once:465 findPart:466 findPage:467 findJuz:468 pageAyahs:470 isMemorized:477 MEAL:480 loadMeal:481 MEAL_SOURCES:484 WORD_MEAL_SOURCES:490 wordMealData:492 loadWordMeal:493 MUSHAF_IMAGE:495 mealSources:496 selectedMeals:497 primaryMeal:498 mealData:499 loadMealSource:500 ayahScreen:505 loadSimilar:552 plainArabic:553 diffHTML:555 truncateText:565 memorizationPool:566 memorizationQuestion:569 memorizationKeys:605 startMemorizationQuiz:618 memorizedPages:626 pageQuestion:631 startPageQuiz:641 REPEAT_DEFAULTS:715 REPEAT_COUNTS:716 repeatSettings:717 writeRepeatSetting:718 repeatSpeedFactor:719 repeatState:720
 
-## sorular-ekranlar.js (840 satır)
-Üst düzey: ELIFLER:6 generateQuestion:7 questionKeys:58 questionLevel:71 kalip:81 rootKey:82 lessonQuestionCount:84 kalipSinir:86 previousLessons:87 pickByLevel:89 masteryPlan:110 masteryStatus:116 masteryWrong:123 weakness:132 sec:133 updateSrs:142 dueItems:148 findTitle:154 screenStack:170 navigateTo:171 goBack:172 homeRoot:173 homePage:174 switchScreen:175 renderScreen:176 IKON:201 SEKMELER_B:237 SEKMELER_C:238 currentTabs:239 bottomNav:240 pageHeader:262 EKRAN:272 reminderCard:276 nativeApp:283 pwaInstalled:284 installable:285 installPwa:286 installCard:291 iosInstallCard:300 sectionList:311 letterCardsEntry:321 tajweedPage:324 SRM:352 isNative:353 versionText:354 SOZ_RE:400 glossaryBind:401 quickCheckQuestion:424 alphabetBar:433 atAGlance:438 topicChips:442 practiceSession:521 startSession:522 startPractice:565 finishPractice:629 encouragementHTML:682 startWeakReview:713 chartHTML:768
+## sorular-ekranlar.js (842 satır)
+Üst düzey: ELIFLER:6 generateQuestion:7 questionKeys:58 questionLevel:71 kalip:81 rootKey:82 lessonQuestionCount:84 kalipSinir:86 previousLessons:87 pickByLevel:89 masteryPlan:110 masteryStatus:116 masteryWrong:123 weakness:132 sec:133 updateSrs:142 dueItems:148 findTitle:154 screenStack:170 navigateTo:171 goBack:172 homeRoot:173 homePage:174 switchScreen:175 renderScreen:176 IKON:201 SEKMELER_B:237 SEKMELER_C:238 currentTabs:239 bottomNav:240 pageHeader:262 EKRAN:272 reminderCard:276 nativeApp:283 pwaInstalled:284 installable:285 installPwa:286 installCard:291 iosInstallCard:300 sectionList:311 letterCardsEntry:321 tajweedPage:324 SRM:352 isNative:353 versionText:354 SOZ_RE:402 glossaryBind:403 quickCheckQuestion:426 alphabetBar:435 atAGlance:440 topicChips:444 practiceSession:523 startSession:524 startPractice:567 finishPractice:631 encouragementHTML:684 startWeakReview:715 chartHTML:770
 
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (342 satır)
+## surumler.js (343 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
