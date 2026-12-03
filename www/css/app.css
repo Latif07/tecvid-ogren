@@ -1894,3 +1894,5 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .tur-noktalar { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
 .tur-noktalar i { width: 8px; height: 8px; border-radius: 50%; background: var(--cizgi, #ccc); } .tur-noktalar i.aktif { background: var(--vurgu, #0a7); width: 20px; border-radius: 4px; }
 .tur-kart .satir { display: flex; gap: 8px; justify-content: center; } .tur-kart .btn { min-height: 48px; flex: 1; }
+
+.ko-devam-ipucu { text-align: center; margin: 16px 0 24px; }

@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.90';
+  const SURUM = '1.0.91';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.91', t: '2026-12-03', sa: '15:00', l: [
+      'Kur\'an okuma: sayfanın sonunda yukarı çekince sonraki sayfa, başında aşağı çekince önceki sayfa açılır (kesintisiz okuma)',
+      'Ezber: tekrarı gelen namaz duaları Bugün kartında görünür, dokununca açılır',
+    ] },
     { s: '1.0.90', t: '2026-12-03', sa: '12:00', l: [
       'İlk açılışta kısa uygulama turu (6 adım, atlanabilir); sonradan ana sayfadaki "Uygulama turu" düğmesiyle tekrar açılır',
       'Mahreç: harfe dokununca harfin kendisi okunur (hoca kaydı, yoksa Arapça ses, yoksa Türkçe harf adı); Kur\'an kelimesi yalnız son çare',

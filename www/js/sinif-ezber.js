@@ -677,6 +677,7 @@
           <p class="kucukyazi ez-bugun-not">${t('Sırayla gider; biri bitince sıradakine geçersin.')}</p>
           <details class="kucukyazi ez-terim"><summary>${t('Sabak, sabakî, münzil ne demek?')}</summary><p>${t('Sabak: bugünkü yeni ders. Sabakî: son günlerde ezberlediklerinin tekrarı. Münzil: eski derslerin tekrarı.')}</p></details>`
         : `<p>${t('Bugün için ezber planı yok. Aşağıdan bir sûre ekle.')}</p>`}
+        ${(() => { const dd = MZ('dua').M.filter(x => muezzinDue(muezzinStatus(x.id))); return dd.length ? `<p class="ez-dua-bugun"><b>${t('Dua tekrarı')}:</b> ${dd.map(x => `<button class="cip" data-git="muezzinMetin|${x.id}">${esc(x.ad)}</button>`).join(' ')}</p>` : ''; })()}
         <p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p>
       </section>
       <button class="btn genis ez-tekrarla" data-git="tekrarlaSec">${IKON.tekrar} ${t('Tekrarla')} <small>${t('bir sûreyi istediğin kadar tekrarla')}</small></button>
