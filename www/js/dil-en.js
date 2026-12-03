@@ -2022,7 +2022,7 @@ window.__EN_SOZLUK = {
  "Adı ile okunan harfler": "Letters read by their names",
  "Allah kelimesinin okunuşu": "How the word Allah is read",
  "Kelime sonunda duruşlar": "Stopping at the end of a word",
- "Namaz duaları": "Prayers of the prayer",
+ "Namaz duaları": "Prayer duas",
  "Kelime sonu ve gizli medler": "Word endings and hidden madd",
  "Okunmayan harfler ve uzatma işaretleri": "Silent letters and lengthening marks",
  "Lam kuralları": "Rules of lam",
@@ -2300,5 +2300,6 @@ window.__EN_SOZLUK = {
  "{0}. ayet bitti.": "Ayah {0} finished.",
  "Bu ayeti yine oku": "Read this ayah again",
  "Sonraki ayetten devam et ›": "Continue from the next ayah ›",
- "Okuma durdu.": "Reading stopped."
+ "Okuma durdu.": "Reading stopped.",
+ "{0} tekrar bekliyor": "{0} due for review",
 };

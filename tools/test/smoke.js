@@ -752,7 +752,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.anaTur = 'kuran'; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-kuran');
       const a2 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git.split('|')[0]), ilk: document.querySelector('#app main').children[3] && document.querySelector('.ana-kuran') ? true : false }));
-      kontrol('ana sayfa: Kur\'an okuyorum profili — Kur\'an kartı, Elif-Ba gizli, hızlı erişim Kaldığım yer/Tekrarla/Ezber/Notlarım', !a2.elifba && JSON.stringify(a2.hizli) === '["sayfa","tekrarla","ezber","notlar"]', JSON.stringify(a2));
+      kontrol('ana sayfa: Kur\'an okuyorum profili — Kur\'an kartı, Elif-Ba gizli, hızlı erişim Kaldığım yer/Tekrarla/Ezber/Namaz duaları', !a2.elifba && JSON.stringify(a2.hizli) === '["sayfa","tekrarla","ezber","muezzin"]', JSON.stringify(a2));
       await sayfa.evaluate(() => window.__TECVID.git('anaDuzenle'));
       await sayfa.waitForSelector('[data-ana-gor="hadis"]');
       await sayfa.click('[data-ana-gor="hadis"]');

@@ -225,7 +225,7 @@
     bagla();
     // Harfe dokununca: kelime çalar (genel data-ses tıklaması) ve "Sen oku" kutusu o harfe göre açılır
     app.querySelectorAll('[data-mh]').forEach(b => b.addEventListener('click', ev => {
-      if (window.HarfSes && HarfSes.var('h:' + b.dataset.mh)) { ev.stopPropagation(); playLetterSound(b.dataset.mh, b); }
+      ev.stopPropagation(); playLetterSound(b.dataset.mh, b, true).then(r => { if (!r) cal(b.dataset.ses, b); });   // letter itself first (hoca → Arabic voice → Turkish name); Qur'an word only as a last resort
       app.querySelectorAll('.mh-harf.secili').forEach(x => x.classList.remove('secili')); b.classList.add('secili');
       const h = b.dataset.mh, [r, w, k] = M.kelime(i, h), kutu = $('#mhOku'); kutu.hidden = false;
       kutu.innerHTML = `<p><b class="ar mh-kelime">${k}</b></p><div class="satir sola"><button class="sesbtn" data-ses="${wordUrl(r, w)}">▶ ${t('Tekrar dinle')}</button><button class="sesbtn" id="mhSenOku">🎤 ${t('Sen oku')}</button></div><div id="mhSonuc"></div>`;

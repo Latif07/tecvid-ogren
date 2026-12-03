@@ -2,9 +2,9 @@
 
 Otomatik üretilir (`node tools/build_kod_haritasi.js`). Önce buraya bak, sonra yalnız gereken satırları `Read` ile `offset`/`limit` kullanarak oku. `ad:satır` biçimindedir.
 
-## ana-duzen.js (116 satır)
-Ekranlar: anaDuzenle:82
-Üst düzey: HOME_TYPES:5 HOME_CARDS:7 HOME_DEFAULTS:9 HOME_QUICK:14 homeQuickTargets:18 homeTypeAuto:23 homeType:28 homeLayout:29 sira:31 gizli:32 homeCardHTML:35 homeCards:69 bindHomeCards:73 yaz:93 tasi:96 greetingByTime:108 STREAK_MILESTONES:109 homeStreakCard:110 days:111 homeStreakBind:115
+## ana-duzen.js (117 satır)
+Ekranlar: anaDuzenle:83
+Üst düzey: HOME_TYPES:5 HOME_CARDS:7 HOME_DEFAULTS:9 HOME_QUICK:14 homeQuickTargets:18 homeTypeAuto:24 homeType:29 homeLayout:30 sira:32 gizli:33 homeCardHTML:36 homeCards:70 bindHomeCards:74 yaz:94 tasi:97 greetingByTime:109 STREAK_MILESTONES:110 homeStreakCard:111 days:112 homeStreakBind:116
 
 ## app.js (114 satır)
 Üst düzey: profileData:5 WEEK_ID:47 setupWeeklySummary:48 weeklySummaryCard:67 surahAudioStatus:76 switchToAdult:82 introCard:90 startApp:102
@@ -54,8 +54,8 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## hocabul.js (60 satır)
 Üst düzey: FMIN:6 percentile:7 yarim:8 tMin:11 yin:12 extractFeatures:25 compareFeatures:48 nearestMatch:54 api:57
 
-## kuran-sheet.js (77 satır)
-Üst düzey: READER_SHEET:4 closeReaderSheet:5 sheetWordHTML:7 readerSheet:9 cur:11 onKey:14 draw:18
+## kuran-sheet.js (78 satır)
+Üst düzey: READER_SHEET:4 closeReaderSheet:5 sheetWordHTML:7 readerSheet:9 cur:11 onKey:14 playFromSheet:17 draw:19
 
 ## kuran.js (737 satır)
 Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 markAyahRead:16 checkAyahGoal:21 READER_COLORS:25 koSure:26 markPageRead:27 saveLastReaderPosition:38 findBookmark:43 readerTopCard:45 ayahScreenNoMeal:89 NOTE_VOICE_SECONDS:132 NOTE_VOICE:133 notesList:140 findNote:141 noteLocationName:142 refreshNotes:146 noteDialog:148 goToNote:190 surahPlayback:551 surahSettingsOpen:552 RECITER_OPEN:705 reciterHeader:706 bindReciterTab:712 RECITER_IN_TAB:713
@@ -66,20 +66,20 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
 
-## muezzinlik.js (418 satır)
-Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 muezzinLines:18 MZF:33 muezzinPhonetic:34 loadMuezzin:35 MUEZZIN_TTS:42 muezzinTtsStop:43 muezzinTtsSpeak:49 muezzinTtsAvailable:59 muezzinTtsRead:64 muezzinLineHTML:79 bindMuezzinHidden:92 MZT:119 MUEZZIN_PASS:120 MUEZZIN_RECORDINGS:177 readMuezzinLine:178 DINLET:245 listeningHTML:246 bindListening:253 listeningStatus:282 readingLoading:286 prepareReading:287 RULE_NAMES:292 RULE_SECTIONS:299 ruleName:301 READING_RECORDS:302 reportHTML:303 PK_ADET:321 pkKelimeNo:322 pkOrnekler:323 pkVar:324 PK_KAT:326 saveReport:412
+## muezzinlik.js (419 satır)
+Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 muezzinLines:18 MZF:33 muezzinPhonetic:34 loadMuezzin:35 MUEZZIN_TTS:42 muezzinTtsStop:43 muezzinTtsSpeak:49 muezzinTtsAvailable:60 muezzinTtsRead:65 muezzinLineHTML:80 bindMuezzinHidden:93 MZT:120 MUEZZIN_PASS:121 MUEZZIN_RECORDINGS:178 readMuezzinLine:179 DINLET:246 listeningHTML:247 bindListening:254 listeningStatus:283 readingLoading:287 prepareReading:288 RULE_NAMES:293 RULE_SECTIONS:300 ruleName:302 READING_RECORDS:303 reportHTML:304 PK_ADET:322 pkKelimeNo:323 pkOrnekler:324 pkVar:325 PK_KAT:327 saveReport:413
 
 ## okuma.js (414 satır)
 Üst düzey: MODEL_URL:11 MEL:16 prepareAudio:17 logMel:38 session:64 loadScript:65 ortReady:66 downloadModel:75 acilis:83 modelAc:84 sesCoz:100 dinle:113 editops:135 opcodes:150 LONG:164 MADD:165 madName:172 sayi:174 VOWELS:175 messageOf:176 boundaries:199 pyRound:204 run:205 dur:211 tempo:212 stripLen:225 clusterOf:226 subCluster:227 listen:230 PHONETIC_MAP:313 fonetik:314 ayetRaporu:315 KALKALE:326 wordReference:328 CATEGORY_LETTER:345 noteCategory:346 simplifyText:349 puanla:350 kelimeRaporu:371 metinRaporu:396
 
-## sinif-ezber.js (899 satır)
-Üst düzey: studentClasses:6 homeworkDueString:8 prepareSummary:9 recentReadingDays:21 readingDayCount:22 readingWeek:23 sendSummary:24 fetchClassInfo:28 childHomework:39 fillHomeworkCard:44 applyReadingHomework:61 readingHomeworkCard:65 SIRALA:73 rankingHTML:74 bindRanking:83 requireSignIn:91 busyFlag:96 ISLAND_NAMES:180 stationLabel:181 homeworkName:182 homeworkDone:183 SURAH_NICKNAMES:330 surahSearchText:331 surahRow:332 quranTabs:334 bindQuranTabs:335 isRootScreen:336 goToFields:339 goToCard:344 fillGoToSurah:345 bindGoTo:346 goToDialog:361 memoState:429 ayahCount:430 addMemorization:431 markMemorized:432 markRepeated:438 startOfToday:442 memorizationPlan:444 hDue:451 nextSuggestion:453 khatmStatus:456 once:465 findPart:466 findPage:467 findJuz:468 pageAyahs:470 isMemorized:477 MEAL:480 loadMeal:481 MEAL_SOURCES:484 WORD_MEAL_SOURCES:490 wordMealData:492 loadWordMeal:493 MUSHAF_IMAGE:495 mealSources:496 selectedMeals:497 primaryMeal:498 mealData:499 loadMealSource:500 ayahScreen:505 loadSimilar:552 plainArabic:553 diffHTML:555 truncateText:565 memorizationPool:566 memorizationQuestion:569 memorizationKeys:605 startMemorizationQuiz:618 memorizedPages:626 pageQuestion:631 startPageQuiz:641 REPEAT_DEFAULTS:714 REPEAT_COUNTS:715 repeatSettings:716 writeRepeatSetting:717 repeatSpeedFactor:718 repeatState:719
+## sinif-ezber.js (900 satır)
+Üst düzey: studentClasses:6 homeworkDueString:8 prepareSummary:9 recentReadingDays:21 readingDayCount:22 readingWeek:23 sendSummary:24 fetchClassInfo:28 childHomework:39 fillHomeworkCard:44 applyReadingHomework:61 readingHomeworkCard:65 SIRALA:73 rankingHTML:74 bindRanking:83 requireSignIn:91 busyFlag:96 ISLAND_NAMES:180 stationLabel:181 homeworkName:182 homeworkDone:183 SURAH_NICKNAMES:330 surahSearchText:331 surahRow:332 quranTabs:334 bindQuranTabs:335 isRootScreen:336 goToFields:339 goToCard:344 fillGoToSurah:345 bindGoTo:346 goToDialog:361 memoState:429 ayahCount:430 addMemorization:431 markMemorized:432 markRepeated:438 startOfToday:442 memorizationPlan:444 hDue:451 nextSuggestion:453 khatmStatus:456 once:465 findPart:466 findPage:467 findJuz:468 pageAyahs:470 isMemorized:477 MEAL:480 loadMeal:481 MEAL_SOURCES:484 WORD_MEAL_SOURCES:490 wordMealData:492 loadWordMeal:493 MUSHAF_IMAGE:495 mealSources:496 selectedMeals:497 primaryMeal:498 mealData:499 loadMealSource:500 ayahScreen:505 loadSimilar:552 plainArabic:553 diffHTML:555 truncateText:565 memorizationPool:566 memorizationQuestion:569 memorizationKeys:605 startMemorizationQuiz:618 memorizedPages:626 pageQuestion:631 startPageQuiz:641 REPEAT_DEFAULTS:715 REPEAT_COUNTS:716 repeatSettings:717 writeRepeatSetting:718 repeatSpeedFactor:719 repeatState:720
 
-## sorular-ekranlar.js (839 satır)
-Üst düzey: ELIFLER:6 generateQuestion:7 questionKeys:58 questionLevel:71 kalip:81 rootKey:82 lessonQuestionCount:84 kalipSinir:86 previousLessons:87 pickByLevel:89 masteryPlan:110 masteryStatus:116 masteryWrong:123 weakness:132 sec:133 updateSrs:142 dueItems:148 findTitle:154 screenStack:170 navigateTo:171 goBack:172 homeRoot:173 homePage:174 switchScreen:175 renderScreen:176 IKON:200 SEKMELER_B:236 SEKMELER_C:237 currentTabs:238 bottomNav:239 pageHeader:261 EKRAN:271 reminderCard:275 nativeApp:282 pwaInstalled:283 installable:284 installPwa:285 installCard:290 iosInstallCard:299 sectionList:310 letterCardsEntry:320 tajweedPage:323 SRM:351 isNative:352 versionText:353 SOZ_RE:399 glossaryBind:400 quickCheckQuestion:423 alphabetBar:432 atAGlance:437 topicChips:441 practiceSession:520 startSession:521 startPractice:564 finishPractice:628 encouragementHTML:681 startWeakReview:712 chartHTML:767
+## sorular-ekranlar.js (840 satır)
+Üst düzey: ELIFLER:6 generateQuestion:7 questionKeys:58 questionLevel:71 kalip:81 rootKey:82 lessonQuestionCount:84 kalipSinir:86 previousLessons:87 pickByLevel:89 masteryPlan:110 masteryStatus:116 masteryWrong:123 weakness:132 sec:133 updateSrs:142 dueItems:148 findTitle:154 screenStack:170 navigateTo:171 goBack:172 homeRoot:173 homePage:174 switchScreen:175 renderScreen:176 IKON:201 SEKMELER_B:237 SEKMELER_C:238 currentTabs:239 bottomNav:240 pageHeader:262 EKRAN:272 reminderCard:276 nativeApp:283 pwaInstalled:284 installable:285 installPwa:286 installCard:291 iosInstallCard:300 sectionList:311 letterCardsEntry:321 tajweedPage:324 SRM:352 isNative:353 versionText:354 SOZ_RE:400 glossaryBind:401 quickCheckQuestion:424 alphabetBar:433 atAGlance:438 topicChips:442 practiceSession:521 startSession:522 startPractice:565 finishPractice:629 encouragementHTML:682 startWeakReview:713 chartHTML:768
 
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (337 satır)
+## surumler.js (342 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
