@@ -2313,4 +2313,6 @@ window.__EN_SOZLUK = {
  "Ana sayfa: günlük ders. Kur'an: okuma, ezber, notlar. Tecvid: dersler ve testler. Ben: ayarlar, ilerleme, hocan ve sınıf.": "Home: daily lesson. Qur'an: reading, memorisation, notes. Tajweed: lessons and tests. Me: settings, progress, your teacher and class.",
  "Uygulama turu": "App tour",
  "🧭 Uygulama turu": "🧭 App tour",
+ "Sonraki sayfa için yukarı çek ↑": "Pull up for the next page ↑",
+ "Dua tekrarı": "Dua review",
 };

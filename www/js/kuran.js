@@ -423,8 +423,12 @@
     else saveLastReaderPosition(n0, a0, p);
     // Kaydırarak sayfa çevirme (mushaf gibi: sağa kaydır → sonraki sayfa)
     const ekran = $('#okuEkran'); let dx0 = null, dy0 = null;
-    ekran.addEventListener('touchstart', e => { const t_ = e.touches[0]; dx0 = t_.clientX; dy0 = t_.clientY; }, { passive: true });
-    ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); }, { passive: true });
+    // Continuous reading: a long upward pull at the very end of the page turns to the next page, a long downward pull at the very top to the previous one
+    const atBottom = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    let pullEnd = false, pullTop = false;
+    if (p < 604) ekran.insertAdjacentHTML('beforeend', `<p class="ko-devam-ipucu soluk kucukyazi" aria-hidden="true">${t('Sonraki sayfa için yukarı çek ↑')}</p>`);
+    ekran.addEventListener('touchstart', e => { const t_ = e.touches[0]; dx0 = t_.clientX; dy0 = t_.clientY; pullEnd = atBottom(); pullTop = window.scrollY <= 0; }, { passive: true });
+    ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); else if (Math.abs(dy) > 110 && Math.abs(dx) < 60) { if (dy < 0 && pullEnd && atBottom()) git_(p + 1); else if (dy > 0 && pullTop && window.scrollY <= 0 && p > 1) git_(p - 1); } }, { passive: true });
     // Continue listening: the previous page finished and moved here
     if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); }, 500); }
     // Sayfayı dinle: sayfadaki ayetler sırayla
