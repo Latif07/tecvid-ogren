@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.91';
+  const SURUM = '1.0.92';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.92', t: '2026-12-03', sa: '18:00', l: [
+      'Uygulama turu yenilendi: gerçek ekranlarda, dokunulacak yeri parlak çerçeve ve okla gösteriyor (ana sayfa, Tecvid, Kur\'an, okuma, Ezber, namaz duaları, Ben)',
+      'Yetişkin profilde emoji ikonlar sönükleştirildi; çizgi ikonlarla uyumlu, daha ciddi görünüm (çocuk modu renkli kalır)',
+      'Namaz duaları: Kur\'an dışı dualar için hoca kaydı eklenince otomatik çalacak altyapı hazır (docs/dua-sesleri.md); Kur\'an\'dan olan dualar seçili kâriyle okunur',
+    ] },
     { s: '1.0.91', t: '2026-12-03', sa: '15:00', l: [
       'Kur\'an okuma: sayfanın sonunda yukarı çekince sonraki sayfa, başında aşağı çekince önceki sayfa açılır (kesintisiz okuma)',
       'Ezber: tekrarı gelen namaz duaları Bugün kartında görünür, dokununca açılır',

@@ -1148,13 +1148,20 @@ const EKRANLAR = [
     kontrol('kartlar bölümünde konsol hatası yok', hatalar.length === once, hatalar.slice(once).join(' | '));
   }
 
-  // first-run app tour: opens, steps through, finishing marks it seen
+  // first-run app tour: walks real screens, spotlights real elements, finishing marks it seen
   try {
-    await sayfa.evaluate(() => { window.__TECVID.S().ayar.tur = 0; window.openAppTour(); });
+    await sayfa.evaluate(() => { const T = window.__TECVID, p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0]; p.yas = 'buyuk'; T.S().ayar.tur = 0; T.git('ana'); });
+    await sayfa.waitForTimeout(500); await sayfa.evaluate(() => window.openAppTour());
     const adim = [];
-    for (let k = 0; k < 8 && await sayfa.$('.tur-arka'); k++) { adim.push(await sayfa.$eval('.tur-kart h2', e => e.textContent)); await sayfa.click('[data-tur="ileri"]'); }
+    for (let k = 0; k < 14; k++) {
+      await sayfa.waitForSelector('.tur-kart [data-tur="ileri"]', { timeout: 6000 }).catch(() => { });
+      if (!await sayfa.$('.tur-arka')) break;
+      const d = await sayfa.evaluate(() => { const v = document.querySelector('.tur-vurgu'), k = document.querySelector('.tur-kart'), r = v && !v.hidden ? v.getBoundingClientRect() : null, c = k.getBoundingClientRect(); return { h: k.querySelector('h2').textContent, vur: !!r, ic: c.top >= 0 && c.bottom <= innerHeight && c.left >= 0 && c.right <= innerWidth }; });
+      adim.push(d); await sayfa.click('[data-tur="ileri"]'); await sayfa.waitForTimeout(150);
+    }
     const bitti = await sayfa.evaluate(() => ({ kapali: !document.querySelector('.tur-arka'), gordu: window.__TECVID.S().ayar.tur === 1 }));
-    kontrol('uygulama turu: ' + adim.length + ' adım, Başla ile kapanır ve bir daha çıkmaz', adim.length === 6 && bitti.kapali && bitti.gordu, JSON.stringify({ adim, bitti }));
+    const gosterilen = adim.filter(a => a.vur).length;
+    kontrol('uygulama turu: ' + adim.length + ' adım, ' + gosterilen + ' hedef gösterildi, kartlar ekran içinde, Bitir ile kapanır', adim.length >= 8 && gosterilen >= 6 && adim.every(a => a.ic) && bitti.kapali && bitti.gordu, JSON.stringify({ adim: adim.map(a => a.h + (a.vur ? '◎' : '') + (a.ic ? '' : '!')), bitti }));
   } catch (e) { kontrol('uygulama turu', false, e.message.split('\n')[0]); }
   kontrol('konsolda yakalanmamış hata yok', hatalar.length === 0, hatalar.slice(0, 3).join(' | '));
 
