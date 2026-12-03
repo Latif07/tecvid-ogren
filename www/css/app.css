@@ -1884,3 +1884,13 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .rs-meal-m { margin: 8px 0 2px; line-height: 1.55; }
 .rs-eylem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
 .rs-eylem button { min-height: 44px; border-radius: 12px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); font: inherit; padding: 6px 8px; }
+
+/* first-run app tour */
+.tur-arka { position: fixed; inset: 0; z-index: 95; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tur-kart { position: relative; width: 100%; max-width: 420px; text-align: center; padding: 28px 20px 20px; }
+.tur-kart h2 { margin: 8px 0; } .tur-kart p { font-size: 1rem; line-height: 1.5; margin: 0 0 16px; }
+.tur-ikon { font-size: 3rem; line-height: 1; }
+.tur-atla { position: absolute; top: 8px; right: 12px; min-height: 44px; min-width: 44px; }
+.tur-noktalar { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
+.tur-noktalar i { width: 8px; height: 8px; border-radius: 50%; background: var(--cizgi, #ccc); } .tur-noktalar i.aktif { background: var(--vurgu, #0a7); width: 20px; border-radius: 4px; }
+.tur-kart .satir { display: flex; gap: 8px; justify-content: center; } .tur-kart .btn { min-height: 48px; flex: 1; }

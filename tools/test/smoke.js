@@ -93,6 +93,21 @@ const EKRANLAR = [
   await cevapla('bölüm testi', () => window.__TECVID.git('testBasla', 'bolum', TC.U.filter(u => !u.ara)[0].id), 1);
   await cevapla('alıştırma', () => window.__TECVID.git('alistirmaBasla', TC.U.filter(u => !u.ara)[0].id), 1);
 
+  // Müezzinlik: Arapça cihaz sesi ekran değişince duruyor (kapatınca ses devam etmemeli)
+  {
+    try {
+      const r = await sayfa.evaluate(async () => {
+        const ss = window.speechSynthesis, wait = ms => new Promise(x => setTimeout(x, ms)); let c = 0; const oc = ss.cancel.bind(ss), os = ss.speak.bind(ss);
+        ss.cancel = () => { c++; }; ss.speak = () => { };
+        window.__TECVID.git('muezzin'); await wait(600);
+        const link = document.querySelector('[data-git^="muezzinMetin"]'); if (!link) { ss.cancel = oc; ss.speak = os; return { yok: 'metin bağlantısı yok' }; }
+        link.click(); await wait(600); const b = document.querySelector('#mzTtsHepsi, [data-mztts]'); if (!b) { ss.cancel = oc; ss.speak = os; return { yok: 'TTS düğmesi yok' }; }
+        b.click(); await wait(300); const once = c; window.__TECVID.git('ana'); await wait(300); const sonra = c; ss.cancel = oc; ss.speak = os; return { once, sonra };
+      });
+      kontrol('müezzinlik: Arapça ses ekran değişince durduruluyor', r.yok ? true : r.sonra > r.once, JSON.stringify(r));
+    } catch (e) { kontrol('müezzinlik ses durdurma', false, e.message.split('\n')[0]); }
+  }
+
   // Okuma sayfası alt kartı: kelimeye dokununca kelime kartı (ayet çalmaz, okundu işaretlenmez); ayet numarasına dokununca meal
   {
     try {
@@ -737,7 +752,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.anaTur = 'kuran'; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-kuran');
       const a2 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git.split('|')[0]), ilk: document.querySelector('#app main').children[3] && document.querySelector('.ana-kuran') ? true : false }));
-      kontrol('ana sayfa: Kur\'an okuyorum profili — Kur\'an kartı, Elif-Ba gizli, hızlı erişim Kaldığım yer/Tekrarla/Ezber/Notlarım', !a2.elifba && JSON.stringify(a2.hizli) === '["sayfa","tekrarla","ezber","notlar"]', JSON.stringify(a2));
+      kontrol('ana sayfa: Kur\'an okuyorum profili — Kur\'an kartı, Elif-Ba gizli, hızlı erişim Kaldığım yer/Tekrarla/Ezber/Namaz duaları', !a2.elifba && JSON.stringify(a2.hizli) === '["sayfa","tekrarla","ezber","muezzin"]', JSON.stringify(a2));
       await sayfa.evaluate(() => window.__TECVID.git('anaDuzenle'));
       await sayfa.waitForSelector('[data-ana-gor="hadis"]');
       await sayfa.click('[data-ana-gor="hadis"]');
@@ -1133,6 +1148,14 @@ const EKRANLAR = [
     kontrol('kartlar bölümünde konsol hatası yok', hatalar.length === once, hatalar.slice(once).join(' | '));
   }
 
+  // first-run app tour: opens, steps through, finishing marks it seen
+  try {
+    await sayfa.evaluate(() => { window.__TECVID.S().ayar.tur = 0; window.openAppTour(); });
+    const adim = [];
+    for (let k = 0; k < 8 && await sayfa.$('.tur-arka'); k++) { adim.push(await sayfa.$eval('.tur-kart h2', e => e.textContent)); await sayfa.click('[data-tur="ileri"]'); }
+    const bitti = await sayfa.evaluate(() => ({ kapali: !document.querySelector('.tur-arka'), gordu: window.__TECVID.S().ayar.tur === 1 }));
+    kontrol('uygulama turu: ' + adim.length + ' adım, Başla ile kapanır ve bir daha çıkmaz', adim.length === 6 && bitti.kapali && bitti.gordu, JSON.stringify({ adim, bitti }));
+  } catch (e) { kontrol('uygulama turu', false, e.message.split('\n')[0]); }
   kontrol('konsolda yakalanmamış hata yok', hatalar.length === 0, hatalar.slice(0, 3).join(' | '));
 
   if (KAPSAM) {

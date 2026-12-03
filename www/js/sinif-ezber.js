@@ -680,6 +680,7 @@
         <p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p>
       </section>
       <button class="btn genis ez-tekrarla" data-git="tekrarlaSec">${IKON.tekrar} ${t('Tekrarla')} <small>${t('bir sûreyi istediğin kadar tekrarla')}</small></button>
+      <button class="btn genis ikincil ez-dua" data-git="muezzin|dua">🤲 ${t('Namaz duaları')} <small>${(() => { const l = MZ('dua').M, due = l.filter(x => muezzinDue(muezzinStatus(x.id))).length; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length + (due ? ' · ' + t('{0} tekrar bekliyor', due) : ''); })()}</small></button>
       <h2 class="baslik">${t('Ezberlerim')} ${liste.length ? `<button class="link ez-rapor" id="ezRapor">${IKON.paylas} ${t('Ezber raporu')}</button>` : ''}</h2>
       ${liste.length ? `<div class="ez-izgara">${liste.map(e => `<button class="ez-sure" data-ez-sure="${e.n}">${halka(e)}<b>${esc(surahNumberName(e.n))}</b><small>${durum(e)}</small></button>`).join('')}</div>` : `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p class="soluk">${t('Kısa sûrelerden (Nâs\'tan geriye doğru) başlamak kolaydır.')}</p><button class="btn genis" data-git="ezberEkle">➕ ${t('Süre ekle')}</button></section>`}
       <button class="btn genis ikincil ez-ekle" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>

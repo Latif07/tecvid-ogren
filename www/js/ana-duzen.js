@@ -8,16 +8,17 @@ const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', '
   ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Müfredat, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
 const HOME_DEFAULTS = {
   sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
-  harf: { sira: ['gunluk', 'hizli', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar'], hizli: ['gunluk', 'kartlar', 'testler', 'muezzin'] },
-  kuran: { sira: ['kuran', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'notlar'] },
+  harf: { sira: ['gunluk', 'hizli', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
+  kuran: { sira: ['kuran', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
 };
 const HOME_QUICK = {
   kaldim: [IKON.kuran, 'Kaldığım yer'], tekrarla: [IKON.tekrar, 'Tekrarla'], ezber: [IKON.ezber, 'Ezber'], notlar: [IKON.not, 'Notlarım'], elifba: [IKON.filiz, 'Elif-Ba'], gunluk: [IKON.takvim, 'Bugünkü ders'],
-  kartlar: [IKON.kart, 'Hap kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], mufredat: [IKON.liste, 'Müfredat'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
+  kartlar: [IKON.kart, 'Hap kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], dua: [IKON.minare, 'Namaz duaları'], mufredat: [IKON.liste, 'Müfredat'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
 };
 function homeQuickTargets(id) {
   const k = quranState(), s = k.son || {};
   if (id === 'kaldim') return `sayfa|${S.sonSayfa || (s.p || 1)}${s.n ? '|' + s.n + ':' + s.a : ''}`;
+  if (id === 'dua') return 'muezzin|dua';
   return id;   // diğerleri ekran adıdır (git(ad))
 }
 function homeTypeAuto() {

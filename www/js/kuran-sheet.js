@@ -2,7 +2,7 @@
 /* Dosyalar sırayla yüklenir, aynı genel kapsamı paylaşır. kuran.js içindeki sayfa ekranı readerSheet() çağırır. */
 'use strict';
 let READER_SHEET = null;   // { el, close }
-function closeReaderSheet() { if (READER_SHEET) { const s = READER_SHEET; READER_SHEET = null; s.el.remove(); document.removeEventListener('keydown', s.onKey); } }
+function closeReaderSheet() { if (READER_SHEET) { const s = READER_SHEET; READER_SHEET = null; s.el.remove(); document.removeEventListener('keydown', s.onKey); if (s.played) stopAudio(); } }   // audio started from the sheet stops when it is closed
 // Word with the tecvid colours forced on (the sheet always shows them, whatever the page setting is)
 function sheetWordHTML(r, word, offset) { const old = S.ayar.renkli; S.ayar.renkli = true; try { return pauseLight(wordHTML(r, word, offset)); } finally { S.ayar.renkli = old; } }
 // o: { n, a, w (1-based word index, 0 = ayah only), ay (ayahs of this page), p (page), takip, stopListening, onRead(n, a, p), onBookmark(n, a, color) }
@@ -13,7 +13,8 @@ function readerSheet(o) {
   document.body.appendChild(el);
   const onKey = e => { if (e.key === 'Escape') closeReaderSheet(); };
   document.addEventListener('keydown', onKey);
-  READER_SHEET = { el, onKey };
+  READER_SHEET = { el, onKey, played: false };
+  const playFromSheet = (...args) => { if (READER_SHEET && READER_SHEET.el === el) READER_SHEET.played = true; cal(...args); };
   el.addEventListener('click', e => { if (e.target === el) closeReaderSheet(); });
   const draw = () => {
     const OKU = (window.OKUNUS || {})[DIL === 'en' ? 'en' : 'tr'] || {};
@@ -52,15 +53,15 @@ function readerSheet(o) {
       const k = b.dataset.rs;
       if (k === 'kapat') closeReaderSheet();
       else if (k === 'onceki') go(-1); else if (k === 'sonraki') go(1);
-      else if (k === 'kelimeCal') cal(wordUrl(r, w), b);
-      else if (k === 'ayetCal') cal(ayahUrl(r), b, ayahUrl(r, RECITERS[0].klasor));
+      else if (k === 'kelimeCal') playFromSheet(wordUrl(r, w), b);
+      else if (k === 'ayetCal') playFromSheet(ayahUrl(r), b, ayahUrl(r, RECITERS[0].klasor));
       else if (k === 'ara') { SEARCH_CONFIG.sorgu = searchArabic(words[w - 1]); SEARCH_CONFIG.goster = 40; closeReaderSheet(); navigateTo('ayetAra'); }
     });
     el.querySelectorAll('[data-rs-w]').forEach(b => { const sec = () => { cur.w = +b.dataset.rsW; draw(); }; b.onclick = sec; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sec(); } }; });
     const k0 = quranState();
     el.querySelector('[data-km="okudum"]').onclick = () => { closeReaderSheet(); o.onRead(n, a); };
     el.querySelector('[data-km="ayet"]').onclick = () => { closeReaderSheet(); o.openAyah(n, a); };
-    el.querySelector('[data-km="dinle"]').onclick = () => cal(ayahUrl(r), null, ayahUrl(r, RECITERS[0].klasor));
+    el.querySelector('[data-km="dinle"]').onclick = () => playFromSheet(ayahUrl(r), null, ayahUrl(r, RECITERS[0].klasor));
     el.querySelector('[data-km="tecvid"]').onclick = () => { closeReaderSheet(); navigateTo('sureTecvid', n, a); };
     el.querySelector('[data-km="not"]').onclick = () => { closeReaderSheet(); noteDialog('ayet', r); };
     el.querySelector('[data-km="takip"]').onclick = () => { closeReaderSheet(); o.takip(n, a); };

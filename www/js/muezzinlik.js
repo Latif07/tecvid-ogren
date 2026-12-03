@@ -46,13 +46,14 @@
     document.querySelectorAll('.mz-kart.calan').forEach(k => k.classList.remove('calan'));
     if (MUEZZIN_TTS.btn) { MUEZZIN_TTS.btn.textContent = MUEZZIN_TTS.btn.dataset.etiket; MUEZZIN_TTS.btn = null; }
   }
-  function muezzinTtsSpeak(metin) {
+  function muezzinTtsSpeak(metin, lang) {
+    lang = lang || 'ar-SA';
     const TTS = window.capEklenti && window.capEklenti('TextToSpeech');
-    if (TTS) return TTS.speak({ text: metin, lang: 'ar-SA', rate: 0.7, queueStrategy: 0 });
+    if (TTS) return TTS.speak({ text: metin, lang, rate: lang === 'ar-SA' ? 0.7 : 0.8, queueStrategy: 0 });
     return new Promise((ok, no) => {
       const ss = window.speechSynthesis; if (!ss) return no(new Error('yok'));
-      const u = new SpeechSynthesisUtterance(metin); u.lang = 'ar-SA'; u.rate = 0.7;
-      const v = (ss.getVoices() || []).find(z => /^ar/i.test(z.lang)); if (v) u.voice = v;
+      const u = new SpeechSynthesisUtterance(metin); u.lang = lang; u.rate = lang === 'ar-SA' ? 0.7 : 0.8;
+      const v = lang !== 'ar-SA' ? null : (ss.getVoices() || []).find(z => /^ar/i.test(z.lang)); if (v) u.voice = v;
       u.onend = ok; u.onerror = e => no(e); ss.speak(u);
     });
   }
@@ -64,13 +65,13 @@
   async function muezzinTtsRead(satirlar, bas, son, btn) {
     if (MUEZZIN_TTS.btn === btn) return muezzinTtsStop();
     muezzinTtsStop(); stopAudio();
-    if (!muezzinTtsAvailable()) return toast(t('Cihazında Arapça konuşma sesi yok. Ayarlardan Arapça ses paketi yükleyebilirsin.'));
+    const arabic = muezzinTtsAvailable();   // no Arabic voice: read the Turkish transliteration instead of showing an install warning
     const no = ++MUEZZIN_TTS.no; MUEZZIN_TTS.btn = btn; btn.dataset.etiket = btn.dataset.etiket || btn.textContent; btn.textContent = '⏹ ' + t('Durdur');
     try {
       for (let j = bas; j <= son; j++) {
         if (MUEZZIN_TTS.no !== no) return;
         const kart = document.getElementById('mz-' + j); if (kart) { kart.classList.add('calan'); kart.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        await muezzinTtsSpeak(satirlar[j].ar);
+        if (arabic || !satirlar[j].ok) await muezzinTtsSpeak(satirlar[j].ar); else await muezzinTtsSpeak(window.Sesli ? Sesli.okunus(satirlar[j].ok) : satirlar[j].ok, DIL === 'en' ? 'en-GB' : 'tr-TR');
         if (kart) kart.classList.remove('calan');
       }
     } catch (e) { if (MUEZZIN_TTS.no === no) toast(t('Yapay ses çalınamadı.')); }
