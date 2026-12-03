@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.93';
+  const SURUM = '1.0.94';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.94', t: '2026-12-03', sa: '23:59', l: [
+      'Ezber sekmesi baştan tasarlandı: tek "Bugün" kartı (yeni ders + tekrar, sûre ve dua birlikte), Hepsi / Sûreler / Dualar listesi, namaz duaları artık Ezber sekmesinin içinde, araçlar altta kutucuklar',
+    ] },
     { s: '1.0.93', t: '2026-12-03', sa: '23:40', l: [
       'Sürüm notlarındaki tarih ve saatler düzeltildi: artık gerçek yayın saatini (Türkiye saati) gösterir; yeni sürümlerde saat yayın anında otomatik yazılır',
       'İsimler sadeleşti: "Müfredat" ile "Tecvid" aynı sayfaydı; artık her yerde "Tecvid" denir (ana sayfadaki satır "Tecvid, notlar, ilerleme")',
