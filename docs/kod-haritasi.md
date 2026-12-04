@@ -63,8 +63,8 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## kuran-sheet.js (78 satır)
 Üst düzey: READER_SHEET:4 closeReaderSheet:5 sheetWordHTML:7 readerSheet:9 cur:11 onKey:14 playFromSheet:17 draw:19
 
-## kuran.js (741 satır)
-Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 markAyahRead:16 checkAyahGoal:21 READER_COLORS:25 koSure:26 markPageRead:27 saveLastReaderPosition:38 findBookmark:43 readerTopCard:45 ayahScreenNoMeal:89 NOTE_VOICE_SECONDS:132 NOTE_VOICE:133 notesList:140 findNote:141 noteLocationName:142 refreshNotes:146 noteDialog:148 goToNote:190 surahPlayback:555 surahSettingsOpen:556 RECITER_OPEN:709 reciterHeader:710 bindReciterTab:716 RECITER_IN_TAB:717
+## kuran.js (757 satır)
+Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 markAyahRead:16 checkAyahGoal:21 READER_COLORS:25 koSure:26 markPageRead:27 saveLastReaderPosition:38 findBookmark:43 readerTopCard:45 ayahScreenNoMeal:89 NOTE_VOICE_SECONDS:132 NOTE_VOICE:133 notesList:140 findNote:141 noteLocationName:142 refreshNotes:146 noteDialog:148 goToNote:190 surahPlayback:571 surahSettingsOpen:572 RECITER_OPEN:725 reciterHeader:726 bindReciterTab:732 RECITER_IN_TAB:733
 
 ## mahrec.js (62 satır)
 Üst düzey: KANAL:6 WORDS:35 WORD_PAGE:40 VIDEO_NAMES:41 FEEL:44 PAGE:56 LETTER_ORDER:57 zaman:58 kelime:59
@@ -87,5 +87,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (361 satır)
+## surumler.js (365 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
