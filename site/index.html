@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nur Masalları (taslak): ekransız İslami sesli hikâyeler</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <h1>🌙 Nur Masalları <small>çalışma adı</small></h1>
+  <p>3–10 yaş için ekransız, reklamsız sesli hikâyeler. Ebeveyn seçer, oynatır, telefonu bırakır. Bölüm kendiliğinden biter.</p>
+  <a class="btn" href="#stories">Hikâyelere göz at</a>
+</header>
+<main>
+  <section class="how">
+    <div><b>1</b> Ebeveyn bir hikâye seçer</div>
+    <div><b>2</b> Kısa bir ebeveyn sorusunu çözer</div>
+    <div><b>3</b> Dinlenir, bitince kendiliğinden durur</div>
+  </section>
+  <section id="stories">
+    <h2>Örnek hikâyeler</h2>
+    <p class="note">Bu hikâyeler taslaktır; pedagog, psikolog ve dinî danışman incelemesinden geçmemiştir.</p>
+    <div id="grid" class="grid"></div>
+  </section>
+  <section id="player" class="player" hidden aria-live="polite">
+    <h2 id="p-title"></h2>
+    <p id="p-text" class="text"></p>
+    <div class="bar"><div id="p-bar"></div></div>
+    <div class="controls">
+      <button id="p-toggle" class="btn">Duraklat</button>
+      <label>Uyku zamanlayıcısı
+        <select id="p-timer">
+          <option value="0">Yok</option>
+          <option value="1">1 dk</option>
+          <option value="5">5 dk</option>
+          <option value="10">10 dk</option>
+        </select>
+      </label>
+      <button id="p-close" class="btn ghost">Kapat</button>
+    </div>
+    <div id="p-end" class="end" hidden>
+      <h3>Bölüm bitti 🌟</h3>
+      <p id="p-lesson"></p>
+      <p class="note">Sonraki bölüm kendiliğinden başlamaz.</p>
+    </div>
+  </section>
+</main>
+<div id="gate" class="gate" hidden role="dialog" aria-modal="true">
+  <form id="gate-form">
+    <p>Ebeveyn doğrulaması: <b id="gate-q"></b> = ?</p>
+    <input id="gate-a" inputmode="numeric" autocomplete="off" required>
+    <p id="gate-err" class="err" hidden>Yanlış cevap, tekrar dene.</p>
+    <button class="btn">Başlat</button>
+    <button type="button" id="gate-cancel" class="btn ghost">Vazgeç</button>
+  </form>
+</div>
+<script src="stories.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
