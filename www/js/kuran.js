@@ -271,7 +271,7 @@
     const baslikN = hedef && /^\d+:\d+$/.test(hedef) ? +String(hedef).split(':')[0] : k.son && k.son.p === p && sureler_.includes(k.son.n) ? k.son.n : n0;
     if (!(S.sonSureler || [])[0] || S.sonSureler[0] !== baslikN) { S.sonSureler = [baslikN].concat((S.sonSureler || []).filter(x => x !== baslikN)).slice(0, 6); saveState(); }
     app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, true, `<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
-      <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}<button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div>
+      <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}<button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div>
       <main class="oku-ekran tema-${k.tema} gor-${gor}" id="okuEkran">
         <div class="ko-kaydir" id="koKaydir" hidden aria-hidden="true"><i id="koKaydirTut"></i></div>
         <article class="ko-sayfa">${govde}<p class="ko-sayfa-no">${p}</p></article>
@@ -433,13 +433,14 @@
     if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); }, 500); }
     // Sayfayı dinle: sayfadaki ayetler sırayla
     // Sayfayı dinle: mini oynatıcı (önceki / duraklat / sonraki ayet, hız, ilerleme) ve tam ekran görünümü
+    $('#koEko').onclick = () => { if (koSure) return koSure.dur(); EKRAN.sayfa._eko = true; $('#koDinle').click(); };
     $('#koDinle').onclick = ev => {
       const btn = ev.currentTarget;
       if (koSure) { koSure.dur(); return; }
-      const is = { iptal: false, j: -1, au: null, duraklat: false }; koSure = is; btn.textContent = '⏹ ' + t('Durdur');
+      const is = { iptal: false, j: -1, au: null, duraklat: false, eko: !!EKRAN.sayfa._eko, bekle: null }; EKRAN.sayfa._eko = false; koSure = is; btn.textContent = '⏹ ' + t('Durdur');
       const temizle = () => app.querySelectorAll('.ko-a.calan').forEach(x => x.classList.remove('calan'));
       const bitir = () => { is.iptal = true; clearInterval(is.iz); if (koSure === is) koSure = null; if (document.body.contains(btn)) btn.textContent = '▶ ' + t('Dinle'); temizle(); const m = document.getElementById('koMini'); if (m) m.remove(); };
-      is.dur = () => { is.iptal = true; if (is.au) is.au.onended = null; stopAudio(); bitir(); };
+      is.dur = () => { is.iptal = true; clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); bitir(); };
       const HIZLAR = [0.75, 1, 1.25, 1.5, 2];
       const mini = () => {
         let m = document.getElementById('koMini');
@@ -450,17 +451,21 @@
             <div class="ko-mini-ust"><div class="ko-mini-ad"><b id="koMiniYer"></b><small id="koMiniKari"></small></div>
               <button id="koMiniGeri" aria-label="${t('Önceki ayet')}">⏮</button><button id="koMiniOyna" aria-label="${t('Duraklat')}">⏸</button><button id="koMiniIleri" aria-label="${t('Sonraki ayet')}">⏭</button><button id="koMiniTam" aria-label="${t('Büyüt')}">⤢</button><button id="koMiniKapat" aria-label="${t('Kapat')}">✕</button></div>
             <div class="ko-mini-bar"><i id="koMiniBar"></i></div>
-            <div class="ko-mini-hiz"><button id="koMiniEksi" aria-label="${t('Yavaşlat')}">−</button><span id="koMiniHiz"></span><button id="koMiniArti" aria-label="${t('Hızlandır')}">+</button></div>`;
+            <div class="ko-mini-hiz"><button id="koMiniEko" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniEksi" aria-label="${t('Yavaşlat')}">−</button><span id="koMiniHiz"></span><button id="koMiniArti" aria-label="${t('Hızlandır')}">+</button></div>`;
           document.body.appendChild(m);
           m.querySelector('#koMiniKapat').onclick = () => is.dur();
           m.querySelector('#koMiniTam').onclick = () => m.classList.add('tam');
           m.querySelector('#koMiniKucult').onclick = () => m.classList.remove('tam');
           m.querySelector('#koMiniOyna').onclick = () => { if (!is.au) return; is.duraklat = !is.duraklat; if (is.duraklat) is.au.pause(); else is.au.play().catch(() => { }); m.querySelector('#koMiniOyna').textContent = is.duraklat ? '▶' : '⏸'; m.querySelector('#koMiniOyna').setAttribute('aria-label', is.duraklat ? t('Oynat') : t('Duraklat')); };
-          m.querySelector('#koMiniIleri').onclick = () => { if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; oynat(is.j + 1); };
-          m.querySelector('#koMiniGeri').onclick = () => { if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; oynat(Math.max(0, is.j - 1)); };
+          m.querySelector('#koMiniIleri').onclick = () => { clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; oynat(is.j + 1); };
+          m.querySelector('#koMiniGeri').onclick = () => { clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; oynat(Math.max(0, is.j - 1)); };
           const hizDeg = d => { const h = S.ayar.hiz || 1, i = Math.min(HIZLAR.length - 1, Math.max(0, HIZLAR.indexOf(h) < 0 ? 1 : HIZLAR.indexOf(h)) + d); S.ayar.hiz = HIZLAR[i]; saveState(); if (is.au) is.au.playbackRate = HIZLAR[i]; m.querySelector('#koMiniHiz').textContent = HIZLAR[i] + '×'; };
           m.querySelector('#koMiniEksi').onclick = () => hizDeg(-1); m.querySelector('#koMiniArti').onclick = () => hizDeg(1);
           m.querySelector('#koMiniHiz').textContent = (S.ayar.hiz || 1) + '×';
+          // Echo mode: the reciter reads the ayah, then it is silent while you repeat it, then the next ayah (button: on/off; long wait: 1× / 1.5× / 2× of the ayah length)
+          const ekoCiz = () => { const b = m.querySelector('#koMiniEko'); b.textContent = is.eko ? `🗣️ ${t('Tekrar açık')} · ${S.ayar.ekoBekle || 1.5}×` : `🗣️ ${t('Tekrar kapalı')}`; b.setAttribute('aria-pressed', is.eko ? 'true' : 'false'); b.classList.toggle('aktif', is.eko); };
+          is.ekoCiz = ekoCiz; ekoCiz();
+          m.querySelector('#koMiniEko').onclick = () => { if (!is.eko) is.eko = true; else { const l = [1, 1.5, 2], i = l.indexOf(S.ayar.ekoBekle || 1.5); if (i === l.length - 1) is.eko = false; else S.ayar.ekoBekle = l[i + 1]; saveState(); } ekoCiz(); };
           m.querySelector('#koMiniKari').textContent = currentReciter().ad;
           is.iz = setInterval(() => {
             if (is.iptal) return;
@@ -475,7 +480,7 @@
         temizle();
         if (j >= ay.length) {   // end of the page: the whole page was listened to; continue with the next page
           const devam = p < 604 && !is.iptal; bitir(); markPageRead(p, true);
-          if (devam) { EKRAN.sayfa._dinleDevam = true; git_(p + 1); } else if (p >= 604) toast(t('Mushafın sonuna geldin. Allah kabul etsin! 🤲'));
+          if (devam) { EKRAN.sayfa._dinleDevam = true; EKRAN.sayfa._eko = is.eko; git_(p + 1); } else if (p >= 604) toast(t('Mushafın sonuna geldin. Allah kabul etsin! 🤲'));
           return;
         }
         if (j < 0) j = 0;
@@ -485,7 +490,14 @@
         m.querySelector('#koMiniMeal').textContent = selectedMeals().map(z => (mealData(z, n) || [])[a - 1]).filter(Boolean).join(' ');
         const bar = m.querySelector('#koMiniBar'); if (bar) bar.style.width = '0%';
         const au = new Audio(audioSource(ayahUrl(`${n}:${a}`))); ses = au; is.au = au; au.playbackRate = S.ayar.hiz || 1;
-        au.onended = () => setTimeout(() => oynat(j + 1), 300); au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
+        au.onended = () => {
+          if (!is.eko) return setTimeout(() => oynat(j + 1), 300);
+          // echo mode: stay silent for a while (the ayah's own length × factor) so the user can repeat it, with a visible countdown
+          const ms = Math.max(2000, Math.round((au.duration || 4) * 1000 / (S.ayar.hiz || 1) * (S.ayar.ekoBekle || 1.5))), t0 = Date.now(), mm = document.getElementById('koMini'), kari = mm && mm.querySelector('#koMiniKari'), bar2 = mm && mm.querySelector('#koMiniBar');
+          if (kari) kari.textContent = `🎙️ ${t('Şimdi sen oku…')}`; if (el) el.classList.add('sira-sende');
+          const iz = setInterval(() => { if (is.iptal) return clearInterval(iz); if (bar2) bar2.style.width = Math.max(0, 100 - (Date.now() - t0) / ms * 100) + '%'; }, 200);
+          is.bekle = setTimeout(() => { clearInterval(iz); if (el) el.classList.remove('sira-sende'); if (kari) kari.textContent = currentReciter().ad; oynat(j + 1); }, ms);
+        }; au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
       };
       stopAudio(); oynat(0);
     };

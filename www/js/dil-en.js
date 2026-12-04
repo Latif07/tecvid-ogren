@@ -2346,4 +2346,9 @@ window.__EN_SOZLUK = {
  "Araçlar": "Tools",
  "bir sûreyi istediğin kadar": "repeat a surah as much as you like",
  "hocana gönder": "send to your teacher",
+ "Hocadan sonra tekrar": "Repeat after the teacher",
+ "Tekrar açık": "Repeat on",
+ "Tekrar kapalı": "Repeat off",
+ "Şimdi sen oku…": "Now you read…",
+ "Hocadan tekrar": "Echo",
 };

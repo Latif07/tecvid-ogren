@@ -1918,3 +1918,14 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .ez-araclar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ez-arac { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; text-align: left; font: inherit; color: inherit; }
 .ez-arac-ik { color: var(--ana); } .ez-arac-ik svg { width: 22px; height: 22px; } .ez-arac small { color: var(--soluk); font-size: .78rem; }
+
+/* echo mode (listen, then repeat) */
+.ko-eko { margin-left: 0; }
+.ko-a.sira-sende { outline: 2px dashed var(--ana); outline-offset: 2px; border-radius: 8px; }
+.ko-mini-eko { font-size: .8rem; min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid var(--cizgi); background: transparent; color: inherit; }
+.ko-mini-eko.aktif { border-color: var(--ana); color: var(--ana); font-weight: 650; }
+.ko-serit { flex-wrap: wrap; row-gap: 6px; }
+.ko-serit .ko-dinle { flex: none; }
+.ko-mini .ko-mini-eko { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.ko-mini .ko-mini-eko.aktif { color: #ffd24a; border-color: #ffd24a; }
+.ko-serit .ko-dinle { flex: 1 1 28%; margin-left: 0; justify-content: center; }
