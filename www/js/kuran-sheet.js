@@ -43,8 +43,9 @@ function readerSheet(o) {
         ${OKU[r] ? `<p class="rs-okunus-ayet">${esc(OKU[r])}</p>` : ''}
         <div class="rs-meal" id="rsMeal"><p class="soluk">${t('Yükleniyor…')}</p></div>
         <div class="rs-eylem">
-          <button data-km="okudum">✓ ${t('Bu ayeti okudum')}</button><button data-km="dinle">▶ ${t('Dinle')}</button><button data-km="ayet">📄 ${t('Ayet ekranı')}</button>
-          <button data-km="tecvid">🎨 ${t('Tecvidini çalış')}</button><button data-km="not">${IKON.not} ${t('Not')}</button><button data-km="takip">🎙️ ${t('Buradan sen oku')}</button></div>
+          <button data-km="bdinle">▶ ${t('Buradan dinle')}</button><button data-km="beko">🗣️ ${t('Buradan tekrarla')}</button><button data-km="takip">🎙️ ${t('Sen oku')}</button>
+          <button data-km="okudum">✓ ${t('Bu ayeti okudum')}</button><button data-km="tecvid">🎨 ${t('Tecvidini çalış')}</button><button data-km="not">${IKON.not} ${t('Not')}</button></div>
+        <p class="kucukyazi" style="margin:4px 0 0;text-align:right"><button class="link" data-km="ayet">${t('Tam ekran ayet')} ›</button></p>
         <p class="kucukyazi soluk" style="margin:8px 0 4px">${t('Yer imi')}</p>
         <div class="ko-menu-renk">${READER_COLORS.map(rk => `<button class="ko-renk ko-im-${rk} ${im && im.renk === rk ? 'aktif' : ''}" data-km-renk="${rk}" aria-label="${t('Yer imi')} ${rk}"></button>`).join('')}${im ? `<button data-km="imsil">${t('Kaldır')}</button>` : ''}</div>
       </div></div>`;
@@ -61,9 +62,10 @@ function readerSheet(o) {
     const k0 = quranState();
     el.querySelector('[data-km="okudum"]').onclick = () => { closeReaderSheet(); o.onRead(n, a); };
     el.querySelector('[data-km="ayet"]').onclick = () => { closeReaderSheet(); o.openAyah(n, a); };
-    el.querySelector('[data-km="dinle"]').onclick = () => playFromSheet(ayahUrl(r), null, ayahUrl(r, RECITERS[0].klasor));
     el.querySelector('[data-km="tecvid"]').onclick = () => { closeReaderSheet(); navigateTo('sureTecvid', n, a); };
     el.querySelector('[data-km="not"]').onclick = () => { closeReaderSheet(); noteDialog('ayet', r); };
+    el.querySelector('[data-km="bdinle"]').onclick = () => { closeReaderSheet(); o.buradan(n, a, false); };
+    el.querySelector('[data-km="beko"]').onclick = () => { closeReaderSheet(); o.buradan(n, a, true); };
     el.querySelector('[data-km="takip"]').onclick = () => { closeReaderSheet(); o.takip(n, a); };
     el.querySelectorAll('[data-km-renk]').forEach(b => b.onclick = () => { const rk = b.dataset.kmRenk; k0.imler = k0.imler.filter(y => !(y.n === n && y.a === a)); k0.imler.push({ n, a, renk: rk, t: nowMs() }); saveState(); o.onBookmark(n, a, rk); toast(t('Yer imi eklendi: {0} {1}', surahNumberName(n), a)); draw(); });
     const sil = el.querySelector('[data-km="imsil"]'); if (sil) sil.onclick = () => { k0.imler = k0.imler.filter(y => !(y.n === n && y.a === a)); saveState(); o.onBookmark(n, a, null); toast(t('Yer imi kaldırıldı')); draw(); };

@@ -1916,8 +1916,8 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .ez-satir .ez-halka { width: 40px; height: 40px; flex: none; } .ez-ad { flex: 1; display: flex; flex-direction: column; } .ez-ad small { color: var(--soluk); } .ez-ok { color: var(--soluk); font-size: 1.3rem; }
 .ez-ekle-satir { display: flex; gap: 8px; margin-top: 10px; } .ez-ekle-satir .btn { flex: 1; }
 .ez-araclar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ez-arac { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; text-align: left; font: inherit; color: inherit; }
-.ez-arac-ik { color: var(--ana); } .ez-arac-ik svg { width: 22px; height: 22px; } .ez-arac small { color: var(--soluk); font-size: .78rem; }
+.ez-kutu { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; text-align: left; font: inherit; color: inherit; }
+.ez-kutu-ik { color: var(--ana); } .ez-kutu-ik svg { width: 22px; height: 22px; } .ez-kutu small { color: var(--soluk); font-size: .78rem; }
 
 /* echo mode (listen, then repeat) */
 .ko-eko { margin-left: 0; }

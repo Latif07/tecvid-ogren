@@ -2357,4 +2357,10 @@ window.__EN_SOZLUK = {
  "🎙️ Sen oku: sen okudukça okuduğun yer işaretlenir, hatalar gösterilir, sayfa bitince sonraki sayfaya geçilir.": "🎙️ Read: the place you read is marked as you go, mistakes are shown, and the next page opens when the page is done.",
  "🗣️ Hocadan tekrar: hoca ayeti okur, sen tekrar edersin, sonra sonraki ayete geçilir.": "🗣️ Echo: the teacher reads an ayah, you repeat it, then it moves on to the next ayah.",
  "▶ Dinle: sayfa baştan sona seçili hocayla dinlenir.": "▶ Listen: the page is played from start to end with the selected teacher.",
+  "Namaz sûreleri": "Prayer surahs",
+  "Bulunamadı. Sûrenin adını ya da numarasını (1–114) yaz; \"Mâûn\" yerine \"maun\" da olur.": "Not found. Type the surah's name or number (1–114); \"maun\" works for \"Mâûn\".",
+  "Buradan dinle": "Listen from here",
+  "Buradan tekrarla": "Repeat from here",
+  "Hocadan sonra tekrar": "Repeat after the teacher",
+  "Tam ekran ayet": "Full-screen ayah",
 };
