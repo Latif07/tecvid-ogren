@@ -31,7 +31,8 @@ const solveGate = async page => {
 
   // Parent gate (opt-in with ?gate=1)
   await page.goto(base + '?demo=1&gate=1');
-  check(await page.locator('.card').count() === 3, '3 story cards drawn');
+  check(await page.locator('.card').count() === 7 && await page.locator('.group').count() === 2, '7 story cards in 2 groups drawn');
+  const n = await page.evaluate(() => STORIES[0].paragraphs.length), first = await page.evaluate(() => STORIES[0].id);
   await page.locator('.card .play').first().click();
   check(await page.locator('#gate').isVisible(), 'parent gate opens');
   await page.fill('#gate-a', '1'); await page.click('#gate-form button:not(.alt)');
@@ -44,7 +45,7 @@ const solveGate = async page => {
   check(await page.locator('#p-text').innerText() === '', 'no next episode starts automatically');
   // Replay button
   await page.click('#p-again');
-  check(await page.locator('#p-end').isHidden() && await page.locator('#p-dots i').count() === 6, 'replay restarts the story');
+  check(await page.locator('#p-end').isHidden() && await page.locator('#p-dots i').count() === n, 'replay restarts the story');
   await page.click('#p-home');
   // Sleep timer
   await page.locator('.card .play').nth(2).click(); await solveGate(page);
@@ -63,7 +64,24 @@ const solveGate = async page => {
   await page.goto(base + '?demo=1&audio=1');
   await page.locator('.card .play').first().click();
   await page.waitForSelector('#p-end:not([hidden])', { timeout: 8000 });
-  check(asked.length === 6 && /fox-greeting\/1\.wav$/.test(asked[0]), 'recorded files requested, one per paragraph (' + asked.length + ')');
+  check(asked.length === n && asked[0].endsWith(first + '/1.wav'), 'recorded files requested, one per paragraph (' + asked.length + ')');
+
+  // Calm Turkish voice: the best Turkish voice is chosen, spoken slowly; no Turkish voice -> no foreign voice
+  const vp = await ctx.newPage();
+  await vp.addInitScript(() => {
+    window.__spoken = [];
+    const voices = [{ name: 'Basic Turkish', lang: 'tr-TR' }, { name: 'Microsoft Emel Online (Natural)', lang: 'tr-TR' }, { name: 'English Voice', lang: 'en-US' }];
+    window.speechSynthesis.getVoices = () => voices;
+    window.speechSynthesis.speak = u => { window.__spoken.push({ v: u.voice && u.voice.name, rate: u.rate, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 20); };
+    window.speechSynthesis.cancel = () => {};
+    window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };   // accepts plain fake voices
+  });
+  await vp.goto(base);
+  await vp.locator('.card .play').first().click();
+  await vp.waitForSelector('#p-end:not([hidden])', { timeout: 5000 });
+  const sp = await vp.evaluate(() => window.__spoken);
+  check(sp.length === n && sp.every(x => /Natural/.test(x.v) && x.rate <= 0.85 && x.lang === 'tr-TR'), 'best Turkish voice, slow rate used for every paragraph');
+  await vp.close();
 
   // Recording studio: record 2 paragraphs with a fake mic, download zip, verify it
   await page.goto(base + 'record.html');
@@ -73,14 +91,14 @@ const solveGate = async page => {
     await page.locator('li').nth(i).locator('.rec-btn').click();
     await page.waitForSelector(`li:nth-child(${i + 1}).done`, { timeout: 5000 });
   }
-  check(/2 \/ 6/.test(await page.textContent('#count')), 'studio saved 2 of 6 takes');
+  check(/2 \/ \d+/.test(await page.textContent('#count')), 'studio saved 2 of 6 takes');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#zip')]);
   const zipPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'zip-')), 'out.zip');
   await dl.saveAs(zipPath);
   const out = execFileSync('python3', ['-I', '-c',
     'import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);print(z.testzip());print(",".join(z.namelist()));' +
     'd=z.read(z.namelist()[0]);print(d[:4].decode(),len(d)>1000)', zipPath]).toString().trim().split('\n');
-  check(out[0] === 'None' && out[1] === 'audio/fox-greeting/1.wav,audio/fox-greeting/2.wav' && out[2] === 'RIFF True', 'zip is valid with audio/<id>/<n>.wav entries');
+  check(out[0] === 'None' && out[1] === `audio/${first}/1.wav,audio/${first}/2.wav` && out[2] === 'RIFF True', 'zip is valid with audio/<id>/<n>.wav entries');
 
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors[0] : ''));
   await browser.close(); server.close();

@@ -14,10 +14,12 @@
   const hasAudio = s => forceAudio || s.audio;
 
   // Story list
-  $('grid').innerHTML = window.STORIES.map(s =>
-    `<article class="card" data-id="${s.id}" style="--c:${s.color}"><div class="emoji">${s.emoji}</div>` +
-    `<h3>${s.title}</h3><div class="meta">${s.age} yaş · ${s.minutes} dk</div>` +
-    `<button class="btn play">▶ Dinle</button></article>`
+  $('grid').innerHTML = Object.keys(window.STORY_GROUPS).map(g =>
+    `<h2 class="group">${window.STORY_GROUPS[g]}</h2>` +
+    window.STORIES.filter(s => s.group === g).map(s =>
+      `<article class="card" data-id="${s.id}" style="--c:${s.color}"><div class="emoji">${s.emoji}</div>` +
+      `<h3>${s.title}</h3><div class="meta">${s.age} yaş · ${s.minutes} dk</div>` +
+      `<button class="btn play">▶ Dinle</button></article>`).join('')
   ).join('');
   $('grid').addEventListener('click', e => {
     const card = e.target.closest('.card'); if (!card || !e.target.classList.contains('play')) return;
@@ -39,6 +41,21 @@
     if (Number($('gate-a').value) !== gateAnswer) { $('gate-err').hidden = false; return; }
     $('gate').hidden = true; start(pending); pending = null;
   };
+
+  // Voice choice: the best Turkish voice on the device (neural/online first), changeable by the parent
+  const voiceScore = v => /natural|neural|online/i.test(v.name) ? 3 : /google|premium|enhanced/i.test(v.name) ? 2 : 0;
+  function trVoices() {
+    return synth ? synth.getVoices().filter(v => /^tr/i.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a)) : [];
+  }
+  function savedVoice() { try { return localStorage.getItem('voice'); } catch (e) { return null; } }
+  function pickVoice() { const vs = trVoices(); return vs.find(v => v.name === savedVoice()) || vs[0] || null; }
+  function fillVoices() {
+    const vs = trVoices(), cur = pickVoice();
+    $('p-voice').innerHTML = vs.map(v => `<option${cur && cur.name === v.name ? ' selected' : ''}>${v.name}</option>`).join('');
+    $('p-voice-wrap').hidden = vs.length < 2;
+  }
+  $('p-voice').onchange = e => { try { localStorage.setItem('voice', e.target.value); } catch (err) { /* private mode */ } };
+  if (synth) { fillVoices(); synth.onvoiceschanged = fillVoices; }
 
   // Player
   function setTimerChip(min) {
@@ -84,15 +101,18 @@
   function fallback(next, my) {
     // Reading-time fallback: ~65 ms per character, at least 3 s
     const wait = () => { demoTimer = setTimeout(next, demo ? 300 : Math.max(3000, current.paragraphs[index].length * 65)); };
-    if (demo || !synth || !synth.getVoices().length) { wait(); return; }
+    const voice = demo ? null : pickVoice();
+    if (!voice) { wait(); return; }   // no Turkish voice on this device: never read Turkish with another language
     const u = new SpeechSynthesisUtterance(current.paragraphs[index]);
-    u.lang = 'tr-TR'; u.rate = 0.9; u.onend = next; u.onerror = wait;
+    u.voice = voice; u.lang = voice.lang; u.rate = 0.8; u.pitch = 1.05;   // slow, warm, calm
+    u.onend = next; u.onerror = wait;
     synth.speak(u);
   }
   function finish() {
     $('p-dots').querySelectorAll('i').forEach(d => { d.className = 'done'; });
     $('p-text').textContent = '';
     $('p-lesson').textContent = 'Bugün öğrendik: ' + current.lesson;
+    $('p-src').textContent = 'Kaynak: ' + current.sources;
     $('p-end').hidden = false; $('p-toggle').hidden = true;
     clearSleep(); current = null; setToggle();   // no autoplay: nothing starts next
   }
