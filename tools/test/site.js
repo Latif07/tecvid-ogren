@@ -10,7 +10,8 @@ const server = http.createServer((req, res) => {
 const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'FAIL ') + msg); if (!ok) process.exitCode = 1; };
 (async () => {
   await new Promise(r => server.listen(0, r));
-  const url = `http://localhost:${server.address().port}/?demo=1`;
+  const base = `http://localhost:${server.address().port}/`;
+  const url = base + '?demo=1&gate=1';
   const browser = await chromium.launch(); const page = await browser.newPage();
   const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto(url);
@@ -37,6 +38,10 @@ const check = (ok, msg) => { console.log((ok ? 'OK   ' : 'FAIL ') + msg); if (!o
   await page.selectOption('#p-timer', '1');
   await page.waitForFunction(() => /zamanlayıcı/.test(document.getElementById('p-text').textContent), null, { timeout: 3000 });
   check(true, 'sleep timer stops playback');
+  // Default: no parent gate, play starts directly
+  await page.goto(base + '?demo=1');
+  await page.locator('.card .play').first().click();
+  check(await page.locator('#gate').isHidden() && await page.locator('#player').isVisible(), 'no gate by default: play starts directly');
   check(errors.length === 0, 'no console errors' + (errors.length ? ': ' + errors[0] : ''));
   await browser.close(); server.close();
 })();

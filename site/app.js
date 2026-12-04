@@ -2,6 +2,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   const demo = /[?&]demo=1/.test(location.search);
+  const gateOn = /[?&]gate=1/.test(location.search);   // parent gate is off by default for now
   const synth = window.speechSynthesis;
   let current = null;     // story being played
   let index = 0;          // paragraph index
@@ -18,7 +19,8 @@
   ).join('');
   $('grid').addEventListener('click', e => {
     const card = e.target.closest('.card'); if (!card || !e.target.classList.contains('play')) return;
-    openGate(window.STORIES.find(s => s.id === card.dataset.id));
+    const story = window.STORIES.find(s => s.id === card.dataset.id);
+    if (gateOn) openGate(story); else start(story);
   });
 
   // Parent gate
