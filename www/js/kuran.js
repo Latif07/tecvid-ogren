@@ -435,6 +435,23 @@
     ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); else if (Math.abs(dy) > 110 && Math.abs(dx) < 60) { if (dy < 0 && pullEnd && atBottom()) git_(p + 1); else if (dy > 0 && pullTop && window.scrollY <= 0 && p > 1) git_(p - 1); } }, { passive: true });
     // Continue listening: the previous page finished and moved here
     if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); }, 500); }
+    // Echo mode voice detection (opt-in): while it is the user's turn, listen to the microphone and move on as soon as they finish speaking. Plain energy-based detector, no audio is recorded or sent anywhere.
+    async function echoVadOpen() {
+      const akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createMediaStreamSource(akis), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+      const buf = new Float32Array(an.fftSize);
+      return { rms() { an.getFloatTimeDomainData(buf); let z = 0; for (let i = 0; i < buf.length; i++) z += buf[i] * buf[i]; return Math.sqrt(z / buf.length); }, close() { try { akis.getTracks().forEach(x => x.stop()); ctx.close(); } catch (e) { } } };
+    }
+    // Poll the detector: calls bitti() once speech has started and then stopped (~0.8 s quiet); konusuyor() tells the caller whether the user is speaking now
+    function echoVadWatch(vad, bitti) {
+      const t0 = Date.now(), taban = []; let konus = false, sessiz = 0, konusMs = 0, esik = 0.02, durdu = false;
+      const iz = setInterval(() => {
+        const r = vad.rms(), gec = Date.now() - t0;
+        if (gec < 400) { taban.push(r); if (gec >= 350) { const sr = taban.slice().sort((a, b) => a - b); esik = Math.max(0.015, sr[Math.floor(sr.length / 2)] * 3); } return; }
+        if (r > esik) { konusMs += 50; sessiz = 0; if (konusMs >= 200) konus = true; } else if (konus) { sessiz += 50; if (sessiz >= 800 && !durdu) { durdu = true; clearInterval(iz); bitti(); } } else konusMs = 0;
+      }, 50);
+      return { stop() { clearInterval(iz); }, konusuyor: () => konus };
+    }
     // Sayfayı dinle: sayfadaki ayetler sırayla
     // Sayfayı dinle: mini oynatıcı (önceki / duraklat / sonraki ayet, hız, ilerleme) ve tam ekran görünümü
     $('#koEko').onclick = () => { if (koSure) return koSure.dur(); EKRAN.sayfa._eko = true; $('#koDinle').click(); };
@@ -443,7 +460,7 @@
       if (koSure) { koSure.dur(); return; }
       const is = { iptal: false, j: -1, au: null, duraklat: false, eko: !!EKRAN.sayfa._eko, bekle: null }; EKRAN.sayfa._eko = false; koSure = is; btn.textContent = '⏹ ' + t('Durdur');
       const temizle = () => app.querySelectorAll('.ko-a.calan').forEach(x => x.classList.remove('calan'));
-      const bitir = () => { is.iptal = true; clearInterval(is.iz); if (koSure === is) koSure = null; if (document.body.contains(btn)) btn.textContent = '▶ ' + t('Dinle'); temizle(); const m = document.getElementById('koMini'); if (m) m.remove(); };
+      const bitir = () => { is.iptal = true; if (is.izle) is.izle.stop(); if (is.vad) { is.vad.close(); is.vad = null; } clearInterval(is.iz); if (koSure === is) koSure = null; if (document.body.contains(btn)) btn.textContent = '▶ ' + t('Dinle'); temizle(); const m = document.getElementById('koMini'); if (m) m.remove(); };
       is.dur = () => { is.iptal = true; clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); bitir(); };
       const HIZLAR = [0.75, 1, 1.25, 1.5, 2];
       const mini = () => {
@@ -455,7 +472,7 @@
             <div class="ko-mini-ust"><div class="ko-mini-ad"><b id="koMiniYer"></b><small id="koMiniKari"></small></div>
               <button id="koMiniGeri" aria-label="${t('Önceki ayet')}">⏮</button><button id="koMiniOyna" aria-label="${t('Duraklat')}">⏸</button><button id="koMiniIleri" aria-label="${t('Sonraki ayet')}">⏭</button><button id="koMiniTam" aria-label="${t('Büyüt')}">⤢</button><button id="koMiniKapat" aria-label="${t('Kapat')}">✕</button></div>
             <div class="ko-mini-bar"><i id="koMiniBar"></i></div>
-            <div class="ko-mini-hiz"><button id="koMiniEko" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniEksi" aria-label="${t('Yavaşlat')}">−</button><span id="koMiniHiz"></span><button id="koMiniArti" aria-label="${t('Hızlandır')}">+</button></div>`;
+            <div class="ko-mini-hiz"><button id="koMiniEko" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniMik" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniEksi" aria-label="${t('Yavaşlat')}">−</button><span id="koMiniHiz"></span><button id="koMiniArti" aria-label="${t('Hızlandır')}">+</button></div>`;
           document.body.appendChild(m);
           m.querySelector('#koMiniKapat').onclick = () => is.dur();
           m.querySelector('#koMiniTam').onclick = () => m.classList.add('tam');
@@ -468,8 +485,10 @@
           m.querySelector('#koMiniHiz').textContent = (S.ayar.hiz || 1) + '×';
           // Echo mode: the reciter reads the ayah, then it is silent while you repeat it, then the next ayah (button: on/off; long wait: 1× / 1.5× / 2× of the ayah length)
           const ekoCiz = () => { const b = m.querySelector('#koMiniEko'); b.textContent = is.eko ? `🗣️ ${t('Tekrar açık')} · ${S.ayar.ekoBekle || 1.5}×` : `🗣️ ${t('Tekrar kapalı')}`; b.setAttribute('aria-pressed', is.eko ? 'true' : 'false'); b.classList.toggle('aktif', is.eko); };
-          is.ekoCiz = ekoCiz; ekoCiz();
-          m.querySelector('#koMiniEko').onclick = () => { if (!is.eko) is.eko = true; else { const l = [1, 1.5, 2], i = l.indexOf(S.ayar.ekoBekle || 1.5); if (i === l.length - 1) is.eko = false; else S.ayar.ekoBekle = l[i + 1]; saveState(); } ekoCiz(); };
+          const mikCiz = () => { const b = m.querySelector('#koMiniMik'); b.hidden = !is.eko; b.textContent = S.ayar.ekoMik ? `🎙️ ${t('Sesimi algıla: açık')}` : `🎙️ ${t('Sesimi algıla: kapalı')}`; b.setAttribute('aria-pressed', S.ayar.ekoMik ? 'true' : 'false'); b.classList.toggle('aktif', !!S.ayar.ekoMik); };
+          is.ekoCiz = () => { ekoCiz(); mikCiz(); }; ekoCiz(); mikCiz();
+          m.querySelector('#koMiniMik').onclick = async () => { if (S.ayar.ekoMik) { S.ayar.ekoMik = false; if (is.vad) { is.vad.close(); is.vad = null; } } else { try { is.vad = await echoVadOpen(); S.ayar.ekoMik = true; } catch (e) { toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); } } saveState(); mikCiz(); };
+          m.querySelector('#koMiniEko').onclick = () => { if (!is.eko) is.eko = true; else { const l = [1, 1.5, 2], i = l.indexOf(S.ayar.ekoBekle || 1.5); if (i === l.length - 1) is.eko = false; else S.ayar.ekoBekle = l[i + 1]; saveState(); } ekoCiz(); mikCiz(); };
           m.querySelector('#koMiniKari').textContent = currentReciter().ad;
           is.iz = setInterval(() => {
             if (is.iptal) return;
@@ -500,7 +519,11 @@
           const ms = Math.max(2000, Math.round((au.duration || 4) * 1000 / (S.ayar.hiz || 1) * (S.ayar.ekoBekle || 1.5))), t0 = Date.now(), mm = document.getElementById('koMini'), kari = mm && mm.querySelector('#koMiniKari'), bar2 = mm && mm.querySelector('#koMiniBar');
           if (kari) kari.textContent = `🎙️ ${t('Şimdi sen oku…')}`; if (el) el.classList.add('sira-sende');
           const iz = setInterval(() => { if (is.iptal) return clearInterval(iz); if (bar2) bar2.style.width = Math.max(0, 100 - (Date.now() - t0) / ms * 100) + '%'; }, 200);
-          is.bekle = setTimeout(() => { clearInterval(iz); if (el) el.classList.remove('sira-sende'); if (kari) kari.textContent = currentReciter().ad; oynat(j + 1); }, ms);
+          const ileri = () => { if (is.iptal || is.j !== j) return; clearInterval(iz); clearTimeout(is.bekle); if (is.izle) is.izle.stop(); if (el) el.classList.remove('sira-sende'); if (kari) kari.textContent = currentReciter().ad; oynat(j + 1); };
+          // timer fallback: never cut the user off while they are still speaking (detector mode extends the wait up to 2×)
+          const bekleBit = () => { if (is.izle && is.izle.konusuyor() && Date.now() - t0 < ms * 2) { is.bekle = setTimeout(bekleBit, 300); return; } ileri(); };
+          is.bekle = setTimeout(bekleBit, ms);
+          if (S.ayar.ekoMik) (async () => { try { if (!is.vad) is.vad = await echoVadOpen(); if (is.iptal) return is.vad.close(); is.izle = echoVadWatch(is.vad, () => { if (!is.iptal) setTimeout(ileri, 250); }); } catch (e) { S.ayar.ekoMik = false; saveState(); if (is.ekoCiz) is.ekoCiz(); } })();
         }; au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
       };
       stopAudio();
