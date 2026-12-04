@@ -1,9 +1,16 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.95';
+  const SURUM = '1.0.96';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.96', t: '2026-12-04', sa: '01:00', l: [
+      'Okuma: istediğin ayetten başla. Ayet numarasına dokun → "Buradan tekrarla" (hoca okur, sen tekrar edersin) ya da "Buradan dinle"; 30. cüzdeki kısa sûreleri ortadan başlatabilirsin',
+      'Sûre bulma kolaylaştı: arama artık "maun", "mâûn", "maun suresi", "maon", Arapça yazı ve numarayı bulur; sonuçlar en alakalıdan başlayarak tek listede gelir (cüz grupları aramada gizlenir)',
+      'Ayet kartı sadeleşti: Buradan dinle · Buradan tekrarla · Sen oku önde; ayrı "Ayet ekranı" düğmesi küçük "Tam ekran ayet" bağlantısına indi',
+      'Ezber ekranındaki üst panel düzeltildi (düğmeler alt alta diziliyordu); "Sen de tekrar et" artık "Hocadan sonra tekrar"',
+      'Kur\'an > Oku ekranında "Namaz sûreleri" kısayolları (Fâtiha ve 105–114); Ezber "Sûre ekle" ve Tekrarla listelerinde de aynı akıllı arama',
+    ] },
     { s: '1.0.95', t: '2026-12-04', sa: '00:30', l: [
       'Kur\'an okuma ekranı sadeleşti: üst şeritte yalnız cüz ve günlük hedef; okuma biçimleri (Sen oku · Hocadan tekrar · Dinle) altta tek satırda, sayfa gezinme düğmeleri hemen altında; uzun açıklamalar "Bu ekran nasıl kullanılır?" başlığına katlandı',
       'Kur\'an okuma: "Hocadan tekrar" düğmesi: hoca ayeti okur, sessiz bekler ("Şimdi sen oku"), sonra sonraki ayete geçer. Bekleme süresi ayet uzunluğunun 1×, 1,5× ya da 2×\'i; oynatıcıdan açılıp kapanır, sayfa sonunda sonraki sayfada sürer',

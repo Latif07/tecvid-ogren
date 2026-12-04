@@ -503,11 +503,15 @@
           is.bekle = setTimeout(() => { clearInterval(iz); if (el) el.classList.remove('sira-sende'); if (kari) kari.textContent = currentReciter().ad; oynat(j + 1); }, ms);
         }; au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
       };
-      stopAudio(); oynat(0);
+      stopAudio();
+      // started from a chosen ayah (ayah card: "Buradan tekrarla" / "Buradan dinle"): begin there instead of the page start
+      const bas_ = EKRAN.sayfa._basla; EKRAN.sayfa._basla = null; const j0 = bas_ ? ay.findIndex(z => z[0] === bas_[0] && z[1] === bas_[1]) : 0;
+      oynat(Math.max(0, j0));
     };
     // Ayet numarasına ya da kelimeye dokununca alt kart (kuran-sheet.js): kelime kartı, meal, dinle, yer imi, not
     const sheetOptions = (n, a, w) => ({ n, a, w, ay, p,
       takip: (n_, a_) => { if (koSure) $('#koDinle').click(); takip(n_, a_); },
+      buradan: (n_, a_, eko_) => { if (koSure) koSure.dur(); EKRAN.sayfa._basla = [n_, a_]; EKRAN.sayfa._eko = !!eko_; $('#koDinle').click(); },
       openAyah: (n_, a_) => ayahScreen(n_, a_, { ayetler: ay, takip: (n2, a2) => { if (koSure) $('#koDinle').click(); takip(n2, a2); } }),
       onRead: (n_, a_) => {
         markAyahRead(n_, a_); saveLastReaderPosition(n_, a_, p);
