@@ -271,19 +271,23 @@
     const baslikN = hedef && /^\d+:\d+$/.test(hedef) ? +String(hedef).split(':')[0] : k.son && k.son.p === p && sureler_.includes(k.son.n) ? k.son.n : n0;
     if (!(S.sonSureler || [])[0] || S.sonSureler[0] !== baslikN) { S.sonSureler = [baslikN].concat((S.sonSureler || []).filter(x => x !== baslikN)).slice(0, 6); saveState(); }
     app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, true, `<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
-      <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}<button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div>
+      <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}</div>
       <main class="oku-ekran tema-${k.tema} gor-${gor}" id="okuEkran">
         <div class="ko-kaydir" id="koKaydir" hidden aria-hidden="true"><i id="koKaydirTut"></i></div>
         <article class="ko-sayfa">${govde}<p class="ko-sayfa-no">${p}</p></article>
         ${gor === 'meal' || gor === 'sadecemeal' ? `<p class="soluk kucukyazi ortala">${DIL === 'en' ? t('Meal: {0} ({1}).', selectedMeals().map(k => k.ad).join(', '), unique(selectedMeals().map(k => k.kaynak)).join(', ')) : t('Meal: {0} ({1}). Meal, ayetin anlamını anlamaya yardım eder; Kur\'an\'ın kendisi Arapça metindir.', selectedMeals().map(k => k.ad).join(', '), unique(selectedMeals().map(k => k.kaynak)).join(', '))}</p>` : ''}
-        <p class="soluk kucukyazi ortala">${t('Ayet numarasına dokun: dinle, yer imi koy, meale bak.')} ${t('🎙️ Sen oku: sen okudukça okuduğun yer işaretlenir, sayfa bitince sonraki sayfaya geçilir.')}</p>
+        <details class="ko-yardim"><summary>${t('ℹ️ Bu ekran nasıl kullanılır?')}</summary><ul>
+          <li>${t('Kelimeye dokun: kelime kartı açılır. Ayet numarasına dokun: meal, dinle, yer imi, not.')}</li>
+          <li>${t('🎙️ Sen oku: sen okudukça okuduğun yer işaretlenir, hatalar gösterilir, sayfa bitince sonraki sayfaya geçilir.')}</li>
+          <li>${t('🗣️ Hocadan tekrar: hoca ayeti okur, sen tekrar edersin, sonra sonraki ayete geçilir.')}</li>
+          <li>${t('▶ Dinle: sayfa baştan sona seçili hocayla dinlenir.')}</li></ul></details>
         ${TAKIP_HATA.size ? `<div class="satir ortala"><button class="btn ikincil" id="koHatalar">🔍 ${t('Hatalarımı göster ({0})', TAKIP_HATA.size)}</button></div>` : ''}
         <div class="canli-bar" id="canliBar" hidden>${liveBarHTML(true)}</div>
       </main>
       ${S.ayar.otoKaydir ? `<button class="ko-oto" id="koOto">▶ ${t('Kaydır')}</button>` : ''}
-      <div class="ko-alt"><button class="btn ikincil ko-ok-btn" data-ko-git="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="${t('Önceki sayfa')}">‹</button>
+      <div class="ko-alt"><div class="ko-modlar" role="group" aria-label="${t('Okuma biçimi')}"><button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div><div class="ko-gez"><button class="btn ikincil ko-ok-btn" data-ko-git="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="${t('Önceki sayfa')}">‹</button>
         <button class="btn ko-ileri ${okundu ? 'okundu' : ''}" id="koOkudum">${okundu ? `✓ ${t('Okundu')} · ${t('Sonraki sayfa')}` : `✓ ${t('Okudum')}`} ›</button>
-        <button class="btn ikincil ko-ok-btn" id="koIleri" ${p >= 604 ? 'disabled' : ''} aria-label="${t('Sonraki sayfa')}">›</button></div>`;
+        <button class="btn ikincil ko-ok-btn" id="koIleri" ${p >= 604 ? 'disabled' : ''} aria-label="${t('Sonraki sayfa')}">›</button></div></div>`;
     const git_ = (q, hd_) => { if (q < 1 || q > 604) return; if (LIVE) stopLive(true); screenStack[screenStack.length - 1] = ['sayfa', [q, hd_ || '']]; renderScreen(); window.scrollTo(0, 0); };
     // Sesli takip (Talvia incelemesi): sayfadaki ayetler sûre sûre canlı takip motoruyla dinlenir; okunan kelimeler işaretlenir,
     // biten ayet "kaldığın yer" olur; sayfa bitince sonraki sayfa açılır ve takip sürer.

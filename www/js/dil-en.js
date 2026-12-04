@@ -2351,4 +2351,10 @@ window.__EN_SOZLUK = {
  "Tekrar kapalı": "Repeat off",
  "Şimdi sen oku…": "Now you read…",
  "Hocadan tekrar": "Echo",
+ "Okuma biçimi": "Reading mode",
+ "ℹ️ Bu ekran nasıl kullanılır?": "ℹ️ How to use this screen",
+ "Kelimeye dokun: kelime kartı açılır. Ayet numarasına dokun: meal, dinle, yer imi, not.": "Tap a word: its card opens. Tap an ayah number: meaning, listen, bookmark, note.",
+ "🎙️ Sen oku: sen okudukça okuduğun yer işaretlenir, hatalar gösterilir, sayfa bitince sonraki sayfaya geçilir.": "🎙️ Read: the place you read is marked as you go, mistakes are shown, and the next page opens when the page is done.",
+ "🗣️ Hocadan tekrar: hoca ayeti okur, sen tekrar edersin, sonra sonraki ayete geçilir.": "🗣️ Echo: the teacher reads an ayah, you repeat it, then it moves on to the next ayah.",
+ "▶ Dinle: sayfa baştan sona seçili hocayla dinlenir.": "▶ Listen: the page is played from start to end with the selected teacher.",
 };

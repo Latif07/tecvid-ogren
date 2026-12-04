@@ -5,6 +5,7 @@
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
     { s: '1.0.95', t: '2026-12-04', sa: '00:30', l: [
+      'Kur\'an okuma ekranı sadeleşti: üst şeritte yalnız cüz ve günlük hedef; okuma biçimleri (Sen oku · Hocadan tekrar · Dinle) altta tek satırda, sayfa gezinme düğmeleri hemen altında; uzun açıklamalar "Bu ekran nasıl kullanılır?" başlığına katlandı',
       'Kur\'an okuma: "Hocadan tekrar" düğmesi: hoca ayeti okur, sessiz bekler ("Şimdi sen oku"), sonra sonraki ayete geçer. Bekleme süresi ayet uzunluğunun 1×, 1,5× ya da 2×\'i; oynatıcıdan açılıp kapanır, sayfa sonunda sonraki sayfada sürer',
     ] },
     { s: '1.0.94', t: '2026-12-03', sa: '23:59', l: [
