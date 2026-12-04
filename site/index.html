@@ -8,51 +8,51 @@
 </head>
 <body>
 <header class="hero">
-  <h1>🌙 Nur Masalları <small>çalışma adı</small></h1>
-  <p>3–10 yaş için ekransız, reklamsız sesli hikâyeler. Ebeveyn seçer, oynatır, telefonu bırakır. Bölüm kendiliğinden biter.</p>
-  <a class="btn" href="#stories">Hikâyelere göz at</a>
+  <div class="moon" aria-hidden="true">🌙</div>
+  <h1>Nur Masalları</h1>
+  <p>Hikâye vakti! Bir hikâye seç, rahatça yerleş ve dinle.</p>
 </header>
 <main>
-  <section class="how">
-    <div><b>1</b> Ebeveyn bir hikâye seçer</div>
-    <div><b>2</b> Oynatır ve telefonu bırakır</div>
-    <div><b>3</b> Dinlenir, bitince kendiliğinden durur</div>
-  </section>
-  <section id="stories">
-    <h2>Örnek hikâyeler</h2>
-    <p class="note">Bu hikâyeler taslaktır; pedagog, psikolog ve dinî danışman incelemesinden geçmemiştir.</p>
-    <div id="grid" class="grid"></div>
-  </section>
-  <section id="player" class="player" hidden aria-live="polite">
-    <h2 id="p-title"></h2>
-    <p id="p-text" class="text"></p>
-    <div class="bar"><div id="p-bar"></div></div>
-    <div class="controls">
-      <button id="p-toggle" class="btn">Duraklat</button>
-      <label>Uyku zamanlayıcısı
-        <select id="p-timer">
-          <option value="0">Yok</option>
-          <option value="1">1 dk</option>
-          <option value="5">5 dk</option>
-          <option value="10">10 dk</option>
-        </select>
-      </label>
-      <button id="p-close" class="btn ghost">Kapat</button>
-    </div>
-    <div id="p-end" class="end" hidden>
-      <h3>Bölüm bitti 🌟</h3>
-      <p id="p-lesson"></p>
-      <p class="note">Sonraki bölüm kendiliğinden başlamaz.</p>
-    </div>
-  </section>
+  <h2 class="pick">Hangi hikâyeyi dinleyelim?</h2>
+  <div id="grid" class="grid"></div>
+  <p class="note">Taslak hikâyeler: pedagog, psikolog ve dinî danışman incelemesi bekleniyor. Reklamsız, bölüm bitince kendiliğinden durur.</p>
 </main>
+
+<section id="player" class="player" hidden aria-live="polite">
+  <button id="p-close" class="close" aria-label="Kapat">✕</button>
+  <div id="p-emoji" class="scene" aria-hidden="true"></div>
+  <h2 id="p-title"></h2>
+  <div id="p-dots" class="dots" aria-hidden="true"></div>
+  <p id="p-text" class="text"></p>
+  <button id="p-toggle" class="bigplay" aria-label="Duraklat">⏸</button>
+  <div class="sleep">
+    <span>🌙 Uyku vakti:</span>
+    <div id="p-timers" class="chips">
+      <button class="chip on" data-min="0">Yok</button>
+      <button class="chip" data-min="5">5 dk</button>
+      <button class="chip" data-min="10">10 dk</button>
+      <button class="chip" data-min="15">15 dk</button>
+    </div>
+  </div>
+  <div id="p-end" class="end" hidden>
+    <div class="stars" aria-hidden="true">⭐⭐⭐</div>
+    <h3>Aferin! Hikâye bitti</h3>
+    <p id="p-lesson"></p>
+    <div class="endbtns">
+      <button id="p-again" class="btn">🔁 Tekrar dinle</button>
+      <button id="p-home" class="btn alt">🏠 Hikâyelere dön</button>
+    </div>
+    <p class="note">Sonraki hikâye kendiliğinden başlamaz.</p>
+  </div>
+</section>
+
 <div id="gate" class="gate" hidden role="dialog" aria-modal="true">
   <form id="gate-form">
     <p>Ebeveyn doğrulaması: <b id="gate-q"></b> = ?</p>
     <input id="gate-a" inputmode="numeric" autocomplete="off" required>
     <p id="gate-err" class="err" hidden>Yanlış cevap, tekrar dene.</p>
     <button class="btn">Başlat</button>
-    <button type="button" id="gate-cancel" class="btn ghost">Vazgeç</button>
+    <button type="button" id="gate-cancel" class="btn alt">Vazgeç</button>
   </form>
 </div>
 <script src="stories.js"></script>

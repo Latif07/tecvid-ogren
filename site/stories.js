@@ -1,7 +1,8 @@
 // Sample story drafts (prototype). Pending expert and parent review.
+// audio: set to true once recordings exist at audio/<id>/<n>.wav (n starts at 1, one per paragraph).
 window.STORIES = [
   {
-    id: 'fox-greeting', emoji: '🦊', title: 'Tilki Tuki ve Selam', age: '3–6', minutes: 3,
+    id: 'fox-greeting', emoji: '🦊', color: '#ff8a5c', audio: false, title: 'Tilki Tuki ve Selam', age: '3–6', minutes: 3,
     lesson: 'Selam vermek, komşuluğu güzelleştirir.',
     paragraphs: [
       'Bir sabah küçük Tilki Tuki, ormandaki evinin kapısını açtı. Hava pırıl pırıldı.',
@@ -13,7 +14,7 @@ window.STORIES = [
     ]
   },
   {
-    id: 'bunny-sharing', emoji: '🐰', title: 'Tavşan Pamuk ve Havuç', age: '3–6', minutes: 3,
+    id: 'bunny-sharing', emoji: '🐰', color: '#4fb98f', audio: false, title: 'Tavşan Pamuk ve Havuç', age: '3–6', minutes: 3,
     lesson: 'Paylaşınca bereket çoğalır.',
     paragraphs: [
       'Tavşan Pamuk bahçesinden kocaman bir havuç çıkardı. Çok mutlu oldu.',
@@ -25,7 +26,7 @@ window.STORIES = [
     ]
   },
   {
-    id: 'owl-honesty', emoji: '🦉', title: 'Baykuş Bilge ve Kırık Vazo', age: '6–10', minutes: 4,
+    id: 'owl-honesty', emoji: '🦉', color: '#7b8cff', audio: false, title: 'Baykuş Bilge ve Kırık Vazo', age: '6–10', minutes: 4,
     lesson: 'Doğru söylemek, hatadan da büyük bir erdemdir.',
     paragraphs: [
       'Genç Baykuş Bilge, ağaç evinin rafındaki vazoyu yanlışlıkla düşürdü. Vazo kırıldı.',

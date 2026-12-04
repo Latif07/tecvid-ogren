@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anlatıcı kayıt stüdyosu</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; background: #f6f3ea; color: #222; }
+  h1 { margin-top: 0; }
+  .tips { background: #fff; border-radius: 12px; padding: 12px 18px; }
+  select, button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid #999; }
+  button { cursor: pointer; background: #fff; }
+  button.rec { background: #c0392b; color: #fff; border-color: #c0392b; }
+  button.go { background: #1f8f5f; color: #fff; border-color: #1f8f5f; }
+  ol { padding: 0; list-style: none; }
+  li { background: #fff; border-radius: 12px; padding: 12px; margin: 10px 0; }
+  li.done { border-left: 6px solid #1f8f5f; }
+  li p { font-size: 1.15rem; margin: 0 0 10px; }
+  .st { margin-left: 8px; color: #555; }
+  #err { color: #c0392b; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>🎙️ Anlatıcı kayıt stüdyosu</h1>
+<div class="tips">
+  <b>İpuçları:</b> sessiz bir oda, mikrofon ağza ~15 cm, yavaş ve sıcak bir ton, her cümlede gülümseyin.
+  Bir paragrafı bitirince "Durdur"a basın; beğenmezseniz tekrar kaydedin.
+  Bu sayfa mikrofon için <code>localhost</code> ya da https üzerinde açılmalıdır (<code>python3 -m http.server</code>).
+</div>
+<p><label>Hikâye: <select id="story"></select></label> <span id="count"></span></p>
+<p id="err" hidden></p>
+<ol id="list"></ol>
+<p>
+  <button id="zip" class="go">⬇ Kayıtları indir (.zip)</button>
+  <small>İndirilen zip'i <code>site/</code> klasörüne açın, sonra <code>stories.js</code>'te ilgili hikâyeye <code>audio: true</code> yazın.</small>
+</p>
+<script src="stories.js"></script>
+<script src="record.js"></script>
+</body>
+</html>

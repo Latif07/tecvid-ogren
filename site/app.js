@@ -1,21 +1,23 @@
-// Audio story player prototype. Narration: speechSynthesis (tr-TR), or a timer fallback (?demo=1).
+// Audio story player prototype.
+// Narration order: recorded file (audio/<id>/<n>.wav) -> speechSynthesis (tr-TR) -> timer fallback.
 (function () {
   const $ = id => document.getElementById(id);
-  const demo = /[?&]demo=1/.test(location.search);
-  const gateOn = /[?&]gate=1/.test(location.search);   // parent gate is off by default for now
+  const qs = location.search;
+  const demo = /[?&]demo=1/.test(qs);
+  const gateOn = /[?&]gate=1/.test(qs);          // parent gate is off by default for now
+  const forceAudio = /[?&]audio=1/.test(qs);     // test hook: treat every story as recorded
   const synth = window.speechSynthesis;
-  let current = null;     // story being played
-  let index = 0;          // paragraph index
-  let paused = false;
-  let sleepTimer = null;
-  let demoTimer = null;
-  let pendingStory = null;
-  let gateAnswer = 0;
+  let current = null, index = 0, paused = false;
+  let sleepTimer = null, demoTimer = null, audioEl = null, token = 0;
+  let pending = null, gateAnswer = 0, last = null;
+
+  const hasAudio = s => forceAudio || s.audio;
 
   // Story list
   $('grid').innerHTML = window.STORIES.map(s =>
-    `<article class="card" data-id="${s.id}"><div class="emoji">${s.emoji}</div><h3>${s.title}</h3>` +
-    `<div class="meta">${s.age} yaş · ${s.minutes} dk</div><button class="btn play">Dinle</button></article>`
+    `<article class="card" data-id="${s.id}" style="--c:${s.color}"><div class="emoji">${s.emoji}</div>` +
+    `<h3>${s.title}</h3><div class="meta">${s.age} yaş · ${s.minutes} dk</div>` +
+    `<button class="btn play">▶ Dinle</button></article>`
   ).join('');
   $('grid').addEventListener('click', e => {
     const card = e.target.closest('.card'); if (!card || !e.target.classList.contains('play')) return;
@@ -23,69 +25,104 @@
     if (gateOn) openGate(story); else start(story);
   });
 
-  // Parent gate
+  // Parent gate (optional)
   function openGate(story) {
-    pendingStory = story;
+    pending = story;
     const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7);
     gateAnswer = a * b;
     $('gate-q').textContent = `${a} × ${b}`;
     $('gate-a').value = ''; $('gate-err').hidden = true; $('gate').hidden = false; $('gate-a').focus();
   }
-  $('gate-cancel').onclick = () => { $('gate').hidden = true; pendingStory = null; };
+  $('gate-cancel').onclick = () => { $('gate').hidden = true; pending = null; };
   $('gate-form').onsubmit = e => {
     e.preventDefault();
     if (Number($('gate-a').value) !== gateAnswer) { $('gate-err').hidden = false; return; }
-    $('gate').hidden = true; start(pendingStory); pendingStory = null;
+    $('gate').hidden = true; start(pending); pending = null;
   };
 
   // Player
+  function setTimerChip(min) {
+    document.querySelectorAll('#p-timers .chip').forEach(c => c.classList.toggle('on', c.dataset.min === String(min)));
+  }
   function start(story) {
     stop();
-    current = story; index = 0; paused = false;
+    last = story; current = story; index = 0; paused = false;
     $('p-title').textContent = story.title;
-    $('p-end').hidden = true; $('p-toggle').hidden = false; $('p-toggle').textContent = 'Duraklat';
-    $('player').hidden = false; $('player').scrollIntoView({ behavior: 'smooth' });
-    $('p-timer').value = '0';
+    $('p-emoji').textContent = story.emoji;
+    $('player').style.setProperty('--pc', story.color);
+    $('p-dots').innerHTML = story.paragraphs.map(() => '<i></i>').join('');
+    $('p-end').hidden = true; $('p-toggle').hidden = false; setToggle();
+    setTimerChip(0);
+    $('player').hidden = false; $('player').scrollTop = 0;
     speak();
+  }
+  function setToggle() {
+    $('p-toggle').textContent = paused ? '▶' : '⏸';
+    $('p-toggle').setAttribute('aria-label', paused ? 'Devam et' : 'Duraklat');
+    $('p-emoji').classList.toggle('playing', !!current && !paused);
   }
   function show() {
     $('p-text').textContent = current.paragraphs[index];
-    $('p-bar').style.width = (index / current.paragraphs.length * 100) + '%';
+    [...$('p-dots').children].forEach((d, i) => { d.className = i < index ? 'done' : i === index ? 'now' : ''; });
   }
   function speak() {
     if (!current || paused) return;
     if (index >= current.paragraphs.length) { finish(); return; }
     show();
-    const next = () => { if (current && !paused) { index++; speak(); } };
-    if (demo || !synth) { demoTimer = setTimeout(next, demo ? 300 : 4000); return; }
+    const my = ++token;
+    const next = () => { if (my === token && current && !paused) { index++; speak(); } };
+    if (hasAudio(current)) {
+      let fell = false;
+      const fall = () => { if (!fell && my === token) { fell = true; fallback(next, my); } };
+      const a = audioEl = new Audio(`audio/${current.id}/${index + 1}.wav`);
+      a.onended = next; a.onerror = fall;
+      a.play().catch(fall);
+      return;
+    }
+    fallback(next, my);
+  }
+  function fallback(next, my) {
+    // Reading-time fallback: ~65 ms per character, at least 3 s
+    const wait = () => { demoTimer = setTimeout(next, demo ? 300 : Math.max(3000, current.paragraphs[index].length * 65)); };
+    if (demo || !synth || !synth.getVoices().length) { wait(); return; }
     const u = new SpeechSynthesisUtterance(current.paragraphs[index]);
-    u.lang = 'tr-TR'; u.rate = 0.9; u.onend = next; u.onerror = next;
+    u.lang = 'tr-TR'; u.rate = 0.9; u.onend = next; u.onerror = wait;
     synth.speak(u);
   }
   function finish() {
-    $('p-bar').style.width = '100%';
+    $('p-dots').querySelectorAll('i').forEach(d => { d.className = 'done'; });
     $('p-text').textContent = '';
-    $('p-lesson').textContent = 'Kazanım: ' + current.lesson;
+    $('p-lesson').textContent = 'Bugün öğrendik: ' + current.lesson;
     $('p-end').hidden = false; $('p-toggle').hidden = true;
-    clearSleep(); current = null;   // no autoplay: nothing starts next
+    clearSleep(); current = null; setToggle();   // no autoplay: nothing starts next
   }
   function stop() {
-    clearTimeout(demoTimer); if (synth) synth.cancel(); clearSleep();
+    token++; clearTimeout(demoTimer);
+    if (audioEl) { audioEl.onended = audioEl.onerror = null; audioEl.pause(); audioEl = null; }
+    if (synth) synth.cancel();
+    clearSleep();
   }
   function clearSleep() { clearTimeout(sleepTimer); sleepTimer = null; }
 
   $('p-toggle').onclick = () => {
     if (!current) return;
-    paused = !paused; $('p-toggle').textContent = paused ? 'Devam et' : 'Duraklat';
-    if (paused) { clearTimeout(demoTimer); if (synth) synth.cancel(); } else speak();
+    paused = !paused;
+    if (paused) {
+      token++; clearTimeout(demoTimer);
+      if (audioEl) audioEl.pause();
+      if (synth) synth.cancel();
+    } else speak();
+    setToggle();
   };
-  $('p-close').onclick = () => { stop(); current = null; $('player').hidden = true; };
-  $('p-timer').onchange = e => {
-    clearSleep(); const m = Number(e.target.value); if (!m) return;
-    const ms = demo ? m * 100 : m * 60000;
+  $('p-close').onclick = $('p-home').onclick = () => { stop(); current = null; setToggle(); $('player').hidden = true; };
+  $('p-again').onclick = () => { if (last) start(last); };
+  $('p-timers').onclick = e => {
+    const chip = e.target.closest('.chip'); if (!chip) return;
+    clearSleep(); const m = Number(chip.dataset.min); setTimerChip(m); if (!m || !current) return;
     sleepTimer = setTimeout(() => {
-      stop(); current = null; $('p-text').textContent = 'Uyku zamanlayıcısı doldu. İyi geceler 🌙';
+      stop(); current = null; setToggle();
+      $('p-text').textContent = 'Uyku vakti geldi. İyi geceler 🌙 (zamanlayıcı doldu)';
       $('p-toggle').hidden = true;
-    }, ms);
+    }, demo ? m * 100 : m * 60000);
   };
 })();
