@@ -43,9 +43,10 @@ function readerSheet(o) {
         ${OKU[r] ? `<p class="rs-okunus-ayet">${esc(OKU[r])}</p>` : ''}
         <div class="rs-meal" id="rsMeal"><p class="soluk">${t('Yükleniyor…')}</p></div>
         <div class="rs-eylem">
-          <button data-km="bdinle">▶ ${t('Buradan dinle')}</button><button data-km="beko">🗣️ ${t('Buradan tekrarla')}</button><button data-km="takip">🎙️ ${t('Sen oku')}</button>
-          <button data-km="okudum">✓ ${t('Bu ayeti okudum')}</button><button data-km="tecvid">🎨 ${t('Tecvidini çalış')}</button><button data-km="not">${IKON.not} ${t('Not')}</button></div>
-        <p class="kucukyazi" style="margin:4px 0 0;text-align:right"><button class="link" data-km="ayet">${t('Tam ekran ayet')} ›</button></p>
+          <button class="ana" data-km="bdinle">▶ ${t('Buradan dinle')}</button><button class="ana" data-km="beko">🗣️ ${t('Buradan tekrarla')}</button>
+          <button data-km="takip">🎙️ ${t('Sen oku')}</button><button data-km="okudum">✓ ${t('Bu ayeti okudum')}</button>
+          <button data-km="not">${IKON.not} ${t('Not')}</button></div>
+        <p class="rs-diger"><button class="link" data-km="tecvid">🎨 ${t('Tecvidini çalış')} ›</button><button class="link" data-km="ayet">${t('Tam ekran ayet')} ›</button></p>
         <p class="kucukyazi soluk" style="margin:8px 0 4px">${t('Yer imi')}</p>
         <div class="ko-menu-renk">${READER_COLORS.map(rk => `<button class="ko-renk ko-im-${rk} ${im && im.renk === rk ? 'aktif' : ''}" data-km-renk="${rk}" aria-label="${t('Yer imi')} ${rk}"></button>`).join('')}${im ? `<button data-km="imsil">${t('Kaldır')}</button>` : ''}</div>
       </div></div>`;

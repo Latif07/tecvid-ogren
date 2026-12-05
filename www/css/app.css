@@ -1883,6 +1883,8 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .rs-ayet .rs-secili { background: color-mix(in srgb, var(--ana) 18%, transparent); }
 .rs-meal-m { margin: 8px 0 2px; line-height: 1.55; }
 .rs-eylem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.rs-eylem .ana { background: var(--ana); color: #fff; border-color: var(--ana); font-weight: 600; }
+.rs-diger { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; font-size: .88rem; }
 .rs-eylem button { min-height: 44px; border-radius: 12px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); font: inherit; padding: 6px 8px; }
 
 /* first-run app tour: spotlight on the real screen */
@@ -1921,7 +1923,7 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 
 /* echo mode (listen, then repeat) */
 .ko-eko { margin-left: 0; }
-.ko-a.sira-sende { outline: 2px dashed var(--ana); outline-offset: 2px; border-radius: 8px; }
+.ez-ayet.sira-sende, .ko-a.sira-sende { outline: 2px dashed var(--ana); outline-offset: 2px; border-radius: 8px; }
 .ko-mini-eko { font-size: .8rem; min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid var(--cizgi); background: transparent; color: inherit; }
 .ko-mini-eko.aktif { border-color: var(--ana); color: var(--ana); font-weight: 650; }
 .ko-serit { flex-wrap: wrap; row-gap: 6px; }

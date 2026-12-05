@@ -435,23 +435,6 @@
     ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); else if (Math.abs(dy) > 110 && Math.abs(dx) < 60) { if (dy < 0 && pullEnd && atBottom()) git_(p + 1); else if (dy > 0 && pullTop && window.scrollY <= 0 && p > 1) git_(p - 1); } }, { passive: true });
     // Continue listening: the previous page finished and moved here
     if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); }, 500); }
-    // Echo mode voice detection (opt-in): while it is the user's turn, listen to the microphone and move on as soon as they finish speaking. Plain energy-based detector, no audio is recorded or sent anywhere.
-    async function echoVadOpen() {
-      const akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
-      const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createMediaStreamSource(akis), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
-      const buf = new Float32Array(an.fftSize);
-      return { rms() { an.getFloatTimeDomainData(buf); let z = 0; for (let i = 0; i < buf.length; i++) z += buf[i] * buf[i]; return Math.sqrt(z / buf.length); }, close() { try { akis.getTracks().forEach(x => x.stop()); ctx.close(); } catch (e) { } } };
-    }
-    // Poll the detector: calls bitti() once speech has started and then stopped (~0.8 s quiet); konusuyor() tells the caller whether the user is speaking now
-    function echoVadWatch(vad, bitti) {
-      const t0 = Date.now(), taban = []; let konus = false, sessiz = 0, konusMs = 0, esik = 0.02, durdu = false;
-      const iz = setInterval(() => {
-        const r = vad.rms(), gec = Date.now() - t0;
-        if (gec < 400) { taban.push(r); if (gec >= 350) { const sr = taban.slice().sort((a, b) => a - b); esik = Math.max(0.015, sr[Math.floor(sr.length / 2)] * 3); } return; }
-        if (r > esik) { konusMs += 50; sessiz = 0; if (konusMs >= 200) konus = true; } else if (konus) { sessiz += 50; if (sessiz >= 800 && !durdu) { durdu = true; clearInterval(iz); bitti(); } } else konusMs = 0;
-      }, 50);
-      return { stop() { clearInterval(iz); }, konusuyor: () => konus };
-    }
     // Sayfayı dinle: sayfadaki ayetler sırayla
     // Sayfayı dinle: mini oynatıcı (önceki / duraklat / sonraki ayet, hız, ilerleme) ve tam ekran görünümü
     $('#koEko').onclick = () => { if (koSure) return koSure.dur(); EKRAN.sayfa._eko = true; $('#koDinle').click(); };

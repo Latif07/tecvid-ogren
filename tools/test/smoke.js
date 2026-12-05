@@ -109,7 +109,7 @@ const EKRANLAR = [
       kontrol('okuma: kelime kartında ayetin meali görünüyor ve ▶ yalnız o kelimenin sesini çalıyor', /wbw\/\d+_\d+_\d+\.mp3/.test(cal1), cal1);
       await sayfa.click('[data-rs="kapat"]'); await sayfa.click('.ko-no >> nth=2'); await sayfa.waitForSelector('.ko-sheet');
       const as = await sayfa.evaluate(() => ({ kelime: !!document.querySelector('.rs-kelime'), meal: !!document.querySelector('#rsMeal'), eylem: document.querySelectorAll('.rs-eylem [data-km]').length }));
-      kontrol('okuma: ayet numarasına dokununca ayet kartı (meal ve eylemler) açılıyor', !as.kelime && as.meal && as.eylem === 6, JSON.stringify(as));
+      kontrol('okuma: ayet numarasına dokununca ayet kartı (meal ve eylemler) açılıyor', !as.kelime && as.meal && as.eylem === 5, JSON.stringify(as));
       await sayfa.click('[data-rs="kapat"]'); await sayfa.evaluate(() => { window.Audio = window.__AudioOrig; });
     } catch (e) { kontrol('okuma alt kartı', false, e.message.split('\n')[0]); }
   }

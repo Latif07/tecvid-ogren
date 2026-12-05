@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.97';
+  const SURUM = '1.0.98';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.98', t: '2026-12-05', sa: '01:00', l: [
+      'Ayet kartı daha sade: Buradan dinle ve Buradan tekrarla öne çıktı; Sen oku, okudum ve not altında; "Tecvidini çalış" ile "Tam ekran ayet" küçük bağlantılara indi',
+      'Ezber: "Hocadan sonra tekrar" artık Kur\'an\'daki gibi: hoca okur, "Şimdi sen oku" gösterilir ve ayet çerçevelenir; "Sesimi algıla" açıksa okumayı bitirince hemen sonraki ayete geçer',
+    ] },
     { s: '1.0.97', t: '2026-12-04', sa: '02:00', l: [
       'Hocadan tekrar: "🎙️ Sesimi algıla" (isteğe bağlı, oynatıcıdan açılır). Sen okumayı bitirince uygulama bunu fark eder ve hemen sonraki ayete geçer; sessiz kalırsan süre dolunca yine geçer, konuşurken seni kesmez. Ses kaydedilmez, hiçbir yere gönderilmez',
     ] },
