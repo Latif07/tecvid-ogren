@@ -2,6 +2,9 @@
 
 Tecvid öğreten Capacitor/Android uygulaması. Saf JS, derleme adımı yok. Web kodu: `www/`.
 
+## Devir notu
+- **Oturuma başlarken önce `handoff.md`'yi oku** (hedef, son durum, yanlışlar, sıradaki adımlar). Haftada bir ve her büyük yayından sonra güncelle; kullanıcı "devir notu" derse de güncelle.
+
 ## Kurallar (token tasarrufu)
 - **Kod dili İngilizce:** değişken, fonksiyon, sınıf, dosya adları ve kod yorumları İngilizce yazılır. Kullanıcıya görünen metin Türkçe kalır (`t('...')` ile, İngilizce karşılığı `dil-en.js`'te). Mevcut Türkçe adlar zamanla İngilizceye çevrilecek; yeni kodda Türkçe ad kullanma. Commit mesajı ve PR başlığı Türkçe ya da İngilizce olabilir.
 - Uygulama motoru artık 9 dosyaya bölünmüş (aynı genel kapsamı paylaşır, `index.html`'de bu sırayla yüklenir; hepsi `sw.js` `KABUK`'ta): `core.js` (profil, durum, bulut, yardımcılar, ses), `sorular-ekranlar.js` (soru bankası, yönlendirme, temel ekranlar, sürüm, oturum), `sinif-ezber.js` (sınıf, ezber, Tekrarla), `muezzinlik.js`, `ezber-canli.js` (ezberden oku, ezber çalış), `kuran.js` (okuma, kart, istatistik, notlar, ayet ekranı), `kuran-sheet.js` (okuma sayfası alt kartı: kelime kartı ve ayet kartı), `hesap-ekranlari.js` (hocamı bul, seviye, profiller, ilerleme), `ders-ekranlari.js` (sûre sûre tecvid, mahreç, harf kartları, hikâye, günlük ders, hap kartlar, Elif-Ba), `elifba-kitap.js` (Elif-Ba kitabı yolu: sayfa başına ders, örnek ve test; çocuk yolculuğu ve yetişkin Elif-Ba birlikte kullanır), `arama.js` (ayet/kelime arama; dizin `tools/build_arama.py` ile üretilir), `elifba-alistirma.js` (Elif-Ba harf alıştırmaları), `ana-duzen.js` (ana sayfa kişiselleştirme: profil, kart sırası, hızlı erişim), `special-days.js` (özel gün kartı; tarihler her yıl eklenir), `child-guard.js` (çocuk modu: ebeveyn sorusu ve günlük süre sınırı), `app.js` (ebeveyn özeti, başlatma). Dosyalar ~400–900 satır: önce Grep ile ara, sonra Read'i `offset`/`limit` ile kullan.
