@@ -2363,4 +2363,6 @@ window.__EN_SOZLUK = {
   "Buradan tekrarla": "Repeat from here",
   "Hocadan sonra tekrar": "Repeat after the teacher",
   "Tam ekran ayet": "Full-screen ayah",
+  "Sesimi algıla: açık": "Detect my voice: on",
+  "Sesimi algıla: kapalı": "Detect my voice: off",
 };
