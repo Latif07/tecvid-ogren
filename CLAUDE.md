@@ -17,7 +17,7 @@ Tecvid öğreten Capacitor/Android uygulaması. Saf JS, derleme adımı yok. Web
 
 ## Yayın kapısı (zorunlu)
 - **Code review yapılmadan hiçbir şey pushlanmaz.** Push öncesi: `npm run test:smoke` yeşil + code review (bulgular düzeltilmiş ya da kullanıcıya bildirilmiş).
-- **UI değişikliği tasarımcı testi olmadan tamamlanmış sayılmaz.** Code review'a tasarımcı testi dahildir: değişen ekranların telefon boyutunda (390x844) ekran görüntüsü alınır, bir tasarımcı gözüyle (ssadelik, dokunma hedefi ≥44px, yazı boyutu, hiyerarşi, ana eylem net mi) incelenir. Tasarımcı onayı gelmeden UI işi "bitti" denmez ve pushlanmaz.
+- **UI değişikliği tasarımcı testi olmadan tamamlanmış sayılmaz.** Code review'a tasarımcı testi dahildir: değişen ekranların telefon boyutunda (390x844) ekran görüntüsü alınır, bir tasarımcı gözüyle (sadelik, dokunma hedefi ≥44px, yazı boyutu, hiyerarşi, ana eylem net mi) incelenir. Tasarımcı onayı gelmeden UI işi "bitti" denmez ve pushlanmaz.
 - Kullanıcı açıkça "yayınla" demeden PR/birleştirme yapılmaz (bkz. `handoff.md`).
 
 ## Test
