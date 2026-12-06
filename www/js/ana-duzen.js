@@ -31,7 +31,7 @@ const homeType = () => HOME_DEFAULTS[S.ayar.anaTur] ? S.ayar.anaTur : homeTypeAu
 function homeLayout() {
   const v = HOME_DEFAULTS[homeType()], tum = HOME_CARDS.map(x => x[0]);
   const sira = (S.ayar.anaSira || v.sira).filter(x => tum.includes(x)); tum.forEach(x => { if (!sira.includes(x)) sira.push(x); });
-  const gizli = S.ayar.anaGizli || v.gizli, hizli = (S.ayar.hizli || v.hizli).filter(x => HOME_QUICK[x]).slice(0, 4);
+  const gizli = S.ayar.anaGizli || v.gizli, hizli = unique((S.ayar.hizli || v.hizli).map(x => x === 'mufredat' ? 'tecvid' : x)).filter(x => HOME_QUICK[x]).slice(0, 4);   // 'mufredat' was merged into 'tecvid'
   return { tur: homeType(), sira, gizli, hizli };
 }
 function homeCardHTML(id, c) {
