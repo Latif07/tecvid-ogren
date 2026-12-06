@@ -1156,7 +1156,7 @@
         <section class="c-kahraman">${MASKOT(70, 'zipla')}<div><p class="c-selam">${gorev ? t('Bugün sûrelerini tekrar edelim!') : l.length ? t('Bugün için sûre yok. Maşallah!') : t('İlk sûreni ekleyelim!')}</p></div></section>
         ${gorev ? `<button class="btn genis c-btn" id="cSureBasla">${t('▶ Bugün tekrar et')}</button>` : ''}
         ${l.length ? `<div class="c-sure-liste">${l.map(kart).join('')}</div>` : ''}
-        <button class="btn genis ${l.length ? 'ikincil ' : ''}c-btn" id="cSureEkle">${t('➕ Sûre ekle')}</button></main>`;
+        <button class="btn genis ${l.length ? 'ikincil ' : ''}c-btn" id="cSureEkle">${t('➕ Sûre ekle').replace('➕', '➕\uFE0F')}</button></main>`;
       const b = app.querySelector('#cSureBasla'); if (b) b.onclick = startTodayMemo;
       app.querySelector('#cSureEkle').onclick = () => git('ezberEkle');
       app.querySelectorAll('[data-c-sure]').forEach(x => x.onclick = () => { memorizationChain = []; const e = (S().ezber || {})[+x.dataset.cSure]; openMemorization(+x.dataset.cSure, e && e.tam ? 'tekrar' : 'yeni'); });

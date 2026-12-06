@@ -1966,3 +1966,9 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 
 body.cocuk-modu .ust .logo { display: none; }
 .c-ust-yildiz { white-space: nowrap; display: inline-flex; flex-direction: row; align-items: center; gap: 4px; flex: none; }
+/* child top bar: even spacing (only the first button pushes right) */
+.ust .c-sessiz { margin-left: 6px; }
+.ust h1 + .c-sessiz { margin-left: auto; }
+/* dark theme: the purple Sûreler Adası button was too dim */
+:root[data-tema="koyu"] .c-sure-kisa { border-color: #c9adff !important; color: #dcc9ff !important; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .c-sure-kisa { border-color: #c9adff !important; color: #dcc9ff !important; } }

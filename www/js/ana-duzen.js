@@ -97,7 +97,7 @@ EKRAN.anaDuzenle = function () {
       return `<li data-ana-id="${id}"><label class="ana-goster"><input type="checkbox" ${goster ? 'checked' : ''} data-ana-gor="${id}"> <span>${ik} ${esc(t(ad))}</span></label>
         <span class="ana-sira"><button data-ana-yukari="${id}" aria-label="${t('Yukarı')}" ${i === 0 ? 'disabled' : ''}>↑</button><button data-ana-asagi="${id}" aria-label="${t('Aşağı')}" ${i === d.sira.length - 1 ? 'disabled' : ''}>↓</button></span></li>`; }).join('')}</ul></section>
     <section class="kart"><h3>${t('Hızlı erişim')}</h3><p class="soluk kucukyazi">${t('En çok kullandığın en fazla 4 şeyi seç.')} (${d.hizli.length}/4)</p>
-      <div class="cipler">${Object.entries(HOME_QUICK).map(([id, [ik, ad]]) => `<button class="cip ${d.hizli.includes(id) ? 'aktif' : ''}" data-ana-hizli="${id}">${ik} ${esc(t(ad))}</button>`).join('')}</div></section>
+      <div class="cipler">${Object.entries(HOME_QUICK).filter(([id]) => id !== 'mufredat').map(([id, [ik, ad]]) => `<button class="cip ${d.hizli.includes(id) ? 'aktif' : ''}" data-ana-hizli="${id}">${ik} ${esc(t(ad))}</button>`).join('')}</div></section>
     <div class="satir sola"><button class="btn ikincil" id="anaSifirla">${t('Varsayılana dön')}</button><button class="btn" data-git="geri">${t('Tamam')}</button></div></main>`;
   const yaz = () => { saveState(); renderScreen(); };
   app.querySelectorAll('[data-ana-tur]').forEach(b => b.onclick = () => { const v = b.dataset.anaTur; if (v === 'oto') delete S.ayar.anaTur; else S.ayar.anaTur = v; delete S.ayar.anaSira; delete S.ayar.anaGizli; delete S.ayar.hizli; yaz(); });
