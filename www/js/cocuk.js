@@ -1107,7 +1107,7 @@
       });
       const app = document.getElementById('app');
       const ad = p.ad ? esc(p.ad) : '';
-      app.innerHTML = `${ust(t('Harf Yolculuğu'), false, `${muteButton()}${appearanceButton()}${parentButton()}<span class="c-ust-yildiz">★ ${toplamYildiz()}</span>`)}<main class="cocuk-ekran">
+      app.innerHTML = `${ust(t('Yolculuk'), false, `${muteButton()}${appearanceButton()}${parentButton()}<span class="c-ust-yildiz">★ ${toplamYildiz()}</span>`)}<main class="cocuk-ekran">
         <section class="c-kahraman">${MASKOT(86, 'zipla')}<div><p class="c-selam">${C().avatar ? C().avatar + ' ' : ''}${ad ? t('Selâmün aleyküm {0}!', ad) : t('Selâmün aleyküm!')}</p>
           <p>${s ? t('Sıradaki durak: <b>{0}</b>', esc(s.ad)) : t('Bütün durakları bitirdin! Maşallah! 🎉')}</p>
           <div class="c-hedef"><span>${bugunY ? '✅' : '🎯'}</span>${bugunY ? t('Bugünkü hedef tamam! Yarın görüşürüz.') : t('Bugünkü hedef: 1 durak')}</div>${streakDays() > 1 ? `<div class="c-hedef c-seri"><span>🔥</span>${t('{0} gün üst üste', streakDays())}</div>` : ''}</div></section>
@@ -1153,10 +1153,10 @@
       const gorev = memoTodayTasks().length;
       const kart = e => `<button class="c-sure-kart ${e.tam ? 'tamam' : ''}" data-c-sure="${e.n}"><span class="c-sure-ik">${e.tam ? '⭐' : '🌱'}</span><b>${esc(surahNumberName(e.n))}</b><small>${e.tam ? t('Ezberde') : t('{0}/{1} ayet', e.a || 0, ayahCount(e.n) || '?')}</small></button>`;
       app.innerHTML = `${ust(t('Sûrelerim'), false, muteButton() + parentButton())}<main class="cocuk-ekran">
-        <section class="c-kahraman">${MASKOT(70, 'zipla')}<div><p class="c-selam">${gorev ? t('Bugün sûrelerini tekrar edelim!') : l.length ? t('Bugün için sûre yok. Maşallah!') : t('Haydi ilk sûreni seçelim!')}</p></div></section>
+        <section class="c-kahraman">${MASKOT(70, 'zipla')}<div><p class="c-selam">${gorev ? t('Bugün sûrelerini tekrar edelim!') : l.length ? t('Bugün için sûre yok. Maşallah!') : t('İlk sûreni ekleyelim!')}</p></div></section>
         ${gorev ? `<button class="btn genis c-btn" id="cSureBasla">${t('▶ Bugün tekrar et')}</button>` : ''}
         ${l.length ? `<div class="c-sure-liste">${l.map(kart).join('')}</div>` : ''}
-        <button class="btn genis ikincil c-btn" id="cSureEkle">${t('➕ Sûre ekle')}</button></main>`;
+        <button class="btn genis ${l.length ? 'ikincil ' : ''}c-btn" id="cSureEkle">${t('➕ Sûre ekle')}</button></main>`;
       const b = app.querySelector('#cSureBasla'); if (b) b.onclick = startTodayMemo;
       app.querySelector('#cSureEkle').onclick = () => git('ezberEkle');
       app.querySelectorAll('[data-c-sure]').forEach(x => x.onclick = () => { memorizationChain = []; const e = (S().ezber || {})[+x.dataset.cSure]; openMemorization(+x.dataset.cSure, e && e.tam ? 'tekrar' : 'yeni'); });

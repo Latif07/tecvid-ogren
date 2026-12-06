@@ -1254,7 +1254,7 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .gorunmez { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .son-sureler { margin: 0 2px 12px; }
 .son-sureler .cipler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.son-sureler .cip { min-height: 40px; padding: 0 14px; border-radius: 99px; background: var(--kart); border: 1px solid var(--cizgi); font-weight: 600; }
+.son-sureler .cip { min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--kart); border: 1px solid var(--cizgi); font-weight: 600; }
 .cuz-grup, .bolum-grup { padding: 0; overflow: hidden; }
 .cuz-grup > summary, .bolum-grup > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; min-height: 52px; cursor: pointer; }
 .cuz-grup > summary::-webkit-details-marker, .bolum-grup > summary::-webkit-details-marker { display: none; }
@@ -1797,7 +1797,7 @@ details.ko-hata > summary { min-height: 44px; display: flex; align-items: center
 .c-ses-kontrol { margin: 10px 0; }
 .c-ses-serit { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; background: var(--kart); border: 2px solid #ffd24a88; border-radius: 16px; padding: 8px 12px; }
 .c-ses-serit span { display: flex; gap: 6px; }
-.c-ses-serit .btn { min-height: 40px; padding: 0 14px; }
+.c-ses-serit .btn { min-height: 48px; min-width: 52px; padding: 0 14px; }
 .c-toplam { margin: 10px 2px 4px; } .c-toplam small { display: block; margin-top: 4px; color: var(--soluk); }
 .c-toplam-bar { height: 10px; border-radius: 99px; background: var(--cizgi); overflow: hidden; } .c-toplam-bar div { height: 100%; background: linear-gradient(90deg, #2fae88, #f2a516); border-radius: 99px; transition: width .4s; }
 .c-seri span { }
@@ -1946,12 +1946,12 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .ko-yardim { margin: 12px 0; font-size: .86rem; color: var(--soluk); } .ko-yardim summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .ko-yardim ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .ko-daha { margin-top: 10px; }
-.ko-daha > summary { cursor: pointer; padding: 10px 2px; min-height: 44px; color: var(--soluk); font-weight: 650; list-style: none; }
+.ko-daha > summary { cursor: pointer; padding: 6px 2px; min-height: 44px; display: flex; align-items: center; gap: 6px; color: var(--ana); font-weight: 700; list-style: none; }
 .ko-daha > summary::-webkit-details-marker { display: none; }
-.ko-daha > summary::after { content: ' ▾'; }
-.ko-daha[open] > summary::after { content: ' ▴'; }
+.ko-daha > summary::after { content: '▾'; margin-left: 4px; }
+.ko-daha[open] > summary::after { content: '▴'; }
 .ayet-daha { display: inline-block; }
-.ayet-daha > summary { cursor: pointer; list-style: none; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--cizgi); border-radius: 12px; color: var(--soluk); font-weight: 700; font-size: 1.1rem; }
+.ayet-daha > summary { cursor: pointer; list-style: none; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--soluk); border-radius: 12px; color: var(--soluk); font-weight: 700; font-size: 1.1rem; }
 .ayet-daha > summary::-webkit-details-marker { display: none; }
 .ayet-daha[open] { display: block; flex-basis: 100%; }
 .c-sure-liste { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
@@ -1959,3 +1959,7 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .c-sure-kart.tamam { border-color: #e0b22f; background: color-mix(in srgb, #e0b22f 14%, var(--kart)); }
 .c-sure-ik { font-size: 1.8rem; line-height: 1; }
 .c-sessiz { width: 48px; height: 48px; }
+
+.ana-ezber .btn { background: transparent; color: var(--ana); border: 2px solid var(--ana); }
+.ana-ezber { padding-block: 14px; }
+.ko-ust-dugme .btn { white-space: nowrap; }
