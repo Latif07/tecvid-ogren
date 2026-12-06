@@ -1,7 +1,7 @@
 # Oturum devir notu (handoff)
 
 > Yeni oturum önce bu dosyayı, sonra `CLAUDE.md` ve `docs/kod-haritasi.md` dosyalarını okusun.
-> **Her hafta güncellenir** (aşağıdaki "Haftalık güncelleme" bölümüne bak). Son güncelleme: 2026-12-06, sürüm 1.0.99 (dalda hazır, henüz yayınlanmadı).
+> **Her hafta güncellenir** (aşağıdaki "Haftalık güncelleme" bölümüne bak). Son güncelleme: 2026-12-06, sürüm 1.0.100 (yayında).
 
 ## 1. Hedef
 
@@ -9,9 +9,9 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 
 ## 2. Son durum
 
-- **1.0.99 dalda hazır, yayın onayı bekliyor** (kullanıcı "Yayınla" deyince PR → birleştir → `web.yml`). Smoke yeşil, code review + tasarımcı testi geçti.
-- **Yayında: 1.0.98** (PR #50, CI `web.yml` test → derle → yayınla yeşil; ilk koşu bir testte düştü, yeniden koşunca geçti — aşağıda "Sıkıntılar").
-- APK en son **1.0.90** için alındı; 1.0.91–1.0.99 için APK **alınmadı**.
+- **Yayında: 1.0.100** (PR #52, `web.yml` test → derle → yayınla yeşil). 1.0.99 = PR #51.
+- Önceki: 1.0.98 (PR #50, CI `web.yml` test → derle → yayınla yeşil; ilk koşu bir testte düştü, yeniden koşunca geçti — aşağıda "Sıkıntılar").
+- APK en son **1.0.90** için alındı; 1.0.91–1.0.100 için APK **alınmadı**.
 - Çalışma dalı: `ccr-c1c08cd0-y0eric` (main ile eşit olmalı; yeni iş öncesi `git fetch` + kontrol et).
 - Google Sheet "Yol haritası" (`Yapılacaklar` sayfası) 1.0.91'den sonrası için **eksik**: son eklenen satırlar #226–#231 (A227–A232, revizyon 49); sıradaki boş satır A233. 1.0.92–1.0.99 işleri girilmedi.
 - Duman testi: `node tools/test/smoke.js` (~3–5 dk) → "Hepsi geçti".
@@ -34,7 +34,7 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 | CI | `.github/workflows/web.yml` (web), `apk.yml` (APK; `workflow_dispatch`, `ref=main`) |
 | Testler | `tools/test/smoke.js` |
 
-## 4. Yapılan değişiklikler (1.0.90 → 1.0.99)
+## 4. Yapılan değişiklikler (1.0.90 → 1.0.100)
 
 - **1.0.90** Mahreç harflerine dokununca ses; ana sayfada dua kısayolu; ilk rehber turu.
 - **1.0.91** Okumada dikey çekerek sayfa çevirme; dua çipleri.
@@ -46,6 +46,7 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 - **1.0.98** Ayet kartı sadeleşti ("Tecvidini çalış", "Tam ekran ayet" küçük bağlantı); Ezber'de "Hocadan sonra tekrar" Kur'an'daki gibi ("Şimdi sen oku", çerçeve, ×1,5 bekleme, Sesimi algıla).
 
 - **1.0.99** Arayüz sadeleştirme: alt menü 5 sekme (Bugün · Ezber · Kur'an · Tecvid · Ben; `SEKMELER_B`), ana sayfada "Bugünkü ezber" kartı (`ezberKart`, `memoTodayTasks`/`startTodayMemo` sinif-ezber.js), Kur'an üst kartında "Daha fazla", ayet başına yalnız Dinle + "⋯"; çocuk modunda Yolculuk · Sûrelerim (`EKRAN.cocukSure`) · Yıldızlarım, Büyükler üst çubukta 🔒; ekran birleştirme: `mufredat`→`tecvid|tumu`, `meskSec`→`mesk`, `tekrarlaSec`→`tekrarla`, `zayif`→`gecmis|zayifKonu` (iki sekmeli Geçmiş/Zayıf konular); hızlı erişim "Tekrarla" kutusu düzeldi; çip/etiket/yazı boyutları büyüdü; uygulama turu Ezber sekmesine uyarlandı.
+- **1.0.100** Ekran birleştirme: İlerleme tablosu + Okuma istatistikleri + Okuma raporu tek "İlerleme" ekranında Gelişim · Okuma · Hatalar sekmeleri (`progressTabs`/`bindProgressTabs`, hesap-ekranlari.js; çocuk profili sekmesiz, eski `okumaRaporu` yolu). Ben'deki Okuma raporu satırı (yetişkin) ve Ezber'deki Müezzinlik aracı kaldırıldı; Müezzinlik, Ezber > Dualar sekmesinin altında. Okuma sekmesinin iç seçicisi alt çizgili (`.kuran-sekme.ic`).
 
 ## 5. Neleri yanlış yaptık / yanlış varsayımlar
 
@@ -74,12 +75,12 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 ## 7. Sıradaki adımlar
 
 1. **Gerçek kullanıcı gözlemi:** Eşten Maun'u (ve sûre/ezber bulmayı) yeniden denemesini iste; ayet kartı ve Ezber tekrar modunu telefonda denetle; "Sesimi algıla" eşiğini ayarla.
-2. **APK derle** (1.0.99, yayından sonra): `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
-3. **Sheet'i güncelle:** 1.0.92–1.0.99 işlerini A233'ten başlayarak yaz (sütunlar: # · iş · durum · öncelik · kim · grup · not · kaynak; doküman `mcp__Claude_Docs__update`, düğüm `b9e75589-673d`, proje `c9cd915f-2a91-478c-a35a-b07c670b0893`, `engine: workbook`, yük `{"kind":"applyEdits","base":<revizyon>,"edits":[{"kind":"writeCells","sheet":"Yapılacaklar","topLeft":"A233","rows":[[...]]}]}`; önce güncel revizyonu oku).
+2. **APK derle** (1.0.100): `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
+3. **Sheet'i güncelle:** 1.0.92–1.0.100 işlerini A233'ten başlayarak yaz (sütunlar: # · iş · durum · öncelik · kim · grup · not · kaynak; doküman `mcp__Claude_Docs__update`, düğüm `b9e75589-673d`, proje `c9cd915f-2a91-478c-a35a-b07c670b0893`, `engine: workbook`, yük `{"kind":"applyEdits","base":<revizyon>,"edits":[{"kind":"writeCells","sheet":"Yapılacaklar","topLeft":"A233","rows":[[...]]}]}`; önce güncel revizyonu oku).
 4. **Hata ekranı iyileştirmeleri** (diğer uygulamadan; öneri sırası 2,3,4 — kullanıcı seçmedi): harf düzeyinde teşhis ("Sen: خ → Olması gereken: ح" + ipucu), "Uygulama haklı mı? Evet/Hayır" geri bildirimi, hata türü süzgeci; (1) kendi kaydınla yan yana karşılaştırma.
 5. **Ayet kartında kalan ekran geçişleri (hâlâ geçerli):** "Tecvidini çalış" ve "Tam ekran ayet" hâlâ ayrı ekran açıyor; kart içinde açılır bölüme çevrilebilir.
 6. **Ezber ekranında** bekleme çarpanı seçici (1×/1,5×/2×) yok; şimdilik Kur'an oynatıcısındaki ayarı kullanıyor.
-7. **1.0.99 sonrası kalanlar:** (a) Sûrelerim'den açılan ezber çalışma ekranı yetişkin arayüzü; gerçek çocuk profilinde elle dene. (b) Dualar ile Müezzinlik hâlâ iki giriş (birleştirilmedi). (c) Okuma raporu / Okuma istatistikleri / İlerleme tablosu ayrı ekranlar (birleştirilmedi, yüksek risk). (d) Çocuk Yolculuk ekranında "Sesimi duyuyor musun?" kartı ve "yoklamaya gir" hâlâ üst yarıyı kaplıyor. (e) Tasarımcı kozmetik notu: Zayıf konular kartında üst boşluk fazla. (f) Kullanıcıya gerçek tasarımcı/eş gözlemi sor.
+7. **1.0.99 sonrası kalanlar:** (a) Sûrelerim'den açılan ezber çalışma ekranı yetişkin arayüzü; gerçek çocuk profilinde elle dene. (b) Ezber Araçlar'da sûre eklenince 5. kutu (Ezber raporu) tek başına son satırda kalıyor. (d) Çocuk Yolculuk ekranında "Sesimi duyuyor musun?" kartı ve "yoklamaya gir" hâlâ üst yarıyı kaplıyor. (e) Tasarımcı kozmetik notu: Zayıf konular kartında üst boşluk fazla. (f) Kullanıcıya gerçek tasarımcı/eş gözlemi sor.
 8. **Kullanıcıdan/hocadan beklenenler:** hoca dua kayıtları (`docs/dua-sesleri.md`), hoca onay listesi, hoca harf kayıtları, Diyanet kontrolü (kullanıcının PDF'i gerekir).
 
 ## 8. Çalışma biçimi (kısa)
