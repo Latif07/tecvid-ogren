@@ -50,7 +50,7 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 ## 5. Neleri yanlış yaptık / yanlış varsayımlar
 
 - **Onay varsayımı:** Bir kez eski bir onayı yeni değişiklik için geçerliymiş gibi sayıp yayınlamaya kalkıştım. Kural: yayın yalnızca **o değişiklik kümesi için** kullanıcı açıkça "Yayınla/Evet" deyince.
-- **Uydurma saatler:** Sürüm notlarına elle saat yazmak yanlış çıktı; artık CI gerçek saati yazıyor, elle yalnız yer tutucu `sa` gir.
+- **Uydurma saatler:** Sürüm notlarına elle saat yazmak yanlış çıktı; artık CI gerçek saati yazıyor, elle yalnız yer tutucu `sa: '00:00'` gir (CI'ın `sed` kalıbı `[0-9:]*` ve smoke testi yalnız sayı:sayı biçimini kabul eder; `'sa'` yazma).
 - **Sınıf adı çakışması:** Ezber kutucukları için `.ez-arac` adını kullanınca, Ezber çalış ekranındaki aynı adlı araç çubuğunu bozdu. Yeni CSS sınıfı eklemeden önce `grep` ile çakışma kontrolü yap (şimdi kutucuklar `.ez-kutu`).
 - **Arama sorunu yanlış teşhis edilebilirdi:** "Maun bulunamıyor" şikâyetinde kelimenin kendisi zaten çıkıyordu; asıl sorun "suresi" eki, alternatif yazımlar, Arapça ve kapalı cüz grubuydu. Şikâyeti önce gerçekten yeniden üret (Playwright ile), sonra düzelt.
 - **Python ile toplu düzenleme:** `s[a:b]` dilimi yanlış işaretçiyle aralıktaki başka kodu (surahRow…goToDialog) sildi; `isRootScreen` tanımsız hatasından yakalandı. Dilim sonrası `git diff --stat` ve `node --check` yap; silinen satır sayısı beklenenden büyükse dur.
