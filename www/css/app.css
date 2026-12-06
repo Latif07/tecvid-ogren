@@ -1976,3 +1976,9 @@ body.cocuk-modu .ust .logo { display: none; }
 /* segmented tabs: in dark theme the active capsule needs an edge to stand out from the track */
 :root[data-tema="koyu"] .kuran-sekme button.aktif { border: 1px solid var(--cizgi); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .kuran-sekme button.aktif { border: 1px solid var(--cizgi); } }
+/* inner range selector: lighter than the main tab bar */
+.kuran-sekme.ic { background: transparent; padding: 0; gap: 2px; border-bottom: 1px solid var(--cizgi); border-radius: 0; }
+.kuran-sekme.ic button { border-radius: 0; font-weight: 600; font-size: .88rem; border-bottom: 3px solid transparent; }
+.kuran-sekme.ic button.aktif { background: transparent; box-shadow: none; border: 0; border-bottom: 3px solid var(--ana); color: var(--metin); }
+:root[data-tema="koyu"] .kuran-sekme.ic button.aktif { border: 0; border-bottom: 3px solid var(--ana); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .kuran-sekme.ic button.aktif { border: 0; border-bottom: 3px solid var(--ana); } }

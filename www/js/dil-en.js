@@ -2377,4 +2377,7 @@ window.__EN_SOZLUK = {
   "İlk sûreni ekleyelim!": "Let's add your first surah!",
   "▶ Bugün tekrar et": "▶ Review today",
   "Bugün için ezber planı yok.": "No memorization plan for today.",
+  "Gelişim": "Overview",
+  "Hatalar": "Mistakes",
+  "Bölümler, okuma, hatalar ve zayıf konular": "Units, reading, mistakes and weak topics",
 };

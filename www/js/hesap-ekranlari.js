@@ -112,8 +112,8 @@
         <div><h2>${esc(ad)}</h2><p class="soluk">${k ? t('Hesaba giriş yapıldı · ilerleme yedekleniyor') : t('Verilerin sadece bu telefonda')}</p></div></section>
       <div class="istatler kart"><div><b>${gecilen}/${U.length}</b><small>${t('bölüm')}</small></div><div><b>${S.gecmis.length}</b><small>${t('test')}</small></div><div><b>${ezb}</b><small>${t('ezber sûre')}</small></div><div><b>${S.seri.gun || 0}</b><small>${t('gün seri')}</small></div></div>
       <section class="kart ben-grup">
-        ${isChildProfile() ? '' : satir('ilerleme', t('İlerleme tablosu'), t('Bölümler, etkinlik, güçlü ve zayıf konular'))}
-        ${satir('okumaRaporu', t('Okuma raporu'), t('Okuyuşundaki hatalar ve gelişimin'))}
+        ${isChildProfile() ? '' : satir('ilerleme', t('İlerleme tablosu'), t('Bölümler, okuma, hatalar ve zayıf konular'))}
+        ${isChildProfile() ? satir('okumaRaporu', t('Okuma raporu'), t('Okuyuşundaki hatalar ve gelişimin')) : ''}
         ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
         ${S.ayar.mesk ? satir('mesk', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
         ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
@@ -637,6 +637,9 @@
       ${zor.length ? `<h3>${t('🎯 En çok zorlandığın kurallar')}</h3>${zor.map(x => `<button class="hk" data-git="ders|${x.u}"><span>${esc(x.ad)}</span><b class="kirmizi">${percentString(x.oran)}</b></button>`).join('')}` : ''}
     </article>`;
   }
+  // Shared tabs for the three progress screens (adult profiles only; children keep the single reading report)
+  const progressTabs = aktif => isChildProfile() ? '' : `<div class="kuran-sekme" role="tablist">${[['ilerleme', t('Gelişim')], ['kuranIstatistik', t('Okuma')], ['okumaRaporu', t('Hatalar')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-psekme="${k}">${ad}</button>`).join('')}</div>`;
+  const bindProgressTabs = () => app.querySelectorAll('[data-psekme]').forEach(b => b.onclick = () => { if (b.classList.contains('aktif')) return; screenStack[screenStack.length - 1] = [b.dataset.psekme, []]; renderScreen(); window.scrollTo(0, 0); });
   EKRAN.ilerleme = function () {
     const toplam = U.length, gecilen = U.filter(u => isPassed(u.id)).length, yuzde = Math.round(gecilen / toplam * 100);
     const g = S.gecmis.filter(h => h.tur !== 'alistirma');
@@ -658,7 +661,8 @@
     const hk = Object.entries(hakim).filter(([, l]) => l.length >= 3).map(([id, l]) => ({ u: unitById(id), p: Math.round(l.reduce((a, b) => a + b, 0) / l.length / 6 * 100) })).sort((a, b) => b.p - a.p);
     const guclu = hk.slice(0, 3), zayif = hk.slice(-3).reverse().filter(x => !guclu.includes(x) && x.p < 70);
     const rz = badges();
-    app.innerHTML = `${pageHeader(t('İlerleme tablosu'))}<main class="pano">
+    app.innerHTML = `${pageHeader(t('İlerleme'))}<main class="pano">
+      ${progressTabs('ilerleme')}
       <section class="pano-ust">
         <div class="halka buyuk" style="--p:${yuzde}"><b>${percentString(yuzde)}</b><small>${gecilen}/${toplam} ${t('bölüm')}</small></div>
         <div><small class="soluk">${t('Seviye')}</small><h2>${seviye}</h2>
@@ -685,6 +689,7 @@
       <div class="rozetler">${rz.map(([ik, ad, alt, ok]) => `<div class="${ok ? 'kazanildi' : ''}"><span>${ik}</span><b>${ad}</b><small>${alt}</small></div>`).join('')}</div>
       <button class="btn ikincil genis" data-git="gecmis" style="margin-top:14px">${t('📈 Bütün test geçmişi')}</button>
     </main>`;
+    bindProgressTabs();
     app.querySelectorAll('[data-hhedef]').forEach(b => b.onclick = () => { S.ayar.haftaHedef = +b.dataset.hhedef; saveState(); renderScreen(); });
   };
 

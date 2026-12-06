@@ -650,7 +650,8 @@
     const son = l.filter(x => x.t > nowMs() - 14 * GUN), once = son.filter(x => x.t <= nowMs() - 7 * GUN), simdi_ = son.filter(x => x.t > nowMs() - 7 * GUN);
     const oran = a => a.length ? (a.reduce((s, x) => s + x.j + x.k, 0) / a.length) : null;
     const o1 = oran(once), o2 = oran(simdi_);
-    app.innerHTML = `${pageHeader(t('Okuma raporu'))}<main>
+    app.innerHTML = `${pageHeader(isChildProfile() ? t('Okuma raporu') : t('İlerleme'))}<main>
+      ${progressTabs('okumaRaporu')}
       <article class="kart"><p>${t('Bir sûre aç, ayetin altındaki 🎤 düğmesine dokun ve oku. Yapay zekâ okuyuşunu dinler; kelime kelime harf, hareke, med, ğunne, ihfâ, iklâb, idğâm, şedde ve kalkale hatalarını gösterir.')}</p>
         <p class="soluk kucukyazi">${t('Model telefonda çalışır, ses hiçbir yere gönderilmez. Yapay zekâ yanılabilir; bir hocanın yerini tutmaz.')}</p>
         <button class="btn" data-sekme-git-ic="sureler">${t('Sûre seç ve oku')}</button></article>
@@ -662,5 +663,6 @@
           <div class="sag">${!x.j && !x.k ? '<span class="rozet ok">✓</span>' : `${x.j ? `<span class="kirmizi">🔴 ${x.j}</span>` : ''} ${x.k ? `<span class="turuncu">🟠 ${x.k}</span>` : ''}`}</div></button>`).join('')}</div>`
         : `<p class="soluk ortala">${t('Henüz okuma yapmadın.')}</p>`}
     </main>`;
+    bindProgressTabs();
     const g = app.querySelector('[data-sekme-git-ic]'); if (g) g.onclick = () => { screenStack = [['sureler', []]]; renderScreen(); };
   };

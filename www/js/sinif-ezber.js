@@ -728,7 +728,7 @@
         ${arac('', IKON.tekrar, t('Tekrarla'), t('bir sûreyi istediğin kadar'), 'tekrarla')}
         ${arac('yoklama', IKON.test, t('Ezber yoklaması'), due ? t('{0} soru bekliyor', due) : '', '')}
         ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : '', 'hatim')}
-        ${arac('', IKON.grafik, t('Okuma raporu'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : '', 'okumaRaporu')}
+        ${arac('', IKON.grafik, t('İlerleme'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : '', isChildProfile() ? 'okumaRaporu' : 'ilerleme')}
         ${liste.length ? arac('ezRapor', IKON.paylas, t('Ezber raporu'), t('hocana gönder'), '') : ''}
       </div>
     </main>`;

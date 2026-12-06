@@ -82,12 +82,17 @@ const EKRANLAR = [
     await sayfa.click('[data-gsekme="zayifKonu"]'); await sayfa.waitForSelector('[data-gsekme="zayifKonu"][aria-selected="true"]', { timeout: 8000 });
     nav.zayifSekme = true; nav.sekmeYukseklik = await sayfa.evaluate(() => Math.min(...[...document.querySelectorAll('[data-gsekme]')].map(b => b.getBoundingClientRect().height)));
     await sayfa.click('[data-gsekme="hepsi"]'); nav.gecmisGeri = await sayfa.waitForSelector('[data-gsekme="hepsi"][aria-selected="true"]', { timeout: 8000 }).then(() => true, () => false);
+    await sayfa.evaluate(() => window.__TECVID.git('ilerleme')); await sayfa.waitForSelector('[data-psekme="okumaRaporu"]', { timeout: 8000 });
+    await sayfa.click('[data-psekme="kuranIstatistik"]'); await sayfa.waitForSelector('.ist-izgara', { timeout: 8000 });
+    await sayfa.click('[data-psekme="okumaRaporu"]'); await sayfa.waitForSelector('[data-psekme="okumaRaporu"][aria-selected="true"]', { timeout: 8000 });
+    await sayfa.click('[data-psekme="ilerleme"]'); nav.ilerlemeSekme = await sayfa.waitForSelector('.pano [data-psekme="ilerleme"][aria-selected="true"]', { timeout: 8000 }).then(() => true, () => false);
     await sayfa.evaluate(() => window.__TECVID.ana());
     await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; window.nav_eski = null; x.yas = "cocuk"; window.__TECVID.ana(); });
     await sayfa.waitForSelector('.alt-menu [data-sekme-git="cocukSure"]', { timeout: 8000 });
     nav.childTabs = await sayfa.evaluate(() => [...document.querySelectorAll('.alt-menu button')].map(b => b.dataset.sekmeGit));
     for (const tab of ['cocukSure', 'cocukIlerleme']) { await sayfa.click(`.alt-menu [data-sekme-git="${tab}"]`); await sayfa.waitForTimeout(400); nav[tab] = await sayfa.evaluate(() => document.querySelectorAll('.alt-menu button').length); }
     await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; x.yas = window.nav_eski; window.__TECVID.ana(); });
+    kontrol('İlerleme/Okuma/Hatalar sekmeleri birbirine geçiyor', nav.ilerlemeSekme === true);
     kontrol('alt menü: sekmeye dokununca her kök ekranda görünür (yetişkin 5, çocuk 3 sekme); Ezber kökte geri oku yok', nav.adultTabs.join() === 'ana,ezber,sureler,tecvid,profil' && nav.ezber === 5 && nav.sureler === 5 && nav.tecvid === 5 && !nav.ezberBack && nav.hizliTekrarla && nav.zayifSekme && nav.sekmeYukseklik >= 44 && nav.gecmisGeri && nav.childTabs.join() === 'cocuk,cocukSure,cocukIlerleme' && nav.cocukSure === 3 && nav.cocukIlerleme === 3, JSON.stringify(nav));
   } catch (e) { kontrol('alt menü sekme testi çalıştı', false, String(e).slice(0, 160)); }
 
