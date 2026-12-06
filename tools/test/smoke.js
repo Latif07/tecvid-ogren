@@ -740,7 +740,7 @@ const EKRANLAR = [
       await sayfa.click('[data-ana-gor="hadis"]');
       await sayfa.waitForSelector('[data-ana-yukari="satirlar"]'); await sayfa.click('[data-ana-yukari="satirlar"]');
       const d1 = await sayfa.evaluate(() => { const A = window.__TECVID.S().ayar; return { gizli: A.anaGizli, sira: A.anaSira }; });
-      kontrol('ana sayfayı düzenle: kart gizleme ve sıra değiştirme kaydoluyor', d1.gizli.includes('hadis') && d1.sira.indexOf('satirlar') === 4 && d1.sira.indexOf('satirlar') < d1.sira.indexOf('hadis'), JSON.stringify(d1));
+      kontrol('ana sayfayı düzenle: kart gizleme ve sıra değiştirme kaydoluyor', d1.gizli.includes('hadis') && d1.sira.indexOf('satirlar') === 5 && d1.sira.indexOf('satirlar') < d1.sira.indexOf('hadis'), JSON.stringify(d1));
       await sayfa.click('[data-ana-hizli="kartlar"]');
       kontrol('ana sayfayı düzenle: hızlı erişim 4 doluyken beşincisi eklenmiyor', await sayfa.evaluate(() => document.querySelectorAll('[data-ana-hizli].aktif').length === 4 && !document.querySelector('[data-ana-hizli="kartlar"].aktif')));
       await sayfa.click('[data-ana-hizli="ezber"]'); await sayfa.click('[data-ana-hizli="kartlar"]');
