@@ -721,6 +721,7 @@
       <div class="ez-sekme" role="tablist">${[['hepsi', t('Hepsi'), liste.length + duaStarted.length], ['sure', t('Sûreler'), liste.length], ['dua', t('Dualar'), duaDone.length + '/' + duaList.length]].map(([k, ad, say]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'aktif' : ''}" data-ez-sekme="${k}">${ad} <small>${say}</small></button>`).join('')}</div>
       ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${t('➕ Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Namaz dualarına bak')}</button></section>`
         : `<div class="ez-liste">${rows.join('')}</div>`}
+      ${tab === 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="muezzin">🕌 ${t('Müezzinlik')} · ${(() => { const l = MZ().M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })()}</button></div>` : ''}
       ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Dua ekle')}</button>` : ''}</div>` : ''}
       <h2 class="baslik">${t('Araçlar')}</h2>
       <div class="ez-araclar">
@@ -728,7 +729,6 @@
         ${arac('yoklama', IKON.test, t('Ezber yoklaması'), due ? t('{0} soru bekliyor', due) : '', '')}
         ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : '', 'hatim')}
         ${arac('', IKON.grafik, t('Okuma raporu'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : '', 'okumaRaporu')}
-        ${arac('', IKON.minare, t('Müezzinlik'), (() => { const l = MZ().M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })(), 'muezzin')}
         ${liste.length ? arac('ezRapor', IKON.paylas, t('Ezber raporu'), t('hocana gönder'), '') : ''}
       </div>
     </main>`;
