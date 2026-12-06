@@ -65,17 +65,18 @@ const EKRANLAR = [
 
   // Real tab taps (not git()): every root tab keeps the bottom bar; adult 5 tabs, child 3 tabs
   try {
+    await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; if (!x.yas) x.yas = 'buyuk'; T.ana(); });
     await sayfa.waitForSelector('.alt-menu button', { timeout: 8000 });
     const nav = {};
     nav.adultTabs = await sayfa.evaluate(() => [...document.querySelectorAll('.alt-menu button')].map(b => b.dataset.sekmeGit));
     for (const tab of ['ezber', 'sureler', 'tecvid']) { await sayfa.click(`.alt-menu [data-sekme-git="${tab}"]`); await sayfa.waitForTimeout(400); nav[tab] = await sayfa.evaluate(() => document.querySelectorAll('.alt-menu button').length); }
     await sayfa.click('.alt-menu [data-sekme-git="ezber"]'); await sayfa.waitForTimeout(300);
     nav.ezberBack = await sayfa.evaluate(() => !!document.querySelector('.ust .geri'));
-    await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; window.nav_eski = x.yas; x.yas = "cocuk"; window.__TECVID.git('cocuk'); });
+    await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; window.nav_eski = null; x.yas = "cocuk"; window.__TECVID.ana(); });
     await sayfa.waitForSelector('.alt-menu [data-sekme-git="cocukSure"]', { timeout: 8000 });
     nav.childTabs = await sayfa.evaluate(() => [...document.querySelectorAll('.alt-menu button')].map(b => b.dataset.sekmeGit));
     for (const tab of ['cocukSure', 'cocukIlerleme']) { await sayfa.click(`.alt-menu [data-sekme-git="${tab}"]`); await sayfa.waitForTimeout(400); nav[tab] = await sayfa.evaluate(() => document.querySelectorAll('.alt-menu button').length); }
-    await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; x.yas = window.nav_eski; window.__TECVID.git('ana'); });
+    await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; x.yas = window.nav_eski; window.__TECVID.ana(); });
     kontrol('alt menü: sekmeye dokununca her kök ekranda görünür (yetişkin 5, çocuk 3 sekme); Ezber kökte geri oku yok', nav.adultTabs.join() === 'ana,ezber,sureler,tecvid,profil' && nav.ezber === 5 && nav.sureler === 5 && nav.tecvid === 5 && !nav.ezberBack && nav.childTabs.join() === 'cocuk,cocukSure,cocukIlerleme' && nav.cocukSure === 3 && nav.cocukIlerleme === 3, JSON.stringify(nav));
   } catch (e) { kontrol('alt menü sekme testi çalıştı', false, String(e).slice(0, 160)); }
 
