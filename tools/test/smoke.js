@@ -21,12 +21,12 @@ const sunucu = http.createServer((q, r) => {
 // Yeni ekran eklenince buraya ekle. Argümanlar ders/sûre gibi gerçek verilerden alınır.
 const U0 = 'TC.U.filter(u => !u.ara)[0].id';
 const EKRANLAR = [
-  ['ana'], ['cocukSure'], ['tecvid'], ['mufredat'], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['zayif'], ['gecmis'],
+  ['ana'], ['cocukSure'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['zayif'], ['gecmis'],
   ['ders', `[${U0}]`], ['ders', `[${U0}, 'ders']`], ['sinavGiris', '[TC.U.find(u => u.ara).id]'],
   ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['kimCalisiyor'], ['hosgeldin'],
   ['seviyeTespit'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
-  ['mesk', '[1, 1]'], ['meskSec'], ['ezber'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
+  ['mesk', '[1, 1]'], ['mesk'], ['tekrarla'], ['ezber'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],
   ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['kitapSayfa', "['p12']"], ['kitapSayfa', "['p19', true]"], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'],
 ];
@@ -72,12 +72,17 @@ const EKRANLAR = [
     for (const tab of ['ezber', 'sureler', 'tecvid']) { await sayfa.click(`.alt-menu [data-sekme-git="${tab}"]`); await sayfa.waitForTimeout(400); nav[tab] = await sayfa.evaluate(() => document.querySelectorAll('.alt-menu button').length); }
     await sayfa.click('.alt-menu [data-sekme-git="ezber"]'); await sayfa.waitForTimeout(300);
     nav.ezberBack = await sayfa.evaluate(() => !!document.querySelector('.ust .geri'));
+    // Home quick-access "Tekrarla" must open the surah picker (it used to hit the player without a surah)
+    await sayfa.evaluate(() => { window.__TECVID.S().ayar.hizli = ['tekrarla', 'kaldim', 'ezber', 'dua']; window.__TECVID.ana(); });
+    await sayfa.waitForSelector('.ana-hizli-oge', { timeout: 8000 }); await sayfa.click('.ana-hizli-oge >> nth=0');
+    nav.hizliTekrarla = await sayfa.waitForSelector('.tk-sure-satir', { timeout: 8000 }).then(() => true, () => false);
+    await sayfa.evaluate(() => { delete window.__TECVID.S().ayar.hizli; window.__TECVID.ana(); });
     await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; window.nav_eski = null; x.yas = "cocuk"; window.__TECVID.ana(); });
     await sayfa.waitForSelector('.alt-menu [data-sekme-git="cocukSure"]', { timeout: 8000 });
     nav.childTabs = await sayfa.evaluate(() => [...document.querySelectorAll('.alt-menu button')].map(b => b.dataset.sekmeGit));
     for (const tab of ['cocukSure', 'cocukIlerleme']) { await sayfa.click(`.alt-menu [data-sekme-git="${tab}"]`); await sayfa.waitForTimeout(400); nav[tab] = await sayfa.evaluate(() => document.querySelectorAll('.alt-menu button').length); }
     await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; x.yas = window.nav_eski; window.__TECVID.ana(); });
-    kontrol('alt menü: sekmeye dokununca her kök ekranda görünür (yetişkin 5, çocuk 3 sekme); Ezber kökte geri oku yok', nav.adultTabs.join() === 'ana,ezber,sureler,tecvid,profil' && nav.ezber === 5 && nav.sureler === 5 && nav.tecvid === 5 && !nav.ezberBack && nav.childTabs.join() === 'cocuk,cocukSure,cocukIlerleme' && nav.cocukSure === 3 && nav.cocukIlerleme === 3, JSON.stringify(nav));
+    kontrol('alt menü: sekmeye dokununca her kök ekranda görünür (yetişkin 5, çocuk 3 sekme); Ezber kökte geri oku yok', nav.adultTabs.join() === 'ana,ezber,sureler,tecvid,profil' && nav.ezber === 5 && nav.sureler === 5 && nav.tecvid === 5 && !nav.ezberBack && nav.hizliTekrarla && nav.childTabs.join() === 'cocuk,cocukSure,cocukIlerleme' && nav.cocukSure === 3 && nav.cocukIlerleme === 3, JSON.stringify(nav));
   } catch (e) { kontrol('alt menü sekme testi çalıştı', false, String(e).slice(0, 160)); }
 
   for (const [ad, ...arg] of EKRANLAR) {
@@ -281,7 +286,7 @@ const EKRANLAR = [
     try {
       const log = () => sayfa.evaluate(() => window.__TECVID.tk().log.slice());
       const bitmesiniBekle = () => sayfa.waitForFunction(() => !window.__TECVID.tk().calma, null, { timeout: 15000 });
-      await sayfa.evaluate(() => { window.__TECVID_HIZLI = true; delete window.__TECVID.S().ezber; window.__TECVID.git('tekrarlaSec'); });
+      await sayfa.evaluate(() => { window.__TECVID_HIZLI = true; delete window.__TECVID.S().ezber; window.__TECVID.git('tekrarla'); });
       await sayfa.waitForSelector('[data-tk-sure="1"]');
       kontrol('tekrarla: sûre listesi (Fâtiha, Nâs…) açılıyor', !!(await sayfa.$('[data-tk-sure="114"]')) && !!(await sayfa.$('[data-tk-sure="105"]')));
       await sayfa.click('[data-tk-sure="1"]'); await sayfa.waitForSelector('#tkBasla');

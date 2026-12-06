@@ -724,7 +724,7 @@
       ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Dua ekle')}</button>` : ''}</div>` : ''}
       <h2 class="baslik">${t('Araçlar')}</h2>
       <div class="ez-araclar">
-        ${arac('', IKON.tekrar, t('Tekrarla'), t('bir sûreyi istediğin kadar'), 'tekrarlaSec')}
+        ${arac('', IKON.tekrar, t('Tekrarla'), t('bir sûreyi istediğin kadar'), 'tekrarla')}
         ${arac('yoklama', IKON.test, t('Ezber yoklaması'), due ? t('{0} soru bekliyor', due) : '', '')}
         ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : '', 'hatim')}
         ${arac('', IKON.grafik, t('Okuma raporu'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : '', 'okumaRaporu')}
@@ -760,7 +760,7 @@
   const writeRepeatSetting = (k, v) => { S.ayar.tk = Object.assign(repeatSettings(), { [k]: v }); saveState(); };
   const repeatSpeedFactor = () => (window.__TECVID_HIZLI ? 50 : 1);   // yalnız testler: beklemeleri kısaltır
   let repeatState = null;   // { n, bas, bit, calma, log }
-  EKRAN.tekrarlaSec = function () {
+  const repeatPicker = function () {
     app.innerHTML = `${pageHeader(t('Tekrarla'))}<main>
       <p class="soluk">${t('Bir sûre seç: bütün ayetlerini tekrar sayısı, bekleme ve hızı ayarlayarak dinle, gizleyip okuyarak ezberle.')}</p>
       <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ara')}</span><input id="tkAra" type="search" placeholder="${t('Sûre ara: İkra, Yâsîn, 36…')}"></label>
@@ -779,6 +779,7 @@
     });
   };
   EKRAN.tekrarla = function (n, bas, bit) {
+    if (n === undefined) return repeatPicker();   // no surah given: show the surah list
     n = +n; const x = SURAH(n);
     if (!x) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;

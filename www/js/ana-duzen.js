@@ -19,6 +19,7 @@ function homeQuickTargets(id) {
   const k = quranState(), s = k.son || {};
   if (id === 'kaldim') return `sayfa|${S.sonSayfa || (s.p || 1)}${s.n ? '|' + s.n + ':' + s.a : ''}`;
   if (id === 'dua') return 'muezzin|dua';
+  if (id === 'mufredat') return 'tecvid|tumu';   // old saved quick-access id
   return id;   // diğerleri ekran adıdır (git(ad))
 }
 function homeTypeAuto() {
@@ -42,7 +43,7 @@ function homeCardHTML(id, c) {
       <div><h2>${t('🔁 Günlük tekrar')}</h2><p>${t('<b>{0}</b> soru tekrar zamanı geldi. Unutmamak için şimdi çöz.', c.vade)}</p></div>
       <button class="btn" data-git="tekrarBasla">${t('Başla')}</button></section>` : '';
     case 'satirlar': return `<div class="bolumler ana-satirlar">
-      <button class="bolum" data-git="mufredat"><span class="halka kucuk" style="--p:${Math.round(c.gecilen / c.toplam * 100)}"><b>${c.gecilen}/${c.toplam}</b></span><span class="bad"><small>${c.siradaki ? t('Sıradaki: ') + esc(c.siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</small>${t('Tecvid')}</span><span class="rozet">›</span></button>
+      <button class="bolum" data-git="tecvid|tumu"><span class="halka kucuk" style="--p:${Math.round(c.gecilen / c.toplam * 100)}"><b>${c.gecilen}/${c.toplam}</b></span><span class="bad"><small>${c.siradaki ? t('Sıradaki: ') + esc(c.siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</small>${t('Tecvid')}</span><span class="rozet">›</span></button>
       <button class="bolum" data-git="notlar"><span class="ikon">${IKON.not}</span><span class="bad"><small>${notesList().length + k.imler.length ? t('{0} kayıt', notesList().length + k.imler.length) : t('Yer imleri ve notlar')}</small>${t('Notlarım')}</span></button>
       <button class="bolum" data-git="ilerleme"><span class="ikon">${IKON.grafik}</span><span class="bad"><small>${S.seri.gun ? t('🔥 {0} günlük seri', S.seri.gun) : t('Gelişimin')}</small>${t('İlerleme')}</span><span class="rozet">›</span></button></div>`;
     case 'ezberKart': {

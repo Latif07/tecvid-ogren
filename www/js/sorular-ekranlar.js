@@ -234,7 +234,7 @@
     bulb: IK('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   };
   // [ekran, ikon, ad, aynı sekmeye ait diğer kök ekranlar]
-  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid', ['mufredat']], ['profil', IKON.ben, 'Ben']];
+  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
   const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukSure', '🕌', 'Sûrelerim'], ['cocukIlerleme', '⭐', 'Yıldızlarım']];
   const currentTabs = () => isChildProfile() ? SEKMELER_C : SEKMELER_B;
   function bottomNav(ad) {
@@ -346,8 +346,8 @@
       const ad = d.dataset.grupAd; if (d.open) EKRAN.tecvid._acik.add(ad); else EKRAN.tecvid._acik.delete(ad);
     }));
   }
-  EKRAN.tecvid = () => tajweedPage(t('Tecvid'), true);
-  EKRAN.mufredat = () => tajweedPage(t('Tecvid'), false);   // same page and same name as the Tecvid tab (only the beginner fold differs)
+  // 'tumu' (home-page shortcut) opens the same page with all sections unfolded; the tab itself folds them for complete beginners
+  EKRAN.tecvid = tumu => tajweedPage(t('Tecvid'), tumu !== 'tumu');
   // ------------------------------------------------------------ sürüm ve yenilikler
   const SRM = () => window.SURUMLER || { SURUM: '', YAYIN: '', LISTE: [] };
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
