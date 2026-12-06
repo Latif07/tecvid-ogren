@@ -1247,7 +1247,7 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .ben-dip .link { font-size: inherit; }
 /* Kur'an sekmesi: Oku · Ezberle · Dinle */
 .kuran-sekme { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: color-mix(in srgb, var(--cizgi) 70%, var(--bg)); border-radius: 14px; padding: 4px; margin: 0 0 14px; }
-.kuran-sekme button { min-height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--soluk); font: inherit; font-weight: 600; font-size: .92rem; }
+.kuran-sekme button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--soluk); font: inherit; font-weight: 600; font-size: .92rem; }
 .kuran-sekme button.aktif { background: var(--kart); color: var(--metin); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
 .ara-kutu { display: flex; align-items: center; gap: 8px; background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 14px; padding: 0 14px; min-height: 48px; margin: 12px 0; color: var(--soluk); }
 .ara-kutu input { border: 0; background: transparent; font: inherit; font-size: 1rem; flex: 1; outline: none; color: var(--metin); min-width: 0; }
@@ -1972,3 +1972,7 @@ body.cocuk-modu .ust .logo { display: none; }
 /* dark theme: the purple Sûreler Adası button was too dim */
 :root[data-tema="koyu"] .c-sure-kisa { border-color: #c9adff !important; color: #dcc9ff !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .c-sure-kisa { border-color: #c9adff !important; color: #dcc9ff !important; } }
+
+/* segmented tabs: in dark theme the active capsule needs an edge to stand out from the track */
+:root[data-tema="koyu"] .kuran-sekme button.aktif { border: 1px solid var(--cizgi); }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .kuran-sekme button.aktif { border: 1px solid var(--cizgi); } }
