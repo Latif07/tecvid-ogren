@@ -1,9 +1,15 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.98';
+  const SURUM = '1.0.99';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.99', t: '2026-12-06', sa: 'sa', l: [
+      'Ezber artık alt menüde kendi sekmesi: Bugün · Ezber · Kur\'an · Tecvid · Ben. Ana sayfada "Bugünkü ezber" kartı tek dokunuşla başlatır',
+      'Kur\'an ekranı sadeleşti: "Kaldığın yer" ve "Ayet ayet oku" önde; Ayet ara, notlar ve sayfa hedefi "Daha fazla" altında. Sûre ekranında ayet başına yalnız Dinle ve "⋯" menüsü var',
+      'Çocuk modu: alt çubukta Yolculuk · Sûrelerim · Yıldızlarım; Büyükler bölümü üst çubuktaki 🔒 ile ebeveyn sorusu arkasında; düğmeler daha büyük',
+      'Geçmiş ve Zayıf konular tek ekranda iki sekme oldu; ana sayfadaki hızlı erişim "Tekrarla" kutusu düzeltildi; yazılar, çipler ve alt menü etiketleri büyüdü',
+    ] },
     { s: '1.0.98', t: '2026-12-05', sa: '01:00', l: [
       'Ayet kartı daha sade: Buradan dinle ve Buradan tekrarla öne çıktı; Sen oku, okudum ve not altında; "Tecvidini çalış" ile "Tam ekran ayet" küçük bağlantılara indi',
       'Ezber: "Hocadan sonra tekrar" artık Kur\'an\'daki gibi: hoca okur, "Şimdi sen oku" gösterilir ve ayet çerçevelenir; "Sesimi algıla" açıksa okumayı bitirince hemen sonraki ayete geçer',

@@ -1,7 +1,7 @@
 # Oturum devir notu (handoff)
 
 > Yeni oturum önce bu dosyayı, sonra `CLAUDE.md` ve `docs/kod-haritasi.md` dosyalarını okusun.
-> **Her hafta güncellenir** (aşağıdaki "Haftalık güncelleme" bölümüne bak). Son güncelleme: 2026-12-05, sürüm 1.0.98.
+> **Her hafta güncellenir** (aşağıdaki "Haftalık güncelleme" bölümüne bak). Son güncelleme: 2026-12-06, sürüm 1.0.99 (dalda hazır, henüz yayınlanmadı).
 
 ## 1. Hedef
 
@@ -9,10 +9,11 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 
 ## 2. Son durum
 
+- **1.0.99 dalda hazır, yayın onayı bekliyor** (kullanıcı "Yayınla" deyince PR → birleştir → `web.yml`). Smoke yeşil, code review + tasarımcı testi geçti.
 - **Yayında: 1.0.98** (PR #50, CI `web.yml` test → derle → yayınla yeşil; ilk koşu bir testte düştü, yeniden koşunca geçti — aşağıda "Sıkıntılar").
-- APK en son **1.0.90** için alındı; 1.0.91–1.0.98 için APK **alınmadı**.
+- APK en son **1.0.90** için alındı; 1.0.91–1.0.99 için APK **alınmadı**.
 - Çalışma dalı: `ccr-c1c08cd0-y0eric` (main ile eşit olmalı; yeni iş öncesi `git fetch` + kontrol et).
-- Google Sheet "Yol haritası" (`Yapılacaklar` sayfası) 1.0.91'den sonrası için **eksik**: son eklenen satırlar #226–#231 (A227–A232, revizyon 49); sıradaki boş satır A233. 1.0.92–1.0.98 işleri girilmedi.
+- Google Sheet "Yol haritası" (`Yapılacaklar` sayfası) 1.0.91'den sonrası için **eksik**: son eklenen satırlar #226–#231 (A227–A232, revizyon 49); sıradaki boş satır A233. 1.0.92–1.0.99 işleri girilmedi.
 - Duman testi: `node tools/test/smoke.js` (~3–5 dk) → "Hepsi geçti".
 
 ## 3. İlgili dosyalar
@@ -33,7 +34,7 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 | CI | `.github/workflows/web.yml` (web), `apk.yml` (APK; `workflow_dispatch`, `ref=main`) |
 | Testler | `tools/test/smoke.js` |
 
-## 4. Yapılan değişiklikler (1.0.90 → 1.0.98)
+## 4. Yapılan değişiklikler (1.0.90 → 1.0.99)
 
 - **1.0.90** Mahreç harflerine dokununca ses; ana sayfada dua kısayolu; ilk rehber turu.
 - **1.0.91** Okumada dikey çekerek sayfa çevirme; dua çipleri.
@@ -44,6 +45,8 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 - **1.0.97** Hocadan tekrarda isteğe bağlı **"Sesimi algıla"**: enerji tabanlı VAD (harici kütüphane yok), konuşma bitince sonraki ayet; ses kaydedilmez.
 - **1.0.98** Ayet kartı sadeleşti ("Tecvidini çalış", "Tam ekran ayet" küçük bağlantı); Ezber'de "Hocadan sonra tekrar" Kur'an'daki gibi ("Şimdi sen oku", çerçeve, ×1,5 bekleme, Sesimi algıla).
 
+- **1.0.99** Arayüz sadeleştirme: alt menü 5 sekme (Bugün · Ezber · Kur'an · Tecvid · Ben; `SEKMELER_B`), ana sayfada "Bugünkü ezber" kartı (`ezberKart`, `memoTodayTasks`/`startTodayMemo` sinif-ezber.js), Kur'an üst kartında "Daha fazla", ayet başına yalnız Dinle + "⋯"; çocuk modunda Yolculuk · Sûrelerim (`EKRAN.cocukSure`) · Yıldızlarım, Büyükler üst çubukta 🔒; ekran birleştirme: `mufredat`→`tecvid|tumu`, `meskSec`→`mesk`, `tekrarlaSec`→`tekrarla`, `zayif`→`gecmis|zayifKonu` (iki sekmeli Geçmiş/Zayıf konular); hızlı erişim "Tekrarla" kutusu düzeldi; çip/etiket/yazı boyutları büyüdü; uygulama turu Ezber sekmesine uyarlandı.
+
 ## 5. Neleri yanlış yaptık / yanlış varsayımlar
 
 - **Onay varsayımı:** Bir kez eski bir onayı yeni değişiklik için geçerliymiş gibi sayıp yayınlamaya kalkıştım. Kural: yayın yalnızca **o değişiklik kümesi için** kullanıcı açıkça "Yayınla/Evet" deyince.
@@ -52,6 +55,10 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 - **Arama sorunu yanlış teşhis edilebilirdi:** "Maun bulunamıyor" şikâyetinde kelimenin kendisi zaten çıkıyordu; asıl sorun "suresi" eki, alternatif yazımlar, Arapça ve kapalı cüz grubuydu. Şikâyeti önce gerçekten yeniden üret (Playwright ile), sonra düzelt.
 - **Python ile toplu düzenleme:** `s[a:b]` dilimi yanlış işaretçiyle aralıktaki başka kodu (surahRow…goToDialog) sildi; `isRootScreen` tanımsız hatasından yakalandı. Dilim sonrası `git diff --stat` ve `node --check` yap; silinen satır sayısı beklenenden büyükse dur.
 - **Kaçış karakteri:** Python içine yazılan `\n` JS dosyasına gerçek `\n` metni olarak girdi (SyntaxError). Gerçek satır sonu için `"\n"` kullan, çıktıyı `node --check` ile doğrula.
+- **Yayın kapısı (kullanıcı kuralı, CLAUDE.md):** code review + UI için tasarımcı testi olmadan push yok. Tasarımcı = ekran görüntüsü alıp inceleyen ajan (gerçek tasarımcı istenirse sor).
+- **`git()` ile ekran açıp alt menü yok sanmak:** `__TECVID.git(ad)` ekranı yığına EKLER, alt menü yalnız kök ekranda çizilir. Kök ekran için `__TECVID.ana()` + `.alt-menu [data-sekme-git=…]` tıkla (smoke'taki alt menü testi böyle yapıyor). İlk tasarımcı turu bu yüzden yanlış "engelleyici" bildirdi.
+- **IA raporu "ölü ekran" dedi, yanlıştı:** `hesap` (Ben'den) ve `kuralAra` (Tecvid'den) kullanılıyor. Ekran silmeden önce `grep` ile referans ve `data-git` kullanımını doğrula.
+- **Koşan smoke sırasında dosya düzenlemek** sonucu güvenilmez yapar; düzenledikten sonra baştan koş.
 - **Çift anahtar:** `dil-en.js`'e eklediğim `"Sen oku"` zaten vardı (anlam değişirdi). Eklemeden önce `grep -c` ile kontrol et.
 
 ## 6. Sıkıntılar (bilinen, çözülmemiş)
@@ -70,11 +77,14 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 2. **APK derle** (1.0.98): `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
 3. **Sheet'i güncelle:** 1.0.92–1.0.98 işlerini A233'ten başlayarak yaz (sütunlar: # · iş · durum · öncelik · kim · grup · not · kaynak; doküman `mcp__Claude_Docs__update`, düğüm `b9e75589-673d`, proje `c9cd915f-2a91-478c-a35a-b07c670b0893`, `engine: workbook`, yük `{"kind":"applyEdits","base":<revizyon>,"edits":[{"kind":"writeCells","sheet":"Yapılacaklar","topLeft":"A233","rows":[[...]]}]}`; önce güncel revizyonu oku).
 4. **Hata ekranı iyileştirmeleri** (diğer uygulamadan; öneri sırası 2,3,4 — kullanıcı seçmedi): harf düzeyinde teşhis ("Sen: خ → Olması gereken: ح" + ipucu), "Uygulama haklı mı? Evet/Hayır" geri bildirimi, hata türü süzgeci; (1) kendi kaydınla yan yana karşılaştırma.
-5. **Ayet kartında kalan ekran geçişleri:** "Tecvidini çalış" ve "Tam ekran ayet" hâlâ ayrı ekran açıyor; kart içinde açılır bölüme çevrilebilir.
+5. **Ayet kartında kalan ekran geçişleri (hâlâ geçerli):** "Tecvidini çalış" ve "Tam ekran ayet" hâlâ ayrı ekran açıyor; kart içinde açılır bölüme çevrilebilir.
 6. **Ezber ekranında** bekleme çarpanı seçici (1×/1,5×/2×) yok; şimdilik Kur'an oynatıcısındaki ayarı kullanıyor.
-7. **Kullanıcıdan/hocadan beklenenler:** hoca dua kayıtları (`docs/dua-sesleri.md`), hoca onay listesi, hoca harf kayıtları, Diyanet kontrolü (kullanıcının PDF'i gerekir).
+7. **1.0.99 sonrası kalanlar:** (a) Sûrelerim'den açılan ezber çalışma ekranı yetişkin arayüzü; gerçek çocuk profilinde elle dene. (b) Dualar ile Müezzinlik hâlâ iki giriş (birleştirilmedi). (c) Okuma raporu / Okuma istatistikleri / İlerleme tablosu ayrı ekranlar (birleştirilmedi, yüksek risk). (d) Çocuk Yolculuk ekranında "Sesimi duyuyor musun?" kartı ve "yoklamaya gir" hâlâ üst yarıyı kaplıyor. (e) Tasarımcı kozmetik notu: Zayıf konular kartında üst boşluk fazla. (f) Kullanıcıya gerçek tasarımcı/eş gözlemi sor.
+8. **Kullanıcıdan/hocadan beklenenler:** hoca dua kayıtları (`docs/dua-sesleri.md`), hoca onay listesi, hoca harf kayıtları, Diyanet kontrolü (kullanıcının PDF'i gerekir).
 
 ## 8. Çalışma biçimi (kısa)
+
+- **Push kapısı:** smoke yeşil + code review + (UI ise) tasarımcı testi; yalnızca sonra `git push -u origin ccr-c1c08cd0-y0eric`. Stop hook "push et" dese de bu kural önce gelir.
 
 - Dal: `ccr-c1c08cd0-y0eric`; commit mesajı Türkçe/İngilizce, sonuna şu iki satır: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` ve `Claude-Session: <oturum URL'si>`.
 - **Yayın akışı:** kullanıcı "Yayınla/Evet" derse → PR (`gh api repos/Latif07/tecvid-ogren/pulls -X POST`, head dal, base `main`) → birleştir (`.../pulls/N/merge -X PUT -f merge_method=merge`) → `web.yml` çalışmasını izle (`actions/workflows/web.yml/runs`). GitHub GraphQL kapalı: `gh pr` kullanma, yalnız `gh api` REST.
