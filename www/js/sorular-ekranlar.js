@@ -692,7 +692,7 @@
   EKRAN.testler = function () {
     const acik = unlockedLessons();
     app.innerHTML = `${pageHeader(t('Testler'))}<main>
-      <nav class="hizli iki"><button data-git="gecmis">📈<span>${t('Geçmiş ve ilerleme')}</span></button><button data-git="zayif">🎯<span>${t('Zayıf konular')}</span></button></nav>
+      <nav class="hizli iki"><button data-git="gecmis">📈<span>${t('Geçmiş ve ilerleme')}</span></button><button data-git="gecmis|zayifKonu">🎯<span>${t('Zayıf konular')}</span></button></nav>
       <article class="kart"><h2>${t('⚡ Hızlı test')}</h2><p>${t('Açık bölümlerden 5 karışık soru.')}</p><button class="btn" id="hizli">${t('Başla')}</button></article>
       <article class="kart"><h2>${t('🔀 Karma test')}</h2><p>${t('Bölümleri ve soru sayısını sen seç.')}</p>
         <div class="secimler">${acik.map(u => `<label><input type="checkbox" value="${u.id}" checked> ${u.ikon} ${esc(u.ad)}</label>`).join('')}</div>
@@ -721,7 +721,10 @@
       startSession({ tur: 'zayif', kimlik: 'zayif', baslik: t('Zayıf konular testi'), anahtarlar: shuffle(k), puanli: true }));
   }
 
-  EKRAN.zayif = function () {
+  // Weak topics live as the second tab of the history screen (gecmis|zayifKonu)
+  const historyTabs = aktif => `<div class="kuran-sekme iki" role="tablist">${[['hepsi', t('Geçmiş')], ['zayifKonu', t('Zayıf konular')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-gsekme="${k}">${ad}</button>`).join('')}</div>`;
+  const bindHistoryTabs = () => app.querySelectorAll('[data-gsekme]').forEach(b => b.onclick = () => { if (b.classList.contains('aktif')) return; screenStack[screenStack.length - 1] = ['gecmis', [b.dataset.gsekme]]; renderScreen(); window.scrollTo(0, 0); });
+  function weakTopicsPage() {
     // kural bazında başarı
     const istat = {};
     for (const [k, s] of Object.entries(S.srs)) {
@@ -731,15 +734,18 @@
       const x = istat[ad] = istat[ad] || { d: 0, y: 0 }; x.d += s.dogru || 0; x.y += s.yanlis || 0;
     }
     const satir = Object.entries(istat).map(([ad, x]) => ({ ad, oran: Math.round(x.d / (x.d + x.y) * 100), n: x.d + x.y })).filter(x => x.n > 0).sort((a, b) => a.oran - b.oran);
-    app.innerHTML = `${pageHeader(t('Zayıf konular'))}<main>
+    app.innerHTML = `${pageHeader(t('Geçmiş ve ilerleme'))}<main>
+      ${historyTabs('zayifKonu')}
       ${satir.length ? `<article class="kart"><p class="soluk">${t('Her konuda doğru cevap oranın. En zayıftan en güçlüye doğru sıralı.')}</p>
         ${satir.map(x => `<div class="cubuk"><span>${esc(x.ad)}</span><div class="bar"><div style="width:${x.oran}%" class="${x.oran < 60 ? 'kotu' : x.oran < 80 ? 'orta' : 'iyi'}"></div></div><b>${percentString(x.oran)}</b></div>`).join('')}</article>
         <button class="btn genis" id="zayifBasla">${t('🎯 Zayıf konular testine başla')}</button>` : `<article class="kart"><p>${t('Henüz yeterli veri yok. Biraz test çözünce burada konu konu başarı oranını göreceksin.')}</p></article>`}
     </main>`;
     const zb = $('#zayifBasla'); if (zb) zb.onclick = startWeakReview;
-  };
+    bindHistoryTabs();
+  }
 
   EKRAN.gecmis = function (filtre = 'hepsi') {
+    if (filtre === 'zayifKonu') return weakTopicsPage();
     const turAd = { bolum: t('Bölüm testi'), ara: t('Ara sınav'), final: t('Final'), tekrar: t('Günlük tekrar'), hizli: t('Hızlı test'), karma: t('Karma test'), zayif: t('Zayıf konular'), sure: t('Sûreler'), ezber: t('Ezber'), sayfa: t('Sayfa yoklaması') };
     const kayitlar = S.gecmis.filter(h => h.tur !== 'alistirma' && (filtre === 'hepsi' || h.tur === filtre));
     // her testin bir öncekine göre farkı
@@ -751,6 +757,7 @@
     const egilim = onceki5.length ? ort(son5) - ort(onceki5) : null;
     const turler = ['hepsi', ...unique(S.gecmis.map(h => h.tur).filter(x => x !== 'alistirma'))];
     app.innerHTML = `${pageHeader(t('Geçmiş ve ilerleme'))}<main>
+      ${historyTabs('hepsi')}
       <div class="cipler">${turler.map(x => `<button class="${x === filtre ? 'aktif' : ''}" data-f="${x}">${x === 'hepsi' ? t('Hepsi') : turAd[x]}</button>`).join('')}</div>
       ${kayitlar.length ? `<article class="kart">
         <div class="istatler"><div><b>${kayitlar.length}</b><small>${t('test')}</small></div><div><b>${percentString(ort(kayitlar))}</b><small>${t('ortalama')}</small></div>
@@ -765,6 +772,7 @@
       : `<article class="kart"><p>${t('Henüz kayıtlı test yok. Çözdüğün her test burada tarih, puan ve ilerlemesiyle görünecek.')}</p></article>`}
     </main>`;
     app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['gecmis', [b.dataset.f]]; renderScreen(); });
+    bindHistoryTabs();
   };
 
   function chartHTML(k) {
