@@ -118,7 +118,8 @@ const EKRANLAR = [
   {
     try {
       const A0 = await sayfa.evaluate(() => { window.__sheetPlays = []; const Orig = window.Audio; window.__AudioOrig = Orig; window.Audio = function (u) { window.__sheetPlays.push(u); return { play: () => Promise.resolve(), pause() { }, addEventListener() { }, set onended(f) { }, set onerror(f) { } }; }; window.__TECVID.S().kuran = Object.assign(window.__TECVID.S().kuran || {}, { ay: {} }); window.__TECVID.git('sayfa', 27); return 1; });
-      await sayfa.waitForSelector('.ko-sayfa .kelime'); await sayfa.click('.ko-sayfa .kelime >> nth=3'); await sayfa.waitForSelector('.ko-sheet .rs-kelime');
+      await sayfa.waitForSelector('.ko-sayfa .kelime'); await sayfa.waitForTimeout(400); await sayfa.evaluate(() => { window.__sheetPlays.length = 0; });   // count only what the tap itself plays (earlier tests' audio may still be finishing)
+      await sayfa.click('.ko-sayfa .kelime >> nth=3'); await sayfa.waitForSelector('.ko-sheet .rs-kelime');
       const ks = await sayfa.evaluate(() => ({ plays: window.__sheetPlays.length, ar: !!document.querySelector('.rs-kelime-ar'), btn: !!document.querySelector('[data-rs="kelimeCal"]'), ay: document.querySelectorAll('.rs-ayet .rs-k').length, okundu: Object.values(window.__TECVID.S().kuran.ay || {}).flat().length }));
       kontrol('okuma: kelimeye dokununca kelime kartı açılıyor, ayet çalmıyor ve okundu işaretlenmiyor', ks.plays === 0 && ks.ar && ks.btn && ks.ay > 3 && ks.okundu === 0, JSON.stringify(ks));
       await sayfa.waitForFunction(() => document.querySelector('#rsMeal .rs-meal-m'), null, { timeout: 8000 });
