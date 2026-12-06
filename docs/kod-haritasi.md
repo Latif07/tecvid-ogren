@@ -48,14 +48,14 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## elifba-kitap.js (211 satır)
 Üst düzey: BOOK_EN:5 BOOK_LETTERS:7 BOOK_THICK:9 BOOK_JOINING:10 BOOK_MARKS:11 BOOK_MUQATTAAT:13 BOOK_ALLAH:15 BOOK_DUAS:17 BOOK_SUN:18 bookBidi:20 BOOK_NAMES_EN:22 bookName:23 bookChips:24 bookPeltek:26 bookExtraHTML:28 bookRnd:29 bookPick:30 bookShuffle:31 bookAr:32 bookCons:33 bookVowel:34 bookLong:35 bookV:37 bookNasal:38 BOOK_DAGGER:39 bookHe:40 bookStop:42 bookTwo:46 bookOptions:48 bookWord:49 bookExamples:52 out:53 bookRuleQuestions:74 bookQuestions:105 readQ:107 findQ:108 ruleQs:109 gen:167 BOOK_PAGES:172 BOOK_SIMPLE:198 BOOK_GROUPS:209
 
-## ezber-canli.js (667 satır)
+## ezber-canli.js (669 satır)
 Üst düzey: LIVE:7 TAKIP_HATA:8 alignPrefix:9 fuzzyMatch:21 liveTolerance:33 liveSpeedFactor:39 liveEnvironmentCheck:45 liveWords:52 liveElement:53 startLive:55 copyDiagnostics:108 echoVadOpen:114 echoVadWatch:121 liveThreshold:130 updateLiveStatus:135 liveProgress:144 liveSkipWord:156 writeLiveStatus:163 markLiveOrder:171 canliAc:176 liveStep:181 liveAyahDone:260 colorLiveAyah:275 stopLive:285 showLiveResult:302 liveBarHTML:320 resetLiveBar:321 EZ_UZUN:326 memorizationStepNames:328 readingThemeClass:330 readingFormatPanel:331 isBeginnerMemorizer:349 memorizationRange:350 openMemorization:356 memorizationTaskName:357 bindReading:615
 
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
 
-## hesap-ekranlari.js (723 satır)
-Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 SETTINGS_OPEN:140 REMINDER_ID:253 reminderPhrases:256 reminderText:261 scheduleReminder:273 testNotification:298 fullWordHTML:309 HADITH_AR:315 hadithText:316 hadithSource:317 AGE_CARDS:319 avatar:320 LEVEL_TOPICS:330 LEVEL_READING:341 levelPick:342 SVO:352 svOkut:370 levelReadingStatus:395 startLevelTest:396 finishLevelTopic:404 levelNext:413 levelNeverSeen:429 finishLevelTest:430 placeByLevel:436 LEVEL_STATUS:455 shouldAskLevel:470 SECTION_GROUPS:602 badges:603 thisWeekCard:621 showOpening:691 CHILD_MODE:705 MESHK_STATE:709 meshkParts:710 altRef:719
+## hesap-ekranlari.js (728 satır)
+Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 SETTINGS_OPEN:140 REMINDER_ID:253 reminderPhrases:256 reminderText:261 scheduleReminder:273 testNotification:298 fullWordHTML:309 HADITH_AR:315 hadithText:316 hadithSource:317 AGE_CARDS:319 avatar:320 LEVEL_TOPICS:330 LEVEL_READING:341 levelPick:342 SVO:352 svOkut:370 levelReadingStatus:395 startLevelTest:396 finishLevelTopic:404 levelNext:413 levelNeverSeen:429 finishLevelTest:430 placeByLevel:436 LEVEL_STATUS:455 shouldAskLevel:470 SECTION_GROUPS:602 badges:603 thisWeekCard:621 progressTabs:641 bindProgressTabs:642 showOpening:696 CHILD_MODE:710 MESHK_STATE:714 meshkParts:715 altRef:724
 
 ## hocabul.js (60 satır)
 Üst düzey: FMIN:6 percentile:7 yarim:8 tMin:11 yin:12 extractFeatures:25 compareFeatures:48 nearestMatch:54 api:57
@@ -63,8 +63,8 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## kuran-sheet.js (81 satır)
 Üst düzey: READER_SHEET:4 closeReaderSheet:5 sheetWordHTML:7 readerSheet:9 cur:11 onKey:14 playFromSheet:17 draw:19
 
-## kuran.js (769 satır)
-Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 markAyahRead:16 checkAyahGoal:21 READER_COLORS:25 koSure:26 markPageRead:27 saveLastReaderPosition:38 findBookmark:43 readerTopCard:45 ayahScreenNoMeal:89 NOTE_VOICE_SECONDS:132 NOTE_VOICE:133 notesList:140 findNote:141 noteLocationName:142 refreshNotes:146 noteDialog:148 goToNote:190 surahPlayback:581 surahSettingsOpen:582 RECITER_OPEN:737 reciterHeader:738 bindReciterTab:744 RECITER_IN_TAB:745
+## kuran.js (771 satır)
+Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 markAyahRead:16 checkAyahGoal:21 READER_COLORS:25 koSure:26 markPageRead:27 saveLastReaderPosition:38 findBookmark:43 readerTopCard:45 ayahScreenNoMeal:91 NOTE_VOICE_SECONDS:134 NOTE_VOICE:135 notesList:142 findNote:143 noteLocationName:144 refreshNotes:148 noteDialog:150 goToNote:192 surahPlayback:583 surahSettingsOpen:584 RECITER_OPEN:739 reciterHeader:740 bindReciterTab:746 RECITER_IN_TAB:747
 
 ## mahrec.js (62 satır)
 Üst düzey: KANAL:6 WORDS:35 WORD_PAGE:40 VIDEO_NAMES:41 FEEL:44 PAGE:56 LETTER_ORDER:57 zaman:58 kelime:59
@@ -87,5 +87,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (379 satır)
+## surumler.js (389 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

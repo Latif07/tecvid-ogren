@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.99';
+  const SURUM = '1.0.100';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.100', t: '2026-12-06', sa: '00:00', l: [
+      'İlerleme tek ekranda: Gelişim · Okuma · Hatalar sekmeleri (İlerleme tablosu, okuma istatistikleri ve okuma raporu birleşti)',
+      'Müezzinlik, Ezber ekranındaki Dualar sekmesinin altına taşındı',
+    ] },
     { s: '1.0.99', t: '2026-12-06', sa: '00:00', l: [
       'Ezber artık alt menüde kendi sekmesi: Bugün · Ezber · Kur\'an · Tecvid · Ben. Ana sayfada "Bugünkü ezber" kartı tek dokunuşla başlatır',
       'Kur\'an ekranı sadeleşti: "Kaldığın yer" ve "Ayet ayet oku" önde; Ayet ara, notlar ve sayfa hedefi "Daha fazla" altında. Sûre ekranında ayet başına yalnız Dinle ve "⋯" menüsü var',
