@@ -110,6 +110,23 @@
     const j = JSON.stringify({ s: 'takip-tani-1', sure: C_.n, cihaz: C_.cihaz, ortam: liveEnvironmentCheck(C_.rms).durum, hiz: +liveSpeedFactor(C_).toFixed(2), kelime: [C_.acilan, C_.W.length], sesDuzeyi: { p10: q(0.1), p50: q(0.5), p90: q(0.9), maks: q(0.999) }, adimlar: C_.tani });
     (navigator.clipboard ? navigator.clipboard.writeText(j) : Promise.reject()).then(() => toast(t('Tanı kaydı kopyalandı ✓')), () => { window.prompt(t('Tanı kaydını kopyala:'), j); });
   }
+  // Echo mode voice detection (opt-in): while it is the user's turn, listen to the microphone and move on as soon as they finish speaking. Plain energy-based detector, no audio is recorded or sent anywhere.
+  async function echoVadOpen() {
+    const akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+    const AC = window.AudioContext || window.webkitAudioContext, ctx = new AC(), src = ctx.createMediaStreamSource(akis), an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize);
+    return { rms() { an.getFloatTimeDomainData(buf); let z = 0; for (let i = 0; i < buf.length; i++) z += buf[i] * buf[i]; return Math.sqrt(z / buf.length); }, close() { try { akis.getTracks().forEach(x => x.stop()); ctx.close(); } catch (e) { } } };
+  }
+  // Poll the detector: calls bitti() once speech has started and then stopped (~0.8 s quiet); konusuyor() tells the caller whether the user is speaking now
+  function echoVadWatch(vad, bitti) {
+    const t0 = Date.now(), taban = []; let konus = false, sessiz = 0, konusMs = 0, esik = 0.02, durdu = false;
+    const iz = setInterval(() => {
+      const r = vad.rms(), gec = Date.now() - t0;
+      if (gec < 400) { taban.push(r); if (gec >= 350) { const sr = taban.slice().sort((a, b) => a - b); esik = Math.max(0.015, sr[Math.floor(sr.length / 2)] * 3); } return; }
+      if (r > esik) { konusMs += 50; sessiz = 0; if (konusMs >= 200) konus = true; } else if (konus) { sessiz += 50; if (sessiz >= 800 && !durdu) { durdu = true; clearInterval(iz); bitti(); } } else konusMs = 0;
+    }, 50);
+    return { stop() { clearInterval(iz); }, konusuyor: () => konus };
+  }
   function liveThreshold(C_) {   // sessizlik eşiği: gürültü tabanının üstünde, konuşma düzeyinin altında
     const l = C_.rms.slice(-250); if (l.length < 10) return 0.012; const sr = l.slice().sort((x, y) => x - y), taban = sr[Math.floor(sr.length * 0.15)], ust = sr[Math.floor(sr.length * 0.9)];
     return Math.max(0.012, Math.min(taban * 1.6 + 0.004, taban + (ust - taban) * 0.35));
@@ -409,7 +426,7 @@
     const tekrar = S.ayar.ezTekrar || 3, gizliAdim = Z.adim >= 2;
     app.innerHTML = `${pageHeader(baslik)}${cubuk}<main class="ez-ekran ${readingThemeClass()}">
       <p class="ez-yonerge">${yonerge}</p>
-      <div class="satir sola ez-arac">${Z.mod === 'yeni' ? `<button class="cip" id="ezOnceki" aria-label="${t('Önceki ayet')}" ${Z.bas <= 1 ? 'disabled' : ''}>‹</button><button class="cip" id="ezNereden" aria-label="${t('Ayet seç')}">📍 ${Z.bas === Z.bit ? Z.bas : Z.bas + '–' + Z.bit}/${top}</button><button class="cip" id="ezSonraki" aria-label="${t('Sonraki ayet')}" ${Z.bit >= top ? 'disabled' : ''}>›</button>` : ''}${OKU[`${n}:1`] ? `<button class="cip ${pronunciationShown() ? 'aktif' : ''}" id="ezOkunus">🔤 ${t('Okunuş')}</button>` : ''}<button class="cip ${S.ayar.ezMeal ? 'aktif' : ''}" id="ezMeal">📖 ${t('Meal')}</button><button class="cip" id="ezAa" data-aa-format aria-label="${t('Yazı ve renk')}">Aa</button>${Z.adim === 0 ? `<button class="cip ${S.ayar.ezPay !== false ? 'aktif' : ''}" id="ezPay">🗣️ ${t('Sen de tekrar et')}</button>` : ''}</div>
+      <div class="satir sola ez-arac">${Z.mod === 'yeni' ? `<button class="cip" id="ezOnceki" aria-label="${t('Önceki ayet')}" ${Z.bas <= 1 ? 'disabled' : ''}>‹</button><button class="cip" id="ezNereden" aria-label="${t('Ayet seç')}">📍 ${Z.bas === Z.bit ? Z.bas : Z.bas + '–' + Z.bit}/${top}</button><button class="cip" id="ezSonraki" aria-label="${t('Sonraki ayet')}" ${Z.bit >= top ? 'disabled' : ''}>›</button>` : ''}${OKU[`${n}:1`] ? `<button class="cip ${pronunciationShown() ? 'aktif' : ''}" id="ezOkunus">🔤 ${t('Okunuş')}</button>` : ''}<button class="cip ${S.ayar.ezMeal ? 'aktif' : ''}" id="ezMeal">📖 ${t('Meal')}</button><button class="cip" id="ezAa" data-aa-format aria-label="${t('Yazı ve renk')}">Aa</button>${Z.adim === 0 ? `<button class="cip ${S.ayar.ezPay !== false ? 'aktif' : ''}" id="ezPay">🗣️ ${t('Hocadan sonra tekrar')}</button>${S.ayar.ezPay !== false ? `<button class="cip ${S.ayar.ekoMik ? 'aktif' : ''}" id="ezMik" aria-pressed="${S.ayar.ekoMik ? 'true' : 'false'}">🎙️ ${S.ayar.ekoMik ? t('Sesimi algıla: açık') : t('Sesimi algıla: kapalı')}</button>` : ''}` : ''}</div>
       ${Z.mod === 'yeni' ? `<div class="kart ez-nereden" id="ezNerePanel" hidden><p class="kucukyazi soluk">${t('Hangi ayetten çalışmak istiyorsun? (1–{0})', top)}</p>
         <div class="satir sola"><input id="ezNereNo" type="number" min="1" max="${top}" value="${Z.bas}" inputmode="numeric" aria-label="${t('Ayet numarası')}"><button class="btn kucuk" id="ezNereGit">${t('Buradan başla')}</button></div>
         <div class="satir sola ez-aralik"><label class="kucukyazi soluk" for="ezNereBit">${t('Şu ayete kadar')}</label><input id="ezNereBit" type="number" min="1" max="${top}" value="${Z.bit}" inputmode="numeric" aria-label="${t('Son ayet')}"><button class="btn kucuk ikincil" id="ezAralik">${t('Aralığı çalış')}</button></div>
@@ -442,6 +459,7 @@
     const eo = $('#ezOnceki'); if (eo) eo.onclick = () => nereyeGit(Z.bas - 1);
     const es = $('#ezSonraki'); if (es) es.onclick = () => nereyeGit(Z.bit + 1);
     $('#ezAa').onclick = () => readingFormatPanel(app.querySelector('main.ez-ekran'));
+    const em = $('#ezMik'); if (em) em.onclick = async () => { if (!S.ayar.ekoMik) { try { (await echoVadOpen()).close(); } catch (x) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); } } S.ayar.ekoMik = !S.ayar.ekoMik; saveState(); renderScreen(); };
     const ep = $('#ezPay'); if (ep) ep.onclick = () => { S.ayar.ezPay = S.ayar.ezPay === false; saveState(); renderScreen(); };
     const ok_ = $('#ezOkunus'); if (ok_) ok_.onclick = () => { if (LIVE) return; S.ayar.okunus = !pronunciationShown(); saveState(); renderScreen(); };
     app.querySelectorAll('.ayet-no-ses').forEach(b => b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); } });
@@ -454,7 +472,7 @@
     // Dinle: aralıktaki ayetler sırayla, her biri seçilen sayıda
     // from: first ayah to play (0 = the whole range). Listening step: every ayah is repeated `tekrar` times and playback continues with the following ayahs of the range.
     const dinleBaslat = (from, btn) => {
-      if (Z.calma) { Z.calma.iptal = true; Z.calma = null; stopAudio(); }
+      if (Z.calma) { Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; stopAudio(); }
       if (LIVE) return;
       const bas_ = from || okBas, uzun = Z.adim === 0, liste = onekAktif && !from ? [0] : [];
       for (let a = bas_; a <= (uzun ? okBit : bas_); a++) for (let k = 0; k < (uzun ? tekrar : 1); k++) liste.push(a);
@@ -462,7 +480,7 @@
       const etiket = b_ => { if (Z.adim === 0 && b_.classList.contains('ez-mik')) b_.textContent = b_.classList.contains('caliyor') ? '⏹ ' + t('Durdur') : '▶ ' + t('Dinle'); };
       etiket(btn);
       const sil = () => document.querySelectorAll('.ez-ayet.calan').forEach(y => y.classList.remove('calan'));
-      const bitir = () => { if (Z.calma === is) Z.calma = null; btn.classList.remove('caliyor'); etiket(btn); sil(); };
+      const bitir = () => { if (is.durdur) is.durdur(); if (Z.calma === is) Z.calma = null; btn.classList.remove('caliyor'); etiket(btn); sil(); };
       const sonraki = () => {
         if (is.iptal || !document.body.contains(btn)) return bitir();
         sil();
@@ -470,7 +488,18 @@
         const a = liste[j++], el = document.getElementById('ayet-' + a); if (el) { el.classList.add('calan'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         const d = $('#canliBar .canli-durum'); if (d && Z.adim === 0 && a) d.textContent = `${t('Ayet {0}', a)} · ${liste.slice(0, j).filter(x => x === a).length}/${tekrar}`;
         const au = new Audio(audioSource(ayahUrl(a === 0 ? `${onek.n}:${onek.a}` : `${n}:${a}`))); ses = au; au.playbackRate = S.ayar.hiz || 1; const t0 = Date.now();
-        au.onended = () => setTimeout(sonraki, uzun && S.ayar.ezPay !== false ? Math.max(800, Date.now() - t0) : 400);   // leave a pause as long as the ayah so the learner can repeat it aloud
+        au.onended = () => {
+          if (!(uzun && S.ayar.ezPay !== false)) return setTimeout(sonraki, 400);
+          // echo: silent turn for the learner (ayah length × factor), moves on early when the voice detector hears them finish
+          const ms = Math.max(2000, Math.round((Date.now() - t0) * (S.ayar.ekoBekle || 1.5))), ts = Date.now(), dd = $('#canliBar .canli-durum');
+          if (dd) dd.textContent = `🎙️ ${t('Şimdi sen oku…')} · ${t('Ayet {0}', a)}`; if (el) el.classList.add('sira-sende');
+          let izle = null, bit_ = false;
+          const ileri = () => { if (bit_) return; bit_ = true; clearTimeout(is.bekle); if (izle) izle.stop(); if (is.vad) { is.vad.close(); is.vad = null; } if (el) el.classList.remove('sira-sende'); if (!is.iptal) setTimeout(sonraki, 250); };
+          is.durdur = () => { bit_ = true; clearTimeout(is.bekle); if (izle) izle.stop(); if (is.vad) { is.vad.close(); is.vad = null; } if (el) el.classList.remove('sira-sende'); };
+          const bekleBit = () => { if (izle && izle.konusuyor() && Date.now() - ts < ms * 2) { is.bekle = setTimeout(bekleBit, 300); return; } ileri(); };
+          is.bekle = setTimeout(bekleBit, ms);
+          if (S.ayar.ekoMik) (async () => { try { is.vad = await echoVadOpen(); if (is.iptal || bit_) { is.vad.close(); is.vad = null; return; } izle = echoVadWatch(is.vad, ileri); } catch (x) { S.ayar.ekoMik = false; saveState(); } })();
+        };
         au.onerror = () => { bitir(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); };
         au.play().catch(() => bitir());
       };
@@ -478,7 +507,7 @@
     };
     $('#ezDinle').onclick = ev => {
       const btn = ev.currentTarget;
-      if (Z.calma) { Z.calma.iptal = true; Z.calma = null; stopAudio(); btn.classList.remove('caliyor'); if (Z.adim === 0 && btn.classList.contains('ez-mik')) btn.textContent = '▶ ' + t('Dinle'); document.querySelectorAll('.ez-ayet.calan').forEach(y => y.classList.remove('calan')); return; }
+      if (Z.calma) { Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; stopAudio(); btn.classList.remove('caliyor'); if (Z.adim === 0 && btn.classList.contains('ez-mik')) btn.textContent = '▶ ' + t('Dinle'); document.querySelectorAll('.ez-ayet.calan').forEach(y => y.classList.remove('calan')); return; }
       dinleBaslat(0, btn);
     };
     // Verse number: start listening from that ayah (repeats and continues in the listening step)

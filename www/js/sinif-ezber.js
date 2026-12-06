@@ -327,8 +327,25 @@
   };
 
   // Aramada camide kullanılan başka adlar da bulunsun (ör. "İkra" → Alak, "Tebbet" → Mesed)
-  const SURAH_NICKNAMES = { 1: 'elhamd', 36: 'yasin', 67: 'mülk tebareke', 78: 'amme nebe', 93: 'duha', 94: 'inşirah elemneşrah şerh', 96: 'ikra', 97: 'kadir', 99: 'zilzal zelzele', 105: 'elemtera', 108: 'inna ataynake', 109: 'kul ya', 110: 'iza cae', 111: 'tebbet mesed', 112: 'kulhuvallahu', 113: 'kul euzu', 114: 'kul euzu' };
-  const surahSearchText = x => trPlain(x.n + ' ' + x.tr + ' ' + x.en + ' ' + (SURAH_NICKNAMES[x.n] || ''));
+  const SURAH_NICKNAMES = { 1: 'fatiha elhamd', 36: 'yasin', 67: 'mülk tebareke', 78: 'amme nebe', 93: 'duha', 94: 'inşirah elemneşrah şerh', 96: 'ikra alak alaq', 97: 'kadir kadr', 99: 'zilzal zelzele', 103: 'asr', 105: 'elemtera fil', 107: 'maun maon maaun mauun maûn din', 108: 'inna ataynake kevser', 109: 'kul ya kafirun', 110: 'iza cae nasr', 111: 'tebbet mesed leheb', 112: 'kulhuvallahu ihlas', 113: 'kul euzu felak', 114: 'kul euzu nas' };
+  // Search key: lowercase, no accents/Arabic marks, Arabic letter variants merged
+  const searchKey = s => trPlain(s).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
+  const surahSearchText = x => searchKey(x.n + ' ' + x.tr + ' ' + x.en + ' ' + (SURAH_NICKNAMES[x.n] || '') + ' ' + (x.ar || ''));
+  // "maun suresi" → "maun": filler words are dropped from the query
+  const cleanSurahQuery = raw => searchKey(raw).replace(/\b(suresi|sure|surah|sura|suresini|suresine)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const consonants = s => s.replace(/[aeiou\s]/g, '').replace(/(.)\1+/g, '$1');
+  // Relevance of one sûre for a query (0 = no match): number, name start, name part, nickname/Arabic, then loose consonant match as last resort
+  function surahScore(x, q) {
+    if (!q) return 1;
+    const ad = searchKey(surahName(x) + ' ' + (x.tr || '')), tum = surahSearchText(x);
+    if (String(x.n) === q) return 100;
+    if (ad.split(' ').some(w => w === q)) return 90;
+    if (ad.split(' ').some(w => w.startsWith(q))) return 80;
+    if (tum.includes(q)) return 50;
+    if (q.length >= 3 && !/\d/.test(q) && consonants(q).length >= 2 && tum.split(' ').some(w => consonants(w) === consonants(q))) return 10;
+    return 0;
+  }
+  const rankSurahs = (list, raw) => { const q = cleanSurahQuery(raw); return list.map(x => [surahScore(x, q), x]).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0] || a[1].n - b[1].n).map(a => a[1]); };
   const surahRow = (x, adet, oku) => { const ok = (S.sure || {})[x.n]; return `<button class="bolum" data-git="${oku && M.sayfa.length ? `sayfa|${findPage(x.n, 1)}|${x.n}:1` : `sure|${x.n}`}" data-ara="${esc(surahSearchText(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', adet)}</small>${esc(surahName(x))}</span><span class="ar" style="font-size:1.35rem;line-height:1.2">${esc(x.ar)}</span>${ok && ok.en != null ? `<span class="rozet ok">✓ ${percentString(ok.en)}</span>` : ''}</button>`; };
   // Kur'an sekmesi: Oku · Ezberle · Dinle (karar: toplanti-2026-11-19-arayuz-sadelestirme.md)
   const quranTabs = aktif => `<div class="kuran-sekme" role="tablist">${[['sureler', t('Oku')], ['ezber', t('Ezberle')], ['kuranDinle', t('Dinle')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-kuran-sekme="${k}">${ad}</button>`).join('')}</div>`;
@@ -374,6 +391,8 @@
       ${M.sayfa.length ? readerTopCard() + goToCard() : ''}
       <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ara')}</span><input id="sureAra" type="search" placeholder="${t('Sûre ara: İkra, Yâsîn, 36…')}"></label>
       ${son.length ? `<div class="son-sureler" id="sonSureler"><small class="soluk">${t('Son açtıkların')}</small><div class="cipler">${son.map(n => `<button class="cip" data-sure-ac="${n}">${esc(surahName(SURAH(n) || { tr: '', en: '' }) || surahNumberName(n))}</button>`).join('')}</div></div>` : ''}
+      <div id="kisaSureler" class="son-sureler"><small class="soluk">${t('Namaz sûreleri')}</small><div class="cipler">${[1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114].map(n => `<button class="cip" data-sure-ac="${n}">${esc(surahNumberName(n))}</button>`).join('')}</div></div>
+      <div id="sureSonuc" class="bolumler" hidden></div>
       <div id="tumSureler"><p class="soluk">${t('Yükleniyor…')}</p></div>
     </main>`;
     bindQuranTabs(); bindGoTo('git', (q, h) => navigateTo('sayfa', q, h));
@@ -382,7 +401,7 @@
       const yer = $('#tumSureler'); if (!yer) return;
       if (!l) { yer.innerHTML = `<p class="hata">${t('Sûre listesi açılamadı.')}</p>`; return; }
       // Son açılan sûre adları (index'ten)
-      app.querySelectorAll('[data-sure-ac]').forEach(b => { const x = l.find(y => y.n === +b.dataset.sureAc); if (x) b.textContent = surahName(x); b.onclick = () => navigateTo('sayfa', findPage(x.n, 1), x.n + ':1'); });
+      app.querySelectorAll('[data-sure-ac]').forEach(b => { const x = l.find(y => y.n === +b.dataset.sureAc); if (!x) return; b.textContent = surahName(x); b.onclick = () => navigateTo('sayfa', findPage(x.n, 1), x.n + ':1'); });
       // Cüzlere göre açılır gruplar: her sûre başladığı cüzde
       const cuzVar = M.cuz && M.cuz.length, gruplar = {};
       // Birden çok cüze yayılan sûre (Bakara gibi) her cüzde görünür
@@ -391,9 +410,12 @@
       yer.innerHTML = Object.keys(gruplar).map(Number).sort((a, b) => a - b).map(c => { const g = gruplar[c];
         return `<details class="kart cuz-grup" data-cuz="${c}" ${c === simdiki ? 'open' : ''}><summary><b>${c ? t('{0}. Cüz', c) : t('Bütün sûreler')}</b><span class="soluk kucukyazi">${esc(surahName(g[0]))}${g.length > 1 ? ' – ' + esc(surahName(g[g.length - 1])) : ''}</span></summary>
           <div class="bolumler">${g.map(x => surahRow(x, x.a, true)).join('')}</div></details>`; }).join('');
-      $('#sureAra').oninput = e => { const q = trPlain(e.target.value.trim()), ss = $('#sonSureler'); if (ss) ss.hidden = !!q;
-        const gor = new Set();   // aramada aynı sûre (birkaç cüze yayılan) bir kez görünsün
-        yer.querySelectorAll('.cuz-grup').forEach(d => { let var_ = 0; d.querySelectorAll('[data-ara]').forEach(b => { const g = !q || (b.dataset.ara.includes(q) && !gor.has(b.dataset.git)); if (q && g) gor.add(b.dataset.git); b.hidden = !g; if (g) var_++; }); d.hidden = !var_; if (q) d.open = true; else d.open = +d.dataset.cuz === simdiki; }); };
+      // Search shows one flat, ranked list on top; the cüz groups are hidden meanwhile
+      $('#sureAra').oninput = e => { const raw = e.target.value.trim(), sr = $('#sureSonuc'), ss = $('#sonSureler'), ks = $('#kisaSureler');
+        if (ss) ss.hidden = !!raw; if (ks) ks.hidden = !!raw; yer.hidden = !!raw; sr.hidden = !raw;
+        if (!raw) return;
+        const bul = rankSurahs(l, raw);
+        sr.innerHTML = bul.length ? bul.map(x => surahRow(x, x.a, true)).join('') : `<p class="soluk">${t('Bulunamadı. Sûrenin adını ya da numarasını (1–114) yaz; "Mâûn" yerine "maun" da olur.')}</p>`; };
     });
   };
   // Bütün Kur'an'da bir kuralın geçtiği yerler (114 sûre dosyası taranır)
@@ -677,7 +699,7 @@
     const tekrarChips = [...yakinlar, ...uzaklar].map(g => chip(g)).join(' ') + (duaChips ? ' ' + duaChips : '');
     const bugunSatir = [yeniG ? [t('Yeni ders'), yeniAd(yeniG)] : null, tekrarChips ? [t('Tekrar'), tekrarChips] : null].filter(Boolean);
     const dkBugun = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length + duaDue.length) * 3;
-    const arac = (id, ik, ad, alt, git) => `<button class="ez-arac" ${id ? `id="${id}"` : `data-git="${git}"`}><span class="ez-arac-ik">${ik}</span><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</button>`;
+    const arac = (id, ik, ad, alt, git) => `<button class="ez-kutu" ${id ? `id="${id}"` : `data-git="${git}"`}><span class="ez-kutu-ik">${ik}</span><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</button>`;
     app.innerHTML = `${isRootScreen() ? pageHeader(t('Kur\'an')) : pageHeader(t('Ezber'))}<main>${isRootScreen() ? quranTabs('ezber') : ''}
       <section class="kart ez-bugun"><p class="ez-etiket">${t('Bugün')}</p>
         ${bugunSatir.length ? `<ul class="ez-gorevler">${bugunSatir.map(([ad, ne]) => `<li><b>${ad}</b><span>${ne}</span></li>`).join('')}</ul>
@@ -740,10 +762,11 @@
       const kisa = [1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114], benim = Object.keys(S.ezber || {}).map(Number);
       const sira = unique([...benim, ...kisa, ...l.map(x => x.n)]);
       const satir = n => { const x = l.find(y => y.n === n); if (!x) return ''; const e = memoState(n);
-        return `<button class="tk-sure-satir" data-tk-sure="${n}" data-ara="${esc(trPlain(`${n} ${surahName(x)} ${x.tr || ''} ${x.en || ''}`))}"><span class="no">${n}</span><b>${esc(surahName(x))}</b><small>${t('{0} ayet', x.a)}</small><span class="tam">${e && e.tam ? '✓' : ''}</span></button>`; };
+        return `<button class="tk-sure-satir" data-tk-sure="${n}" data-ara="${esc(surahSearchText(x))}" data-n="${n}"><span class="no">${n}</span><b>${esc(surahName(x))}</b><small>${t('{0} ayet', x.a)}</small><span class="tam">${e && e.tam ? '✓' : ''}</span></button>`; };
       yer.innerHTML = sira.map(satir).join('');
       yer.querySelectorAll('[data-tk-sure]').forEach(b => b.onclick = () => navigateTo('tekrarla', +b.dataset.tkSure));
-      $('#tkAra').oninput = e => { const q = trPlain(e.target.value.trim()); yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = !!q && !b.dataset.ara.includes(q); }); };
+      $('#tkAra').oninput = e => { const raw = e.target.value.trim(), ok = new Set(raw ? rankSurahs(l, raw).map(x => String(x.n)) : []), sirali = raw ? [...ok] : sira.map(String);
+        yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = !!raw && !ok.has(b.dataset.n); }); sirali.forEach(n => { const b = yer.querySelector(`[data-n="${n}"]`); if (b) yer.appendChild(b); }); };
     });
   };
   EKRAN.tekrarla = function (n, bas, bit) {
@@ -905,6 +928,7 @@
       const yer = $('#ekleListe'); if (!yer || !l) return;
       yer.innerHTML = l.slice().reverse().map(x => `<button class="bolum" data-ekle="${x.n}" data-ara="${esc(surahSearchText(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', x.a)}</small>${esc(surahName(x))}</span>${memoState(x.n) ? `<span class="rozet ok">${t('listede')}</span>` : '<span class="rozet">➕</span>'}</button>`).join('');
       yer.querySelectorAll('[data-ekle]').forEach(b => b.onclick = () => { const n = +b.dataset.ekle; addMemorization(n); screenStack.pop(); memorizationChain = []; openMemorization(n, 'yeni'); });
-      $('#sureAra').oninput = e => { const q = trPlain(e.target.value.trim()); yer.querySelectorAll('[data-ara]').forEach(b => { b.hidden = q && !b.dataset.ara.includes(q); }); };
+      $('#sureAra').oninput = e => { const raw = e.target.value.trim(), sirali = raw ? rankSurahs(l, raw).map(x => String(x.n)) : l.slice().reverse().map(x => String(x.n)), ok = new Set(raw ? sirali : []);
+        yer.querySelectorAll('[data-ekle]').forEach(b => { b.hidden = !!raw && !ok.has(b.dataset.ekle); }); sirali.forEach(n => { const b = yer.querySelector(`[data-ekle="${n}"]`); if (b) yer.appendChild(b); }); };
     });
   };

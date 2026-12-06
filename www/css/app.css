@@ -1883,6 +1883,8 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .rs-ayet .rs-secili { background: color-mix(in srgb, var(--ana) 18%, transparent); }
 .rs-meal-m { margin: 8px 0 2px; line-height: 1.55; }
 .rs-eylem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.rs-eylem .ana { background: var(--ana); color: #fff; border-color: var(--ana); font-weight: 600; }
+.rs-diger { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; font-size: .88rem; }
 .rs-eylem button { min-height: 44px; border-radius: 12px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); font: inherit; padding: 6px 8px; }
 
 /* first-run app tour: spotlight on the real screen */
@@ -1916,5 +1918,28 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .ez-satir .ez-halka { width: 40px; height: 40px; flex: none; } .ez-ad { flex: 1; display: flex; flex-direction: column; } .ez-ad small { color: var(--soluk); } .ez-ok { color: var(--soluk); font-size: 1.3rem; }
 .ez-ekle-satir { display: flex; gap: 8px; margin-top: 10px; } .ez-ekle-satir .btn { flex: 1; }
 .ez-araclar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ez-arac { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; text-align: left; font: inherit; color: inherit; }
-.ez-arac-ik { color: var(--ana); } .ez-arac-ik svg { width: 22px; height: 22px; } .ez-arac small { color: var(--soluk); font-size: .78rem; }
+.ez-kutu { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 76px; padding: 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; text-align: left; font: inherit; color: inherit; }
+.ez-kutu-ik { color: var(--ana); } .ez-kutu-ik svg { width: 22px; height: 22px; } .ez-kutu small { color: var(--soluk); font-size: .78rem; }
+
+/* echo mode (listen, then repeat) */
+.ko-eko { margin-left: 0; }
+.ez-ayet.sira-sende, .ko-a.sira-sende { outline: 2px dashed var(--ana); outline-offset: 2px; border-radius: 8px; }
+.ko-mini-eko { font-size: .8rem; min-height: 36px; padding: 0 10px; border-radius: 18px; border: 1px solid var(--cizgi); background: transparent; color: inherit; }
+.ko-mini-eko.aktif { border-color: var(--ana); color: var(--ana); font-weight: 650; }
+.ko-serit { flex-wrap: wrap; row-gap: 6px; }
+.ko-serit .ko-dinle { flex: none; }
+.ko-mini .ko-mini-eko { color: #fff; border-color: rgba(255, 255, 255, .45); }
+.ko-mini .ko-mini-eko.aktif { color: #ffd24a; border-color: #ffd24a; }
+.ko-serit .ko-dinle { flex: 1 1 28%; margin-left: 0; justify-content: center; }
+
+/* reader: info strip on top, reading modes and page navigation at the bottom */
+.ko-alt { flex-direction: column; gap: 8px; padding-top: 8px; }
+.ko-modlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ko-alt .ko-modlar .ko-dinle { margin: 0; flex: none; min-height: 44px; padding: 0 4px; font-size: .84rem; justify-content: center; white-space: normal; line-height: 1.15; }
+.ko-gez { display: flex; gap: 10px; }
+.ko-gez .btn { margin: 0; min-height: 48px; } .ko-gez .btn.ikincil { flex: 0 0 auto; } .ko-gez .ko-ileri { flex: 1; }
+.oku-ekran { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.ko-mini { bottom: calc(140px + env(safe-area-inset-bottom)); }
+.ko-oto { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.ko-yardim { margin: 12px 0; font-size: .86rem; color: var(--soluk); } .ko-yardim summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ko-yardim ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }

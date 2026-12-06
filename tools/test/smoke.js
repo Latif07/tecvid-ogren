@@ -109,7 +109,7 @@ const EKRANLAR = [
       kontrol('okuma: kelime kartında ayetin meali görünüyor ve ▶ yalnız o kelimenin sesini çalıyor', /wbw\/\d+_\d+_\d+\.mp3/.test(cal1), cal1);
       await sayfa.click('[data-rs="kapat"]'); await sayfa.click('.ko-no >> nth=2'); await sayfa.waitForSelector('.ko-sheet');
       const as = await sayfa.evaluate(() => ({ kelime: !!document.querySelector('.rs-kelime'), meal: !!document.querySelector('#rsMeal'), eylem: document.querySelectorAll('.rs-eylem [data-km]').length }));
-      kontrol('okuma: ayet numarasına dokununca ayet kartı (meal ve eylemler) açılıyor', !as.kelime && as.meal && as.eylem === 6, JSON.stringify(as));
+      kontrol('okuma: ayet numarasına dokununca ayet kartı (meal ve eylemler) açılıyor', !as.kelime && as.meal && as.eylem === 5, JSON.stringify(as));
       await sayfa.click('[data-rs="kapat"]'); await sayfa.evaluate(() => { window.Audio = window.__AudioOrig; });
     } catch (e) { kontrol('okuma alt kartı', false, e.message.split('\n')[0]); }
   }
@@ -1145,6 +1145,18 @@ const EKRANLAR = [
     const gosterilen = adim.filter(a => a.vur).length;
     kontrol('uygulama turu: ' + adim.length + ' adım, ' + gosterilen + ' hedef gösterildi, kartlar ekran içinde, Bitir ile kapanır', adim.length >= 8 && gosterilen >= 6 && adim.every(a => a.ic) && bitti.kapali && bitti.gordu, JSON.stringify({ adim: adim.map(a => a.h + (a.vur ? '◎' : '') + (a.ic ? '' : '!')), bitti }));
   } catch (e) { kontrol('uygulama turu', false, e.message.split('\n')[0]); }
+  // Reader echo mode: the reciter reads an ayah, then it stays silent for the user to repeat, then the next ayah
+  try {
+    await sayfa.evaluate(() => { window.__eko = []; window.__AudioEko = window.Audio; window.Audio = function (u) { const a = { src: u, duration: 1, paused: false, play() { return Promise.resolve(); }, pause() { }, load() { }, addEventListener() { }, removeEventListener() { } }; window.__eko.push(a); return a; }; window.__TECVID.git('sayfa', 1); });
+    await sayfa.waitForSelector('#koEko'); await sayfa.click('#koEko'); await sayfa.waitForSelector('#koMini');
+    const bas = await sayfa.evaluate(() => window.__eko.length);
+    await sayfa.evaluate(() => window.__eko[window.__eko.length - 1].onended());
+    await sayfa.waitForTimeout(500);
+    const bekle = await sayfa.evaluate(() => ({ n: window.__eko.length, sira: !!document.querySelector('.ko-a.sira-sende'), yazi: document.querySelector('#koMiniKari').textContent }));
+    await sayfa.waitForFunction(n => window.__eko.length > n, bas, { timeout: 6000 });
+    kontrol('okuma: "Hocadan sonra tekrar" ayeti okur, sonra sessiz bekler ("Şimdi sen oku"), sonra sonraki ayete geçer', bas === 1 && bekle.n === 1 && bekle.sira && /sen oku/i.test(bekle.yazi), JSON.stringify({ bas, bekle }));
+    await sayfa.evaluate(() => { window.Audio = window.__AudioEko; window.__TECVID.git('ana'); });
+  } catch (e) { kontrol('okuma: hocadan sonra tekrar', false, e.message.split('\n')[0]); }
   kontrol('konsolda yakalanmamış hata yok', hatalar.length === 0, hatalar.slice(0, 3).join(' | '));
 
   if (KAPSAM) {
