@@ -75,14 +75,16 @@
     const son = k.son, konum = son && son.p ? (son.n ? [son.n, son.a] : M.sayfa[son.p - 1]) : null, cuzNo = konum ? findJuz(...konum) : 0, yuz = son && son.p ? Math.round(son.p / 604 * 100) : 0;
     const maks = Math.max(1, k.ayetHedef || 0, ...hafta.map(x => x.ay));
     const kutu = (deger, ad) => `<div class="ist-kutu"><b>${deger}</b><small>${ad}</small></div>`;
-    app.innerHTML = `${pageHeader(t('Okuma istatistikleri'))}<main>
-      <div class="kuran-sekme" role="tablist">${[['bugun', t('Bugün')], ['hafta', t('Hafta')], ['tumu', t('Son 60 gün')]].map(([v, ad]) => `<button role="tab" aria-selected="${v === sekme}" class="${v === sekme ? 'aktif' : ''}" data-ist="${v}">${ad}</button>`).join('')}</div>
+    app.innerHTML = `${pageHeader(isChildProfile() ? t('Okuma istatistikleri') : t('İlerleme'))}<main>
+      ${progressTabs('kuranIstatistik')}
+      <div class="kuran-sekme ic" role="tablist">${[['bugun', t('Bugün')], ['hafta', t('Hafta')], ['tumu', t('Son 60 gün')]].map(([v, ad]) => `<button role="tab" aria-selected="${v === sekme}" class="${v === sekme ? 'aktif' : ''}" data-ist="${v}">${ad}</button>`).join('')}</div>
       <div class="ist-izgara">${kutu(ayet, t('Okunan ayet'))}${kutu(sayfa, t('Okunan sayfa'))}${kutu(aktif, t('Okuduğun gün'))}${kutu(S.seri.gun || 0, t('Seri (gün)'))}${sekme === 'tumu' ? kutu(enIyi, t('Bir günde en çok ayet')) : ''}${k.ayetHedef && sekme === 'bugun' ? kutu(`${readerAyahToday()}/${k.ayetHedef}`, t('Ayet hedefi')) : ''}</div>
       <h2 class="baslik">${t('Bu hafta')}</h2>
       <div class="kart"><div class="ist-hafta">${hafta.map(x => `<div class="ist-gun ${x.bugun ? 'bugun' : ''}"><span class="ist-cubuk"><i style="height:${Math.round(100 * x.ay / maks)}%"></i></span><b>${x.ay}</b><small>${esc(x.ad)}</small></div>`).join('')}</div>
         ${k.ayetHedef ? `<p class="kucukyazi soluk ortala">${t('Günlük ayet hedefi: {0}', k.ayetHedef)}</p>` : ''}</div>
       ${cuzNo ? `<h2 class="baslik">${t('Okuma konumu')}</h2><div class="kart"><div class="ko-ay-satir"><span>${t('Cüz {0}/30', cuzNo)} · ${t('Sayfa {0}/604', son.p)}</span><span class="soluk">%${yuz}</span></div><div class="ko-ay-bar cuz"><i style="width:${Math.max(1, yuz)}%"></i></div></div>` : ''}
       <p class="soluk kucukyazi">${t('Ayetler, sayfayı okudum dediğinde, Sen oku ile bitirdiğinde ve okuma kartında Okudum dediğinde sayılır. Son 60 gün tutulur.')}</p></main>`;
+    bindProgressTabs();
     app.querySelectorAll('[data-ist]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['kuranIstatistik', [b.dataset.ist]]; renderScreen(); });
   };
   // ------------------------------------------------------------ Okuma kartı: ayet ayet, "Okudum ›" ile ilerle
