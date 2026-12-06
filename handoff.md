@@ -74,8 +74,8 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 ## 7. Sıradaki adımlar
 
 1. **Gerçek kullanıcı gözlemi:** Eşten Maun'u (ve sûre/ezber bulmayı) yeniden denemesini iste; ayet kartı ve Ezber tekrar modunu telefonda denetle; "Sesimi algıla" eşiğini ayarla.
-2. **APK derle** (1.0.98): `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
-3. **Sheet'i güncelle:** 1.0.92–1.0.98 işlerini A233'ten başlayarak yaz (sütunlar: # · iş · durum · öncelik · kim · grup · not · kaynak; doküman `mcp__Claude_Docs__update`, düğüm `b9e75589-673d`, proje `c9cd915f-2a91-478c-a35a-b07c670b0893`, `engine: workbook`, yük `{"kind":"applyEdits","base":<revizyon>,"edits":[{"kind":"writeCells","sheet":"Yapılacaklar","topLeft":"A233","rows":[[...]]}]}`; önce güncel revizyonu oku).
+2. **APK derle** (1.0.99, yayından sonra): `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
+3. **Sheet'i güncelle:** 1.0.92–1.0.99 işlerini A233'ten başlayarak yaz (sütunlar: # · iş · durum · öncelik · kim · grup · not · kaynak; doküman `mcp__Claude_Docs__update`, düğüm `b9e75589-673d`, proje `c9cd915f-2a91-478c-a35a-b07c670b0893`, `engine: workbook`, yük `{"kind":"applyEdits","base":<revizyon>,"edits":[{"kind":"writeCells","sheet":"Yapılacaklar","topLeft":"A233","rows":[[...]]}]}`; önce güncel revizyonu oku).
 4. **Hata ekranı iyileştirmeleri** (diğer uygulamadan; öneri sırası 2,3,4 — kullanıcı seçmedi): harf düzeyinde teşhis ("Sen: خ → Olması gereken: ح" + ipucu), "Uygulama haklı mı? Evet/Hayır" geri bildirimi, hata türü süzgeci; (1) kendi kaydınla yan yana karşılaştırma.
 5. **Ayet kartında kalan ekran geçişleri (hâlâ geçerli):** "Tecvidini çalış" ve "Tam ekran ayet" hâlâ ayrı ekran açıyor; kart içinde açılır bölüme çevrilebilir.
 6. **Ezber ekranında** bekleme çarpanı seçici (1×/1,5×/2×) yok; şimdilik Kur'an oynatıcısındaki ayarı kullanıyor.
@@ -85,7 +85,6 @@ Tecvid ve Kur'an okumayı öğreten Türkçe uygulama: Capacitor/Android APK + P
 ## 8. Çalışma biçimi (kısa)
 
 - **Push kapısı:** smoke yeşil + code review + (UI ise) tasarımcı testi; yalnızca sonra `git push -u origin ccr-c1c08cd0-y0eric`. Stop hook "push et" dese de bu kural önce gelir.
-
 - Dal: `ccr-c1c08cd0-y0eric`; commit mesajı Türkçe/İngilizce, sonuna şu iki satır: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` ve `Claude-Session: <oturum URL'si>`.
 - **Yayın akışı:** kullanıcı "Yayınla/Evet" derse → PR (`gh api repos/Latif07/tecvid-ogren/pulls -X POST`, head dal, base `main`) → birleştir (`.../pulls/N/merge -X PUT -f merge_method=merge`) → `web.yml` çalışmasını izle (`actions/workflows/web.yml/runs`). GitHub GraphQL kapalı: `gh pr` kullanma, yalnız `gh api` REST.
 - Sürüm artırırken: `surumler.js` içinde `SURUM` + yeni `LISTE` kaydı, `dil-en.js` anahtarları, `npm run test:smoke`. Yeni JS dosyası eklenirse `index.html` (`app.js`'ten önce) ve `sw.js` `KABUK`.
