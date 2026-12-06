@@ -1963,3 +1963,6 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .ana-ezber .btn { background: transparent; color: var(--ana); border: 2px solid var(--ana); }
 .ana-ezber { padding-block: 14px; }
 .ko-ust-dugme .btn { white-space: nowrap; }
+
+body.cocuk-modu .ust .logo { display: none; }
+.c-ust-yildiz { white-space: nowrap; display: inline-flex; flex-direction: row; align-items: center; gap: 4px; flex: none; }

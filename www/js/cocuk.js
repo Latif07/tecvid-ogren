@@ -1150,7 +1150,7 @@
     EKRAN.cocukSure = function () {
       mascotColor = C().renk || 'altin';
       const l = Object.entries(S().ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
-      const gorev = memoTodayTasks().length;
+      const gorev = memoTodayTasks().filter(g => !g.oneri).length;   // a bare suggestion (nothing added yet) is not a task for today
       const kart = e => `<button class="c-sure-kart ${e.tam ? 'tamam' : ''}" data-c-sure="${e.n}"><span class="c-sure-ik">${e.tam ? '⭐' : '🌱'}</span><b>${esc(surahNumberName(e.n))}</b><small>${e.tam ? t('Ezberde') : t('{0}/{1} ayet', e.a || 0, ayahCount(e.n) || '?')}</small></button>`;
       app.innerHTML = `${ust(t('Sûrelerim'), false, muteButton() + parentButton())}<main class="cocuk-ekran">
         <section class="c-kahraman">${MASKOT(70, 'zipla')}<div><p class="c-selam">${gorev ? t('Bugün sûrelerini tekrar edelim!') : l.length ? t('Bugün için sûre yok. Maşallah!') : t('İlk sûreni ekleyelim!')}</p></div></section>
