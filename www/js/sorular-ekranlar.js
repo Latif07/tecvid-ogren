@@ -234,8 +234,8 @@
     bulb: IK('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   };
   // [ekran, ikon, ad, aynı sekmeye ait diğer kök ekranlar]
-  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['tecvid', IKON.tecvid, 'Tecvid', ['mufredat']], ['sureler', IKON.kuran, 'Kur\'an', ['ezber', 'kuranDinle']], ['profil', IKON.ben, 'Ben']];
-  const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukIlerleme', '⭐', 'Yıldızlarım'], ['profil', '👨‍👩‍👧', 'Büyükler']];
+  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid', ['mufredat']], ['profil', IKON.ben, 'Ben']];
+  const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukSure', '🕌', 'Sûrelerim'], ['cocukIlerleme', '⭐', 'Yıldızlarım']];
   const currentTabs = () => isChildProfile() ? SEKMELER_C : SEKMELER_B;
   function bottomNav(ad) {
     const SEKMELER = currentTabs();

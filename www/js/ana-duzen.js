@@ -4,12 +4,12 @@
 // Kayıt: S.ayar.anaTur ('sifirdan' | 'harf' | 'kuran' | yok = otomatik), S.ayar.anaSira (kimlik listesi | yok), S.ayar.anaGizli (kimlik listesi), S.ayar.hizli (en çok 4 kimlik | yok)
 const HOME_TYPES = [['sifirdan', '🌱', 'Sıfırdan başlıyorum'], ['harf', '🔤', 'Harfleri biliyorum'], ['kuran', '📖', 'Kur\'an okuyorum']];
 // Düzenlenebilir ana kartlar (sistem kartları — tanıtım, yükle, hatırlatma, haftalık özet, ödev, hesap uyarısı, sürüm — sabit kalır)
-const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', 'Kaldığım yer (Kur\'an)'], ['hizli', '⚡', 'Hızlı erişim'], ['hadis', '🕌', 'Günün hadisi'], ['gunluk', '📅', 'Bugünkü dersim'],
+const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', 'Kaldığım yer (Kur\'an)'], ['hizli', '⚡', 'Hızlı erişim'], ['hadis', '🕌', 'Günün hadisi'], ['gunluk', '📅', 'Bugünkü dersim'], ['ezberKart', '🌱', 'Bugünkü ezber'],
   ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Tecvid, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
 const HOME_DEFAULTS = {
-  sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
-  harf: { sira: ['gunluk', 'hizli', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
-  kuran: { sira: ['kuran', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
+  sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
+  harf: { sira: ['gunluk', 'hizli', 'ezberKart', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar', 'ezberKart'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
+  kuran: { sira: ['kuran', 'ezberKart', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
 };
 const HOME_QUICK = {
   kaldim: [IKON.kuran, 'Kaldığım yer'], tekrarla: [IKON.tekrar, 'Tekrarla'], ezber: [IKON.ezber, 'Ezber'], notlar: [IKON.not, 'Notlarım'], elifba: [IKON.filiz, 'Elif-Ba'], gunluk: [IKON.takvim, 'Bugünkü ders'],
@@ -45,6 +45,12 @@ function homeCardHTML(id, c) {
       <button class="bolum" data-git="mufredat"><span class="halka kucuk" style="--p:${Math.round(c.gecilen / c.toplam * 100)}"><b>${c.gecilen}/${c.toplam}</b></span><span class="bad"><small>${c.siradaki ? t('Sıradaki: ') + esc(c.siradaki.ad) : t('Maşallah! Bütün müfredatı bitirdin. 🎉')}</small>${t('Tecvid')}</span><span class="rozet">›</span></button>
       <button class="bolum" data-git="notlar"><span class="ikon">${IKON.not}</span><span class="bad"><small>${notesList().length + k.imler.length ? t('{0} kayıt', notesList().length + k.imler.length) : t('Yer imleri ve notlar')}</small>${t('Notlarım')}</span></button>
       <button class="bolum" data-git="ilerleme"><span class="ikon">${IKON.grafik}</span><span class="bad"><small>${S.seri.gun ? t('🔥 {0} günlük seri', S.seri.gun) : t('Gelişimin')}</small>${t('İlerleme')}</span><span class="rozet">›</span></button></div>`;
+    case 'ezberKart': {
+      const gor = memoTodayTasks(), say = Object.keys(S.ezber || {}).length, yeniG = gor.find(g => g.mod === 'yeni' && !g.oneri), tekrarN = gor.filter(g => g.mod === 'tekrar').length;
+      const metin = !say ? t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.') : !gor.length ? t('Bugün için ezber planı yok.') : [yeniG ? t('Yeni ders: {0}', esc(surahNumberName(yeniG.n))) : '', tekrarN ? t('{0} tekrar', tekrarN) : ''].filter(Boolean).join(' · ') || t('Yeni ders: {0}', esc(surahNumberName(gor[0].n)));
+      return `<section class="kart ana-ozel ana-ezber"><div><h2><span class="ana-ik-satir">${IKON.filiz}</span>${t('Bugünkü ezber')}</h2><p class="soluk">${metin}</p></div>
+        <button class="btn" id="anaEzberBasla">${say && gor.length ? t('▶ Başla') : t('Ezbere git')}</button></section>`;
+    }
     case 'soru': return dailyQuestionCard();
     case 'elifba': {
       const e1 = unitById('e1'), u0 = unitById('u0'), say = (e1 ? e1.sayfalar.length : 0) + (u0 ? u0.sayfalar.length - 1 : 0), ok = Math.min(say, (S.okunan.e1 || 0) + Math.max(0, (S.okunan.u0 || 1) - 1));
@@ -73,6 +79,7 @@ function homeCards(c) {
 }
 function bindHomeCards() {
   homeStreakBind(); homeSpecialDayBind();
+  const eb = app.querySelector('#anaEzberBasla'); if (eb) eb.onclick = () => { if (Object.keys(S.ezber || {}).length && memoTodayTasks().length) startTodayMemo(); else navigateTo('ezber'); };
   app.querySelectorAll('.ana-hizli-ayar [data-ha]').forEach(b => b.onclick = () => {
     const a = b.dataset.ha, v = +b.dataset.v;
     if (a === 'hedef') { S.ayar.hedefDk = v; dailyPlan(true); } else if (a === 'arYazi') { S.ayar.arYazi = v; applyTheme(); } else if (a === 'renkli') S.ayar.renkli = v === 1; else if (a === 'durakIsik') S.ayar.durakIsik = v === 1;
