@@ -7,11 +7,11 @@ const APP_TOUR_STEPS = () => [
   { go: ['ana'], sel: '.gunluk-kart', title: t('Bugünkü dersim'), text: t('Her gün buradan başla. Bu karta dokununca tekrar, yeni ders ve alıştırma sırayla gelir.') },
   { go: ['ana'], sel: '.ana-hizli', title: t('Hızlı erişim'), text: t('En çok kullandığın yerlere buradan tek dokunuşla git. Ana sayfayı kendine göre düzenleyebilirsin.') },
   { go: ['ana'], sel: '.alt-menu [data-sekme-git="tecvid"]', title: t('Tecvid sekmesi'), text: t('Dersler ve testler burada. Bölümler sırayla açılır; biliyorsan doğrudan teste girebilirsin.') },
-  { go: ['sureler'], sel: '.alt-menu [data-sekme-git="sureler"]', title: t('Kur\'an sekmesi'), text: t('Okuma, ezber ve dinleme burada. Okumaya başlamak için bir sûre seç.') },
+  { go: ['sureler'], sel: '.alt-menu [data-sekme-git="sureler"]', title: t('Kur\'an sekmesi'), text: t('Okuma ve dinleme burada. Okumaya başlamak için bir sûre seç.') },
   { go: ['sureler'], sel: '#sureAra', title: t('Sûre bul'), text: t('Sûrenin adını ya da numarasını yaz; açılan listeden dokun, okuma başlar.') },
   { go: ['sayfa', 1], sel: '.ko-sayfa .kelime', title: t('Kelimeye dokun'), text: t('Bir kelimeye dokununca kelime kartı açılır: tecvid renkleri, dinleme ve ayetin anlamı.') },
   { go: ['sayfa', 1], sel: '.ko-no', title: t('Ayet numarasına dokun'), text: t('Ayetin mealini görürsün; oradan dinleyebilir, yer imi koyabilir ve "Buradan sen oku" ile yapay zekâya okuyuşunu kontrol ettirebilirsin.') },
-  { go: ['ezber'], sel: '.ez-dua', title: t('Namaz duaları'), text: t('Namaz dualarını buradan aç; ezberledikçe tekrar günleri otomatik planlanır.') },
+  { go: ['ezber'], sel: '.alt-menu [data-sekme-git="ezber"]', title: t('Ezber sekmesi'), text: t('Sûreler ve namaz duaları burada. Ezberledikçe tekrar günleri otomatik planlanır.') },
   { go: ['ezber'], sel: '.ez-bugun', title: t('Ezber planı'), text: t('Bugün ne ezberleyeceğin ve neleri tekrar edeceğin burada. Başla\'ya basman yeter.') },
   { go: ['profil'], sel: '.alt-menu [data-sekme-git="profil"]', title: t('Ben sekmesi'), text: t('Ayarlar, ilerleme, hocan ve sınıf burada. Bu turu ana sayfadaki "Uygulama turu" düğmesiyle tekrar açabilirsin.') },
 ];

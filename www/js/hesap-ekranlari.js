@@ -115,7 +115,7 @@
         ${isChildProfile() ? '' : satir('ilerleme', t('İlerleme tablosu'), t('Bölümler, etkinlik, güçlü ve zayıf konular'))}
         ${satir('okumaRaporu', t('Okuma raporu'), t('Okuyuşundaki hatalar ve gelişimin'))}
         ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
-        ${S.ayar.mesk ? satir('meskSec', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
+        ${S.ayar.mesk ? satir('mesk', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
         ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
       </section>
       <section class="kart ben-grup">

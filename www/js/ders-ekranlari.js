@@ -496,6 +496,7 @@
   }
 
   EKRAN.mesk = function (n, a) {
+    if (n === undefined) return meshkPicker();   // no ayah given: show the surah list
     n = +n; a = +a;
     if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Meşk'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => toast(t('Sûre açılamadı.'))); return; }
     if (MESHK_STATE.n !== n || MESHK_STATE.a !== a) Object.assign(MESHK_STATE, { n, a, p: 0, dogru: 0, sonuc: null });
@@ -558,7 +559,7 @@
     };
   };
   // Meşk için sûre/ayet seçimi
-  EKRAN.meskSec = function () {
+  const meshkPicker = function () {
     const l = (window.SURELER || []);
     app.innerHTML = `${pageHeader(t('🎓 Meşk'))}<main>
       <article class="kart"><p>${t('Hoca (kâri) ayeti parça parça okur, sen tekrar edersin; okuyuşun incelenir. Her parçayı birkaç kez doğru okuyunca sonrakine geçilir.')}</p>

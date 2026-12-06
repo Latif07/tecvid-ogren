@@ -55,11 +55,11 @@
       <div class="ko-ay-hedef"><div class="ko-ay-satir"><span>${ayH ? t('Bugün {0}/{1} ayet', ayBu, ayH) : t('Bugün {0} ayet', ayBu)}</span>${ayH ? `<span class="soluk">${ayBu >= ayH ? '✓' : t('{0} ayet kaldı', ayH - ayBu)}</span>` : ''}</div>${ayH ? `<div class="ko-ay-bar"><i style="width:${ayY}%"></i></div>` : ''}
         ${cuzNo ? `<div class="ko-ay-satir"><span>${t('Cüz {0}/30', cuzNo)}</span><span class="soluk">%${yuz}</span></div><div class="ko-ay-bar cuz"><i style="width:${Math.max(1, yuz)}%"></i></div>` : ''}</div>
       <div class="ko-ust-dugme"><button class="btn" data-git="ayetKart|${bn[0]}|${bn[1]}">📖 ${t('Ayet ayet oku')}</button><button class="btn ikincil" data-git="kuranIstatistik">📊 ${t('İstatistik')}</button></div>
-      <div class="ko-ust-alt">
+      <details class="ko-daha"><summary>${t('Daha fazla')}</summary><div class="ko-ust-alt">
         ${h ? `<div class="ko-hedef" title="${t('Bugünkü hedef')}"><span class="ko-halka" style="--p:${yuzde}"><b>${bu}/${h}</b></span><span><b>${bu >= h ? t('Bugünkü hedef tamam') : t('Bugün {0} sayfa kaldı', h - bu)}</b><small>${t('Günlük hedef: {0} sayfa', h)}</small></span></div>` : `<div class="ko-hedef"><span><b>${t('Bugün {0} sayfa okudun', bu)}</b><small>${t('Günlük hedef yok')}</small></span></div>`}
         <button class="ko-imler" data-git="ayetAra">${IKON.ara} ${t('Ayet ara')}</button>
         <button class="ko-imler" data-git="notlar">${IKON.yerimi} ${t('Yer imleri ve notlar')}${k.imler.length + notesList().length ? ` <span class="rozet">${k.imler.length + notesList().length}</span>` : ''}</button>
-      </div></section>`;
+      </div></details></section>`;
   }
 
   // ------------------------------------------------------------ Okuma istatistikleri (Bugün / Hafta / Tümü)
@@ -617,12 +617,14 @@
         ${mealAcik && mealVar && mealVar[i] ? `<p class="meal">${esc(mealVar[i])}</p>` : ''}
         <div class="sesler"><button class="sesbtn" data-ayet-cal="${i + 1}">${t('▶ Dinle')}</button>
           ${ezberModu ? `<button class="sesbtn ikincil" data-dtg="${i + 1}">${t('🔁 Dinle, tekrar et, gizle')}</button>${ezberli ? `<span class="rozet ok">✓ ${t('ezberde')}</span>` : `<button class="sesbtn" data-ezberledim="${i + 1}">${t('✓ Ezberledim')}</button>`}` : ''}
-          <button class="sesbtn ikincil" data-oku="${i + 1}">🎤 ${t('Oku, kontrol et')}</button>
-          ${S.ayar.mesk ? `<button class="sesbtn ikincil" data-git="mesk|${n}|${i + 1}">🎓 ${t('Meşk')}</button>` : ''}
-          ${bz ? `<button class="lejant-ac" data-benzer="${i + 1}">${IKON.tekrar} ${t('{0} benzer ayet', bz.length)}</button>` : ''}</div>
+          <details class="ayet-daha"><summary aria-label="${t('Daha fazla')}">⋯</summary><div class="sesler">
+            <button class="sesbtn ikincil" data-oku="${i + 1}">🎤 ${t('Oku, kontrol et')}</button>
+            ${S.ayar.mesk ? `<button class="sesbtn ikincil" data-git="mesk|${n}|${i + 1}">🎓 ${t('Meşk')}</button>` : ''}
+            ${bz ? `<button class="lejant-ac" data-benzer="${i + 1}">${IKON.tekrar} ${t('{0} benzer ayet', bz.length)}</button>` : ''}
+            ${ezberModu ? '' : recordingHTML('sure' + r, ayahUrl(r))}</div></details></div>
         <div class="rapor-kutu" id="rapor-${i + 1}" hidden></div>
         <div class="benzer-kutu" id="benzer-${i + 1}" hidden></div>
-        ${ezberModu ? '' : recordingHTML('sure' + r, ayahUrl(r))}<span hidden data-yedek="${ayahUrl(r, RECITERS[0].klasor)}" data-ses="${ayahUrl(r)}"></span>
+        <span hidden data-yedek="${ayahUrl(r, RECITERS[0].klasor)}" data-ses="${ayahUrl(r)}"></span>
       </article>`;
     }).join('');
     wordHTML.filtre = null;

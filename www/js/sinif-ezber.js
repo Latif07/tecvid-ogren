@@ -347,8 +347,8 @@
   }
   const rankSurahs = (list, raw) => { const q = cleanSurahQuery(raw); return list.map(x => [surahScore(x, q), x]).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0] || a[1].n - b[1].n).map(a => a[1]); };
   const surahRow = (x, adet, oku) => { const ok = (S.sure || {})[x.n]; return `<button class="bolum" data-git="${oku && M.sayfa.length ? `sayfa|${findPage(x.n, 1)}|${x.n}:1` : `sure|${x.n}`}" data-ara="${esc(surahSearchText(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', adet)}</small>${esc(surahName(x))}</span><span class="ar" style="font-size:1.35rem;line-height:1.2">${esc(x.ar)}</span>${ok && ok.en != null ? `<span class="rozet ok">✓ ${percentString(ok.en)}</span>` : ''}</button>`; };
-  // Kur'an sekmesi: Oku · Ezberle · Dinle (karar: toplanti-2026-11-19-arayuz-sadelestirme.md)
-  const quranTabs = aktif => `<div class="kuran-sekme" role="tablist">${[['sureler', t('Oku')], ['ezber', t('Ezberle')], ['kuranDinle', t('Dinle')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-kuran-sekme="${k}">${ad}</button>`).join('')}</div>`;
+  // Kur'an sekmesi: Oku · Dinle (Ezber artık alt menüde kendi sekmesi)
+  const quranTabs = aktif => `<div class="kuran-sekme iki" role="tablist">${[['sureler', t('Oku')], ['kuranDinle', t('Dinle')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-kuran-sekme="${k}">${ad}</button>`).join('')}</div>`;
   const bindQuranTabs = () => app.querySelectorAll('[data-kuran-sekme]').forEach(b => b.onclick = () => { if (b.classList.contains('aktif')) return; screenStack = [[b.dataset.kuranSekme, []]]; renderScreen(); window.scrollTo(0, 0); });
   const isRootScreen = () => screenStack.length === 1;
   EKRAN.kuranDinle = function (sekme) { EKRAN.kariSec(sekme, true); };
@@ -473,6 +473,20 @@
   const hDue = () => Object.keys(S.srs).filter(k => k.startsWith('h:') && S.srs[k].vade <= nowMs()).length;
   // Önerilen sıra: Nâs'tan geriye (kısa sûreler önce)
   const nextSuggestion = () => { for (let n = 114; n >= 1; n--) if (!memoState(n)) return n; return null; };
+  // Today's memorization tasks in order: new lesson → near review → far review (shared by the Ezber screen and the home card)
+  function memoTodayTasks(pl) {
+    pl = pl || memorizationPlan();
+    const oneri = !pl.yeni.length ? nextSuggestion() : null, gorevler = [];
+    if (pl.yeni[0]) gorevler.push({ n: pl.yeni[0].n, mod: 'yeni' }); else if (oneri) gorevler.push({ n: oneri, mod: 'yeni', oneri: true });
+    pl.yakin.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'yakin' }));
+    pl.uzak.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'uzak' }));
+    return gorevler;
+  }
+  // Start today's chain from anywhere (home card): same behaviour as the Başla button on the Ezber screen
+  function startTodayMemo() {
+    const l = memoTodayTasks(); if (!l.length) return navigateTo('ezber');
+    if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);
+  }
 
   // ---- hatim takvimi: S.hatim = { bas, gun, sayfa }
   function khatmStatus() {
@@ -674,11 +688,7 @@
   EKRAN.ezber = function () {
     const pl = memorizationPlan(), hd = khatmStatus(), due = hDue(), hedef = S.ayar.ezberHedef || 3;
     // Bugünkü görevler: yeni ders → yakın tekrar → uzak tekrar (sırayla, tek Başla düğmesiyle)
-    const oneri = !pl.yeni.length ? nextSuggestion() : null;
-    const gorevler = [];
-    if (pl.yeni[0]) gorevler.push({ n: pl.yeni[0].n, mod: 'yeni' }); else if (oneri) gorevler.push({ n: oneri, mod: 'yeni', oneri: true });
-    pl.yakin.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'yakin' }));
-    pl.uzak.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'uzak' }));
+    const gorevler = memoTodayTasks(pl);
     const yeniAd = g => { const e = memoState(g.n), bas = (e ? e.a : 0) + 1, x = SURAH(g.n); if (!x) return t('{0}, {1}. ayetten', esc(surahNumberName(g.n)), bas); const [b1, b2] = memorizationRange(g.n, Math.min(bas, x.ayet.length)); return `${esc(surahNumberName(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
     const yakinlar = gorevler.filter(g => g.tur === 'yakin'), uzaklar = gorevler.filter(g => g.tur === 'uzak'), yeniG = gorevler.find(g => g.mod === 'yeni');
     const chip = g => `<button class="cip ez-gun-sure" data-ez-gun="${g.n}">${esc(surahNumberName(g.n))}</button>`;   // tap a due surah to repeat just that one
@@ -700,7 +710,7 @@
     const bugunSatir = [yeniG ? [t('Yeni ders'), yeniAd(yeniG)] : null, tekrarChips ? [t('Tekrar'), tekrarChips] : null].filter(Boolean);
     const dkBugun = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length + duaDue.length) * 3;
     const arac = (id, ik, ad, alt, git) => `<button class="ez-kutu" ${id ? `id="${id}"` : `data-git="${git}"`}><span class="ez-kutu-ik">${ik}</span><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</button>`;
-    app.innerHTML = `${isRootScreen() ? pageHeader(t('Kur\'an')) : pageHeader(t('Ezber'))}<main>${isRootScreen() ? quranTabs('ezber') : ''}
+    app.innerHTML = `${pageHeader(t('Ezber'), !isRootScreen())}<main>
       <section class="kart ez-bugun"><p class="ez-etiket">${t('Bugün')}</p>
         ${bugunSatir.length ? `<ul class="ez-gorevler">${bugunSatir.map(([ad, ne]) => `<li><b>${ad}</b><span>${ne}</span></li>`).join('')}</ul>
           <button class="btn genis ez-basla" id="ezBasla">${t('Başla · yaklaşık {0} dk', dkBugun)}</button>`
@@ -714,7 +724,7 @@
       ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Dua ekle')}</button>` : ''}</div>` : ''}
       <h2 class="baslik">${t('Araçlar')}</h2>
       <div class="ez-araclar">
-        ${arac('', IKON.tekrar, t('Tekrarla'), t('bir sûreyi istediğin kadar'), 'tekrarlaSec')}
+        ${arac('', IKON.tekrar, t('Tekrarla'), t('bir sûreyi istediğin kadar'), 'tekrarla')}
         ${arac('yoklama', IKON.test, t('Ezber yoklaması'), due ? t('{0} soru bekliyor', due) : '', '')}
         ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : '', 'hatim')}
         ${arac('', IKON.grafik, t('Okuma raporu'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : '', 'okumaRaporu')}
@@ -722,7 +732,6 @@
         ${liste.length ? arac('ezRapor', IKON.paylas, t('Ezber raporu'), t('hocana gönder'), '') : ''}
       </div>
     </main>`;
-    bindQuranTabs();
     const eb = $('#ezBasla'); if (eb) eb.onclick = () => {
       const l = gorevler.slice(); if (!l.length) return navigateTo('muezzinMetin', duaDue[0].id);   // only dua reviews are due
       if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);
@@ -751,7 +760,7 @@
   const writeRepeatSetting = (k, v) => { S.ayar.tk = Object.assign(repeatSettings(), { [k]: v }); saveState(); };
   const repeatSpeedFactor = () => (window.__TECVID_HIZLI ? 50 : 1);   // yalnız testler: beklemeleri kısaltır
   let repeatState = null;   // { n, bas, bit, calma, log }
-  EKRAN.tekrarlaSec = function () {
+  const repeatPicker = function () {
     app.innerHTML = `${pageHeader(t('Tekrarla'))}<main>
       <p class="soluk">${t('Bir sûre seç: bütün ayetlerini tekrar sayısı, bekleme ve hızı ayarlayarak dinle, gizleyip okuyarak ezberle.')}</p>
       <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ara')}</span><input id="tkAra" type="search" placeholder="${t('Sûre ara: İkra, Yâsîn, 36…')}"></label>
@@ -770,6 +779,7 @@
     });
   };
   EKRAN.tekrarla = function (n, bas, bit) {
+    if (n === undefined) return repeatPicker();   // no surah given: show the surah list
     n = +n; const x = SURAH(n);
     if (!x) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;

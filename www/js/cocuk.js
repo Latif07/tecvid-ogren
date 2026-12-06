@@ -343,6 +343,9 @@
       ciz_();
     };
     document.addEventListener('click', e => { if (e.target.closest('[data-c-gorunum]')) appearancePanel(); });
+    // "Büyükler" is no longer a bottom tab (kids tapped it by curiosity): a small lock in the top bar opens it behind the parent question
+    const parentButton = () => `<button class="c-sessiz c-buyuk" data-c-buyuk aria-label="${t('Büyükler')}">🔒</button>`;
+    document.addEventListener('click', async e => { if (e.target.closest('[data-c-buyuk]') && await ebeveynKilidi()) git('profil'); });
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-sessiz]'); if (!b) return;
       S().ayar.sessiz = !isMuted(); kaydet(); applySoundSettings();
@@ -1104,7 +1107,7 @@
       });
       const app = document.getElementById('app');
       const ad = p.ad ? esc(p.ad) : '';
-      app.innerHTML = `${ust(t('Harf Yolculuğu'), false, `${muteButton()}${appearanceButton()}<span class="c-ust-yildiz">★ ${toplamYildiz()}</span>`)}<main class="cocuk-ekran">
+      app.innerHTML = `${ust(t('Yolculuk'), false, `${muteButton()}${appearanceButton()}${parentButton()}<span class="c-ust-yildiz">★ ${toplamYildiz()}</span>`)}<main class="cocuk-ekran">
         <section class="c-kahraman">${MASKOT(86, 'zipla')}<div><p class="c-selam">${C().avatar ? C().avatar + ' ' : ''}${ad ? t('Selâmün aleyküm {0}!', ad) : t('Selâmün aleyküm!')}</p>
           <p>${s ? t('Sıradaki durak: <b>{0}</b>', esc(s.ad)) : t('Bütün durakları bitirdin! Maşallah! 🎉')}</p>
           <div class="c-hedef"><span>${bugunY ? '✅' : '🎯'}</span>${bugunY ? t('Bugünkü hedef tamam! Yarın görüşürüz.') : t('Bugünkü hedef: 1 durak')}</div>${streakDays() > 1 ? `<div class="c-hedef c-seri"><span>🔥</span>${t('{0} gün üst üste', streakDays())}</div>` : ''}</div></section>
@@ -1143,6 +1146,22 @@
       const sim = app.querySelector('.c-durak.simdi'); if (sim && sim.scrollIntoView && DURAK.indexOf(s) > 3) setTimeout(() => sim.scrollIntoView({ block: 'center' }), 60);
     };
 
+    // ---------------------------------------------------------- Sûrelerim (çocuk ezber ekranı; verisi yetişkin Ezber ile aynı: S().ezber)
+    EKRAN.cocukSure = function () {
+      mascotColor = C().renk || 'altin';
+      const l = Object.entries(S().ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
+      const gorev = memoTodayTasks().filter(g => !g.oneri).length;   // a bare suggestion (nothing added yet) is not a task for today
+      const kart = e => `<button class="c-sure-kart ${e.tam ? 'tamam' : ''}" data-c-sure="${e.n}"><span class="c-sure-ik">${e.tam ? '⭐' : '🌱'}</span><b>${esc(surahNumberName(e.n))}</b><small>${e.tam ? t('Ezberde') : t('{0}/{1} ayet', e.a || 0, ayahCount(e.n) || '?')}</small></button>`;
+      app.innerHTML = `${ust(t('Sûrelerim'), false, muteButton() + parentButton())}<main class="cocuk-ekran">
+        <section class="c-kahraman">${MASKOT(70, 'zipla')}<div><p class="c-selam">${gorev ? t('Bugün sûrelerini tekrar edelim!') : l.length ? t('Bugün için sûre yok. Maşallah!') : t('İlk sûreni ekleyelim!')}</p></div></section>
+        ${gorev ? `<button class="btn genis c-btn" id="cSureBasla">${t('▶ Bugün tekrar et')}</button>` : ''}
+        ${l.length ? `<div class="c-sure-liste">${l.map(kart).join('')}</div>` : ''}
+        <button class="btn genis ${l.length ? 'ikincil ' : ''}c-btn" id="cSureEkle">${t('➕ Sûre ekle').replace('➕', '➕\uFE0F')}</button></main>`;
+      const b = app.querySelector('#cSureBasla'); if (b) b.onclick = startTodayMemo;
+      app.querySelector('#cSureEkle').onclick = () => git('ezberEkle');
+      app.querySelectorAll('[data-c-sure]').forEach(x => x.onclick = () => { memorizationChain = []; const e = (S().ezber || {})[+x.dataset.cSure]; openMemorization(+x.dataset.cSure, e && e.tam ? 'tekrar' : 'yeni'); });
+    };
+
     // ---------------------------------------------------------- Yıldızlarım (çocuk ilerleme ekranı)
     EKRAN.cocukIlerleme = function () {
       mascotColor = C().renk || 'altin';
@@ -1152,7 +1171,7 @@
       const adalar = ISLANDS.filter(a => !islandClosed(a.id)).map(a => { const l = DURAK.filter(d => d.ada === a.id); const b = l.filter(d => starsOf(d.id)).length; const y = l.reduce((x, d) => x + starsOf(d.id), 0); return { a, b, n: l.length, y, max: l.length * 3 }; });
       const ogrenilen = islandPassed('harf') ? LETTERS.length : LETTERS.filter((h, i) => starsOf('h' + i)).length;
       const app = document.getElementById('app');
-      app.innerHTML = `${ust(t('Yıldızlarım'), false, muteButton())}<main class="cocuk-ekran">
+      app.innerHTML = `${ust(t('Yıldızlarım'), false, muteButton() + parentButton())}<main class="cocuk-ekran">
         <section class="c-yildiz-kahraman">${MASKOT(110, 'don')}<div><b class="c-dev-sayi">${top}</b><span>${t('yıldız')}</span></div>
           <p>${cikSay < STICKERS.length ? t('Sonraki çıkartmaya {0} yıldız kaldı!', sonraki) : t('Bütün çıkartmaları topladın!')}</p></section>
         <div class="c-istat"><div><b>${ogrenilen}</b><small>${t('harf öğrendin')}</small></div><div><b>${DURAK.filter(d => starsOf(d.id) === 3).length}</b><small>${t('üç yıldızlı durak')}</small></div><div><b>🔥 ${S().seri.gun || 0}</b><small>${t('gün seri')}</small></div></div>
