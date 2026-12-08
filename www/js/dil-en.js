@@ -350,6 +350,7 @@ window.__EN_SOZLUK = {
     "Hatalarım": "My mistakes",
     "🔁 Tekrar oku": "🔁 Read again",
     "{0}. sayfaya git": "Go to page {0}",
+    "{0}. ayete git": "Go to verse {0}",
     "Açık hata yok. Maşallah!": "No clear mistakes. Well done!",
     "Listeyi temizle": "Clear list",
     "Buradan takip et": "Follow from here",
