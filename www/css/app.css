@@ -1886,6 +1886,10 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .rs-meal-m { margin: 8px 0 2px; line-height: 1.55; }
 .rs-eylem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
 .rs-eylem .ana { background: var(--ana); color: #fff; border-color: var(--ana); font-weight: 600; }
+.rs-tecvid { margin: 8px 0 0; border-top: 1px solid var(--cizgi); padding-top: 4px; }
+.rs-tecvid summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.rs-tecvid-liste { list-style: none; margin: 0 0 4px; padding: 0; } .rs-tecvid-liste li { padding: 6px 0; } .rs-tecvid-liste small { display: block; color: var(--soluk); }
+.rs-tecvid .rs-diger button { min-height: 44px; }
 .rs-diger { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; font-size: .88rem; }
 .rs-eylem button { min-height: 44px; border-radius: 12px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); font: inherit; padding: 6px 8px; }
 

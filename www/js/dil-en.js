@@ -2383,4 +2383,6 @@ window.__EN_SOZLUK = {
   "Gelişim": "Overview",
   "Hatalar": "Mistakes",
   "Bölümler, okuma, hatalar ve zayıf konular": "Units, reading, mistakes and weak topics",
+  "Bu ayetin tecvidi": "Tajweed of this verse",
+  "Bu ayette belirgin bir tecvid kuralı yok.": "No notable tajweed rule in this verse.",
 };
