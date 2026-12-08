@@ -46,7 +46,12 @@ function readerSheet(o) {
           <button class="ana" data-km="bdinle">▶ ${t('Buradan dinle')}</button><button class="ana" data-km="beko">🗣️ ${t('Buradan tekrarla')}</button>
           <button data-km="takip">🎙️ ${t('Sen oku')}</button><button data-km="okudum">✓ ${t('Bu ayeti okudum')}</button>
           <button data-km="not">${IKON.not} ${t('Not')}</button></div>
-        <p class="rs-diger"><button class="link" data-km="tecvid">🎨 ${t('Tecvidini çalış')} ›</button><button class="link" data-km="ayet">${t('Tam ekran ayet')} ›</button></p>
+        ${(() => {
+          const seen = new Set(), rules = ayahRules(r).l.filter(x => x.k !== 's' && !seen.has(x.ad) && seen.add(x.ad));
+          return `<details class="rs-tecvid"><summary>🎨 ${t('Bu ayetin tecvidi')}${rules.length ? ` (${rules.length})` : ''}</summary>
+            ${rules.length ? `<ul class="rs-tecvid-liste">${rules.map(x => `<li><b class="tc-${x.k}">● ${esc(x.ad)}</b>${x.ack ? `<small>${esc(x.ack)}</small>` : ''}</li>`).join('')}</ul>` : `<p class="soluk kucukyazi">${t('Bu ayette belirgin bir tecvid kuralı yok.')}</p>`}
+            <p class="rs-diger"><button class="link" data-km="tecvid">${t('Tecvidini çalış')} ›</button><button class="link" data-km="ayet">${t('Tam ekran ayet')} ›</button></p></details>`;
+        })()}
         <p class="kucukyazi soluk" style="margin:8px 0 4px">${t('Yer imi')}</p>
         <div class="ko-menu-renk">${READER_COLORS.map(rk => `<button class="ko-renk ko-im-${rk} ${im && im.renk === rk ? 'aktif' : ''}" data-km-renk="${rk}" aria-label="${t('Yer imi')} ${rk}"></button>`).join('')}${im ? `<button data-km="imsil">${t('Kaldır')}</button>` : ''}</div>
       </div></div>`;
