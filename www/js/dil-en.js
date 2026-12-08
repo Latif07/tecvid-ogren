@@ -603,6 +603,8 @@ window.__EN_SOZLUK = {
  "Önceki ayetlerle birlikte, hiç bakmadan oku: 1–{0}. ayetler.": "Recite together with the earlier verses without looking: verses 1–{0}.",
  "Her ayet kaç kez okunsun?": "How many times should each verse play?",
  "İlk kelime görünsün": "Show the first word",
+ "Gizlilik": "Hidden",
+ "Ne kadar gizli?": "How much is hidden?",
  "Mikrofonsuz okudum, bitir ›": "I recited without the mic, finish ›",
  "Okumadan bitir ›": "Finish without reciting ›",
  "Bu adımı atla ›": "Skip this step ›",
