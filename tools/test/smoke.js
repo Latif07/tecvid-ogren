@@ -634,6 +634,19 @@ const EKRANLAR = [
       const atl = await sayfa.evaluate(() => ({ metin: document.querySelector('.ez-bitti').innerText, zayif: (window.__TECVID.S().ezber[2] || {}).zayif, a: (window.__TECVID.S().ezber[2] || {}).a, btn: !!document.querySelector('#ezAtlananCalis') }));
       kontrol('ezber: atlanan ayetler (3–4) zayıf listeye girip uyarılıyor', atl.btn && /3–4/.test(atl.metin) && JSON.stringify(atl.zayif) === '[3,4]', JSON.stringify(atl));
       await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });
+      // Ezber adımları: Dinle · Oku · Bağla; Oku'da Gizlilik (Göster/Yarısı/Gizle); tekrar kipinde gizlilik düğmesi yok ama hepsi gizli
+      await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; window.__TECVID.git('ezberCalis', 2, 'yeni', 5); }); await sayfa.waitForSelector('#ayet-5');
+      const adimlar = await sayfa.evaluate(() => [...document.querySelectorAll('.ez-adim')].map(b => b.textContent.replace(/[✓\s]+$/, '').trim()));
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-adim="1"]'); if (b) b.click(); }); await sayfa.waitForSelector('.ez-giz-sec');
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-giz="1"]'); if (b) b.click(); }); await sayfa.waitForTimeout(150);
+      const yari = await sayfa.evaluate(() => document.querySelectorAll('.ez-kart .kelime.gizli').length);
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-giz="2"]'); if (b) b.click(); }); await sayfa.waitForTimeout(150);
+      const hep = await sayfa.evaluate(() => ({ gizli: document.querySelectorAll('.ez-kart .kelime.gizli').length, ilk: !!document.querySelector('#ezIlk') }));
+      kontrol('ezber: 3 adım (Dinle·Oku·Bağla) ve Oku\'da Göster/Yarısı/Gizle çalışıyor', JSON.stringify(adimlar) === JSON.stringify(['Dinle', 'Oku', 'Bağla']) && yari > 0 && hep.gizli > yari && hep.ilk, JSON.stringify({ adimlar, yari, hep }));
+      await sayfa.evaluate(() => { window.__TECVID.S().ezber = { 112: { a: 4, tam: true, eklendi: Date.now(), son: 0, kutu: 1, vade: 0 } }; window.__TECVID.git('ezberCalis', 112, 'tekrar'); }); await sayfa.waitForSelector('.ez-kart');
+      const tek = await sayfa.evaluate(() => ({ giz: !!document.querySelector('.ez-giz-sec'), goz: !!document.querySelector('#ezGoz'), gizli: document.querySelectorAll('.ez-kart .kelime.gizli').length }));
+      kontrol('ezber: tekrar kipinde gizlilik düğmesi yok, hepsi gizli, Göz at var', !tek.giz && tek.goz && tek.gizli > 0, JSON.stringify(tek));
+      await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });
       // Notlar: ayet notu, ders notu, Notlarım (yer imleriyle birleşik), oraya git, düzenle, sil
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.notlar = []; S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [{ n: 1, a: 2, renk: 'kirmizi', t: Date.now() }] }; window.__TECVID.git('sayfa', 28); });
       await sayfa.waitForSelector('[data-ko-ayet="2:185"]');
