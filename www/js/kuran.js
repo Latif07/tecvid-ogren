@@ -272,7 +272,8 @@
     const hd = khatmStatus(), hatimSirasi = hd && !hd.bitti && hd.h.sayfa + 1 === p;
     const baslikN = hedef && /^\d+:\d+$/.test(hedef) ? +String(hedef).split(':')[0] : k.son && k.son.p === p && sureler_.includes(k.son.n) ? k.son.n : n0;
     if (!(S.sonSureler || [])[0] || S.sonSureler[0] !== baslikN) { S.sonSureler = [baslikN].concat((S.sonSureler || []).filter(x => x !== baslikN)).slice(0, 6); saveState(); }
-    app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, true, `<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
+    const kokOkuma = isRootScreen();   // Kur'an sekmesinden doğrudan açıldıysa: geri oku yok, Sûreler düğmesi + alt sekme çubuğu
+    app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, !kokOkuma, `${kokOkuma ? `<button class="hesapbtn ko-ayar-btn" id="koSureler" aria-label="${t('Sûreler')}">📖</button>` : ''}<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
       <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}</div>
       <main class="oku-ekran tema-${k.tema} gor-${gor}" id="okuEkran">
         <div class="ko-kaydir" id="koKaydir" hidden aria-hidden="true"><i id="koKaydirTut"></i></div>
@@ -394,6 +395,7 @@
       if (p < 604) git_(p + 1); else renderScreen();
     };
     $('#koGitBtn').onclick = () => goToDialog((q, h) => git_(q, h));
+    { const sb = $('#koSureler'); if (sb) sb.onclick = () => { screenStack = [['sureler', []]]; renderScreen(); window.scrollTo(0, 0); }; }
     // Otomatik kaydırma (Aa menüsünden hız seçilince ▶ Kaydır düğmesi çıkar)
     const otoBtn = $('#koOto');
     if (otoBtn) {
