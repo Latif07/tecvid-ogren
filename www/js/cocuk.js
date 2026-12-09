@@ -1095,14 +1095,26 @@
         toplamD += l.length; bitenD += gec ? l.length : bitti;
         harita += `<details class="c-ada-grup" data-ada="${a.id}" ${openIslands.has(a.id) ? 'open' : ''}><summary class="c-ada" style="--ada:${a.renk}"><span>${a.ikon}</span><b>${a.ad}</b><small>${gec ? t('✓ geçti') : bitti + '/' + l.length}</small></summary>
           ${yoklamaVar ? `<div class="c-ada-atla"><button class="btn ikincil kucuk" data-yoklama="${a.id}">⚡ ${t('Biliyorum, yoklamaya gir')}</button></div>` : ''}`;
+        let lockedCount = 0;
         l.forEach(d => {
           const y = starsOf(d.id), ac = stationOpen(d), simdi = s && s.id === d.id;
-          harita += `<div class="c-durak-satir"><div class="c-durak-yer" style="--x:${SHIFTS[k++ % SHIFTS.length]}px">
-            <button class="c-durak ${y ? 'tamam' : ac ? 'acik' : 'kilit'} ${simdi ? 'simdi' : ''}" data-durak="${d.id}" ${ac ? '' : 'disabled'} aria-label="${esc(d.ad)}" style="--ada:${a.renk}">
-              <span class="c-durak-ic">${d.tur === 'sure' ? `<span class="c-durak-sure">${esc(d.ad)}</span>` : /[؀-ۿ]/.test(d.ikon) ? arabicSpan(d.ikon, d.ikon.length > 4 ? 'uzun-ikon' : '') : d.ikon}</span>
-              ${y ? `<span class="c-mini-yildiz">${'★'.repeat(y)}${'☆'.repeat(3 - y)}</span>` : islandPassed(d.ada) ? '<span class="c-atlandi">✓</span>' : ac ? '' : '<span class="c-kilit">🔒</span>'}
-            </button>${simdi ? `<div class="c-burada">${MASKOT(40, 'zipla')}</div>` : ''}</div></div>`;
+          const locked = !y && !ac;
+          if (locked) {
+            // HK-2: locked stations rendered small and faded
+            lockedCount++;
+            harita += `<div class="c-durak-satir c-durak-gizli"><div class="c-durak-yer" style="--x:${SHIFTS[k++ % SHIFTS.length] * 0.5}px">
+              <span class="c-durak c-durak-mini kilit" style="--ada:${a.renk}" aria-label="${esc(d.ad)}">
+                <span class="c-durak-ic">${d.tur === 'sure' ? `<span class="c-durak-sure">${esc(d.ad)}</span>` : /[؀-ۿ]/.test(d.ikon) ? arabicSpan(d.ikon, d.ikon.length > 4 ? 'uzun-ikon' : '') : d.ikon}</span>
+              </span></div></div>`;
+          } else {
+            harita += `<div class="c-durak-satir"><div class="c-durak-yer" style="--x:${SHIFTS[k++ % SHIFTS.length]}px">
+              <button class="c-durak ${y ? 'tamam' : 'acik'} ${simdi ? 'simdi' : ''}" data-durak="${d.id}" aria-label="${esc(d.ad)}" style="--ada:${a.renk}">
+                <span class="c-durak-ic">${d.tur === 'sure' ? `<span class="c-durak-sure">${esc(d.ad)}</span>` : /[؀-ۿ]/.test(d.ikon) ? arabicSpan(d.ikon, d.ikon.length > 4 ? 'uzun-ikon' : '') : d.ikon}</span>
+                ${y ? `<span class="c-mini-yildiz">${'★'.repeat(y)}${'☆'.repeat(3 - y)}</span>` : islandPassed(d.ada) ? '<span class="c-atlandi">✓</span>' : ''}
+              </button>${simdi ? `<div class="c-burada">${MASKOT(40, 'zipla')}</div>` : ''}</div></div>`;
+          }
         });
+        if (lockedCount > 0 && !gec) harita += `<p class="c-kilitli-ozet soluk kucukyazi">${t('🔒 {0} durak daha', lockedCount)}</p>`;
         harita += '</details>';
       });
       const app = document.getElementById('app');

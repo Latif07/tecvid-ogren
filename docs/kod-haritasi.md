@@ -26,7 +26,7 @@ Ekranlar: ayetAra:20
 Ekranlar: parentGate:12
 Üst düzey: PARENT_GATE:4 PARENT_GATE_MINUTES:5 CHILD_ISLANDS:6 CHILD_LIMITS:7 parentGateOpen:8 newParentQuestion:9 parentAnswerOk:10 profileScreen:22 childUsedSeconds:30 childLimitSeconds:31 childLimitSection:32 main:33 cur:34 childTickCount:43 childGuardTick:44 childLimitCheck:51 limit:52 box:53
 
-## cocuk.js (1240 satır)
+## cocuk.js (1252 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 HarfSes:138 MASCOT_COLORS:184 mascotColor:185 MASKOT:186 PIN_KEY:195 acikKadar:196 pinOzet:197 pinAl:198 pinYaz:199 sayiYazi:200 lockDialog:212 ebeveynKilidi:254 pinDegistir:259 LETTER_INFO:266 reducedMotion:276 NON_CONNECTING:277 SIMILAR_LETTERS:278 VOWEL_MARKS:279 VOWEL_NAMES:280 VOWEL_PLACES:282 THIN_LETTERS:283 readSyllable:284 bareLetterSound:289 longVowel:290 randomInt:293 pickOne:294 karistir:295 esc:296 arabicSpan:297 BASMALA:298 SPOKEN_READING:300 spokenInstruction:302 ICON_READ:303 WORD_EXAMPLES:305 PRAISE:309
 
 ## core.js (585 satır)
@@ -87,5 +87,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (398 satır)
+## surumler.js (401 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
