@@ -470,12 +470,28 @@
       const hk = i > 0 && i === u.sayfalar.length - 1 && (u.sorular || []).length ? quickCheckQuestion(u, i) : null;
       const hkSay = storyCards(u).length;
       const hikayeGir = `<button class="ders-ince hikaye-gir" data-git="hikaye|${id}|0"><span>${u.ikon} ${t('Kısa anlatım')} · ${t('{0} kart, ~{1} dk', hkSay, Math.max(1, Math.round(hkSay / 3)))}</span><b>›</b></button>`;
+      // HK-3: elif-ba first page — hero + short intro + prominent story cards + collapsible full text
+      const isElifBa = ['e1', 'u0'].includes(id);
+      if (isElifBa && i === 0) {
+        const heroMap = { 'e1': '<p class="ar eb-hero" lang="ar" dir="rtl">ا ب ت ث ج ح خ</p>', 'u0': '<p class="ar eb-hero" lang="ar" dir="rtl">بَ بِ بُ بْ بّ بً</p>' };
+        const tpl = document.createElement('template'); tpl.innerHTML = s.h;
+        const firstP = tpl.content.querySelector('p'); const introHtml = firstP ? firstP.outerHTML : '';
+        icerik = `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` +
+          `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${heroMap[id] || ''}${introHtml ? `<div class="eb-giris-metin">${introHtml}</div>` : ''}</article>` +
+          `<div class="ders-inceler eb-one-cik">${hikayeGir}</div>` +
+          `<details class="eb-detay kart"><summary>${t('📖 Daha fazla öğren ›')}</summary><div class="eb-detay-icerik">${pauseLight(s.h)}</div></details>` +
+          `<div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>` +
+          `${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}` +
+          `<div class="satir"><button class="btn ikincil" data-sayfa="${i - 1}" disabled>${t('‹ Önceki')}</button><button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button></div>` +
+          `<div class="ders-inceler">${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>`;
+      } else {
       icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${pauseLight(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? pauseLegend() : ''}${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
         ${hk ? `<section class="kart hizli-kontrol"><p class="hk-baslik">${t('🎯 Kendini dene')} <small class="soluk">· ${t('Dersi bitirmeden')}</small></p><p><b>${hk.soru}</b></p><div class="secenekler">${hk.secenek.map((x, j) => `<button class="secenek" data-hk="${j}">${metin(x)}</button>`).join('')}</div><div id="hkSonuc"></div></section>` : ''}
         <div class="satir">
           <button class="btn ikincil" data-sayfa="${i - 1}" ${i === 0 ? 'disabled' : ''}>${t('‹ Önceki')}</button>
           ${i < u.sayfalar.length - 1 ? `<button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button>` : `<button class="btn" data-sekme="${u.ornek && u.ornek.length ? 'ornek' : 'alistirma'}">${u.ornek && u.ornek.length ? t('Örneklere geç ›') : t('Alıştırmaya geç ›')}</button>`}
         </div>${i === 0 ? `<div class="ders-inceler">${hikayeGir}${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>` : ''}${i === u.sayfalar.length - 1 && cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}`;
+      }
     } else if (sekme === 'ornek') {
       icerik = `<div class="satir sola"><button class="lejant-ac" id="lejantAc">🎨 ${S.ayar.renkli ? t('Renklerin anlamı') : t('Renkli tecvid kapalı')}</button><button class="lejant-ac" data-git="kariSec">🎙️ ${esc(currentReciter().ad)}</button></div>
         <div id="lejant" hidden class="kart kucuk">${legendHTML()}</div>` +
@@ -505,7 +521,7 @@
       <main>${icerik}</main>`;
     app.querySelectorAll('[data-konu]').forEach(b => b.onclick = () => { if (b.dataset.konu === id) return; screenStack[screenStack.length - 1] = ['ders', [b.dataset.konu]]; renderScreen(); window.scrollTo(0, 0); });
     app.querySelectorAll('[data-sekme]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['ders', [id, b.dataset.sekme]]; renderScreen(); window.scrollTo(0, 0); });
-    if (sekme === 'ders') { const sy = app.querySelector('.kart.sayfa'); if (sy) glossaryBind(sy); }
+    if (sekme === 'ders') { const sy = app.querySelector('.kart.sayfa'); if (sy) glossaryBind(sy); const dy = app.querySelector('.eb-detay-icerik'); if (dy) glossaryBind(dy); }
     if (sekme === 'ornek') app.querySelectorAll('.kart.ornek').forEach(k => glossaryBind(k));
     if (sekme === 'ders') {
       const hk = EKRAN.ders._hk && EKRAN.ders._hk.q;
@@ -519,7 +535,7 @@
       });
     }
     app.querySelectorAll('[data-sayfa]').forEach(b => b.onclick = () => { EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[id] = +b.dataset.sayfa; renderScreen(); window.scrollTo(0, 0); });
-    if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset').forEach(x => bindArabicSounds(x, id));
+    if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset, .eb-detay-icerik').forEach(x => bindArabicSounds(x, id));
     if (sekme === 'ders' && u.sayfalar && u.sayfalar.length) { const si_ = Math.min(+(EKRAN.ders._sayfa && EKRAN.ders._sayfa[id]) || 0, u.sayfalar.length - 1); bindArticulation(id, si_); const nb_ = $('#dersNot'); if (nb_) nb_.onclick = () => noteDialog('ders', id + ':' + si_); }
     const la = $('#lejantAc'); if (la) la.onclick = () => { if (!S.ayar.renkli) { S.ayar.renkli = true; saveState(); renderScreen(); return; } const l = $('#lejant'); l.hidden = !l.hidden; };
   };

@@ -1,7 +1,7 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.104';
+  const SURUM = '1.0.105';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
     { s: '1.0.104', t: '2026-12-10', l: [

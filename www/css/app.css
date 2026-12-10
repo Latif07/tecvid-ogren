@@ -1450,6 +1450,16 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .kk-gizli{filter:blur(6px);cursor:pointer;user-select:none;background:rgba(0,0,0,.06);border-radius:4px}
 .kk-izgara{display:grid;grid-template-columns:1fr;gap:12px}
 .eb-giris{margin:8px 0}
+.eb-hero{font-size:3.2rem;line-height:1.5;text-align:center;margin:12px 0 8px;letter-spacing:.15em;color:var(--ana);opacity:.85}
+.eb-giris-metin{font-size:1.05rem;line-height:1.6;margin:0 0 4px}
+.eb-giris-metin p{margin:0}
+.eb-one-cik{margin-top:10px}
+.eb-detay{border-radius:14px;padding:0;border:1px solid var(--cizgi);overflow:hidden;margin-bottom:10px}
+.eb-detay summary{padding:14px 16px;font-size:.95rem;font-weight:600;color:var(--ana);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.eb-detay summary::after{content:'›';font-size:1.3rem;color:var(--ana);transition:transform .2s}
+.eb-detay[open] summary::after{transform:rotate(90deg)}
+.eb-detay summary::-webkit-details-marker{display:none}
+.eb-detay-icerik{padding:0 16px 16px;border-top:1px solid var(--cizgi)}
 @page{size:A4;margin:12mm}
 @media print{
   html,body{width:auto!important;min-width:0!important;overflow:visible!important;background:#fff!important}
