@@ -1,13 +1,17 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.105';
+  const SURUM = '1.0.106';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
-    { s: '1.0.104', t: '2026-12-10', l: [
+    { s: '1.0.106', t: '2026-12-10', sa: '20:30', l: [
+      'Elif-Ba ilk sayfa: harf/hareke görseli büyük, kısa giriş metni ve katlanabilir detay; hikâye düğmesi öne çıktı',
+      'CI düzeltmesi: eksik İngilizce çeviri anahtarları ve sürüm notları saat bilgisi eklendi',
+    ] },
+    { s: '1.0.104', t: '2026-12-10', sa: '18:15', l: [
       'Kur\'an okuma: sûre listesinden sûre seçildiğinde sayfa doğrudan o sûreden başlıyor (scroll yarış durumu düzeltildi)',
     ] },
-    { s: '1.0.103', t: '2026-12-09', l: [
+    { s: '1.0.103', t: '2026-12-09', sa: '21:00', l: [
       'Çocuk modu: kilitli duraklar küçük ve soluk gösteriliyor; "🔒 X durak daha" özeti ile harita ~%30 daha kısa ve odaklı',
     ] },
     { s: '1.0.102', t: '2026-12-08', sa: '14:30', l: [
