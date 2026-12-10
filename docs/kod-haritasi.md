@@ -87,5 +87,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (401 satır)
+## surumler.js (404 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

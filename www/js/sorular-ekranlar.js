@@ -168,11 +168,11 @@
 
   // ------------------------------------------------------------ yönlendirme
   let screenStack = [];
-  function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); window.scrollTo(0, 0); }
-  function goBack() { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); window.scrollTo(0, 0); }
+  function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  function goBack() { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   const homeRoot = () => isChildProfile() ? 'cocuk' : 'ana';
-  function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); window.scrollTo(0, 0); }
-  function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); window.scrollTo(0, 0); }
+  function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   function renderScreen() {
     if (recorder) stopRecording();
     if (typeof READING_RECORDS !== 'undefined' && READING_RECORDS.r && READING_RECORDS.r.state !== 'inactive') { const r = READING_RECORDS.r; r.onstop = () => { try { r.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r.stop(); READING_RECORDS.r = null; }
