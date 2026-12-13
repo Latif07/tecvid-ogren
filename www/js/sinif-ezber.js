@@ -331,6 +331,9 @@
   // Search key: lowercase, no accents/Arabic marks, Arabic letter variants merged
   const searchKey = s => trPlain(s).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
   const surahSearchText = x => searchKey(x.n + ' ' + x.tr + ' ' + x.en + ' ' + (SURAH_NICKNAMES[x.n] || '') + ' ' + (x.ar || ''));
+  // Dua search text: name (Turkish + English), Arabic lines, reading and meaning
+  const duaSearchText = x => searchKey([x.ad, t(x.ad), x.alt || '', ...(x.satir || []).flatMap(l => [l.ar, l.ok, l.tr])].join(' '));
+  const duaScore = (x, q) => { if (!q) return 1; const ad = searchKey(x.ad + ' ' + t(x.ad)); if (ad.split(' ').some(w => w.startsWith(q))) return 80; return duaSearchText(x).includes(q) ? 50 : 0; };
   // "maun suresi" → "maun": filler words are dropped from the query
   const cleanSurahQuery = raw => searchKey(raw).replace(/\b(suresi|sure|surah|sura|suresini|suresine)\b/g, ' ').replace(/\s+/g, ' ').trim();
   const consonants = s => s.replace(/[aeiou\s]/g, '').replace(/(.)\1+/g, '$1');
@@ -706,8 +709,8 @@
     const duaList = MZ('dua').M, duaState = x => muezzinStatus(x.id), duaDue = duaList.filter(x => muezzinDue(duaState(x))), duaDone = duaList.filter(x => duaState(x).tam);
     const duaStatus = x => { const d = duaState(x); return d.tam ? (muezzinDue(d) ? t('Tekrar zamanı') : t('Ezberde')) : (d.ilk || d.son ? t('Çalışıyorsun') : t('Başlamadın')); };
     const tab = ['hepsi', 'sure', 'dua'].includes(S.ayar.ezberSekme) ? S.ayar.ezberSekme : 'hepsi';
-    const rowSure = e => `<button class="ez-satir" data-ez-sure="${e.n}">${halka(e)}<span class="ez-ad"><b>${esc(surahNumberName(e.n))}</b><small>${durum(e)}</small></span><span class="ez-ok" aria-hidden="true">›</span></button>`;
-    const rowDua = x => `<button class="ez-satir" data-git="muezzinMetin|${x.id}">${halka({ n: 0, tam: !!duaState(x).tam, a: 0 })}<span class="ez-ad"><b>${esc(x.ad)}</b><small>${duaStatus(x)}</small></span><span class="ez-ok" aria-hidden="true">›</span></button>`;
+    const rowSure = e => `<button class="ez-satir" data-ez-sure="${e.n}" data-ez-key="s${e.n}">${halka(e)}<span class="ez-ad"><b>${esc(surahNumberName(e.n))}</b><small>${durum(e)}</small></span><span class="ez-ok" aria-hidden="true">›</span></button>`;
+    const rowDua = x => `<button class="ez-satir" data-git="muezzinMetin|${x.id}" data-ez-key="${x.id}">${halka({ n: 0, tam: !!duaState(x).tam, a: 0 })}<span class="ez-ad"><b>${esc(x.ad)}</b><small>${duaStatus(x)}</small></span><span class="ez-ok" aria-hidden="true">›</span></button>`;
     const duaStarted = duaList.filter(x => duaState(x).tam || duaState(x).ilk || duaState(x).son);
     const rows = tab === 'sure' ? liste.map(rowSure) : tab === 'dua' ? duaList.map(rowDua) : [...liste.map(rowSure), ...duaStarted.map(rowDua)];
     const bosKart = tab !== 'dua' && !rows.length;
@@ -724,6 +727,8 @@
         <details class="ez-ayar"><summary>${t('Günlük yeni ders ayarı')}</summary><p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p></details>
       </section>
       <h2 class="baslik">${t('Ezberlerim')}</h2>
+      <label class="ara-kutu ez-ara">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="ezAra" type="search" placeholder="${t('Sûre ya da dua ara: Mülk, Fatiha, سورة, Sübhâneke…')}"></label>
+      <div id="ezOneri"></div>
       <div class="ez-sekme" role="tablist">${[['hepsi', t('Hepsi'), liste.length + duaStarted.length], ['sure', t('Sûreler'), liste.length], ['dua', t('Dualar'), duaDone.length + '/' + duaList.length]].map(([k, ad, say]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'aktif' : ''}" data-ez-sekme="${k}">${ad} <small>${say}</small></button>`).join('')}</div>
       ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${t('➕ Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Namaz dualarına bak')}</button></section>`
         : `<div class="ez-liste">${rows.join('')}</div>`}
@@ -742,6 +747,17 @@
       const l = gorevler.slice(); if (!l.length) return navigateTo('muezzinMetin', duaDue[0].id);   // only dua reviews are due
       if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);
     };
+    // Search across surahs and duas (Turkish, English or Arabic): filters my list and suggests items not added yet
+    const ea = $('#ezAra'); if (ea) ea.oninput = () => quranIndex().then(l => {
+      const q = cleanSurahQuery(ea.value.trim()), box = $('#ezOneri'), listEl = app.querySelector('.ez-liste'); if (!box) return;
+      const sureHit = x => surahScore(x, q) > 0, duaHit = x => duaScore(x, q) > 0;
+      if (listEl) listEl.querySelectorAll('[data-ez-key]').forEach(b => { const k = b.dataset.ezKey, x = k[0] === 's' ? (l || []).find(y => y.n === +k.slice(1)) : duaList.find(y => y.id === k); b.hidden = !!q && !(x && (k[0] === 's' ? sureHit(x) : duaHit(x))); });
+      const mine = new Set(Object.keys(S.ezber || {}).map(n => 's' + n));
+      const sug = !q ? [] : [...(l || []).filter(x => !mine.has('s' + x.n) && sureHit(x)).sort((a, b) => surahScore(b, q) - surahScore(a, q) || a.n - b.n).slice(0, 6).map(x => `<button class="ez-satir" data-ez-add="s${x.n}"><span class="ez-ad"><b>${esc(surahName(x))}</b><small>${t('{0} ayet', x.a)}</small></span><span class="rozet">➕</span></button>`),
+        ...duaList.filter(x => !duaStarted.includes(x) && duaHit(x)).slice(0, 6).map(x => `<button class="ez-satir" data-ez-add="${x.id}"><span class="ez-ad"><b>${esc(t(x.ad))}</b><small>${t('Dua')}</small></span><span class="rozet">➕</span></button>`)];
+      box.innerHTML = sug.length ? `<p class="kucukyazi soluk">${t('Listende yok, ekle')}</p>${sug.join('')}` : '';
+      box.querySelectorAll('[data-ez-add]').forEach(b => b.onclick = () => { const id = b.dataset.ezAdd; if (id[0] === 's') { const n = +id.slice(1); addMemorization(n); memorizationChain = []; openMemorization(n, 'yeni'); } else navigateTo('muezzinMetin', id); });
+    });
     app.querySelectorAll('[data-ez-sekme]').forEach(b => b.onclick = () => { S.ayar.ezberSekme = b.dataset.ezSekme; saveState(); renderScreen(); });
     app.querySelectorAll('[data-ez-sure]').forEach(b => b.onclick = () => { memorizationChain = []; const e = memoState(+b.dataset.ezSure); openMemorization(+b.dataset.ezSure, e && e.tam ? 'tekrar' : 'yeni'); });
     app.querySelectorAll('[data-ez-gun]').forEach(b => b.onclick = () => { memorizationChain = []; openMemorization(+b.dataset.ezGun, 'tekrar'); });
@@ -938,13 +954,22 @@
   EKRAN.ezberEkle = function () {
     app.innerHTML = `${pageHeader(t('Ezbere sûre ekle'))}<main>
       <p class="soluk">${t('Hafızlığa genelde kısa sûrelerden (Nâs\'tan geriye doğru) başlanır.')}</p>
-      <div class="form"><input id="sureAra" type="search" placeholder="${t('Sûre ara (ad ya da numara)')}"></div>
+      <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="sureAra" type="search" placeholder="${t('Sûre ya da dua ara: Mülk, Fatiha, سورة, Sübhâneke…')}"></label>
       <div class="bolumler" id="ekleListe" style="margin-top:10px"><p class="soluk">${t('Yükleniyor…')}</p></div></main>`;
     quranIndex().then(l => {
       const yer = $('#ekleListe'); if (!yer || !l) return;
-      yer.innerHTML = l.slice().reverse().map(x => `<button class="bolum" data-ekle="${x.n}" data-ara="${esc(surahSearchText(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', x.a)}</small>${esc(surahName(x))}</span>${memoState(x.n) ? `<span class="rozet ok">${t('listede')}</span>` : '<span class="rozet">➕</span>'}</button>`).join('');
-      yer.querySelectorAll('[data-ekle]').forEach(b => b.onclick = () => { const n = +b.dataset.ekle; addMemorization(n); screenStack.pop(); memorizationChain = []; openMemorization(n, 'yeni'); });
-      $('#sureAra').oninput = e => { const raw = e.target.value.trim(), sirali = raw ? rankSurahs(l, raw).map(x => String(x.n)) : l.slice().reverse().map(x => String(x.n)), ok = new Set(raw ? sirali : []);
-        yer.querySelectorAll('[data-ekle]').forEach(b => { b.hidden = !!raw && !ok.has(b.dataset.ekle); }); sirali.forEach(n => { const b = yer.querySelector(`[data-ekle="${n}"]`); if (b) yer.appendChild(b); }); };
+      const duas = MZ('dua').M;
+      const surahRowHTML = x => `<button class="bolum" data-ekle="s${x.n}" data-n="s${x.n}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', x.a)}</small>${esc(surahName(x))}</span>${memoState(x.n) ? `<span class="rozet ok">${t('listede')}</span>` : '<span class="rozet">➕</span>'}</button>`;
+      const duaRowHTML = x => `<button class="bolum" data-ekle="${x.id}" data-n="${x.id}"><span class="ikon">${x.ikon}</span><span class="bad"><small>${t('Dua')}</small>${esc(t(x.ad))}</span>${muezzinStatus(x.id).tam ? `<span class="rozet ok">${t('listede')}</span>` : '<span class="rozet">➕</span>'}</button>`;
+      const all = [...l.slice().reverse().map(x => ({ id: 's' + x.n, html: surahRowHTML(x) })), ...duas.map(x => ({ id: x.id, html: duaRowHTML(x) }))];
+      const draw = raw => {
+        const q = cleanSurahQuery(raw);
+        const hits = !q ? all : [...rankSurahs(l, raw).map(x => ({ id: 's' + x.n, html: surahRowHTML(x) })), ...duas.map(x => [duaScore(x, q), x]).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]).map(a => ({ id: a[1].id, html: duaRowHTML(a[1]) }))];
+        yer.innerHTML = hits.length ? hits.map(h => h.html).join('') : `<p class="soluk">${t('Sonuç yok')}</p>`;
+        yer.querySelectorAll('[data-ekle]').forEach(b => b.onclick = () => { const id = b.dataset.ekle;
+          if (id[0] === 's') { const n = +id.slice(1); addMemorization(n); screenStack.pop(); memorizationChain = []; openMemorization(n, 'yeni'); } else navigateTo('muezzinMetin', id); });
+      };
+      draw('');
+      $('#sureAra').oninput = e => draw(e.target.value.trim());
     });
   };

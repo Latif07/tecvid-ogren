@@ -2001,3 +2001,6 @@ body.cocuk-modu .ust .logo { display: none; }
 .kuran-sekme.ic button.aktif { background: transparent; box-shadow: none; border: 0; border-bottom: 3px solid var(--ana); color: var(--metin); }
 :root[data-tema="koyu"] .kuran-sekme.ic button.aktif { border: 0; border-bottom: 3px solid var(--ana); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .kuran-sekme.ic button.aktif { border: 0; border-bottom: 3px solid var(--ana); } }
+/* hidden must win over display:flex rows (search filters) */
+.bolum[hidden], .ez-satir[hidden], .kayit[hidden] { display: none; }
+.ez-ara { margin: 4px 0 10px; }
