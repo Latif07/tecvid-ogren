@@ -2388,7 +2388,7 @@ window.__EN_SOZLUK = {
   "📖 Daha fazla öğren ›": "📖 Learn more ›",
   "🔒 {0} durak daha": "🔒 {0} more stops",
   "Sûre ya da dua ara": "Search surahs or duas",
-  "Sûre ya da dua ara: Mülk, Fatiha, سورة, Sübhâneke…": "Search surahs or duas: Mulk, Fatiha, سورة, Subhanaka…",
+  "Sûre ya da dua ara…": "Search surahs or duas…",
   "Sonuç yok": "No results",
   "Dua": "Dua",
   "Listende yok, ekle": "Not in your list yet — add",

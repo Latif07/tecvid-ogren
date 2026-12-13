@@ -2004,3 +2004,7 @@ body.cocuk-modu .ust .logo { display: none; }
 /* hidden must win over display:flex rows (search filters) */
 .bolum[hidden], .ez-satir[hidden], .kayit[hidden] { display: none; }
 .ez-ara { margin: 4px 0 10px; }
+#ezOneri { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+#ezOneri .ez-satir { width: 100%; }
+#ezOneri { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+#ezOneri .ez-satir { width: 100%; }

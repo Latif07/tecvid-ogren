@@ -727,7 +727,7 @@
         <details class="ez-ayar"><summary>${t('Günlük yeni ders ayarı')}</summary><p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p></details>
       </section>
       <h2 class="baslik">${t('Ezberlerim')}</h2>
-      <label class="ara-kutu ez-ara">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="ezAra" type="search" placeholder="${t('Sûre ya da dua ara: Mülk, Fatiha, سورة, Sübhâneke…')}"></label>
+      <label class="ara-kutu ez-ara">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="ezAra" type="search" placeholder="${t('Sûre ya da dua ara…')}"></label>
       <div id="ezOneri"></div>
       <div class="ez-sekme" role="tablist">${[['hepsi', t('Hepsi'), liste.length + duaStarted.length], ['sure', t('Sûreler'), liste.length], ['dua', t('Dualar'), duaDone.length + '/' + duaList.length]].map(([k, ad, say]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'aktif' : ''}" data-ez-sekme="${k}">${ad} <small>${say}</small></button>`).join('')}</div>
       ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${t('➕ Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Namaz dualarına bak')}</button></section>`
@@ -954,7 +954,7 @@
   EKRAN.ezberEkle = function () {
     app.innerHTML = `${pageHeader(t('Ezbere sûre ekle'))}<main>
       <p class="soluk">${t('Hafızlığa genelde kısa sûrelerden (Nâs\'tan geriye doğru) başlanır.')}</p>
-      <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="sureAra" type="search" placeholder="${t('Sûre ya da dua ara: Mülk, Fatiha, سورة, Sübhâneke…')}"></label>
+      <label class="ara-kutu">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="sureAra" type="search" placeholder="${t('Sûre ya da dua ara…')}"></label>
       <div class="bolumler" id="ekleListe" style="margin-top:10px"><p class="soluk">${t('Yükleniyor…')}</p></div></main>`;
     quranIndex().then(l => {
       const yer = $('#ekleListe'); if (!yer || !l) return;

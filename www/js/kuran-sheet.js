@@ -40,7 +40,7 @@ function readerSheet(o) {
         <button class="rs-kapat" data-rs="kapat" aria-label="${t('Kapat')}">✕</button></div>
       <div class="rs-icerik">${kelime}
         <div class="ayet rs-ayet" dir="rtl" lang="ar">${ayahHtml}</div>
-        <p class="rs-okunus-ayet">${esc(OKU[r] || latinOfAyah(x.ayet[a - 1], lang).text)}</p>
+        ${(() => { const lt = OKU[r] || latinOfAyah(x.ayet[a - 1], lang).text; return lt ? `<p class="rs-okunus-ayet">${esc(lt)}</p>` : ''; })()}
         <div class="rs-meal" id="rsMeal"><p class="soluk">${t('Yükleniyor…')}</p></div>
         <div class="rs-eylem">
           <button class="ana" data-km="bdinle">▶ ${t('Buradan dinle')}</button><button class="ana" data-km="beko">🗣️ ${t('Buradan tekrarla')}</button>
