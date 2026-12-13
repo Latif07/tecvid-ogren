@@ -1,9 +1,28 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.100';
+  const SURUM = '1.0.106';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.106', t: '2026-12-10', sa: '20:30', l: [
+      'Elif-Ba ilk sayfa: harf/hareke görseli büyük, kısa giriş metni ve katlanabilir detay; hikâye düğmesi öne çıktı',
+      'CI düzeltmesi: eksik İngilizce çeviri anahtarları ve sürüm notları saat bilgisi eklendi',
+    ] },
+    { s: '1.0.104', t: '2026-12-10', sa: '18:15', l: [
+      'Kur\'an okuma: sûre listesinden sûre seçildiğinde sayfa doğrudan o sûreden başlıyor (scroll yarış durumu düzeltildi)',
+    ] },
+    { s: '1.0.103', t: '2026-12-09', sa: '21:00', l: [
+      'Çocuk modu: kilitli duraklar küçük ve soluk gösteriliyor; "🔒 X durak daha" özeti ile harita ~%30 daha kısa ve odaklı',
+    ] },
+    { s: '1.0.102', t: '2026-12-08', sa: '14:30', l: [
+      'Ayet kartında tecvid artık kartın içinde: "Bu ayetin tecvidi" bölümünü açınca ayetteki kuralları görürsün; "Tecvidini çalış" ve "Tam ekran ayet" de orada',
+      'Dualar ile Müezzinlik tek ekranda birleşti; üstteki sekmeyle aralarında geçersin',
+    ] },
+    { s: '1.0.101', t: '2026-12-08', sa: '10:00', l: [
+      'Kur\'an sekmesi artık doğrudan kaldığın sayfayı açıyor; sûre listesine 📖 Sûreler düğmesiyle ya da sekmeye yeniden dokununca ulaşırsın',
+      'Kur\'an aramasına "bakara 187" ya da "2:187" yazınca doğrudan o ayete gidersin',
+      'Ezber sadeleşti: adımlar Dinle · Oku · Bağla; Oku\'da tek "Gizlilik" düğmesi (Göster / Yarısı / Gizle). Dinlerken okunan ayet kendiliğinden açılır; Dinle ve tekrar artık her adımda',
+    ] },
     { s: '1.0.100', t: '2026-12-06', sa: '00:00', l: [
       'İlerleme tek ekranda: Gelişim · Okuma · Hatalar sekmeleri (İlerleme tablosu, okuma istatistikleri ve okuma raporu birleşti)',
       'Müezzinlik, Ezber ekranındaki Dualar sekmesinin altına taşındı',

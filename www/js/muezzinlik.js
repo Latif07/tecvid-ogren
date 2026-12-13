@@ -84,7 +84,8 @@
   EKRAN.muezzin = function (k) {
     const dua = k === 'dua', l = MZ(k).M, tamam = l.filter(x => muezzinStatus(x.id).tam).length;
     const sonraki = l.find(x => !muezzinStatus(x.id).tam), vadeli = l.filter(x => muezzinDue(muezzinStatus(x.id)));
-    app.innerHTML = `${pageHeader(dua ? t('🤲 Dualar') : t('🕌 Müezzinlik'))}<main>
+    app.innerHTML = `${pageHeader(t('🤲 Dualar') + ' · ' + t('Müezzinlik'))}<main>
+      <div class="ez-sekme" role="tablist">${[['dua', t('🤲 Dualar')], ['', t('🕌 Müezzinlik')]].map(([id, ad]) => `<button role="tab" aria-selected="${dua === !!id}" class="${dua === !!id ? 'aktif' : ''}" data-mz-sekme="${id}">${ad}</button>`).join('')}</div>
       <section class="kart">
         <p>${dua ? t('Namazda okunan duaları ve günlük duaları sırayla ezberle: önce oku ve anlamına bak, sonra gizleyerek ezberden söyle.') : t('Ezan, kamet, selâ ve namaz sonrası tesbihatı sırayla ezberle. Sıra bir öneridir; istediğin metne geçebilirsin.')}</p>
         <div class="bar"><div class="iyi" style="width:${l.length ? Math.round(tamam / l.length * 100) : 0}%"></div></div>
@@ -100,6 +101,7 @@
       <details class="kural-ara"><summary>${t('Kaynaklar')}</summary><ul class="kucukyazi">${MZ(k).KAYNAKLAR.map(([ad, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(ad)}</a></li>`).join('')}</ul>
         ${TEST_SURUM ? `<p class="soluk kucukyazi">${t('Okunuşlar ve anlamlar bu uygulama için yazıldı. "Hoca onayı bekliyor" yazan metinler bir hoca tarafından kontrol edildikten sonra onaylanacak.')}</p>` : ''}</details>
     </main>`;
+    app.querySelectorAll('[data-mz-sekme]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['muezzin', b.dataset.mzSekme ? [b.dataset.mzSekme] : []]; renderScreen(); });
   };
   // Ezber adımları (Ezber sekmesindeki gibi): Dinle → Bakarak oku → Yarısı gizli → Ezberden. Okuma adımlarında her satır
   // 🎙️ ile okunur; sözler doğruysa satır ✓ olur, hepsi ✓ olunca sonraki adım açılır, son adım bitince metin ezberlenmiş sayılır.

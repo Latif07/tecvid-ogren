@@ -1450,6 +1450,16 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .kk-gizli{filter:blur(6px);cursor:pointer;user-select:none;background:rgba(0,0,0,.06);border-radius:4px}
 .kk-izgara{display:grid;grid-template-columns:1fr;gap:12px}
 .eb-giris{margin:8px 0}
+.eb-hero{font-size:3.2rem;line-height:1.5;text-align:center;margin:12px 0 8px;letter-spacing:.15em;color:var(--ana);opacity:.85}
+.eb-giris-metin{font-size:1.05rem;line-height:1.6;margin:0 0 4px}
+.eb-giris-metin p{margin:0}
+.eb-one-cik{margin-top:10px}
+.eb-detay{border-radius:14px;padding:0;border:1px solid var(--cizgi);overflow:hidden;margin-bottom:10px}
+.eb-detay summary{padding:14px 16px;font-size:.95rem;font-weight:600;color:var(--ana);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.eb-detay summary::after{content:'›';font-size:1.3rem;color:var(--ana);transition:transform .2s}
+.eb-detay[open] summary::after{transform:rotate(90deg)}
+.eb-detay summary::-webkit-details-marker{display:none}
+.eb-detay-icerik{padding:0 16px 16px;border-top:1px solid var(--cizgi)}
 @page{size:A4;margin:12mm}
 @media print{
   html,body{width:auto!important;min-width:0!important;overflow:visible!important;background:#fff!important}
@@ -1804,6 +1814,11 @@ details.ko-hata > summary { min-height: 44px; display: flex; align-items: center
 details.c-ada-grup > summary.c-ada { cursor: pointer; list-style: none; } details.c-ada-grup > summary.c-ada::-webkit-details-marker { display: none; }
 details.c-ada-grup > summary.c-ada::after { content: "▾"; margin-left: 4px; } details.c-ada-grup[open] > summary.c-ada::after { content: "▴"; }
 .c-ada-atla { margin: 6px 0 16px; }
+.c-durak-gizli { margin: 4px 0; }
+.c-durak-mini { width: 36px; height: 36px; font-size: .75rem; opacity: .45; pointer-events: none; cursor: default; }
+.c-durak-mini .ar { font-size: 1rem; }
+.c-durak-mini .c-durak-sure { font-size: .5rem; }
+.c-kilitli-ozet { text-align: center; position: relative; z-index: 1; margin: 2px 0 8px; }
 .c-kutlama { text-align: center; max-width: 340px; } .c-kutlama-ikon { font-size: 3.6rem; } .c-kutlama .btn { margin-top: 12px; }
 main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .c-avatarlar .c-avatar { flex: 0 0 calc(25% - 6px); min-width: 0; min-height: 56px; }
@@ -1886,6 +1901,10 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 .rs-meal-m { margin: 8px 0 2px; line-height: 1.55; }
 .rs-eylem { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
 .rs-eylem .ana { background: var(--ana); color: #fff; border-color: var(--ana); font-weight: 600; }
+.rs-tecvid { margin: 8px 0 0; border-top: 1px solid var(--cizgi); padding-top: 4px; }
+.rs-tecvid summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.rs-tecvid-liste { list-style: none; margin: 0 0 4px; padding: 0; } .rs-tecvid-liste li { padding: 6px 0; } .rs-tecvid-liste small { display: block; color: var(--soluk); }
+.rs-tecvid .rs-diger button { min-height: 44px; }
 .rs-diger { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0 0; font-size: .88rem; }
 .rs-eylem button { min-height: 44px; border-radius: 12px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); font: inherit; padding: 6px 8px; }
 

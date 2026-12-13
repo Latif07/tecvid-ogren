@@ -346,6 +346,8 @@
     return 0;
   }
   const rankSurahs = (list, raw) => { const q = cleanSurahQuery(raw); return list.map(x => [surahScore(x, q), x]).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0] || a[1].n - b[1].n).map(a => a[1]); };
+  // "bakara 187" / "2:187" / "2 187" gibi girişten sûre+ayet referansı çıkar (son sayı ayet, önü sûre adı ya da no)
+  const ayahRef = (raw, list) => { const m = raw.match(/^(.+?)\s*[:.\s-]\s*(\d{1,3})$/); if (!m) return null; const sp = m[1].trim(), a = +m[2]; const x = /^\d+$/.test(sp) ? list.find(y => y.n === +sp) : rankSurahs(list, sp)[0]; return x ? { x, a, ok: a >= 1 && a <= x.a } : null; };
   const surahRow = (x, adet, oku) => { const ok = (S.sure || {})[x.n]; return `<button class="bolum" data-git="${oku && M.sayfa.length ? `sayfa|${findPage(x.n, 1)}|${x.n}:1` : `sure|${x.n}`}" data-ara="${esc(surahSearchText(x))}"><span class="ikon" style="font-size:.8rem;width:28px;color:var(--soluk)">${x.n}</span><span class="bad"><small>${t('{0} ayet', adet)}</small>${esc(surahName(x))}</span><span class="ar" style="font-size:1.35rem;line-height:1.2">${esc(x.ar)}</span>${ok && ok.en != null ? `<span class="rozet ok">✓ ${percentString(ok.en)}</span>` : ''}</button>`; };
   // Kur'an sekmesi: Oku · Dinle (Ezber artık alt menüde kendi sekmesi)
   const quranTabs = aktif => `<div class="kuran-sekme iki" role="tablist">${[['sureler', t('Oku')], ['kuranDinle', t('Dinle')]].map(([k, ad]) => `<button role="tab" aria-selected="${k === aktif}" class="${k === aktif ? 'aktif' : ''}" data-kuran-sekme="${k}">${ad}</button>`).join('')}</div>`;
@@ -411,11 +413,15 @@
         return `<details class="kart cuz-grup" data-cuz="${c}" ${c === simdiki ? 'open' : ''}><summary><b>${c ? t('{0}. Cüz', c) : t('Bütün sûreler')}</b><span class="soluk kucukyazi">${esc(surahName(g[0]))}${g.length > 1 ? ' – ' + esc(surahName(g[g.length - 1])) : ''}</span></summary>
           <div class="bolumler">${g.map(x => surahRow(x, x.a, true)).join('')}</div></details>`; }).join('');
       // Search shows one flat, ranked list on top; the cüz groups are hidden meanwhile
+      const ayetGit = (n, a) => navigateTo('sayfa', findPage(n, a), `${n}:${a}`);
       $('#sureAra').oninput = e => { const raw = e.target.value.trim(), sr = $('#sureSonuc'), ss = $('#sonSureler'), ks = $('#kisaSureler');
         if (ss) ss.hidden = !!raw; if (ks) ks.hidden = !!raw; yer.hidden = !!raw; sr.hidden = !raw;
         if (!raw) return;
-        const bul = rankSurahs(l, raw);
-        sr.innerHTML = bul.length ? bul.map(x => surahRow(x, x.a, true)).join('') : `<p class="soluk">${t('Bulunamadı. Sûrenin adını ya da numarasını (1–114) yaz; "Mâûn" yerine "maun" da olur.')}</p>`; };
+        const ref = ayahRef(raw, l), bul = rankSurahs(l, raw);   // "bakara 187" / "2:187" → doğrudan ayete git kutusu
+        const bas = ref && M.sayfa.length ? (ref.ok ? `<button class="bolum ara-ayet-git" data-ayet-git="${ref.x.n}:${ref.a}"><span class="ikon">📍</span><span class="bad"><small>${t('{0}. ayete git', ref.a)}</small>${esc(surahName(ref.x))} ${ref.a}</span><span class="rozet">›</span></button>` : `<p class="soluk kucukyazi">${t('{0} sûresinde {1} ayet var.', surahName(ref.x), ref.x.a)}</p>`) : '';
+        sr.innerHTML = bas + (bul.length ? bul.map(x => surahRow(x, x.a, true)).join('') : (bas ? '' : `<p class="soluk">${t('Bulunamadı. Sûrenin adını ya da numarasını (1–114) yaz; "Mâûn" yerine "maun" da olur.')}</p>`));
+        sr.querySelectorAll('[data-ayet-git]').forEach(btn => btn.onclick = () => { const [nn, aa] = btn.dataset.ayetGit.split(':').map(Number); ayetGit(nn, aa); }); };
+      $('#sureAra').onkeydown = e => { if (e.key !== 'Enter') return; const ref = ayahRef(e.target.value.trim(), l); if (ref && ref.ok && M.sayfa.length) { e.preventDefault(); ayetGit(ref.x.n, ref.a); } };
     });
   };
   // Bütün Kur'an'da bir kuralın geçtiği yerler (114 sûre dosyası taranır)

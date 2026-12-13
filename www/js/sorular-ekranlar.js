@@ -168,11 +168,11 @@
 
   // ------------------------------------------------------------ yönlendirme
   let screenStack = [];
-  function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); window.scrollTo(0, 0); }
-  function goBack() { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); window.scrollTo(0, 0); }
+  function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  function goBack() { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   const homeRoot = () => isChildProfile() ? 'cocuk' : 'ana';
-  function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); window.scrollTo(0, 0); }
-  function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); window.scrollTo(0, 0); }
+  function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   function renderScreen() {
     if (recorder) stopRecording();
     if (typeof READING_RECORDS !== 'undefined' && READING_RECORDS.r && READING_RECORDS.r.state !== 'inactive') { const r = READING_RECORDS.r; r.onstop = () => { try { r.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r.stop(); READING_RECORDS.r = null; }
@@ -234,7 +234,7 @@
     bulb: IK('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   };
   // [ekran, ikon, ad, aynı sekmeye ait diğer kök ekranlar]
-  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
+  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle', 'sayfa']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
   const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukSure', '🕌', 'Sûrelerim'], ['cocukIlerleme', '⭐', 'Yıldızlarım']];
   const currentTabs = () => isChildProfile() ? SEKMELER_C : SEKMELER_B;
   function bottomNav(ad) {
@@ -247,9 +247,14 @@
     const g = app.querySelector('.ust .geri'); if (g) g.outerHTML = '<img class="logo" src="icons/icon-192.png" alt="">';
     app.insertAdjacentHTML('beforeend', `<nav class="alt-menu n${SEKMELER.length}">${SEKMELER.map(x => `<button class="${sekmeMi(x) ? 'aktif' : ''}" data-sekme-git="${x[0]}" ${sekmeMi(x) ? 'aria-current="page"' : ''}><span>${x[1]}</span>${t(x[2])}</button>`).join('')}</nav>`);
     app.querySelectorAll('[data-sekme-git]').forEach(b => b.onclick = async () => {
-      if (b.classList.contains('aktif') && b.dataset.sekmeGit === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      if (isChildProfile() && b.dataset.sekmeGit === 'profil' && !(await window.ebeveynKilidi())) return;   // büyükler bölümü kilitli
-      DAILY_STEPS = null; screenStack = [[b.dataset.sekmeGit, []]]; renderScreen(); window.scrollTo(0, 0);
+      const tab = b.dataset.sekmeGit;
+      if (b.classList.contains('aktif') && tab === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (isChildProfile() && tab === 'profil' && !(await window.ebeveynKilidi())) return;   // büyükler bölümü kilitli
+      DAILY_STEPS = null;
+      // Kur'an sekmesi: okurken basınca içindekiler (liste) açılır; başka yerden basınca son sayfadan devam (ilk kez açana liste)
+      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = [ad !== 'sayfa' && son && M.sayfa.length ? ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']] : ['sureler', []]]; }
+      else screenStack = [[tab, []]];
+      renderScreen(); window.scrollTo(0, 0);
     });
   }
   window.addEventListener('popstate', () => { goBack(); history.pushState(null, ''); });
@@ -465,12 +470,28 @@
       const hk = i > 0 && i === u.sayfalar.length - 1 && (u.sorular || []).length ? quickCheckQuestion(u, i) : null;
       const hkSay = storyCards(u).length;
       const hikayeGir = `<button class="ders-ince hikaye-gir" data-git="hikaye|${id}|0"><span>${u.ikon} ${t('Kısa anlatım')} · ${t('{0} kart, ~{1} dk', hkSay, Math.max(1, Math.round(hkSay / 3)))}</span><b>›</b></button>`;
+      // HK-3: elif-ba first page — hero + short intro + prominent story cards + collapsible full text
+      const isElifBa = ['e1', 'u0'].includes(id);
+      if (isElifBa && i === 0) {
+        const heroMap = { 'e1': '<p class="ar eb-hero" lang="ar" dir="rtl">ا ب ت ث ج ح خ</p>', 'u0': '<p class="ar eb-hero" lang="ar" dir="rtl">بَ بِ بُ بْ بّ بً</p>' };
+        const tpl = document.createElement('template'); tpl.innerHTML = s.h;
+        const firstP = tpl.content.querySelector('p'); const introHtml = firstP ? firstP.outerHTML : '';
+        icerik = `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` +
+          `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${heroMap[id] || ''}${introHtml ? `<div class="eb-giris-metin">${introHtml}</div>` : ''}</article>` +
+          `<div class="ders-inceler eb-one-cik">${hikayeGir}</div>` +
+          `<details class="eb-detay kart"><summary>${t('📖 Daha fazla öğren ›')}</summary><div class="eb-detay-icerik">${pauseLight(s.h)}</div></details>` +
+          `<div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>` +
+          `${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}` +
+          `<div class="satir"><button class="btn ikincil" data-sayfa="${i - 1}" disabled>${t('‹ Önceki')}</button><button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button></div>` +
+          `<div class="ders-inceler">${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>`;
+      } else {
       icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${pauseLight(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? pauseLegend() : ''}${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
         ${hk ? `<section class="kart hizli-kontrol"><p class="hk-baslik">${t('🎯 Kendini dene')} <small class="soluk">· ${t('Dersi bitirmeden')}</small></p><p><b>${hk.soru}</b></p><div class="secenekler">${hk.secenek.map((x, j) => `<button class="secenek" data-hk="${j}">${metin(x)}</button>`).join('')}</div><div id="hkSonuc"></div></section>` : ''}
         <div class="satir">
           <button class="btn ikincil" data-sayfa="${i - 1}" ${i === 0 ? 'disabled' : ''}>${t('‹ Önceki')}</button>
           ${i < u.sayfalar.length - 1 ? `<button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button>` : `<button class="btn" data-sekme="${u.ornek && u.ornek.length ? 'ornek' : 'alistirma'}">${u.ornek && u.ornek.length ? t('Örneklere geç ›') : t('Alıştırmaya geç ›')}</button>`}
         </div>${i === 0 ? `<div class="ders-inceler">${hikayeGir}${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>` : ''}${i === u.sayfalar.length - 1 && cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}`;
+      }
     } else if (sekme === 'ornek') {
       icerik = `<div class="satir sola"><button class="lejant-ac" id="lejantAc">🎨 ${S.ayar.renkli ? t('Renklerin anlamı') : t('Renkli tecvid kapalı')}</button><button class="lejant-ac" data-git="kariSec">🎙️ ${esc(currentReciter().ad)}</button></div>
         <div id="lejant" hidden class="kart kucuk">${legendHTML()}</div>` +
@@ -500,7 +521,7 @@
       <main>${icerik}</main>`;
     app.querySelectorAll('[data-konu]').forEach(b => b.onclick = () => { if (b.dataset.konu === id) return; screenStack[screenStack.length - 1] = ['ders', [b.dataset.konu]]; renderScreen(); window.scrollTo(0, 0); });
     app.querySelectorAll('[data-sekme]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['ders', [id, b.dataset.sekme]]; renderScreen(); window.scrollTo(0, 0); });
-    if (sekme === 'ders') { const sy = app.querySelector('.kart.sayfa'); if (sy) glossaryBind(sy); }
+    if (sekme === 'ders') { const sy = app.querySelector('.kart.sayfa'); if (sy) glossaryBind(sy); const dy = app.querySelector('.eb-detay-icerik'); if (dy) glossaryBind(dy); }
     if (sekme === 'ornek') app.querySelectorAll('.kart.ornek').forEach(k => glossaryBind(k));
     if (sekme === 'ders') {
       const hk = EKRAN.ders._hk && EKRAN.ders._hk.q;
@@ -514,7 +535,7 @@
       });
     }
     app.querySelectorAll('[data-sayfa]').forEach(b => b.onclick = () => { EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[id] = +b.dataset.sayfa; renderScreen(); window.scrollTo(0, 0); });
-    if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset').forEach(x => bindArabicSounds(x, id));
+    if (sekme === 'ders') app.querySelectorAll('.kart.sayfa, .mh-hisset, .eb-detay-icerik').forEach(x => bindArabicSounds(x, id));
     if (sekme === 'ders' && u.sayfalar && u.sayfalar.length) { const si_ = Math.min(+(EKRAN.ders._sayfa && EKRAN.ders._sayfa[id]) || 0, u.sayfalar.length - 1); bindArticulation(id, si_); const nb_ = $('#dersNot'); if (nb_) nb_.onclick = () => noteDialog('ders', id + ':' + si_); }
     const la = $('#lejantAc'); if (la) la.onclick = () => { if (!S.ayar.renkli) { S.ayar.renkli = true; saveState(); renderScreen(); return; } const l = $('#lejant'); l.hidden = !l.hidden; };
   };

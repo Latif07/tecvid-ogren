@@ -272,7 +272,8 @@
     const hd = khatmStatus(), hatimSirasi = hd && !hd.bitti && hd.h.sayfa + 1 === p;
     const baslikN = hedef && /^\d+:\d+$/.test(hedef) ? +String(hedef).split(':')[0] : k.son && k.son.p === p && sureler_.includes(k.son.n) ? k.son.n : n0;
     if (!(S.sonSureler || [])[0] || S.sonSureler[0] !== baslikN) { S.sonSureler = [baslikN].concat((S.sonSureler || []).filter(x => x !== baslikN)).slice(0, 6); saveState(); }
-    app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, true, `<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
+    const kokOkuma = isRootScreen();   // Kur'an sekmesinden doğrudan açıldıysa: geri oku yok, Sûreler düğmesi + alt sekme çubuğu
+    app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, !kokOkuma, `${kokOkuma ? `<button class="hesapbtn ko-ayar-btn" id="koSureler" aria-label="${t('Sûreler')}">📖</button>` : ''}<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
       <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}</div>
       <main class="oku-ekran tema-${k.tema} gor-${gor}" id="okuEkran">
         <div class="ko-kaydir" id="koKaydir" hidden aria-hidden="true"><i id="koKaydirTut"></i></div>
@@ -290,7 +291,7 @@
       <div class="ko-alt"><div class="ko-modlar" role="group" aria-label="${t('Okuma biçimi')}"><button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div><div class="ko-gez"><button class="btn ikincil ko-ok-btn" data-ko-git="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="${t('Önceki sayfa')}">‹</button>
         <button class="btn ko-ileri ${okundu ? 'okundu' : ''}" id="koOkudum">${okundu ? `✓ ${t('Okundu')} · ${t('Sonraki sayfa')}` : `✓ ${t('Okudum')}`} ›</button>
         <button class="btn ikincil ko-ok-btn" id="koIleri" ${p >= 604 ? 'disabled' : ''} aria-label="${t('Sonraki sayfa')}">›</button></div></div>`;
-    const git_ = (q, hd_) => { if (q < 1 || q > 604) return; if (LIVE) stopLive(true); screenStack[screenStack.length - 1] = ['sayfa', [q, hd_ || '']]; renderScreen(); window.scrollTo(0, 0); };
+    const git_ = (q, hd_) => { if (q < 1 || q > 604) return; if (LIVE) stopLive(true); screenStack[screenStack.length - 1] = ['sayfa', [q, hd_ || '']]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; };
     // Sesli takip (Talvia incelemesi): sayfadaki ayetler sûre sûre canlı takip motoruyla dinlenir; okunan kelimeler işaretlenir,
     // biten ayet "kaldığın yer" olur; sayfa bitince sonraki sayfa açılır ve takip sürer.
     const parcalar = []; ay.forEach(([n, a]) => { const l = parcalar[parcalar.length - 1]; if (l && l.n === n) l.bit = a; else parcalar.push({ n, bas: a, bit: a }); });
@@ -394,6 +395,7 @@
       if (p < 604) git_(p + 1); else renderScreen();
     };
     $('#koGitBtn').onclick = () => goToDialog((q, h) => git_(q, h));
+    { const sb = $('#koSureler'); if (sb) sb.onclick = () => { screenStack = [['sureler', []]]; renderScreen(); window.scrollTo(0, 0); }; }
     // Otomatik kaydırma (Aa menüsünden hız seçilince ▶ Kaydır düğmesi çıkar)
     const otoBtn = $('#koOto');
     if (otoBtn) {
@@ -422,10 +424,10 @@
     window.removeEventListener('scroll', EKRAN.sayfa._kaydir); EKRAN.sayfa._kaydir = () => { if (screenStack[screenStack.length - 1][0] !== 'sayfa') return window.removeEventListener('scroll', EKRAN.sayfa._kaydir); clearTimeout(EKRAN.sayfa._kz); EKRAN.sayfa._kz = setTimeout(yerBul, 250); };
     window.addEventListener('scroll', EKRAN.sayfa._kaydir, { passive: true });
     EKRAN.sayfa._yoksay = 0;
-    if (hedef && hedef !== 'takip') { const el = app.querySelector(`.ko-a[data-ayet="${hedef}"]`); if (el) { EKRAN.sayfa._yoksay = Date.now() + 2500; const kaydir = () => { if (!document.body.contains(el)) return; const [hn, ha] = String(hedef).split(':').map(Number); const hd = ha === 1 && document.getElementById('sb-' + hn) || el; window.scrollTo(0, Math.max(0, hd.getBoundingClientRect().top + scrollY - 128)); };
-      setTimeout(() => { kaydir(); el.classList.add('ko-vurgu'); setTimeout(() => el.classList.remove('ko-vurgu'), 2200); }, 60); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(kaydir, 50)); setTimeout(kaydir, 500); const [n, a] = String(hedef).split(':').map(Number); saveLastReaderPosition(n, a, p); } }
+    if (hedef && hedef !== 'takip') { const el = app.querySelector(`.ko-a[data-ayet="${hedef}"]`); if (el) { EKRAN._scrollHandled = true; EKRAN.sayfa._yoksay = Date.now() + 2500; const kaydir = () => { if (!document.body.contains(el)) return; const [hn, ha] = String(hedef).split(':').map(Number); const hd = ha === 1 && document.getElementById('sb-' + hn) || el; window.scrollTo(0, Math.max(0, hd.getBoundingClientRect().top + scrollY - 128)); };
+      kaydir(); setTimeout(() => { kaydir(); el.classList.add('ko-vurgu'); setTimeout(() => el.classList.remove('ko-vurgu'), 2200); }, 60); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(kaydir, 50)); setTimeout(kaydir, 500); const [n, a] = String(hedef).split(':').map(Number); saveLastReaderPosition(n, a, p); } }
     else if (hedef === 'takip') saveLastReaderPosition(n0, a0, p);
-    else if (k.son && k.son.p === p && k.son.n) { const el = app.querySelector(`.ko-a[data-ayet="${k.son.n}:${k.son.a}"]`); if (el && (k.son.n !== n0 || k.son.a !== a0)) { EKRAN.sayfa._yoksay = Date.now() + 1000; setTimeout(() => { const y = el.getBoundingClientRect().top + scrollY - 120; window.scrollTo(0, Math.max(0, y)); }, 30); } }
+    else if (k.son && k.son.p === p && k.son.n) { const el = app.querySelector(`.ko-a[data-ayet="${k.son.n}:${k.son.a}"]`); if (el && (k.son.n !== n0 || k.son.a !== a0)) { EKRAN._scrollHandled = true; EKRAN.sayfa._yoksay = Date.now() + 1000; const y = el.getBoundingClientRect().top + scrollY - 120; window.scrollTo(0, Math.max(0, y)); setTimeout(() => { const y2 = el.getBoundingClientRect().top + scrollY - 120; window.scrollTo(0, Math.max(0, y2)); }, 30); } }
     else saveLastReaderPosition(n0, a0, p);
     // Kaydırarak sayfa çevirme (mushaf gibi: sağa kaydır → sonraki sayfa)
     const ekran = $('#okuEkran'); let dx0 = null, dy0 = null;

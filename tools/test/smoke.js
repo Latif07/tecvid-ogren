@@ -144,7 +144,13 @@ const EKRANLAR = [
       await sayfa.click('[data-rs="kapat"]'); await sayfa.click('.ko-no >> nth=2'); await sayfa.waitForSelector('.ko-sheet');
       const as = await sayfa.evaluate(() => ({ kelime: !!document.querySelector('.rs-kelime'), meal: !!document.querySelector('#rsMeal'), eylem: document.querySelectorAll('.rs-eylem [data-km]').length }));
       kontrol('okuma: ayet numarasına dokununca ayet kartı (meal ve eylemler) açılıyor', !as.kelime && as.meal && as.eylem === 5, JSON.stringify(as));
+      const tv = await sayfa.evaluate(() => { const d = document.querySelector('.rs-tecvid'); return d ? { acik: d.open, dugme: d.querySelectorAll('[data-km="tecvid"],[data-km="ayet"]').length } : null; });
+      kontrol('ayet kartı: tecvid bölümü kapalı gelir, içinde iki bağlantı var', !!tv && !tv.acik && tv.dugme === 2, JSON.stringify(tv));
       await sayfa.click('[data-rs="kapat"]'); await sayfa.evaluate(() => { window.Audio = window.__AudioOrig; });
+      await sayfa.evaluate(() => window.__TECVID.git('muezzin')); await sayfa.waitForSelector('[data-mz-sekme="dua"]');
+      await sayfa.click('[data-mz-sekme="dua"]');
+      const mz = await sayfa.evaluate(() => ({ dua: document.querySelector('[data-mz-sekme="dua"]').classList.contains('aktif'), prova: !!document.querySelector('[data-git="muezzinProva|0"]') }));
+      kontrol('dualar/müezzinlik tek ekranda sekmeyle değişir', mz.dua && !mz.prova, JSON.stringify(mz));
     } catch (e) { kontrol('okuma alt kartı', false, e.message.split('\n')[0]); }
   }
 
@@ -260,9 +266,34 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { document.getElementById('koGit').open = true; });
       await sayfa.selectOption('#gitCuz', '2'); await sayfa.click('#gitCuzBtn'); await sayfa.waitForSelector('.ko-a[data-ayet="2:142"]');
       kontrol('git: 2. cüz → Bakara 142\'den açıldı', true);
+      // arama kutusundan ayete git: "bakara 187" / "2:187" → doğrudan o ayete gider (Git kartı açmadan)
+      await sayfa.evaluate(() => window.__TECVID.git('sureler')); await sayfa.waitForFunction(() => document.querySelectorAll('#gitSure option').length > 100, null, { timeout: 8000 });
+      await sayfa.fill('#sureAra', 'bakara 187'); await sayfa.waitForSelector('#sureSonuc [data-ayet-git="2:187"]');
+      await sayfa.click('#sureSonuc [data-ayet-git="2:187"]'); await sayfa.waitForSelector('.ko-a[data-ayet="2:187"]');
+      kontrol('arama: "bakara 187" → Bakara 187 (sayfa 29) açıldı', /Sayfa 29/.test(await baslik()));
+      await sayfa.evaluate(() => window.__TECVID.git('sureler')); await sayfa.waitForFunction(() => document.querySelectorAll('#gitSure option').length > 100, null, { timeout: 8000 });
+      await sayfa.fill('#sureAra', '2:187'); await sayfa.waitForSelector('#sureSonuc [data-ayet-git="2:187"]');
+      kontrol('arama: "2:187" de ayete git kutusu çıkarır', true);
+      await sayfa.fill('#sureAra', 'bakara 999'); await sayfa.waitForTimeout(250);
+      kontrol('arama: aralık dışı ayet (Bakara 999) git kutusu çıkmaz, uyarı verir', !(await sayfa.$('#sureSonuc [data-ayet-git]')) && /286/.test(await sayfa.evaluate(() => (document.querySelector('#sureSonuc') || {}).textContent || '')));
+      // Kur'an sekmesi (continue-first): son sayfa varsa sekme doğrudan okuyucuyu açar; yoksa liste; okurken tekrar basınca liste
+      await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.sonSayfa = 28; S.kuran = Object.assign(S.kuran || {}, { son: { n: 2, a: 185, p: 28 } }); window.__TECVID.ana(); });
+      await sayfa.waitForSelector('.alt-menu [data-sekme-git="sureler"]');
+      await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('.ko-sayfa');
+      const kf = await sayfa.evaluate(() => ({ s28: /Sayfa 28/.test((document.querySelector('.ust h1') || {}).textContent || ''), alt: !!document.querySelector('.alt-menu [data-sekme-git="sureler"]'), sureler: !!document.querySelector('#koSureler'), geri: !!document.querySelector('.ust .geri') }));
+      kontrol('Kur\'an sekmesi: son sayfa varken doğrudan okuyucu (Sayfa 28) + alt bar + Sûreler düğmesi, geri oku yok', kf.s28 && kf.alt && kf.sureler && !kf.geri, JSON.stringify(kf));
+      await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('#sureAra');
+      kontrol('Kur\'an sekmesi: okurken sekmeye tekrar basınca sûre listesi açılıyor', !(await sayfa.$('.ko-sayfa')));
+      await sayfa.evaluate(() => window.__TECVID.ana()); await sayfa.waitForSelector('.alt-menu [data-sekme-git="sureler"]');
+      await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('.ko-sayfa');
+      await sayfa.click('#koSureler'); await sayfa.waitForSelector('#sureAra');
+      kontrol('okuyucu: Sûreler düğmesi listeyi açıyor', !(await sayfa.$('.ko-sayfa')));
+      await sayfa.evaluate(() => { const S = window.__TECVID.S(); delete S.sonSayfa; if (S.kuran) delete S.kuran.son; window.__TECVID.ana(); });
+      await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('#sureAra');
+      kontrol('Kur\'an sekmesi: son sayfa yokken (ilk kez) liste açılıyor', !(await sayfa.$('.ko-sayfa')));
       // ayet ekranı
       await sayfa.evaluate(() => window.__TECVID.git('sayfa', 28, '2:185')); await sayfa.waitForSelector('[data-ko-ayet="2:185"]');
-      await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('.ayet-ekran #aeIleri');
+      await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.click('.rs-tecvid summary'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('.ayet-ekran #aeIleri');
       const ae = () => sayfa.evaluate(() => document.querySelector('.ayet-ekran').innerText);
       let m = await ae();
       kontrol('ayet ekranı: Bakara, Ayet 185 / 286, sayfa 28, cüz 2, meal görünüyor', /Ayet: 185 \/ 286/.test(m) && /Sayfa 28/.test(m) && /Cüz 2/.test(m) && /Ramazan/.test(m), m.slice(0, 120).replace(/\n/g, ' | '));
@@ -271,7 +302,7 @@ const EKRANLAR = [
       kontrol('ayet ekranı: sonraki / önceki ayet', true);
       await sayfa.click('#aeKapat');
       await sayfa.evaluate(() => window.__TECVID.git('sayfa', 49, '2:286')); await sayfa.waitForSelector('[data-ko-ayet="2:286"]');
-      await sayfa.click('[data-ko-ayet="2:286"]'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('#aeIleri'); await sayfa.click('#aeIleri');
+      await sayfa.click('[data-ko-ayet="2:286"]'); await sayfa.click('.rs-tecvid summary'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('#aeIleri'); await sayfa.click('#aeIleri');
       await sayfa.waitForFunction(() => /Ayet: 1 \/ 200/.test(document.querySelector('.ayet-ekran').innerText), null, { timeout: 8000 });
       kontrol('ayet ekranı: sûre sonundan sonraki sûreye geçiyor (Bakara 286 → Âl-i İmrân 1)', true);
       await sayfa.click('#aeKapat');
@@ -283,7 +314,7 @@ const EKRANLAR = [
       await sayfa.click('[data-grup="gorunum"] [data-ka="meal"]'); await sayfa.waitForSelector('.ko-meal');
       const adet = await sayfa.evaluate(() => document.querySelectorAll('.ko-a[data-ayet="2:185"] .ko-meal').length);
       kontrol('meal: iki kaynak alt alta gösteriliyor', adet === 2, 'adet=' + adet);
-      await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('.ayet-ekran-meal');
+      await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.click('.rs-tecvid summary'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('.ayet-ekran-meal');
       kontrol('ayet ekranı: iki meal bölümü', (await sayfa.evaluate(() => document.querySelectorAll('.ayet-ekran-meal').length)) === 2);
       await sayfa.click('#aeKapat');
       await sayfa.evaluate(() => { window.__TECVID.MEAL_KAYNAK.pop(); delete window.__TECVID.S().ayar.mealler; });
@@ -380,7 +411,7 @@ const EKRANLAR = [
       kontrol('ders: çipe dokununca o derse geçiyor', true);
       // ayet ekranı: Bu ayette tecvid
       await sayfa.evaluate(() => window.__TECVID.git('sayfa', 2, '2:3')); await sayfa.waitForSelector('[data-ko-ayet="2:3"]');
-      await sayfa.click('[data-ko-ayet="2:3"]'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('.ayet-ekran #aeIleri');
+      await sayfa.click('[data-ko-ayet="2:3"]'); await sayfa.click('.rs-tecvid summary'); await sayfa.click('[data-km="ayet"]'); await sayfa.waitForSelector('.ayet-ekran #aeIleri');
       const nt = await sayfa.evaluate(() => [...document.querySelectorAll('.ae-tc')].map(x => x.innerText.trim()));
       kontrol('ayet ekranı: "Bu ayette tecvid" kural çipleri (Bakara 3)', nt.length >= 1, nt.join(' | '));
       await sayfa.click('.ae-tc'); await sayfa.waitForSelector('#aeTcBilgi:not([hidden])');
@@ -633,6 +664,19 @@ const EKRANLAR = [
       await sayfa.waitForSelector('.ez-bitti');
       const atl = await sayfa.evaluate(() => ({ metin: document.querySelector('.ez-bitti').innerText, zayif: (window.__TECVID.S().ezber[2] || {}).zayif, a: (window.__TECVID.S().ezber[2] || {}).a, btn: !!document.querySelector('#ezAtlananCalis') }));
       kontrol('ezber: atlanan ayetler (3–4) zayıf listeye girip uyarılıyor', atl.btn && /3–4/.test(atl.metin) && JSON.stringify(atl.zayif) === '[3,4]', JSON.stringify(atl));
+      await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });
+      // Ezber adımları: Dinle · Oku · Bağla; Oku'da Gizlilik (Göster/Yarısı/Gizle); tekrar kipinde gizlilik düğmesi yok ama hepsi gizli
+      await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; window.__TECVID.git('ezberCalis', 2, 'yeni', 5); }); await sayfa.waitForSelector('#ayet-5');
+      const adimlar = await sayfa.evaluate(() => [...document.querySelectorAll('.ez-adim')].map(b => b.textContent.replace(/[✓\s]+$/, '').trim()));
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-adim="1"]'); if (b) b.click(); }); await sayfa.waitForSelector('.ez-giz-sec');
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-giz="1"]'); if (b) b.click(); }); await sayfa.waitForTimeout(150);
+      const yari = await sayfa.evaluate(() => document.querySelectorAll('.ez-kart .kelime.gizli').length);
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-giz="2"]'); if (b) b.click(); }); await sayfa.waitForTimeout(150);
+      const hep = await sayfa.evaluate(() => ({ gizli: document.querySelectorAll('.ez-kart .kelime.gizli').length, ilk: !!document.querySelector('#ezIlk') }));
+      kontrol('ezber: 3 adım (Dinle·Oku·Bağla) ve Oku\'da Göster/Yarısı/Gizle çalışıyor', JSON.stringify(adimlar) === JSON.stringify(['Dinle', 'Oku', 'Bağla']) && yari > 0 && hep.gizli > yari && hep.ilk, JSON.stringify({ adimlar, yari, hep }));
+      await sayfa.evaluate(() => { window.__TECVID.S().ezber = { 112: { a: 4, tam: true, eklendi: Date.now(), son: 0, kutu: 1, vade: 0 } }; window.__TECVID.git('ezberCalis', 112, 'tekrar'); }); await sayfa.waitForSelector('.ez-kart');
+      const tek = await sayfa.evaluate(() => ({ giz: !!document.querySelector('.ez-giz-sec'), goz: !!document.querySelector('#ezGoz'), gizli: document.querySelectorAll('.ez-kart .kelime.gizli').length }));
+      kontrol('ezber: tekrar kipinde gizlilik düğmesi yok, hepsi gizli, Göz at var', !tek.giz && tek.goz && tek.gizli > 0, JSON.stringify(tek));
       await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });
       // Notlar: ayet notu, ders notu, Notlarım (yer imleriyle birleşik), oraya git, düzenle, sil
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.notlar = []; S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [{ n: 1, a: 2, renk: 'kirmizi', t: Date.now() }] }; window.__TECVID.git('sayfa', 28); });
