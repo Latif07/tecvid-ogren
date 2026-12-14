@@ -1,9 +1,15 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.108';
+  const SURUM = '1.0.109';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.109', t: '2026-12-14', sa: '00:00', l: [
+      'Okuma raporu: "Düzeltilecek ayetler" listesi; bir ayeti tekrar okursan son okuyuşun esas alınır, düzelen ayet listeden çıkar',
+      'Ezberde ve sûre ekranında görünen kelimeye dokununca Latin okunuşu (taslak) açılır',
+      'Tecvid ekranı 3 kutuya indi, Bugün ekranından giriş kartı kalktı, çocuk ekranındaki ses sorusu yalnız ilk açılışta çıkar',
+      'Sürüm notlarındaki saat artık İngiltere (UK) saatiyle yazılır',
+    ] },
     { s: '1.0.108', t: '2026-12-14', sa: '00:00', l: [
       'Bugün ekranı sadeleşti: günün hadisi, günün sorusu ve Tecvid/Notlar/İlerleme satırı varsayılan olarak gizli (Ana sayfayı düzenle ile açılır)',
       'İlk açılış kısaldı: hadis kaldırıldı, ad alanı yaş seçiminin altında; Kur\'an okuyabilenler doğrudan içeri giriyor',
