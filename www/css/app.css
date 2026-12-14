@@ -1269,6 +1269,7 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 /* Tecvid sekmesi */
 .tecvid-ozet { margin: 0 4px 10px; }
 .tecvid-kutular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tecvid-kutular > .tecvid-kutu:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tecvid-kutu { min-height: 76px; border: 0; border-radius: 16px; background: var(--kart); box-shadow: var(--golge); color: var(--metin); font: inherit; font-weight: 600; font-size: .92rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 .tecvid-kutu span { color: var(--ana); display: flex; }
 .tecvid-kutu .ar { font-size: 1.8rem; line-height: 1; font-weight: 700; }
