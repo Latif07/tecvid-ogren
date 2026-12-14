@@ -5,7 +5,7 @@
   // ------------------------------------------------------------ Kur'an okuma (karar: claude/toplanti-2026-11-18-kuran-okuma-ve-hocami-bul.md)
   // S.kuran = { hedef: günlük sayfa (0: yok), gun: { 'YYYY-MM-DD': [okunan sayfalar] }, son: { n, a, p }, imler: [{ n, a, renk, t }], gorunum, tema }
   // Görünüm: mushaf (sayfa, kâğıt) · modern (ayet ayet büyük) · meal (ayet + meal). Tema: acik · sepya · gece.
-  // Sayfa "okundu" sayılır: "Okudum" denince ya da sayfada en az 30 sn kalınınca. Kaldığın yer: ekrandaki ilk ayet.
+  // Sayfa "okundu" sayılır: "Okudum" denince ya da tam sayfa Sen oku / Dinle bitince (sayfa değişirken). Tek kelime/ayet okumak sayfayı okundu yapmaz. Kaldığın yer: ekrandaki ilk ayet.
   const KAYDIR_ENG = { f: null };
   window.addEventListener('scroll', () => { if (KAYDIR_ENG.f) KAYDIR_ENG.f(); }, { passive: true });
   const READER_THEMES = [['acik', 'Açık'], ['yumusak', 'Yumuşak aydınlık'], ['sepya', 'Saman kâğıdı'], ['gece', 'Karanlık'], ['galaksi', 'Galaksi'], ['gunbatimi', 'Gün batımı'], ['amber', 'Amber gece']];
@@ -413,11 +413,8 @@
       otoBtn.onclick = () => zm ? dur() : basla();
       document.removeEventListener('touchstart', EKRAN.sayfa._otoDur); EKRAN.sayfa._otoDur = dur; document.addEventListener('touchstart', dur, { passive: true });
     }
-    // Sayfada 30 sn kalınca okunmuş sayılır (hızlıca geçmek sayılmaz)
+    // A page counts as read only when the reader turns the page (✓ Okudum, or a full Sen oku / Dinle run); staying on it or reading single words/ayahs never marks it
     clearTimeout(EKRAN.sayfa._zaman);
-    // While the page is only being listened to (Dinle), staying on it does not count as reading it: the check waits until the playback stops
-    const okunduKontrol = () => { const ek = screenStack[screenStack.length - 1]; if (ek[0] !== 'sayfa' || +ek[1][0] !== p) return; if (koSure) { EKRAN.sayfa._zaman = setTimeout(okunduKontrol, 30000); return; } if (markPageRead(p, true)) { const s_ = $('.ko-serit'); if (s_ && !LIVE) renderScreen(); } };
-    if (!okundu) EKRAN.sayfa._zaman = setTimeout(okunduKontrol, 30000);
     // Kaldığın yer: ekranın üst kısmındaki ilk ayet
     const ayetEller = [...app.querySelectorAll('.ko-a')];
     const yerBul = () => { if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return; const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
@@ -525,8 +522,6 @@
       openAyah: (n_, a_) => ayahScreen(n_, a_, { ayetler: ay, takip: (n2, a2) => { if (koSure) $('#koDinle').click(); takip(n2, a2); } }),
       onRead: (n_, a_) => {
         markAyahRead(n_, a_); saveLastReaderPosition(n_, a_, p);
-        const gunAy = quranState().ay[isoToday()] || [];
-        if (pageAyahs(p).every(([nn, aa]) => gunAy.includes(`${nn}:${aa}`))) markPageRead(p, true);
         checkAyahGoal(); updateStreak(); saveState(); const nb = app.querySelector(`[data-ko-ayet="${n_}:${a_}"]`); if (nb) nb.classList.add('ko-read');
       },
       onBookmark: (n_, a_, rk) => { const nb = app.querySelector(`[data-ko-ayet="${n_}:${a_}"]`); if (nb) nb.className = rk ? `ayet-no ko-no ko-im-${rk}` : 'ayet-no ko-no'; } });

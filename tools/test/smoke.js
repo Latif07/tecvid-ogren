@@ -86,12 +86,22 @@ const EKRANLAR = [
     await sayfa.click('[data-psekme="kuranIstatistik"]'); await sayfa.waitForSelector('.ist-izgara', { timeout: 8000 });
     await sayfa.click('[data-psekme="okumaRaporu"]'); await sayfa.waitForSelector('[data-psekme="okumaRaporu"][aria-selected="true"]', { timeout: 8000 });
     await sayfa.click('[data-psekme="ilerleme"]'); nav.ilerlemeSekme = await sayfa.waitForSelector('.pano [data-psekme="ilerleme"][aria-selected="true"]', { timeout: 8000 }).then(() => true, () => false);
+    // Ezber search: Turkish, English and Arabic names of surahs and duas
+    await sayfa.evaluate(() => window.__TECVID.git('ezber')); await sayfa.waitForSelector('#ezAra', { timeout: 8000 });
+    const ezAra = async q => { await sayfa.fill('#ezAra', q); await sayfa.waitForTimeout(500); return sayfa.evaluate(() => [...document.querySelectorAll('[data-ez-add]')].map(b => b.dataset.ezAdd)); };
+    nav.ezAra = { tr: await ezAra('mülk'), en: await ezAra('Fatiha'), ar: await ezAra('الملك'), dua: await ezAra('subhaneke'), duaAr: await ezAra('سبحانك') };
+    await sayfa.evaluate(() => window.__TECVID.git('ezberEkle')); await sayfa.waitForSelector('#sureAra', { timeout: 8000 });
+    await sayfa.fill('#sureAra', 'الملك'); await sayfa.waitForTimeout(500);
+    nav.ekleAr = await sayfa.evaluate(() => [...document.querySelectorAll('[data-ekle]')].map(b => b.dataset.ekle));
+    await sayfa.fill('#sureAra', 'Sübhâneke'); await sayfa.waitForTimeout(500);
+    nav.ekleDua = await sayfa.evaluate(() => [...document.querySelectorAll('[data-ekle]')].map(b => b.dataset.ekle));
     await sayfa.evaluate(() => window.__TECVID.ana());
     await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; window.nav_eski = null; x.yas = "cocuk"; window.__TECVID.ana(); });
     await sayfa.waitForSelector('.alt-menu [data-sekme-git="cocukSure"]', { timeout: 8000 });
     nav.childTabs = await sayfa.evaluate(() => [...document.querySelectorAll('.alt-menu button')].map(b => b.dataset.sekmeGit));
     for (const tab of ['cocukSure', 'cocukIlerleme']) { await sayfa.click(`.alt-menu [data-sekme-git="${tab}"]`); await sayfa.waitForTimeout(400); nav[tab] = await sayfa.evaluate(() => document.querySelectorAll('.alt-menu button').length); }
     await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; x.yas = window.nav_eski; window.__TECVID.ana(); });
+    kontrol('Ezber araması: sûre ve dua, Türkçe/İngilizce/Arapça', nav.ezAra.tr.includes('s67') && nav.ezAra.en.includes('s1') && nav.ezAra.ar.includes('s67') && nav.ezAra.dua.includes('d-subhaneke') && nav.ezAra.duaAr.includes('d-subhaneke') && nav.ekleAr[0] === 's67' && nav.ekleDua.includes('d-subhaneke'), JSON.stringify([nav.ezAra, nav.ekleAr.slice(0, 3), nav.ekleDua.slice(0, 3)]));
     kontrol('İlerleme/Okuma/Hatalar sekmeleri birbirine geçiyor', nav.ilerlemeSekme === true);
     kontrol('alt menü: sekmeye dokununca her kök ekranda görünür (yetişkin 5, çocuk 3 sekme); Ezber kökte geri oku yok', nav.adultTabs.join() === 'ana,ezber,sureler,tecvid,profil' && nav.ezber === 5 && nav.sureler === 5 && nav.tecvid === 5 && !nav.ezberBack && nav.hizliTekrarla && nav.zayifSekme && nav.sekmeYukseklik >= 44 && nav.gecmisGeri && nav.childTabs.join() === 'cocuk,cocukSure,cocukIlerleme' && nav.cocukSure === 3 && nav.cocukIlerleme === 3, JSON.stringify(nav));
   } catch (e) { kontrol('alt menü sekme testi çalıştı', false, String(e).slice(0, 160)); }
@@ -449,6 +459,12 @@ const EKRANLAR = [
       kontrol('sayfa: 📍 ile sayfa 300\'e gidiliyor', true);
       // bu ayeti okudum
       await sayfa.evaluate(() => window.__TECVID.git('sayfa', 28, '2:185')); await sayfa.waitForSelector('[data-ko-ayet="2:185"]');
+      await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.waitForSelector('.rs-okunus-ayet');
+      const lat = await sayfa.evaluate(async () => { const out = { ayet: document.querySelector('.rs-okunus-ayet').innerText, bad: 0, n: 0 };
+        for (const sn of [2, 36, 78, 112]) { await loadSurah(sn); const x = SURAH(sn); x.ayet.forEach(tx => { const g = latinOfAyah(tx, 'tr'); out.n++; if (!g.text || /[\u0600-\u06FF]/.test(g.text) || g.words.length !== tx.split(' ').length || /undefined|NaN/.test(g.text)) out.bad++; }); }
+        return out; });
+      kontrol('okunuş: ayet kartında Latin okunuş var, 4 sûrenin her ayeti üretiliyor (Arapça harf kalmıyor)', lat.ayet.length > 8 && !/[\u0600-\u06FF]/.test(lat.ayet) && lat.bad === 0 && lat.n > 400, JSON.stringify(lat));
+      await sayfa.click('.rs-kapat');
       await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.click('[data-km="okudum"]');
       d = await gun();
       kontrol('ayet menüsü: "Bu ayeti okudum" ayeti sayıyor (sayfa saymıyor)', d.ay.includes('2:185') && !d.sf.includes(28), JSON.stringify({ ay: d.ay.slice(-3), sf: d.sf }));

@@ -19,14 +19,14 @@ function readerSheet(o) {
   const draw = () => {
     const OKU = (window.OKUNUS || {})[DIL === 'en' ? 'en' : 'tr'] || {};
     const { n, a, w } = cur, x = SURAH(n); if (!x) return closeReaderSheet();
-    const r = `${n}:${a}`, words = x.ayet[a - 1].split(' '), idx = o.ay.findIndex(([nn, aa]) => nn === n && aa === a), im = findBookmark(n, a);
+    const lang = DIL === 'en' ? 'en' : 'tr', r = `${n}:${a}`, words = x.ayet[a - 1].split(' '), idx = o.ay.findIndex(([nn, aa]) => nn === n && aa === a), im = findBookmark(n, a);
     const offs = []; let acc = 0; words.forEach(k => { offs.push(acc); acc += k.length + 1; });
     const ayahHtml = words.map((k, i) => `<span class="kelime rs-k ${i + 1 === w ? 'rs-secili' : ''}" data-rs-w="${i + 1}" role="button" tabindex="0">${sheetWordHTML(r, k, offs[i])}</span>`).join(' ');
     let kelime = '';
     if (w) {
       const colored = sheetWordHTML(r, words[w - 1], offs[w - 1]);
       const kinds = [...new Set([...colored.matchAll(/tc-(\w+)/g)].map(m => m[1]))].map(k => LEGEND.find(l => l[0] === k)).filter(Boolean);
-      const trWords = OKU[r] ? OKU[r].split(' ') : [], trWord = trWords.length === words.length ? trWords[w - 1] : '';
+      const trWords = OKU[r] ? OKU[r].split(' ') : [], trWord = (trWords.length === words.length ? trWords[w - 1] : '') || latinOfSingleWord(words[w - 1], lang);   // hand-written reading where it exists, generated otherwise
       kelime = `<section class="rs-kelime"><p class="ar rs-kelime-ar" dir="rtl" lang="ar">${colored}</p>
         ${trWord ? `<p class="rs-okunus">${esc(trWord)}</p>` : ''}
         <p class="rs-anlam" id="rsAnlam" hidden></p>
@@ -40,7 +40,7 @@ function readerSheet(o) {
         <button class="rs-kapat" data-rs="kapat" aria-label="${t('Kapat')}">✕</button></div>
       <div class="rs-icerik">${kelime}
         <div class="ayet rs-ayet" dir="rtl" lang="ar">${ayahHtml}</div>
-        ${OKU[r] ? `<p class="rs-okunus-ayet">${esc(OKU[r])}</p>` : ''}
+        ${(() => { const lt = OKU[r] || latinOfAyah(x.ayet[a - 1], lang).text; return lt ? `<p class="rs-okunus-ayet">${esc(lt)}</p>` : ''; })()}
         <div class="rs-meal" id="rsMeal"><p class="soluk">${t('Yükleniyor…')}</p></div>
         <div class="rs-eylem">
           <button class="ana" data-km="bdinle">▶ ${t('Buradan dinle')}</button><button class="ana" data-km="beko">🗣️ ${t('Buradan tekrarla')}</button>

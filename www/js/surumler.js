@@ -1,9 +1,15 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.106';
+  const SURUM = '1.0.107';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.107', t: '2026-12-14', sa: '00:00', l: [
+      'Kelime ve ayet kartında Latin okunuş artık bütün sûrelerde (yaklaşık yazım; doğrusu için kâriyi dinle)',
+      'Tek kelime ya da ayet okumak sayfayı okundu yapmaz; sayfa yalnız Okudum ile ya da tam sayfa okuma/dinleme bitince okundu sayılır',
+      'Ezber ve "Ezbere ekle" aramasında sûre ve dualar Türkçe, İngilizce ve Arapça aranabiliyor; listede olmayanlar için ekle önerisi',
+      'İngilizce arayüz İngiliz yazımına çevrildi (memorisation, colour…)',
+    ] },
     { s: '1.0.106', t: '2026-12-10', sa: '20:30', l: [
       'Elif-Ba ilk sayfa: harf/hareke görseli büyük, kısa giriş metni ve katlanabilir detay; hikâye düğmesi öne çıktı',
       'CI düzeltmesi: eksik İngilizce çeviri anahtarları ve sürüm notları saat bilgisi eklendi',
