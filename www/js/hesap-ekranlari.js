@@ -472,7 +472,7 @@
     const p = AKTIF();
     if (adim === 'seviye') {
       app.innerHTML = `${pageHeader(t('Nereden başlayalım?'), false)}<main>
-        <p>${t('Kur\'an okumayı ne kadar biliyorsun? Buna göre seni doğru bölüme yerleştirelim. Atlanan bölümlerin testlerine istediğin zaman girebilirsin.')}</p>
+        <p>${t('Kur\'an okumayı ne kadar biliyorsun?')}</p>
         <div class="yas-kartlar">
           <button class="yas-kart" data-sv="sifir"><span>🔠</span><b>${t('Hiç bilmiyorum')}</b><small>${t('Harflerden (Elif-Ba) başla')}</small></button>
           <button class="yas-kart" data-sv="harf"><span>✏️</span><b>${t('Harfleri tanıyorum')}</b><small>${t('Harekeler ve işaretlerle başla')}</small></button>
@@ -486,7 +486,7 @@
         S.ayar.seviye = sv; if (sv === 'okur') S.ayar.anaTur = 'kuran'; saveState();
         if (sv === 'sifir') { screenStack = [[homeRoot(), []], ['elifba', []]]; renderScreen(); window.scrollTo(0, 0); } else homePage(); };
       app.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => {
-        const sv = b.dataset.sv; if (sv === 'sifir') return kendim(sv);
+        const sv = b.dataset.sv; if (sv !== 'harf') return kendim(sv);
         app.querySelector('main').innerHTML = `<p>${t('Bildiğin konuları kısa bir testle bulalım mı? Böylece bildiğin bölümleri atlarsın.')}</p>
           <div class="yas-kartlar"><button class="yas-kart" id="svTest"><span>🧭</span><b>${t('Seni tanıyalım')}</b><small>${t('8–12 dakikalık kısa test (önerilir)')}</small></button>
           <button class="yas-kart" id="svKendim"><span>✋</span><b>${t('Kendim seçeyim')}</b><small>${sv === 'okur' ? t('Doğrudan tecvid konularına geç') : t('Harekeler ve işaretlerle başla')}</small></button></div>`;
@@ -496,10 +496,9 @@
       return;
     }
     app.innerHTML = `${pageHeader(t('Hoş geldin'), false)}<main class="hosgeldin">
-      <section class="hadis-kart"><p class="ar" dir="rtl" lang="ar">${HADITH_AR}</p><p>${hadithText()} <small>${hadithSource()}</small></p></section>
       <h2>${PR.liste.length > 1 ? t('Bu profili kim kullanacak?') : t('Uygulamayı kim kullanacak?')}</h2>
-      <label class="alan"><span>${t('Adı (isteğe bağlı)')}</span><input id="pAd" maxlength="20" value="${esc(p.ad || '')}" placeholder="${t('Örn. Beyza')}" autocomplete="off"></label>
       <div class="yas-kartlar">${AGE_CARDS.map(([k, ik, ad, alt]) => `<button class="yas-kart y-${k}" data-yas="${k}"><span>${ik}</span><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>
+      <label class="alan"><span>${t('Adı (isteğe bağlı)')}</span><input id="pAd" maxlength="20" value="${esc(p.ad || '')}" placeholder="${t('Örn. Beyza')}" autocomplete="off"></label>
       <p class="soluk kucukyazi">${t('Yaş grubu yalnızca uygulamayı yaşa göre ayarlamak için kullanılır ve bir daha sorulmaz. Profil → Profiller bölümünden değiştirilebilir.')}</p></main>`;
     app.querySelectorAll('[data-yas]').forEach(b => b.onclick = () => {
       p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); saveProfiles(); syncProfiles();
