@@ -124,6 +124,7 @@
       <h2 class="baslik">${t('Sık okunanlar')}</h2>
       <div class="bolumler" id="sikOkunan">${FREQUENTLY_READ.map(([n, a_, ad]) => { const v = st[n] || 0;
         return `<button class="bolum" data-git="sureTecvid|${n}|${a_ > 1 ? a_ : v ? v + 1 : 1}"><span class="ikon">📖</span><span class="bad"><small>${a_ > 1 ? t('Bakara {0}', a_ === 255 ? '255' : '285–286') : t('{0}. sûre', n)}</small>${esc(ad())}</span>${a_ === 1 && v ? `<span class="rozet simdi">${v}</span>` : ''}</button>`; }).join('')}</div>
+      <button class="ders-ince" data-git="kuralAra"><span>${IKON.ara} ${t('Kural ara')}</span><b>›</b></button>
       <p class="soluk kucukyazi">${t('Başka bir sûre için: Kur\'an sekmesinde sûreyi aç, “🧭 Ayet ayet tecvid” düğmesine dokun.')}</p>
     </main>`;
   };
