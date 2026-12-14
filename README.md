@@ -2,7 +2,14 @@
   <img src="docs/banner.jpg" alt="Hüsn-i Kıraat" width="100%">
 </p>
 
-<h1 align="center">Hüsn-i Kıraat</h1>
+<h1 align="center">Kur'an Yolum</h1>
+
+<p align="center"><b>Kur'an okumayı ve tecvidi adım adım öğreten uygulama. Web ve Android.</b><br>
+Minikler için oyunlu harf yolculuğu, çocuklar için okuma oyunları, gençler ve yetişkinler için tecvid dersleri ve testler.</p>
+
+<p align="center"><a href="https://latif07.github.io/tecvid-ogren/"><b>▶ Tarayıcıda dene</b></a></p>
+
+<p align="center"><i>In short: a Quran reading and tajweed learning app (web and Android) for all ages, in Turkish and English.</i></p>
 <p align="center"><i>«Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir.» (Buhârî, Fezâilü'l-Kur'ân 21)</i></p>
 
 <p align="center">
