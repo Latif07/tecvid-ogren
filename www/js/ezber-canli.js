@@ -517,6 +517,7 @@
       dinleBaslat(0, btn);
     };
     // Verse number: start listening from that ayah (repeats and continues in the listening step)
+    bindWordLatin();
     app.querySelectorAll('[data-ez-oynat]').forEach(b => b.onclick = ev => { ev.stopPropagation(); dinleBaslat(+b.dataset.ezOynat, $('#ezDinle')); });
     // Göz at: basılı tutunca gizliler görünür
     const goz = $('#ezGoz');
@@ -618,6 +619,20 @@
   };
 
   // Sûre ekranında ayet başına "Oku, kontrol et"
+  function bindWordLatin() {
+    // Tap a visible word: its Latin reading (draft) appears under the ayah; the whole ayah's reading too unless some of its words are hidden (it would give the answer away)
+    if (!isChildProfile()) app.querySelectorAll('.ez-ayet, .ayet-kart').forEach(box => box.addEventListener('click', e => {
+      const k = e.target.closest('.kelime[data-ses]'), m = k && /wbw\/(\d+)_(\d+)_(\d+)\.mp3/.exec(k.dataset.ses || ''); if (!m) return;
+      const [, sn, sa, sw] = m.map(Number), x = SURAH(sn); if (!x) return;
+      const old = box.querySelector('.ez-lat'), same = old && old.dataset.w === String(sw); if (old) old.remove(); if (same) return;
+      const lang = DIL === 'en' ? 'en' : 'tr', hand = ((window.OKUNUS || {})[lang] || {})[`${sn}:${sa}`], words = x.ayet[sa - 1].split(' '), hw = hand ? hand.split(' ') : [];
+      const wl = (hw.length === words.length ? hw[sw - 1] : '') || latinOfSingleWord(words[sw - 1], lang), hidden = !!box.querySelector('.kelime.gizli');
+      const p = document.createElement('p'); p.className = 'ez-lat'; p.dataset.w = String(sw);
+      p.innerHTML = `<b>${esc(wl)}</b>${hidden ? '' : `<br><span>${esc(hand || latinOfAyah(x.ayet[sa - 1], lang).text)}</span>`}${hand ? '' : ` <small class="rs-taslak">${t('taslak')}</small>`}`;
+      const ay = box.querySelector('.ayet'); ay.after(p);
+    }));
+}
+
   function bindReading(n) {
     app.querySelectorAll('[data-oku]').forEach(b => b.onclick = async () => {
       const a = +b.dataset.oku, kutu = document.getElementById('rapor-' + a);
@@ -647,13 +662,18 @@
   }
 
   EKRAN.okumaRaporu = function () {
-    const l = (S.okuma || []).slice().reverse();
+    const all = (S.okuma || []).slice().reverse(), tries = {}, seen = new Set();   // newest first; a re-read replaces the earlier reading of the same ayah
+    all.forEach(x => { const k = x.n + ':' + x.a; tries[k] = (tries[k] || 0) + 1; });
+    const l = all.filter(x => { const k = x.n + ':' + x.a; if (seen.has(k)) return false; seen.add(k); return true; });
+    const bad = l.filter(x => x.j || x.k), clean = l.filter(x => !x.j && !x.k);
+    const rowHTML = x => `<button class="kayit" data-git="sure|${x.n}|||${x.a}" style="text-align:left;width:100%;font:inherit;color:inherit"><div><b>${esc(surahNumberName(x.n))} ${x.a}</b><small>${dateString(x.t)}${tries[x.n + ':' + x.a] > 1 ? ' · ' + t('{0}. okuyuş', tries[x.n + ':' + x.a]) : ''}</small>${x.notlar.slice(0, 3).map(z => `<small>• ${metin(z[3])}</small>`).join('')}</div>
+          <div class="sag">${!x.j && !x.k ? '<span class="rozet ok">✓</span>' : `${x.j ? `<span class="kirmizi">🔴 ${x.j}</span>` : ''} ${x.k ? `<span class="turuncu">🟠 ${x.k}</span>` : ''}`}</div></button>`;
     const top = l.length, temiz = l.filter(x => !x.j && !x.k).length, acik = l.reduce((s, x) => s + x.j, 0), ince = l.reduce((s, x) => s + x.k, 0);
     const sayac = {}; l.forEach(x => x.notlar.forEach(z => { const k = z[1].replace(':uneven', ''); sayac[k] = (sayac[k] || 0) + 1; }));
     const enCok = Object.entries(sayac).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const maks = enCok.length ? enCok[0][1] : 1;
     // son 7 günün eğilimi: ayet başına hata
-    const son = l.filter(x => x.t > nowMs() - 14 * GUN), once = son.filter(x => x.t <= nowMs() - 7 * GUN), simdi_ = son.filter(x => x.t > nowMs() - 7 * GUN);
+    const son = all.filter(x => x.t > nowMs() - 14 * GUN), once = son.filter(x => x.t <= nowMs() - 7 * GUN), simdi_ = son.filter(x => x.t > nowMs() - 7 * GUN);
     const oran = a => a.length ? (a.reduce((s, x) => s + x.j + x.k, 0) / a.length) : null;
     const o1 = oran(once), o2 = oran(simdi_);
     app.innerHTML = `${pageHeader(isChildProfile() ? t('Okuma raporu') : t('İlerleme'))}<main>
@@ -664,9 +684,10 @@
       ${top ? `<div class="istatler kart"><div><b>${top}</b><small>${t('okunan ayet')}</small></div><div><b>${percentString(Math.round(temiz / top * 100))}</b><small>${t('hatasız')}</small></div><div><b>${acik}</b><small>${t('açık hata')}</small></div><div><b>${ince}</b><small>${t('ince hata')}</small></div></div>
         ${o1 != null && o2 != null ? `<p class="fark ${o2 < o1 ? 'yukari' : o2 > o1 ? 'asagi' : ''}">${o2 < o1 ? t('▲ Bu hafta ayet başına hatan azaldı: {0} → {1}', o1.toFixed(1), o2.toFixed(1)) : o2 > o1 ? t('▼ Bu hafta ayet başına hatan arttı: {0} → {1}', o1.toFixed(1), o2.toFixed(1)) : t('● Hata oranın aynı')}</p>` : ''}
         ${enCok.length ? `<h2 class="baslik">${t('En sık hataların')}</h2><article class="kart">${enCok.map(([k, v]) => `<div class="cubuk"><span>${esc(ruleName(k))}</span><div class="bar"><div class="kotu" style="width:${Math.round(v / maks * 100)}%"></div></div><b>${v}</b></div>`).join('')}</article>` : ''}
-        <h2 class="baslik">${t('Son okumalar')}</h2>
-        <div class="tablo">${l.slice(0, 60).map(x => `<button class="kayit" data-git="sure|${x.n}|||${x.a}" style="text-align:left;width:100%;font:inherit;color:inherit"><div><b>${esc(surahNumberName(x.n))} ${x.a}</b><small>${dateString(x.t)}</small>${x.notlar.slice(0, 2).map(z => `<small>• ${metin(z[3])}</small>`).join('')}</div>
-          <div class="sag">${!x.j && !x.k ? '<span class="rozet ok">✓</span>' : `${x.j ? `<span class="kirmizi">🔴 ${x.j}</span>` : ''} ${x.k ? `<span class="turuncu">🟠 ${x.k}</span>` : ''}`}</div></button>`).join('')}</div>`
+        <h2 class="baslik">${t('Düzeltilecek ayetler')}${bad.length ? ` (${bad.length})` : ''}</h2>
+        ${bad.length ? `<div class="tablo">${bad.slice(0, 100).map(rowHTML).join('')}</div>` : `<p class="soluk">${t('Düzeltilecek ayet yok. Maşallah!')}</p>`}
+        <p class="soluk kucukyazi">${t('Bir ayeti tekrar okursan son okuyuşun sayılır.')}</p>
+        ${clean.length ? `<h2 class="baslik">${t('Hatasız okunanlar')}</h2><div class="tablo">${clean.slice(0, 30).map(rowHTML).join('')}</div>` : ''}`
         : `<p class="soluk ortala">${t('Henüz okuma yapmadın.')}</p>`}
     </main>`;
     bindProgressTabs();

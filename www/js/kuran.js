@@ -707,6 +707,7 @@
     app.querySelectorAll('[data-canli-sonuc]').forEach(b => b.onclick = () => { S.ayar.canliSonuc = b.dataset.canliSonuc; saveState(); app.querySelectorAll('[data-canli-sonuc]').forEach(x => x.classList.toggle('aktif', x === b)); });
     bindListening(n, e ? Math.max(1, e.a) : x.ayet.length);
     bindReading(n);
+    bindWordLatin();
     const te = $('#tekrarEttim'); if (te) te.onclick = () => { markRepeated(n); toast(t('Tekrar kaydedildi ✓')); goBack(); };
     app.querySelectorAll('[data-benzer]').forEach(b => b.onclick = async () => {
       const i = +b.dataset.benzer, kutu = document.getElementById('benzer-' + i);

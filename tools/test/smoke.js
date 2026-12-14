@@ -85,6 +85,10 @@ const EKRANLAR = [
     await sayfa.evaluate(() => window.__TECVID.git('ilerleme')); await sayfa.waitForSelector('[data-psekme="okumaRaporu"]', { timeout: 8000 });
     await sayfa.click('[data-psekme="kuranIstatistik"]'); await sayfa.waitForSelector('.ist-izgara', { timeout: 8000 });
     await sayfa.click('[data-psekme="okumaRaporu"]'); await sayfa.waitForSelector('[data-psekme="okumaRaporu"][aria-selected="true"]', { timeout: 8000 });
+    await sayfa.evaluate(() => { const S = window.__TECVID.S(), n1 = [[0, 'harf', 'j', 'hata bir']], now = Date.now(); S.okuma = [{ t: now - 5000, n: 112, a: 1, w: 3, j: 1, k: 0, notlar: n1 }, { t: now - 4000, n: 112, a: 2, w: 3, j: 1, k: 0, notlar: n1 }, { t: now - 1000, n: 112, a: 1, w: 3, j: 0, k: 0, notlar: [] }]; window.__TECVID.git('okumaRaporu'); });
+    await sayfa.waitForSelector('.tablo .kayit');
+    kontrol('hatalar: tekrar okunan ayette son okuyuş esas alınıyor (düzelen ayet listeden çıkar)', await sayfa.evaluate(() => { const h = [...document.querySelectorAll('.kayit')].map(x => x.dataset.git + '#' + x.textContent); return h.some(x => x.startsWith('sure|112|||2#') && /hata bir/.test(x)) && !h.some(x => x.startsWith('sure|112|||1#') && /hata bir/.test(x)) && /2\. okuyuş/.test(document.body.textContent); }));
+    await sayfa.evaluate(() => { window.__TECVID.S().okuma = []; });
     await sayfa.click('[data-psekme="ilerleme"]'); nav.ilerlemeSekme = await sayfa.waitForSelector('.pano [data-psekme="ilerleme"][aria-selected="true"]', { timeout: 8000 }).then(() => true, () => false);
     // Ezber search: Turkish, English and Arabic names of surahs and duas
     await sayfa.evaluate(() => window.__TECVID.git('ezber')); await sayfa.waitForSelector('#ezAra', { timeout: 8000 });
@@ -608,6 +612,10 @@ const EKRANLAR = [
       await sayfa.click('#ezMeal');
       await sayfa.waitForSelector('.ez-meal', { timeout: 8000 });
       kontrol('ezber: Meal açılınca ayetlerin altında meal görünüyor', (await sayfa.$$('.ez-meal')).length >= 1);
+      await sayfa.click('#ayet-5 .kelime[data-ses]');
+      const latOk = await sayfa.evaluate(() => { const c = document.querySelector('#ayet-5 .ez-lat'); window.__latDbg = c ? c.textContent : 'yok'; return !!c && c.textContent.length > 3 && [...c.textContent].every(ch => ch.charCodeAt(0) < 0x600 || ch.charCodeAt(0) > 0x6FF); });
+      await sayfa.click('#ayet-5 .kelime[data-ses]');
+      kontrol('ezber: görünen kelimeye dokununca Latin okunuş kartı açılıyor, ikinci dokunuş kapatıyor', latOk && !(await sayfa.$('#ayet-5 .ez-lat')), String(latOk) + ' ' + await sayfa.evaluate(() => window.__latDbg));
       const ho = await sayfa.evaluate(() => { const b = document.querySelector('#ayet-5 .ayet-no-ses'); return { ses: !!b && b.dataset.ezOynat === '5', sonraki: !!document.querySelector('#ezSonraki') && !document.querySelector('#ezSonraki').disabled, onceki: !!document.querySelector('#ezOnceki') && !document.querySelector('#ezOnceki').disabled }; });
       const ids = () => sayfa.evaluate(() => [...document.querySelectorAll('.ez-kart .ez-ayet')].map(e => +e.id.replace('ayet-', '')).filter(Boolean));
       const ezIds0 = await ids(); await sayfa.click('#ezSonraki'); await sayfa.waitForFunction(m => { const l = [...document.querySelectorAll('.ez-kart .ez-ayet')].map(e => +e.id.replace('ayet-', '')); return l.length && Math.min(...l) > m; }, Math.max(...ezIds0));

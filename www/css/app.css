@@ -2011,3 +2011,6 @@ body.cocuk-modu .ust .logo { display: none; }
 .rs-taslak-not { font-size: .8rem; color: var(--soluk); margin: -4px 0 8px; }
 .yeni-surum { position: fixed; left: 12px; right: 12px; bottom: 76px; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--kart); color: var(--metin); border: 1.5px solid var(--ana); border-radius: 14px; padding: 8px 8px 8px 16px; box-shadow: var(--golge); }
 .yeni-surum button { min-height: 44px; min-width: 88px; border: 0; border-radius: 10px; background: var(--ana); color: var(--bg); font: inherit; font-weight: 700; }
+
+.ez-lat { margin: 6px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--ana); font-style: italic; color: var(--metin); }
+.ez-lat span { color: var(--soluk); font-size: .92rem; }
