@@ -1125,7 +1125,7 @@
           <div class="c-hedef"><span>${bugunY ? '✅' : '🎯'}</span>${bugunY ? t('Bugünkü hedef tamam! Yarın görüşürüz.') : t('Bugünkü hedef: 1 durak')}</div>${streakDays() > 1 ? `<div class="c-hedef c-seri"><span>🔥</span>${t('{0} gün üst üste', streakDays())}</div>` : ''}</div></section>
         ${s ? `<button class="btn genis c-btn" data-durak="${s.id}">${halfStep ? t('▶ Kaldığın yerden devam et') : t('▶ Devam et')}</button>` : ''}
         <div class="c-toplam" aria-label="${t('Yolculuk ilerlemesi')}"><div class="c-toplam-bar"><div style="width:${toplamD ? Math.round(bitenD / toplamD * 100) : 0}%"></div></div><small>${t('Yolculuk: {0}/{1} durak', bitenD, toplamD)}</small></div>
-        ${S().ayar.sesKontrol ? '' : `<section class="c-ses-kontrol"><div class="c-ses-serit"><b>🔊 ${t('Sesimi duyuyor musun?')}</b><span><button class="btn ikincil kucuk" id="sesDene">${t('Dene')}</button><button class="btn kucuk" id="sesVar" aria-label="${t('Duyuyorum')}">✓</button><button class="btn ikincil kucuk" id="sesYok" aria-label="${t('Duymuyorum')}">✗</button></span></div><div id="sesYardim"></div></section>`}
+        ${S().ayar.sesKontrol || S().ayar.sesIlk ? '' : `<section class="c-ses-kontrol"><div class="c-ses-serit"><b>🔊 ${t('Sesimi duyuyor musun?')}</b><span><button class="btn ikincil kucuk" id="sesDene">${t('Dene')}</button><button class="btn kucuk" id="sesVar" aria-label="${t('Duyuyorum')}">✓</button><button class="btn ikincil kucuk" id="sesYok" aria-label="${t('Duymuyorum')}">✗</button></span></div><div id="sesYardim"></div></section>`}
         <div id="cOdev"></div>
         ${(() => { const sd = DURAK.filter(d => d.ada === 'sure'), sir = sd.find(d => !starsOf(d.id)) || sd[0]; return sir && (!s || s.ada !== 'sure') ? `<button class="btn genis ikincil c-sure-kisa" data-durak="${sir.id}">📖 ${t('Sûreler Adası: {0}', esc(sir.ad))}</button>` : ''; })()}
         <div class="c-harita">${harita}</div>
@@ -1140,6 +1140,7 @@
             ${y ? `<span class="c-mini-yildiz">${'★'.repeat(y)}</span>` : `<button class="btn" data-odev="${d.id}">${t('Başla')}</button>`}</section>`; }).join('');
         yer.querySelectorAll('[data-odev]').forEach(b => b.onclick = () => startStation(b.dataset.odev));
       });
+      if (!S().ayar.sesKontrol && !S().ayar.sesIlk) { S().ayar.sesIlk = 1; kaydet(); }   // the sound-check strip shows on the first open only
       const sd = document.getElementById('sesDene'); if (sd) {
         sd.onclick = () => { Sesli.acik = true; Sesli.soyle(t('Selâmün aleyküm! Sesimi duyuyor musun?')); };
         document.getElementById('sesVar').onclick = () => { S().ayar.sesKontrol = 'var'; kaydet(); api.ciz(); };

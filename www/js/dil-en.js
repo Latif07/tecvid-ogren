@@ -2397,4 +2397,9 @@ window.__EN_SOZLUK = {
   "Taslak okunuş: yaklaşık yazımdır, doğrusunu kâriden dinle.": "Draft transliteration: approximate; listen to the reciter for the correct reading.",
   "Yeni sürüm hazır.": "New version ready.",
   "Yenile": "Refresh",
+  "Düzeltilecek ayetler": "Ayahs to fix",
+  "Hatasız okunanlar": "Read without mistakes",
+  "Düzeltilecek ayet yok. Maşallah!": "Nothing to fix. Masha'Allah!",
+  "Bir ayeti tekrar okursan son okuyuşun sayılır.": "If you read an ayah again, your latest reading counts.",
+  "{0}. okuyuş": "Reading {0}",
 };
