@@ -377,10 +377,10 @@ const EKRANLAR = [
     try {
       const S_ = () => sayfa.evaluate(() => { const k = window.__TECVID.S().kuran || {}; const g = new Date().toISOString().slice(0, 10); return { ay: ((k.ay || {})[g] || []).slice(), gun: ((k.gun || {})[g] || []).slice(), son: k.son, hedef: k.ayetHedef }; });
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [] }; window.__TECVID.git('sureler'); });
-      await sayfa.waitForSelector('[data-git^="ayetKart"]');
-      const ust = await sayfa.evaluate(() => document.querySelector('.ko-ust').innerText);
+      await sayfa.waitForSelector('[data-git^="ayetKart"]', { state: 'attached' });
+      const ust = await sayfa.evaluate(() => document.querySelector('.ko-ust').textContent.replace(/\s+/g, ' '));
       kontrol('okuma: Kur\'an sekmesinde ayet hedefi, "Ayet ayet oku" ve İstatistik var', /0\/10 ayet/.test(ust) && /Ayet ayet oku/.test(ust) && /İstatistik/.test(ust), ust.replace(/\n/g, ' | ').slice(0, 120));
-      await sayfa.click('[data-git^="ayetKart"]'); await sayfa.waitForSelector('#akOkudum');
+      await sayfa.evaluate(() => { document.querySelector('.ko-daha').open = true; }); await sayfa.click('[data-git^="ayetKart"]'); await sayfa.waitForSelector('#akOkudum');
       for (let i = 0; i < 3; i++) { await sayfa.click('#akOkudum'); await sayfa.waitForTimeout(120); }
       let d = await S_();
       kontrol('okuma kartı: 3 kez Okudum → 3 ayet sayıldı, 4. ayete geçildi', d.ay.join() === '1:1,1:2,1:3' && d.son && d.son.a === 3, JSON.stringify(d.ay));
