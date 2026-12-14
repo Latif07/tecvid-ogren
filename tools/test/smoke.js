@@ -824,7 +824,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); for (const k of ['anaTur', 'anaSira', 'anaGizli', 'hizli']) delete S.ayar[k]; S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [] }; S.okunan = {}; S.ilerleme = {}; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-hizli');
       const a1 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), kuran: !!document.querySelector('.ana-kuran'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git), hadis: !!document.querySelector('.hadis-kart') }));
-      kontrol('ana sayfa: sıfırdan (otomatik) profil — Elif-Ba kartı, hızlı erişimde Elif-Ba tekrarı yok (alıştırma var)', a1.elifba && !a1.kuran && a1.hizli.length === 4 && a1.hizli[0] === 'ebAlistirma' && !a1.hizli.includes('elifba') && a1.hadis, JSON.stringify(a1));
+      kontrol('ana sayfa: sıfırdan (otomatik) profil — Elif-Ba kartı, hızlı erişimde Elif-Ba tekrarı yok (alıştırma var)', a1.elifba && !a1.kuran && a1.hizli.length === 4 && a1.hizli[0] === 'ebAlistirma' && !a1.hizli.includes('elifba') && !a1.hadis, JSON.stringify(a1));
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.anaTur = 'kuran'; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-kuran');
       const a2 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git.split('|')[0]), ilk: document.querySelector('#app main').children[3] && document.querySelector('.ana-kuran') ? true : false }));
@@ -834,14 +834,14 @@ const EKRANLAR = [
       await sayfa.click('[data-ana-gor="hadis"]');
       await sayfa.waitForSelector('[data-ana-yukari="satirlar"]'); await sayfa.click('[data-ana-yukari="satirlar"]');
       const d1 = await sayfa.evaluate(() => { const A = window.__TECVID.S().ayar; return { gizli: A.anaGizli, sira: A.anaSira }; });
-      kontrol('ana sayfayı düzenle: kart gizleme ve sıra değiştirme kaydoluyor', d1.gizli.includes('hadis') && d1.sira.indexOf('satirlar') === 5 && d1.sira.indexOf('satirlar') < d1.sira.indexOf('hadis'), JSON.stringify(d1));
+      kontrol('ana sayfayı düzenle: kart gizleme ve sıra değiştirme kaydoluyor', !d1.gizli.includes('hadis') && d1.gizli.includes('soru') && d1.sira.indexOf('satirlar') === 5 && d1.sira.indexOf('satirlar') < d1.sira.indexOf('hadis'), JSON.stringify(d1));
       await sayfa.click('[data-ana-hizli="kartlar"]');
       kontrol('ana sayfayı düzenle: hızlı erişim 4 doluyken beşincisi eklenmiyor', await sayfa.evaluate(() => document.querySelectorAll('[data-ana-hizli].aktif').length === 4 && !document.querySelector('[data-ana-hizli="kartlar"].aktif')));
       await sayfa.click('[data-ana-hizli="ezber"]'); await sayfa.click('[data-ana-hizli="kartlar"]');
       await sayfa.evaluate(() => window.__TECVID.git('ana'));
       await sayfa.waitForSelector('.ana-hizli');
       const a3 = await sayfa.evaluate(() => ({ hadis: !!document.querySelector('.hadis-kart'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git.split('|')[0]) }));
-      kontrol('ana sayfa: gizlenen hadis kartı yok, seçilen hızlı erişim (Ezber çıkıp Hap kartlar girdi) görünüyor', !a3.hadis && a3.hizli.includes('kartlar') && !a3.hizli.includes('ezber'), JSON.stringify(a3));
+      kontrol('ana sayfa: açılan hadis kartı var, seçilen hızlı erişim (Ezber çıkıp Hap kartlar girdi) görünüyor', a3.hadis && a3.hizli.includes('kartlar') && !a3.hizli.includes('ezber'), JSON.stringify(a3));
       // hızlı ayarlar kartı: gizli kartı aç, günlük hedef değiştir
       await sayfa.evaluate(() => { const A = window.__TECVID.S().ayar; A.anaGizli = A.anaGizli.filter(x => x !== 'hizliAyar'); window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-hizli-ayar [data-ha="hedef"][data-v="30"]'); await sayfa.click('.ana-hizli-ayar [data-ha="hedef"][data-v="30"]');
