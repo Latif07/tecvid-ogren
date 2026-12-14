@@ -1379,7 +1379,6 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .ko-ay-bar { height: 8px; border-radius: 99px; background: var(--cizgi); overflow: hidden; }
 .ko-ay-bar i { display: block; height: 100%; background: var(--ana); border-radius: 99px; transition: width .4s; }
 .ko-ay-bar.cuz i { background: var(--altin); } .ko-ay-bar.sure { height: 4px; margin: 4px 0; }
-.ko-ust-dugme { display: flex; gap: 8px; margin: 12px 0 4px; } .ko-ust-dugme .btn { flex: 1; }
 .ist-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
 .ist-kutu { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px; text-align: center; }
 .ist-kutu b { display: block; font-size: 1.6rem; } .ist-kutu small { color: var(--soluk); }
@@ -1981,7 +1980,6 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 
 .ana-ezber .btn { background: transparent; color: var(--ana); border: 2px solid var(--ana); }
 .ana-ezber { padding-block: 14px; }
-.ko-ust-dugme .btn { white-space: nowrap; }
 
 body.cocuk-modu .ust .logo { display: none; }
 .c-ust-yildiz { white-space: nowrap; display: inline-flex; flex-direction: row; align-items: center; gap: 4px; flex: none; }
