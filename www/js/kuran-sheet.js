@@ -26,9 +26,9 @@ function readerSheet(o) {
     if (w) {
       const colored = sheetWordHTML(r, words[w - 1], offs[w - 1]);
       const kinds = [...new Set([...colored.matchAll(/tc-(\w+)/g)].map(m => m[1]))].map(k => LEGEND.find(l => l[0] === k)).filter(Boolean);
-      const trWords = OKU[r] ? OKU[r].split(' ') : [], trWord = (trWords.length === words.length ? trWords[w - 1] : '') || latinOfSingleWord(words[w - 1], lang);   // hand-written reading where it exists, generated otherwise
+      const trWords = OKU[r] ? OKU[r].split(' ') : [], handWord = trWords.length === words.length ? trWords[w - 1] : '', trWord = handWord || (isChildProfile() ? '' : latinOfSingleWord(words[w - 1], lang));   // hand-written reading where it exists; the generated draft is for adults only
       kelime = `<section class="rs-kelime"><p class="ar rs-kelime-ar" dir="rtl" lang="ar">${colored}</p>
-        ${trWord ? `<p class="rs-okunus">${esc(trWord)}</p>` : ''}
+        ${trWord ? `<p class="rs-okunus">${esc(trWord)}${handWord ? '' : ` <small class="rs-taslak">${t('taslak')}</small>`}</p>` : ''}
         <p class="rs-anlam" id="rsAnlam" hidden></p>
         <div class="rs-satir"><button class="btn" data-rs="kelimeCal">▶ ${t('Kelimeyi dinle')}</button><button class="btn ikincil" data-rs="ayetCal">▶ ${t('Ayeti dinle')}</button></div>
         ${kinds.length ? `<p class="rs-etiket">${t('Bu kelimedeki tecvid')}</p><div class="lejant">${kinds.map(([k, ad]) => `<span class="tc-${k}"><i></i><b style="color:var(--metin);font-weight:500">${esc(ad)}</b></span>`).join('')}</div>` : ''}
@@ -40,7 +40,7 @@ function readerSheet(o) {
         <button class="rs-kapat" data-rs="kapat" aria-label="${t('Kapat')}">✕</button></div>
       <div class="rs-icerik">${kelime}
         <div class="ayet rs-ayet" dir="rtl" lang="ar">${ayahHtml}</div>
-        ${(() => { const lt = OKU[r] || latinOfAyah(x.ayet[a - 1], lang).text; return lt ? `<p class="rs-okunus-ayet">${esc(lt)}</p>` : ''; })()}
+        ${(() => { const lt = OKU[r] || (isChildProfile() ? '' : latinOfAyah(x.ayet[a - 1], lang).text); return lt ? `<p class="rs-okunus-ayet">${esc(lt)}</p>${OKU[r] ? '' : `<p class="rs-taslak-not">${t('Taslak okunuş: yaklaşık yazımdır, doğrusunu kâriden dinle.')}</p>`}` : ''; })()}
         <div class="rs-meal" id="rsMeal"><p class="soluk">${t('Yükleniyor…')}</p></div>
         <div class="rs-eylem">
           <button class="ana" data-km="bdinle">▶ ${t('Buradan dinle')}</button><button class="ana" data-km="beko">🗣️ ${t('Buradan tekrarla')}</button>

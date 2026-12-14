@@ -7,9 +7,9 @@ const HOME_TYPES = [['sifirdan', '🌱', 'Sıfırdan başlıyorum'], ['harf', '�
 const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', 'Kaldığım yer (Kur\'an)'], ['hizli', '⚡', 'Hızlı erişim'], ['hadis', '🕌', 'Günün hadisi'], ['gunluk', '📅', 'Bugünkü dersim'], ['ezberKart', '🌱', 'Bugünkü ezber'],
   ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Tecvid, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
 const HOME_DEFAULTS = {
-  sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
-  harf: { sira: ['gunluk', 'hizli', 'ezberKart', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar', 'ezberKart'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
-  kuran: { sira: ['kuran', 'ezberKart', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
+  sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
+  harf: { sira: ['gunluk', 'hizli', 'ezberKart', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
+  kuran: { sira: ['kuran', 'ezberKart', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar', 'hadis', 'soru', 'satirlar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
 };
 const HOME_QUICK = {
   kaldim: [IKON.kuran, 'Kaldığım yer'], tekrarla: [IKON.tekrar, 'Tekrarla'], ezber: [IKON.ezber, 'Ezber'], notlar: [IKON.not, 'Notlarım'], elifba: [IKON.filiz, 'Elif-Ba'], gunluk: [IKON.takvim, 'Bugünkü ders'],

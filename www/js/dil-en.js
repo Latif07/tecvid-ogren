@@ -1142,6 +1142,7 @@ window.__EN_SOZLUK = {
  "Gençler ve yetişkinler: tecvid dersleri ve testler": "Teens and adults: tajweed lessons and tests",
  "Nereden başlayalım?": "Where shall we start?",
  "Kur'an okumayı ne kadar biliyorsun? Buna göre seni doğru bölüme yerleştirelim. Atlanan bölümlerin testlerine istediğin zaman girebilirsin.": "How well can you read the Qur'an? We will place you in the right unit. You can take the tests of skipped units at any time.",
+ "Kur'an okumayı ne kadar biliyorsun?": "How well can you read the Qur'an?",
  "Hiç bilmiyorum": "I don't know it at all",
  "Harflerden (Elif-Ba) başla": "Start with the letters (Alif-Ba)",
  "Harfleri tanıyorum": "I know the letters",
@@ -2392,4 +2393,8 @@ window.__EN_SOZLUK = {
   "Sonuç yok": "No results",
   "Dua": "Dua",
   "Listende yok, ekle": "Not in your list yet — add",
+  "taslak": "draft",
+  "Taslak okunuş: yaklaşık yazımdır, doğrusunu kâriden dinle.": "Draft transliteration: approximate; listen to the reciter for the correct reading.",
+  "Yeni sürüm hazır.": "New version ready.",
+  "Yenile": "Refresh",
 };

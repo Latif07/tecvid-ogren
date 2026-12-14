@@ -411,9 +411,8 @@
       const cuzVar = M.cuz && M.cuz.length, gruplar = {};
       // Birden çok cüze yayılan sûre (Bakara gibi) her cüzde görünür
       l.forEach(x => { const c1 = cuzVar ? findJuz(x.n, 1) : 0, c2 = cuzVar ? findJuz(x.n, x.a) : 0; for (let c = c1; c <= c2; c++) (gruplar[c] = gruplar[c] || []).push(x); });
-      const simdiki = (() => { const k = quranState().son; return k && k.n && cuzVar ? findJuz(k.n, k.a || 1) : 1; })();
       yer.innerHTML = Object.keys(gruplar).map(Number).sort((a, b) => a - b).map(c => { const g = gruplar[c];
-        return `<details class="kart cuz-grup" data-cuz="${c}" ${c === simdiki ? 'open' : ''}><summary><b>${c ? t('{0}. Cüz', c) : t('Bütün sûreler')}</b><span class="soluk kucukyazi">${esc(surahName(g[0]))}${g.length > 1 ? ' – ' + esc(surahName(g[g.length - 1])) : ''}</span></summary>
+        return `<details class="kart cuz-grup" data-cuz="${c}"><summary><b>${c ? t('{0}. Cüz', c) : t('Bütün sûreler')}</b><span class="soluk kucukyazi">${esc(surahName(g[0]))}${g.length > 1 ? ' – ' + esc(surahName(g[g.length - 1])) : ''}</span></summary>
           <div class="bolumler">${g.map(x => surahRow(x, x.a, true)).join('')}</div></details>`; }).join('');
       // Search shows one flat, ranked list on top; the cüz groups are hidden meanwhile
       const ayetGit = (n, a) => navigateTo('sayfa', findPage(n, a), `${n}:${a}`);
