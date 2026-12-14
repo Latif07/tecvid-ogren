@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.107';
+  const SURUM = '1.0.108';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.108', t: '2026-12-14', sa: '00:00', l: [
+      'Bugün ekranı sadeleşti: günün hadisi, günün sorusu ve Tecvid/Notlar/İlerleme satırı varsayılan olarak gizli (Ana sayfayı düzenle ile açılır)',
+      'İlk açılış kısaldı: hadis kaldırıldı, ad alanı yaş seçiminin altında; Kur\'an okuyabilenler doğrudan içeri giriyor',
+      'Kur\'an sekmesinde tek ana eylem: Devam et; Ayet ayet oku ve İstatistik "Daha fazla" içinde, cüz listesi kapalı açılıyor',
+    ] },
     { s: '1.0.107', t: '2026-12-14', sa: '00:00', l: [
       'Kelime ve ayet kartında Latin okunuş artık bütün sûrelerde (yaklaşık yazım; doğrusu için kâriyi dinle)',
       'Tek kelime ya da ayet okumak sayfayı okundu yapmaz; sayfa yalnız Okudum ile ya da tam sayfa okuma/dinleme bitince okundu sayılır',
