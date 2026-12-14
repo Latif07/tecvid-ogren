@@ -6,7 +6,7 @@ const BOOK_EN = typeof DIL !== 'undefined' ? DIL === 'en' : window.DIL === 'en';
 // [letter, Turkish sound, English sound]; the thin letters only, so every generated reading is certain
 const BOOK_LETTERS = [['ب', 'b', 'b'], ['ت', 't', 't'], ['ث', 's', 'th'], ['ج', 'c', 'j'], ['د', 'd', 'd'], ['ذ', 'z', 'dh'], ['ز', 'z', 'z'], ['س', 's', 's'], ['ش', 'ş', 'sh'], ['ف', 'f', 'f'], ['ك', 'k', 'k'], ['ل', 'l', 'l'], ['م', 'm', 'm'], ['ن', 'n', 'n'], ['ه', 'h', 'h']];
 // Thick letters (used only in the vowel pages 12–14): [letter, Turkish sound, English sound, thick]
-const BOOK_THICK = [['ص', 's', 'ṣ', true], ['ط', 't', 'ṭ', true], ['ض', 'd', 'ḍ', true], ['ظ', 'z', 'ẓ', true], ['ق', 'k', 'q', true], ['خ', 'h', 'kh', true], ['غ', 'g', 'gh', true]];
+const BOOK_THICK = [['ص', 's', 'ṣ', true], ['ط', 't', 'ṭ', true], ['ض', 'd', 'ḍ', true], ['ظ', 'z', 'ẓ', true], ['ق', 'k', 'q', true], ['خ', 'h', 'kh', true], ['غ', 'ğ', 'gh', true]];
 const BOOK_JOINING = ['ب', 'ت', 'ث', 'ج', 'س', 'ش', 'ف', 'ك', 'ل', 'م', 'ن', 'ه'];   // letters that join on both sides
 const BOOK_MARKS = ['َ', 'ِ', 'ُ'], BOOK_TANWIN = ['ً', 'ٍ', 'ٌ'], BOOK_SUKUN = 'ْ', BOOK_SHADDA = 'ّ', BOOK_MED = ['ا', 'ي', 'و'];
 // Letters at the start of some surahs, read by their names (Turkish, English)

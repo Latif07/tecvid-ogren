@@ -2392,4 +2392,8 @@ window.__EN_SOZLUK = {
   "Sonuç yok": "No results",
   "Dua": "Dua",
   "Listende yok, ekle": "Not in your list yet — add",
+  "taslak": "draft",
+  "Taslak okunuş: yaklaşık yazımdır, doğrusunu kâriden dinle.": "Draft transliteration: approximate; listen to the reciter for the correct reading.",
+  "Yeni sürüm hazır.": "New version ready.",
+  "Yenile": "Refresh",
 };

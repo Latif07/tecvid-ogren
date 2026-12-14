@@ -78,7 +78,20 @@
   <script>
     // Web sürümü (iPhone / tarayıcı): çevrimdışı çalışsın diye service worker. Android uygulamasında gerekmez.
     if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && location.protocol === 'https:')
+    {
       navigator.serviceWorker.register('sw.js').catch(function () {});
+      // A new service worker took over while the app was open: offer a refresh (not on the very first install)
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!hadController) { hadController = true; return; }
+        if (document.getElementById('yeniSurumSerit')) return;
+        var d = document.createElement('div'); d.id = 'yeniSurumSerit'; d.className = 'yeni-surum';
+        var tr = (typeof t === 'function') ? t : function (x) { return x; };
+        d.innerHTML = '<span>' + tr('Yeni sürüm hazır.') + '</span> <button type="button">' + tr('Yenile') + '</button>';
+        d.querySelector('button').onclick = function () { location.reload(); };
+        document.body.appendChild(d);
+      });
+    }
   </script>
 </body>
 </html>

@@ -460,10 +460,10 @@ const EKRANLAR = [
       // bu ayeti okudum
       await sayfa.evaluate(() => window.__TECVID.git('sayfa', 28, '2:185')); await sayfa.waitForSelector('[data-ko-ayet="2:185"]');
       await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.waitForSelector('.rs-okunus-ayet');
-      const lat = await sayfa.evaluate(async () => { const out = { ayet: document.querySelector('.rs-okunus-ayet').innerText, bad: 0, n: 0 };
+      const lat = await sayfa.evaluate(async () => { const out = { ayet: document.querySelector('.rs-okunus-ayet').innerText, taslak: !!document.querySelector('.rs-taslak-not'), bad: 0, n: 0 };
         for (const sn of [2, 36, 78, 112]) { await loadSurah(sn); const x = SURAH(sn); x.ayet.forEach(tx => { const g = latinOfAyah(tx, 'tr'); out.n++; if (!g.text || /[\u0600-\u06FF]/.test(g.text) || g.words.length !== tx.split(' ').length || /undefined|NaN/.test(g.text)) out.bad++; }); }
         return out; });
-      kontrol('okunuş: ayet kartında Latin okunuş var, 4 sûrenin her ayeti üretiliyor (Arapça harf kalmıyor)', lat.ayet.length > 8 && !/[\u0600-\u06FF]/.test(lat.ayet) && lat.bad === 0 && lat.n > 400, JSON.stringify(lat));
+      kontrol('okunuş: ayet kartında Latin okunuş var, 4 sûrenin her ayeti üretiliyor (Arapça harf kalmıyor)', lat.ayet.length > 8 && lat.taslak && !/[\u0600-\u06FF]/.test(lat.ayet) && lat.bad === 0 && lat.n > 400, JSON.stringify(lat));
       await sayfa.click('.rs-kapat');
       await sayfa.click('[data-ko-ayet="2:185"]'); await sayfa.click('[data-km="okudum"]');
       d = await gun();
