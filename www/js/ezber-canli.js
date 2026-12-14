@@ -619,19 +619,20 @@
   };
 
   // Sûre ekranında ayet başına "Oku, kontrol et"
+  // Tap a visible word: a small card with its Latin reading (draft) appears under the ayah. Only the tapped word is shown, never the whole ayah, so re-hiding words later cannot leak the answer.
   function bindWordLatin() {
-    // Tap a visible word: its Latin reading (draft) appears under the ayah; the whole ayah's reading too unless some of its words are hidden (it would give the answer away)
-    if (!isChildProfile()) app.querySelectorAll('.ez-ayet, .ayet-kart').forEach(box => box.addEventListener('click', e => {
-      const k = e.target.closest('.kelime[data-ses]'), m = k && /wbw\/(\d+)_(\d+)_(\d+)\.mp3/.exec(k.dataset.ses || ''); if (!m) return;
+    if (isChildProfile()) return;
+    app.querySelectorAll('.ez-ayet, .ayet-kart').forEach(box => box.addEventListener('click', e => {
+      const k = e.target.closest('.kelime[data-ses]'), m = k && /wbw\/(\d+)_(\d+)_(\d+)\.mp3/.exec(k.dataset.ses || ''), ay = box.querySelector('.ayet'); if (!m || !ay) return;
       const [, sn, sa, sw] = m.map(Number), x = SURAH(sn); if (!x) return;
       const old = box.querySelector('.ez-lat'), same = old && old.dataset.w === String(sw); if (old) old.remove(); if (same) return;
       const lang = DIL === 'en' ? 'en' : 'tr', hand = ((window.OKUNUS || {})[lang] || {})[`${sn}:${sa}`], words = x.ayet[sa - 1].split(' '), hw = hand ? hand.split(' ') : [];
-      const wl = (hw.length === words.length ? hw[sw - 1] : '') || latinOfSingleWord(words[sw - 1], lang), hidden = !!box.querySelector('.kelime.gizli');
+      const handWord = hw.length === words.length ? hw[sw - 1] : '', wl = handWord || latinOfSingleWord(words[sw - 1], lang);
       const p = document.createElement('p'); p.className = 'ez-lat'; p.dataset.w = String(sw);
-      p.innerHTML = `<b>${esc(wl)}</b>${hidden ? '' : `<br><span>${esc(hand || latinOfAyah(x.ayet[sa - 1], lang).text)}</span>`}${hand ? '' : ` <small class="rs-taslak">${t('taslak')}</small>`}`;
-      const ay = box.querySelector('.ayet'); ay.after(p);
+      p.innerHTML = `<b>${esc(wl)}</b>${handWord ? '' : ` <small class="rs-taslak">${t('taslak')}</small>`}`;
+      ay.after(p);
     }));
-}
+  }
 
   function bindReading(n) {
     app.querySelectorAll('[data-oku]').forEach(b => b.onclick = async () => {
