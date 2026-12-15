@@ -2017,4 +2017,6 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-lat { margin: 6px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--ana); font-style: italic; color: var(--metin); }
 .ez-lat span { color: var(--soluk); font-size: .92rem; }
 .ko-ruku { display: inline-block; min-width: 1.5em; margin: 0 2px; padding: 0 4px; border: 1.5px solid var(--ana); border-radius: 50%; color: var(--ana); font-size: .8em; line-height: 1.5; text-align: center; vertical-align: middle; }
-.sure-ruku .cipler { margin-top: 8px; }
+.sure-ruku > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.ruku-liste { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; }
+.ruku-cip { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid var(--ana); border-radius: 22px; background: transparent; color: var(--metin); font: inherit; cursor: pointer; }

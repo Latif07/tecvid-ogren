@@ -664,7 +664,7 @@
         </div>
         ${mealAcik ? `<p class="soluk kucukyazi sure-not">${DIL === 'en' ? t('Meal: Saheeh International (tanzil.net).') : t('Meal: Diyanet İşleri Başkanlığı (tanzil.net). Meal, ayetin anlamını anlamaya yardım eder; Kur\'an\'ın kendisi Arapça metindir.')}</p>` : ''}
       </section>
-      ${(window.RUKU || []).filter(r => r[0] === n).length > 1 ? `<details class="kart sure-ruku"><summary>${t('Rükû\'lar')} (${window.RUKU.filter(r => r[0] === n).length})</summary><div class="cipler">${window.RUKU.filter(r => r[0] === n).map((r, i) => `<button class="cip" data-ruku-git="${r[1]}">${i + 1} · ${t('{0}. ayet', r[1])}</button>`).join('')}</div></details>` : ''}
+      ${!filtre && (window.RUKU || []).filter(r => r[0] === n).length > 1 ? `<details class="kart sure-ruku"><summary>${t('Rükû\'lar')} (${window.RUKU.filter(r => r[0] === n).length})</summary><div class="ruku-liste">${window.RUKU.filter(r => r[0] === n).map((r, i) => `<button class="ruku-cip" data-ruku-git="${r[1]}">${i + 1} · ${t('{0}. ayet', r[1])}</button>`).join('')}</div></details>` : ''}
       ${besmele}${ayetler}
       ${mod === 'tekrar' && e ? `<button class="btn genis" id="tekrarEttim">${t('✓ Tekrar ettim')}</button>` : ''}
     </main>${ezberModu ? `<div class="canli-bar" id="canliBar" hidden>${liveBarHTML()}</div>` : ''}`;
