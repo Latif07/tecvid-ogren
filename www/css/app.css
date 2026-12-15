@@ -2020,3 +2020,27 @@ body.cocuk-modu .ust .logo { display: none; }
 .sure-ruku > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .ruku-liste { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; }
 .ruku-cip { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid var(--ana); border-radius: 22px; background: transparent; color: var(--metin); font: inherit; cursor: pointer; }
+
+/* Ezber ana sekme: tek "Şimdi" eylemi, Takıldıklarım satırı, Test hazırla ekranı */
+.ez-bugun { position: relative; }
+.ez-bugun .ez-ayar { margin: 0; }
+.ez-bugun .ez-ayar > summary { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; min-height: 44px; justify-content: center; border-radius: 50%; opacity: .9; list-style: none; }
+.ez-bugun .ez-ayar > summary::-webkit-details-marker { display: none; }
+.ez-bugun .ez-ayar[open] { margin-bottom: 8px; }
+.ez-bugun .ez-ayar[open] .ez-hedef { margin: 56px 0 12px; }
+.ez-simdi { margin: 0 0 6px; font-size: 1.3rem; font-weight: 750; line-height: 1.25; }
+.ez-sonra { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; opacity: .95; }
+.ez-sonra small { text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+.ez-takildi { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; margin: 0 0 14px; padding: 10px 14px; text-align: left; font: inherit; color: var(--metin); background: var(--kart); border: 1.5px solid var(--altin, var(--ana)); border-radius: 16px; cursor: pointer; }
+.ez-takildi b { display: block; } .ez-takildi small { color: var(--soluk); }
+.ez-test h3 { margin: 4px 0 10px; }
+.ez-test-sec-liste { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.ez-test-sec { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; font: inherit; color: var(--metin); background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 16px; cursor: pointer; }
+.ez-test-sec small { display: block; color: var(--soluk); }
+.ez-test-sec > span:nth-child(2) { flex: 1; }
+.ez-test-sec > i { width: 22px; height: 22px; border: 2px solid var(--cizgi); border-radius: 50%; flex: none; }
+.ez-test-sec.aktif { border-color: var(--ana); background: color-mix(in srgb, var(--ana) 8%, var(--kart)); }
+.ez-test-sec.aktif > i { border-color: var(--ana); background: radial-gradient(circle, var(--ana) 45%, transparent 50%); }
+.ez-test-sec:disabled { opacity: .55; cursor: default; }
+.ez-test-say { display: flex; gap: 8px; margin-bottom: 18px; } .ez-test-say .cip { flex: 1; min-height: 44px; justify-content: center; }
+.ez-araclar .ez-kutu { min-height: 84px; }

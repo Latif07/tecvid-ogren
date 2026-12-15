@@ -26,7 +26,7 @@ const EKRANLAR = [
   ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['kimCalisiyor'], ['hosgeldin'],
   ['seviyeTespit'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
-  ['mesk', '[1, 1]'], ['mesk'], ['tekrarla'], ['ezber'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
+  ['mesk', '[1, 1]'], ['mesk'], ['tekrarla'], ['ezber'], ['ezberTest'], ['ezberTakildi'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],
   ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['kitapSayfa', "['p12']"], ['kitapSayfa', "['p19', true]"], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'],
 ];
@@ -91,7 +91,7 @@ const EKRANLAR = [
     await sayfa.evaluate(() => { window.__TECVID.S().okuma = []; });
     await sayfa.click('[data-psekme="ilerleme"]'); nav.ilerlemeSekme = await sayfa.waitForSelector('.pano [data-psekme="ilerleme"][aria-selected="true"]', { timeout: 8000 }).then(() => true, () => false);
     // Ezber search: Turkish, English and Arabic names of surahs and duas
-    await sayfa.evaluate(() => window.__TECVID.git('ezber')); await sayfa.waitForSelector('#ezAra', { timeout: 8000 });
+    await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.ezber = Object.assign({}, S.ezber, { 112: { a: 2, tam: false, eklendi: Date.now(), son: Date.now() } }); window.__TECVID.git('ezber'); }); await sayfa.waitForSelector('#ezAra', { timeout: 8000 });
     const ezAra = async q => { await sayfa.fill('#ezAra', q); await sayfa.waitForTimeout(500); return sayfa.evaluate(() => [...document.querySelectorAll('[data-ez-add]')].map(b => b.dataset.ezAdd)); };
     nav.ezAra = { tr: await ezAra('mülk'), en: await ezAra('Fatiha'), ar: await ezAra('الملك'), dua: await ezAra('subhaneke'), duaAr: await ezAra('سبحانك') };
     await sayfa.evaluate(() => window.__TECVID.git('ezberEkle')); await sayfa.waitForSelector('#sureAra', { timeout: 8000 });
@@ -368,7 +368,7 @@ const EKRANLAR = [
       await sayfa.click('#tkGizleOku'); await sayfa.waitForFunction(() => !document.getElementById('tkAlt').hidden, null, { timeout: 15000 });
       kontrol('tekrarla: Gizle ve oku mikrofon yokken sorunsuz geri dönüyor', true);
       // ezber sekmesi: Hepsi
-      await sayfa.evaluate(() => window.__TECVID.git('ezber')); await sayfa.waitForSelector('.ez-ayar'); await sayfa.evaluate(() => { document.querySelector('.ez-ayar').open = true; }); await sayfa.click('[data-hedef="999"]');
+      await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.ezber = Object.assign({}, S.ezber, { 112: { a: 2, tam: false, eklendi: Date.now(), son: Date.now() } }); window.__TECVID.git('ezber'); }); await sayfa.waitForSelector('.ez-ayar', { state: 'attached' }); await sayfa.evaluate(() => { document.querySelector('.ez-ayar').open = true; document.querySelector('[data-hedef="999"]').click(); });
       kontrol('ezber: günlük yeni ders için "Hepsi" seçilebiliyor', (await sayfa.evaluate(() => window.__TECVID.S().ayar.ezberHedef)) === 999);
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.ezberHedef = 3; delete window.__TECVID.S().ayar.tk; delete window.__TECVID_HIZLI; });
       kontrol('tekrarla hatasız', hatalar.length === once, hatalar.slice(once).join(' | '));
@@ -923,8 +923,8 @@ const EKRANLAR = [
       // Ezber: sabak/sabakî/münzil adları ve ezber raporu
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.ezber = { 114: { a: 6, tam: true, eklendi: Date.now() - 20 * 864e5, bitti: Date.now() - 20 * 864e5, son: Date.now() - 3 * 864e5, kutu: 2, vade: Date.now() + 864e5, zayif: [2] }, 112: { a: 2, tam: false, eklendi: Date.now(), son: 0, kutu: 0, vade: 0 } }; delete window.__ezberRapor; window.__TECVID.git('ezber'); });
       await sayfa.waitForSelector('#ezRapor');
-      const sb = await sayfa.evaluate(() => document.querySelector('.ez-gorevler').innerText + (document.querySelector('.ez-terim') ? ' [terim]' : ''));
-      kontrol('ezber: bugünkü planda "Yeni ders" satırı var, sadeleşmiş Sabak/münzil terimleri yok', /YEN[Iİiı] DERS/i.test(sb) && !/sabak|münzil/i.test(sb), sb.slice(0, 80));
+      const sb = await sayfa.evaluate(() => document.querySelector('.ez-bugun').innerText + (document.querySelector('.ez-terim') ? ' [terim]' : ''));
+      kontrol('ezber: "Şimdi" kartında bugünkü ders var, Sabak/münzil terimleri yok', /ŞİMD[Iİiı]/i.test(sb) && !!(await sayfa.$('.ez-simdi')) && !/sabak|münzil/i.test(sb), sb.slice(0, 80));
       await sayfa.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); });
       await sayfa.click('#ezRapor');
       const rap = await sayfa.evaluate(() => window.__ezberRapor);
