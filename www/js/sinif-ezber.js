@@ -679,7 +679,7 @@
   }
   // Test hazırla: mode (struggles / mixed) and question count, one start button
   EKRAN.ezberTest = function () {
-    const zor = struggleList().length, ayar = Object.assign({ mod: 'karma', adet: 10 }, S.ayar.ezTest || {}), mod = ayar.mod === 'zor' && zor ? 'zor' : 'karma';
+    const zor = struggleList().length, ayar = Object.assign({ mod: zor ? 'zor' : 'karma', adet: 10 }, S.ayar.ezTest || {}), mod = ayar.mod === 'zor' && zor ? 'zor' : 'karma';
     const secenek = (v, ik, ad, alt, kapali) => `<button class="ez-test-sec ${mod === v ? 'aktif' : ''}" data-ez-mod="${v}" role="radio" aria-checked="${mod === v}" ${kapali ? 'disabled' : ''}><span class="ez-kutu-ik">${ik}</span><span><b>${ad}</b><small>${alt}</small></span><i aria-hidden="true"></i></button>`;
     app.innerHTML = `${pageHeader(t('Test hazırla'))}<main>
       <section class="kart ez-test"><h3>${t('Test modu')}</h3><div role="radiogroup" class="ez-test-sec-liste">
@@ -779,7 +779,7 @@
         ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : t('okuma planı'), 'hatim')}
         ${arac('', IKON.grafik, t('İlerleme'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : t('gelişimin'), isChildProfile() ? 'okumaRaporu' : 'ilerleme')}
       </div>
-      ${liste.length ? `<p class="ortala"><button class="link" id="ezRapor">${IKON.paylas} ${t('Ezber raporunu hocana gönder')}</button></p>` : ''}`}
+      ${liste.length ? `<p class="ortala"><button class="link ez-rapor-link" id="ezRapor">${IKON.paylas} ${t('Ezber raporunu hocana gönder')}</button></p>` : ''}`}
     </main>`;
     const eb = $('#ezBasla'); if (eb) eb.onclick = () => {
       const l = gorevler.slice(); if (!l.length) return navigateTo('muezzinMetin', duaDue[0].id);   // only dua reviews are due

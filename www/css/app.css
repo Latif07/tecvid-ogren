@@ -2044,3 +2044,8 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-test-sec:disabled { opacity: .55; cursor: default; }
 .ez-test-say { display: flex; gap: 8px; margin-bottom: 18px; } .ez-test-say .cip { flex: 1; min-height: 44px; justify-content: center; }
 .ez-araclar .ez-kutu { min-height: 84px; }
+
+/* Ezber: main button contrast in dark theme, report link tap target */
+:root[data-tema="koyu"] .ez-bugun .ez-basla { background: #f3d98a; color: #1d2b1f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .ez-bugun .ez-basla { background: #f3d98a; color: #1d2b1f; } }
+.ez-rapor-link { min-height: 44px; padding: 10px 12px; }
