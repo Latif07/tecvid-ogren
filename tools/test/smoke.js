@@ -617,7 +617,7 @@ const EKRANLAR = [
       await sayfa.waitForSelector('#ayet-6');
       kontrol('ezber: ayet aralığı seçimi (3–6) yalnız o ayetleri gösteriyor', await sayfa.evaluate(() => !document.querySelector('#ayet-2') && !!document.querySelector('#ayet-3') && !!document.querySelector('#ayet-6') && !document.querySelector('#ayet-7')));
       await sayfa.evaluate(() => window.__TECVID.git('ezberCalis', 2, 'yeni', 5)); await sayfa.waitForSelector('#ayet-5');
-      await sayfa.click('#ezMeal');
+      await sayfa.evaluate(() => { const d = document.querySelector('.ez-ayarlar'); if (d) d.open = true; }); await sayfa.click('#ezMeal');
       await sayfa.waitForSelector('.ez-meal', { timeout: 8000 });
       kontrol('ezber: Meal açılınca ayetlerin altında meal görünüyor', (await sayfa.$$('.ez-meal')).length >= 1);
       await sayfa.click('#ayet-5 .kelime[data-ses]');
@@ -646,7 +646,7 @@ const EKRANLAR = [
         return { ayet: a.some(u => /everyayah|diyanet/.test(u)) && !a.some(u => /wbw/.test(u)), kelime: b.some(u => /wbw/.test(u)) };
       });
       kontrol('kelimeye dokununca seçili kârinin ayeti çalıyor; ayarla yalnız kelime sesine dönülebiliyor', kz.ayet && kz.kelime, JSON.stringify(kz));
-      await sayfa.click('#ezAa'); await sayfa.click('[data-aa-tema="gece"]');
+      await sayfa.evaluate(() => { const d = document.querySelector('.ez-ayarlar'); if (d) d.open = true; }); await sayfa.click('#ezAa'); await sayfa.click('[data-aa-tema="gece"]');
       const aa = await sayfa.evaluate(() => { const m = document.querySelector('main.ez-ekran'); const r = { tema: m.classList.contains('tema-gece'), bg: getComputedStyle(document.querySelector('.ez-kart')).backgroundColor }; return r; });
       kontrol('ezber: Aa ile sayfa rengi değişiyor (yazı büyüklüğü ve renk seçilebiliyor)', aa.tema && aa.bg === 'rgb(18, 18, 18)' && !!(await sayfa.$('[data-aa-ar="1.2"]')), JSON.stringify(aa));
       await sayfa.evaluate(() => { delete window.__TECVID.S().ayar.ezTema; document.querySelectorAll('.ko-menu').forEach(x => x.remove()); });
@@ -700,7 +700,7 @@ const EKRANLAR = [
       // Ezber adımları: Dinle · Oku · Bağla; Oku'da Gizlilik (Göster/Yarısı/Gizle); tekrar kipinde gizlilik düğmesi yok ama hepsi gizli
       await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; window.__TECVID.git('ezberCalis', 2, 'yeni', 5); }); await sayfa.waitForSelector('#ayet-5');
       const adimlar = await sayfa.evaluate(() => [...document.querySelectorAll('.ez-adim')].map(b => b.textContent.replace(/[✓\s]+$/, '').trim()));
-      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-adim="1"]'); if (b) b.click(); }); await sayfa.waitForSelector('.ez-giz-sec');
+      await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-adim="1"]'); if (b) b.click(); }); await sayfa.waitForSelector('.ez-giz-sec', { state: 'attached' });
       await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-giz="1"]'); if (b) b.click(); }); await sayfa.waitForTimeout(150);
       const yari = await sayfa.evaluate(() => document.querySelectorAll('.ez-kart .kelime.gizli').length);
       await sayfa.evaluate(() => { const b = document.querySelector('[data-ez-giz="2"]'); if (b) b.click(); }); await sayfa.waitForTimeout(150);

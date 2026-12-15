@@ -2049,3 +2049,10 @@ body.cocuk-modu .ust .logo { display: none; }
 :root[data-tema="koyu"] .ez-bugun .ez-basla { background: #f3d98a; color: #1d2b1f; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .ez-bugun .ez-basla { background: #f3d98a; color: #1d2b1f; } }
 .ez-rapor-link { min-height: 44px; padding: 10px 12px; }
+
+/* Ezber study screen: secondary settings folded into one panel */
+.ez-ayarlar { margin: 6px 0; }
+.ez-ayarlar > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--cizgi, rgba(128,128,128,.35)); border-radius: 22px; font-size: .9rem; font-weight: 650; color: var(--ana); }
+.ez-ayarlar > summary::-webkit-details-marker { display: none; }
+.ez-ayarlar > summary::before { content: '⚙'; margin-inline-end: 6px; }
+.ez-ayarlar[open] > summary { margin-bottom: 8px; }
