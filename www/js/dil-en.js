@@ -2404,4 +2404,7 @@ window.__EN_SOZLUK = {
   "{0}. okuyuş": "Reading {0}",
   "Hizb {0}": "Hizb {0}",
   "İniş sırası: {0}": "Revelation order: {0}",
+  "Rükû sonu": "End of ruku",
+  "Rükû'lar": "Rukus",
+  "Rükû' {0}/{1}": "Ruku {0}/{1}",
 };
