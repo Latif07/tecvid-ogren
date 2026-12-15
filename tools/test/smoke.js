@@ -395,6 +395,14 @@ const EKRANLAR = [
       d = await S_();
       kontrol('okuma kartı: Fâtiha bitince sayfa 1 sayıldı ve Bakara 1\'e geçildi', d.gun.includes(1) && await sayfa.evaluate(() => /Bakara · Ayet 1\//.test(document.querySelector('#app').innerText)), JSON.stringify(d.gun));
       kontrol('okuma kartı: ‹ önceki ayete döner (sayma değişmez)', await (async () => { const once_ = (await S_()).ay.length; await sayfa.click('#akGeri'); await sayfa.waitForTimeout(250); return (await sayfa.evaluate(() => /Fâtiha · Ayet 7\//.test(document.querySelector('#app').innerText))) && (await S_()).ay.length === once_; })());
+      // Rükû' (ع) bölümleri: veri, sayfadaki işaret, ayet ekranı etiketi, sûre ekranı listesi
+      kontrol('rükû: 556 bölüm, Fâtiha rükû 1 (sonu 1:7), Bakara 2:8 rükû 3, Nâs son rükû', await sayfa.evaluate(() => window.RUKU.length === 556 && findRuku(1, 7) === 1 && isRukuEnd(1, 7) && findRuku(2, 8) === 3 && findRuku(114, 6) === 556 && isRukuEnd(114, 6) && !isRukuEnd(1, 6)));
+      await sayfa.evaluate(() => window.__TECVID.git('sayfa', 1)); await sayfa.waitForSelector('.ko-sayfa .ayet-no');
+      kontrol('rükû: sayfada ع işareti rükû sonunda (Fâtiha 7. ayetten sonra)', await sayfa.evaluate(() => document.querySelectorAll('.ko-ruku').length >= 1));
+      await sayfa.evaluate(() => window.__TECVID.git('ayetKart', 2, 211)); await sayfa.waitForSelector('.ak-ekran');
+      kontrol('rükû: ayet ekranında Rükû etiketi', await sayfa.evaluate(() => /Rükû' \d+\/\d+/.test(document.querySelector('.ak-ekran').textContent)));
+      await sayfa.evaluate(() => window.__TECVID.git('sure', 2)); await sayfa.waitForSelector('.sure-ruku');
+      kontrol('rükû: sûre ekranında rükû listesi (Bakara 40 bölüm)', await sayfa.evaluate(() => document.querySelectorAll('.sure-ruku [data-ruku-git]').length === 40));
       // İstatistik
       await sayfa.evaluate(() => window.__TECVID.git('kuranIstatistik')); await sayfa.waitForSelector('.ist-izgara');
       const ist = await sayfa.evaluate(() => document.querySelector('#app').innerText);

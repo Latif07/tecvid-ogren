@@ -1391,7 +1391,9 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .ak-ilerleme { display: grid; gap: 4px; font-size: .88rem; font-weight: 650; }
 .ak-kart { text-align: center; padding: 18px 14px; }
 .ak-ar { font-size: calc(2.1rem * var(--ar-olcek, 1)); line-height: 2.1; background: transparent; margin: 0; }
-.ak-dugme { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+.ak-dugme { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.ak-dugme .btn { white-space: nowrap; min-height: 48px; }
+.ak-ekran #akSayfa { min-height: 44px; padding: 0 12px; }
 .ak-dugme .btn.aktif { border-color: var(--ana); background: color-mix(in srgb, var(--ana) 12%, transparent); }
 .ak-alt { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; align-items: center; max-width: 520px; margin: 0 auto; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--kart); border-top: 1px solid var(--cizgi); }
 .ak-okudum { min-height: 52px; font-size: 1.05rem; } .ak-alt .btn.ikincil { min-height: 52px; font-size: 1.4rem; }
@@ -2014,3 +2016,7 @@ body.cocuk-modu .ust .logo { display: none; }
 
 .ez-lat { margin: 6px 0 2px; padding: 8px 12px; border-radius: 10px; background: var(--kart); border: 1px solid var(--ana); font-style: italic; color: var(--metin); }
 .ez-lat span { color: var(--soluk); font-size: .92rem; }
+.ko-ruku { display: inline-block; min-width: 1.5em; margin: 0 2px; padding: 0 4px; border: 1.5px solid var(--ana); border-radius: 50%; color: var(--ana); font-size: .8em; line-height: 1.5; text-align: center; vertical-align: middle; }
+.sure-ruku > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.ruku-liste { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; }
+.ruku-cip { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid var(--ana); border-radius: 22px; background: transparent; color: var(--metin); font: inherit; cursor: pointer; }

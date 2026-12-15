@@ -510,6 +510,7 @@
   function findPart(liste, n, a) { let lo = 0, hi = liste.length - 1, r = 0; while (lo <= hi) { const m = (lo + hi) >> 1; if (once(liste[m], [n, a])) { r = m; lo = m + 1; } else hi = m - 1; } return r + 1; }
   const findPage = (n, a) => findPart(M.sayfa, n, a);
   const findJuz = (n, a) => findPart(M.cuz, n, a);
+  const findHizb = (n, a) => findPart(M.hizb || [], n, a);
   // Bir sayfadaki ayetler: [[n, a], ...]
   function pageAyahs(p) {
     const [bs, ba] = M.sayfa[p - 1], son = M.sayfa[p] || [115, 1], l = [];
