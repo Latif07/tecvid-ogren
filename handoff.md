@@ -1,13 +1,13 @@
 # Oturum devir notu (handoff)
 
-> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-14, sürüm 1.0.108 (yayında).
+> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-15, sürüm 1.0.110 (yayında).
 
 ## Hedef
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an sesleri hep hoca kaydı (yapay ses yok).
 
 ## Son durum
-- Yayında: **1.0.108** (PR #57), web CI (`web.yml`) yeşil.
-- APK: 1.0.108 için derleme tetiklendi (`apk.yml`); öncesi 1.0.100. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
+- Yayında: **1.0.110** (PR #59), web CI (`web.yml`) yeşil.
+- APK: 1.0.110 için derleme tetiklendi (`apk.yml`, 2026-12-15); öncesi 1.0.108. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
 - Smoke: `node tools/test/smoke.js`.
 
@@ -35,7 +35,10 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kelime kelime meal için lisanslı kaynak yok.
 
 ## Sıradaki adımlar
-- Arayüz sadeleştirme (1.0.108'de Bugün, ilk açılış, Kur'an sekmesi bitti). Kalan: giriş/hesap 3 yerde, çocuk Yolculuk "Sesimi duyuyor musun?" kartı, Tecvid ekranı 5 kutu → 3.
+- Arayüz sadeleştirme bitti (1.0.108–1.0.109: Bugün, ilk açılış, Kur'an sekmesi, Tecvid 3 kutu, Bugün'den giriş kartı kalktı, çocuk ses şeridi yalnız ilk açılışta).
+- 1.0.110: rükû' (ع) bölümleri (`ruku.js`, Hint-Pak 556 rükû'; vakıf işareti değildir), hizb, iniş sırası, ayet ekranı hız düğmesi. Okuma raporunda "Düzeltilecek ayetler" (son okuyuş esas), ezber/sûre ekranında kelime dokununca Latin kart.
+- Kur'an sekmesi referans uygulamadan kalanlar: rükû' bazlı günlük hedef (1–3 rükû'), kâri seçimi/tekrar sayacı/tam ekran alt çubuğu, tefsir (lisanslı kaynak şart), ayet sesi indirme (sûre bazında zaten var).
+- Hizb sayımı referans uygulamayla farklı (Bakara 211: biz 4, o 3); quran-meta verisini kullanıyoruz.
 - Ezber: günlük görevleri 3–5 ile sınırla; ilk 3 günde daha sık tekrar.
 - Test/CI: smoke flaky kök neden, service worker çevrimdışı testi, çocuk ebeveyn kilidi testi, bulut birleştirme (`birlestir`) testi.
 - Play Store hazırlığı (release keystore, gizlilik politikası, hesap); APK "yeni sürüm" kontrolü.
