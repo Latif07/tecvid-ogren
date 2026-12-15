@@ -2056,3 +2056,8 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-ayarlar > summary::-webkit-details-marker { display: none; }
 .ez-ayarlar > summary::before { content: '⚙'; margin-inline-end: 6px; }
 .ez-ayarlar[open] > summary { margin-bottom: 8px; }
+
+.ez-arac .cip, .ez-tekrar-sec .cip, .ez-giz-sec .cip { min-height: 44px; }
+.ez-ayarlar > summary::after { content: '▾'; margin-inline-start: 6px; font-size: .8rem; }
+.ez-ayarlar[open] > summary::after { content: '▴'; }
+.ez-ayarlar[open] { border-inline-start: 3px solid var(--ana); padding-inline-start: 10px; }

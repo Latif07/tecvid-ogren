@@ -355,6 +355,7 @@
   // Dışarıdan açılış: her açılış yeni bir çalışma
   function openMemorization(n, mod, bas) { EZ = null; navigateTo('ezberCalis', n, mod || 'yeni', bas || ''); }
   const memorizationTaskName = g => g.mod === 'tekrar' ? t('{0} tekrarı', surahNumberName(g.n)) : t('{0} yeni ders', surahNumberName(g.n));
+  let ezSettingsOpen = false;   // keeps the study-screen settings panel open across re-renders
   EKRAN.ezberCalis = function (n, mod = 'yeni', bas, tek, endAyah) {   // endAyah: explicit range end chosen in the 'From–to' panel   // tek: yalnız 'bas' ayeti (zayıf ayet çalışması)
     n = +n; const x = SURAH(n);
     if (!x) {
@@ -434,10 +435,10 @@
         <div class="satir sola"><input id="ezNereNo" type="number" min="1" max="${top}" value="${Z.bas}" inputmode="numeric" aria-label="${t('Ayet numarası')}"><button class="btn kucuk" id="ezNereGit">${t('Buradan başla')}</button></div>
         <div class="satir sola ez-aralik"><label class="kucukyazi soluk" for="ezNereBit">${t('Şu ayete kadar')}</label><input id="ezNereBit" type="number" min="1" max="${top}" value="${Z.bit}" inputmode="numeric" aria-label="${t('Son ayet')}"><button class="btn kucuk ikincil" id="ezAralik">${t('Aralığı çalış')}</button></div>
         <div class="satir sola"><button class="cip" data-ez-bas="1">${t('Baştan')}</button>${e.a ? `<button class="cip" data-ez-bas="${Math.min(top, e.a + 1)}">${t('Kaldığım yer ({0}. ayet)', Math.min(top, e.a + 1))}</button>` : ''}</div></div>` : ''}
-      <details class="ez-ayarlar"><summary>${t('Ayarlar')}</summary><div class="satir sola ez-arac">${OKU[`${n}:1`] ? `<button class="cip ${pronunciationShown() ? 'aktif' : ''}" id="ezOkunus">🔤 ${t('Okunuş')}</button>` : ''}<button class="cip ${S.ayar.ezMeal ? 'aktif' : ''}" id="ezMeal">📖 ${t('Meal')}</button><button class="cip" id="ezAa" data-aa-format aria-label="${t('Yazı ve renk')}">Aa</button>${Z.adim === 0 ? `<button class="cip ${S.ayar.ezPay !== false ? 'aktif' : ''}" id="ezPay">🗣️ ${t('Hocadan sonra tekrar')}</button>${S.ayar.ezPay !== false ? `<button class="cip ${S.ayar.ekoMik ? 'aktif' : ''}" id="ezMik" aria-pressed="${S.ayar.ekoMik ? 'true' : 'false'}">🎙️ ${S.ayar.ekoMik ? t('Sesimi algıla: açık') : t('Sesimi algıla: kapalı')}</button>` : ''}` : ''}</div>
+      <details class="ez-ayarlar" ${ezSettingsOpen ? 'open' : ''}><summary>${t('Ayarlar')}</summary><div class="satir sola ez-arac">${OKU[`${n}:1`] ? `<button class="cip ${pronunciationShown() ? 'aktif' : ''}" id="ezOkunus">🔤 ${t('Okunuş')}</button>` : ''}<button class="cip ${S.ayar.ezMeal ? 'aktif' : ''}" id="ezMeal">📖 ${t('Meal')}</button><button class="cip" id="ezAa" data-aa-format aria-label="${t('Yazı ve renk')}">Aa</button>${Z.adim === 0 ? `<button class="cip ${S.ayar.ezPay !== false ? 'aktif' : ''}" id="ezPay">🗣️ ${t('Hocadan sonra tekrar')}</button>${S.ayar.ezPay !== false ? `<button class="cip ${S.ayar.ekoMik ? 'aktif' : ''}" id="ezMik" aria-pressed="${S.ayar.ekoMik ? 'true' : 'false'}">🎙️ ${S.ayar.ekoMik ? t('Sesimi algıla: açık') : t('Sesimi algıla: kapalı')}</button>` : ''}` : ''}</div>
       <p class="kucukyazi soluk ez-tekrar-sec" title="${t('Her ayet kaç kez okunsun?')}"><span>${t('Tekrar')}:</span>${[1, 3, 5, 10, 20].map(k => `<button class="cip ${tekrar === k ? 'aktif' : ''}" data-ez-tekrar="${k}" aria-label="${t('Her ayet kaç kez okunsun?')} ${k}">${k}×</button>`).join('')}</p>
-      ${Z.adim === OKU_ADIM && Z.mod === 'yeni' ? `<p class="kucukyazi soluk ez-giz-sec" title="${t('Ne kadar gizli?')}"><span>${t('Gizlilik')}:</span>${[[0, t('Göster')], [1, t('Yarısı')], [2, t('Gizle')]].map(([v, ad]) => `<button class="cip ${Z.gizKademe === v ? 'aktif' : ''}" data-ez-giz="${v}">${esc(ad)}</button>`).join('')}</p>` : ''}
       </details>
+      ${Z.adim === OKU_ADIM && Z.mod === 'yeni' ? `<p class="kucukyazi soluk ez-giz-sec" title="${t('Ne kadar gizli?')}"><span>${t('Gizlilik')}:</span>${[[0, t('Göster')], [1, t('Yarısı')], [2, t('Gizle')]].map(([v, ad]) => `<button class="cip ${Z.gizKademe === v ? 'aktif' : ''}" data-ez-giz="${v}">${esc(ad)}</button>`).join('')}</p>` : ''}
       ${((Z.adim === OKU_ADIM && Z.gizKademe >= 2) || Z.adim === baglaAdim) && Z.mod === 'yeni' ? `<p class="kucukyazi"><button class="cip ${Z.ilkKelime ? 'aktif' : ''}" id="ezIlk">${t('İlk kelime görünsün')}</button></p>` : ''}
       <section class="kart ez-kart" id="ezKart">${besmele}${ayetler.join('')}</section>
       <div id="ezSonuc"></div>
@@ -459,6 +460,7 @@
     app.querySelectorAll('[data-ez-adim]').forEach(b => b.onclick = () => { if (LIVE) return; Z.adim = +b.dataset.ezAdim; renderScreen(); });
     app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); renderScreen(); });
     app.querySelectorAll('[data-ez-giz]').forEach(b => b.onclick = () => { if (LIVE) return; Z.gizKademe = +b.dataset.ezGiz; renderScreen(); });
+    const ezSet = app.querySelector('.ez-ayarlar'); if (ezSet) ezSet.ontoggle = () => { ezSettingsOpen = ezSet.open; };
     $('#ezMeal').onclick = () => { if (LIVE) return; S.ayar.ezMeal = !S.ayar.ezMeal; saveState(); renderScreen(); };
     const en = $('#ezNereden'); if (en) en.onclick = () => { const pn = $('#ezNerePanel'); pn.hidden = !pn.hidden; };
     const nereyeGit = a => { a = Math.min(top, Math.max(1, +a || 1)); if (LIVE) return; stopAudio(); EZ = null; switchScreen('ezberCalis', n, 'yeni', a); };
