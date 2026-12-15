@@ -477,7 +477,7 @@
     const l = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e));
     const yeni = l.filter(e => !e.tam).sort((a, b) => b.eklendi - a.eklendi);
     const yakin = l.filter(e => (e.tam ? nowMs() - (e.bitti || 0) < 14 * GUN : e.a > 0) && (e.son || 0) < startOfToday());
-    const uzak = l.filter(e => e.tam && nowMs() - (e.bitti || 0) >= 14 * GUN && (e.vade || 0) <= nowMs());
+    const uzak = l.filter(e => e.tam && nowMs() - (e.bitti || 0) >= 14 * GUN && (e.vade || 0) <= nowMs()).sort((x, y) => (x.vade || 0) - (y.vade || 0));   // most overdue first
     return { yeni, yakin, uzak };
   }
   const hDue = () => Object.keys(S.srs).filter(k => k.startsWith('h:') && S.srs[k].vade <= nowMs()).length;
@@ -741,7 +741,7 @@
     const chip = g => `<button class="cip ez-gun-sure" data-ez-gun="${g.n}">${esc(surahNumberName(g.n))}</button>`;   // tap a due surah to repeat just that one
     const liste = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
     const halka = e => { const top = ayahCount(e.n) || 1, p = e.tam ? 1 : Math.min(1, (e.a || 0) / top), C = 119.4;
-      return `<svg class="ez-halka" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"></circle><circle class="dolu ${e.tam ? 'tam' : ''}" cx="23" cy="23" r="19" stroke-dasharray="${(p * C).toFixed(1)} ${C}" transform="rotate(-90 23 23)"></circle></svg>`; };
+      return `<svg class="ez-halka" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"></circle><circle class="dolu ${e.tam ? 'tam' : ''}" cx="23" cy="23" r="19" stroke-dasharray="${(p * C).toFixed(1)} ${C}" transform="rotate(-90 23 23)"></circle>${e.tam ? '<path class="tik" d="M15 23.5l5.5 5.5L31 18" fill="none"></path>' : p > 0 ? `<text class="yuzde" x="23" y="26.5" text-anchor="middle">${Math.round(p * 100)}</text>` : ''}</svg>`; };
     const durum = e => { const top = ayahCount(e.n); if (e.zayif && e.zayif.length) return t('{0} zayıf ayet', e.zayif.length); if (e.tam) return (e.vade || 0) <= nowMs() ? t('Tekrar zamanı') : t('Ezberde'); return top ? t('{0}/{1} ayet', e.a || 0, top) : t('{0} ayet', e.a || 0); };
     // Prayer duas live in the same tab: one list with sûres, own progress ring and review state
     const duaList = MZ('dua').M, duaState = x => muezzinStatus(x.id), duaDue = duaList.filter(x => muezzinDue(duaState(x))), duaDone = duaList.filter(x => duaState(x).tam);
@@ -761,11 +761,11 @@
     app.innerHTML = `${pageHeader(t('Ezber'), !isRootScreen())}<main>
       ${ilkKez ? '' : `<section class="kart ez-bugun">
         <details class="ez-ayar"><summary aria-label="${t('Günlük yeni ders ayarı')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></summary><p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p>
-        <p class="kucukyazi ez-hedef">${t('Günde en çok görev:')} ${[3, 5, 8, 0].map(k => `<button class="cip ${(S.ayar.ezGorevSinir === undefined ? 5 : S.ayar.ezGorevSinir) === k ? 'aktif' : ''}" data-sinir="${k}">${k ? k : t('Hepsi')}</button>`).join(' ')}</p></details>
+        <p class="kucukyazi ez-hedef">${t('Bir seferde en çok görev:')} ${[3, 5, 8, 0].map(k => `<button class="cip ${(S.ayar.ezGorevSinir === undefined ? 5 : S.ayar.ezGorevSinir) === k ? 'aktif' : ''}" data-sinir="${k}">${k ? k : t('Hepsi')}</button>`).join(' ')}</p></details>
         <p class="ez-etiket">${t('Şimdi')}</p>
         ${simdiMetin || tekrarChips ? `${simdiMetin ? `<p class="ez-simdi">${simdiMetin}</p>` : ''}
           ${tekrarChips ? `<p class="ez-sonra"><small>${t('Sonra')}</small> ${tekrarChips}</p>` : ''}
-          ${gorevler.kalan ? `<p class="kucukyazi soluk ez-kalan">${t('{0} görev yarına kaldı.', gorevler.kalan)}</p>` : ''}
+          ${gorevler.kalan ? `<p class="kucukyazi soluk ez-kalan">${t('{0} görev daha var; bitince yine Başla.', gorevler.kalan)}</p>` : ''}
           <button class="btn genis ez-basla" id="ezBasla">${t('Başla · yaklaşık {0} dk', dkBugun)}</button>`
         : `<p class="ez-bos-not">${t('Bugün için ezber planı yok. Aşağıdan bir sûre ya da dua ekle.')}</p>`}
       </section>
@@ -774,10 +774,10 @@
       <label class="ara-kutu ez-ara">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="ezAra" type="search" placeholder="${t('Sûre ya da dua ara…')}"></label>
       <div id="ezOneri"></div>
       <div class="ez-sekme" role="tablist">${[['hepsi', t('Hepsi'), liste.length + duaStarted.length], ['sure', t('Sûreler'), liste.length], ['dua', t('Dualar'), duaDone.length + '/' + duaList.length]].map(([k, ad, say]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'aktif' : ''}" data-ez-sekme="${k}">${ad} <small>${say}</small></button>`).join('')}</div>`}
-      ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${t('➕ Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Namaz dualarına bak')}</button></section>`
+      ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${IKON.arti} ${t('Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${IKON.el} ${t('Namaz dualarına bak')}</button></section>`
         : `<div class="ez-liste">${rows.join('')}</div>`}
       ${tab === 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="muezzin">🕌 ${t('Müezzinlik')} · ${(() => { const l = MZ().M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })()}</button></div>` : ''}
-      ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${t('➕ Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${t('🤲 Dua ekle')}</button>` : ''}</div>` : ''}
+      ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${IKON.arti} ${t('Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${IKON.el} ${t('Dua ekle')}</button>` : ''}</div>` : ''}
       ${ilkKez ? '' : `<h2 class="baslik">${t('Araçlar')}</h2>
       <div class="ez-araclar">
         ${arac('', IKON.test, t('Test hazırla'), due ? t('{0} soru bekliyor', due) : t('kendini yokla'), 'ezberTest')}

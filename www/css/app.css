@@ -2065,3 +2065,13 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-bugun .ez-kalan { margin: 6px 0 0; }
 .ez-yontem { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
 .ez-yontem .cip { min-height: 44px; }
+
+/* Ezber visual polish */
+.ez-bugun .ez-kalan { color: rgba(255,255,255,.85); }
+.ez-halka .tik { stroke: var(--iyi); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ez-halka .yuzde { font-size: 11px; font-weight: 700; fill: var(--ana); }
+.ez-kutu-ik { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--ana) 12%, transparent); margin-bottom: 4px; }
+.ez-araclar .ez-kutu { justify-content: flex-start; }
+.ez-sayfa-rozet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--altin) 18%, transparent); color: var(--altin); font-size: .82rem; font-weight: 650; }
+.cip svg.ik, .ez-ekle-satir .btn svg.ik, .ez-bos .btn svg.ik { width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: 4px; }
+.ez-yontem .cip::after { content: ''; }
