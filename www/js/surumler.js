@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.109';
+  const SURUM = '1.0.110';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.110', t: '2026-12-15', sa: '00:00', l: [
+      'Rükû\' (ع) bölümleri: sayfada rükû sonunda ع işareti, ayet ekranında "Rükû\' 26/40", sûre ekranında rükû listesi (Hint-Pak usulü, 556 rükû; vakıf işareti değildir)',
+      'Sayfa şeridinde ve ayet ekranında hizb; ayet ekranında iniş sırası ve okuma hızı düğmesi',
+    ] },
     { s: '1.0.109', t: '2026-12-14', sa: '00:00', l: [
       'Okuma raporu: "Düzeltilecek ayetler" listesi; bir ayeti tekrar okursan son okuyuşun esas alınır, düzelen ayet listeden çıkar',
       'Ezberde ve sûre ekranında görünen kelimeye dokununca Latin okunuşu (taslak) açılır',
