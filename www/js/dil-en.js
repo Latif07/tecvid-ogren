@@ -2424,4 +2424,8 @@ window.__EN_SOZLUK = {
   "okuma planı": "reading plan",
   "gelişimin": "your progress",
   "Ezber raporunu hocana gönder": "Send your memorisation report to your teacher",
+  "Günde en çok görev:": "Most tasks per day:",
+  "{0} görev yarına kaldı.": "{0} tasks carried over to tomorrow.",
+  "Yöntem:": "Method:",
+  "Zincirle": "Chain",
 };

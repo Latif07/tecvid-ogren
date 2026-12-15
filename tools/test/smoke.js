@@ -929,6 +929,9 @@ const EKRANLAR = [
       await sayfa.click('#ezRapor');
       const rap = await sayfa.evaluate(() => window.__ezberRapor);
       kontrol('ezber raporu: sûreler, ilerleme ve zayıf ayet metne yazılıyor', /Ezber raporu/.test(rap) && /ezberde/.test(rap) && /zayıf ayet: 2/.test(rap) && /2\/\d+ ayet/.test(rap), (rap || '').slice(0, 160));
+      const sinir = await sayfa.evaluate(() => { const S = window.__TECVID.S(), g = 864e5, now = Date.now(); S.ezber = {}; for (let n = 100; n < 110; n++) S.ezber[n] = { a: 3, tam: true, eklendi: now - 40 * g, bitti: now - 30 * g, son: now - 3 * g, kutu: 2, vade: now - g, zayif: [] }; delete S.ayar.ezGorevSinir; const k5 = memoTodayTasks(); S.ayar.ezGorevSinir = 0; const k0 = memoTodayTasks(); delete S.ayar.ezGorevSinir;
+        S.ezber = { 112: { a: 4, tam: true, eklendi: now - 5 * g, bitti: now - 2 * g, son: now - g, kutu: 3, vade: 0 } }; markRepeated(112); const yeni = Math.round((S.ezber[112].vade - Date.now()) / g); S.ezber = {}; return { k5: k5.length, kalan: k5.kalan, k0: k0.length, yeni }; });
+      kontrol('ezber: günlük görev sınırı (5) uygulanıyor, Hepsi sınırsız; ilk 14 gün tekrar her gün', sinir.k5 === 5 && sinir.k0 >= 10 && sinir.kalan === sinir.k0 - 5 && sinir.yeni === 1, JSON.stringify(sinir));
       await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });
       // Dil: Türkçede İngilizce sözlük yüklenmez; İngilizce seçilince yüklenir ve çeviri çalışır
       const trYuk = await sayfa.evaluate(() => ({ dosya: !!document.querySelector('script[src*="dil-en.js"]'), t: window.t('Ayet ara'), sozluk: !!window.__EN_SOZLUK }));

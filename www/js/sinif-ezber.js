@@ -467,7 +467,9 @@
   }
   function markRepeated(n) {
     const e = memoState(n); if (!e) return;
-    e.son = nowMs(); e.kutu = Math.min(6, (e.kutu || 0) + 1); e.vade = nowMs() + ARALIK[e.kutu] * GUN; updateStreak(); saveState();
+    e.son = nowMs(); e.kutu = Math.min(6, (e.kutu || 0) + 1);
+    const young = !e.tam || nowMs() - (e.bitti || 0) < 14 * GUN;   // first two weeks after memorising: review every day
+    e.vade = nowMs() + (young ? 1 : ARALIK[e.kutu]) * GUN; updateStreak(); saveState();
   }
   const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
   // Hafızlık usulü günlük plan: yeni ders + yakın tekrar + uzak tekrar
@@ -488,6 +490,8 @@
     if (pl.yeni[0]) gorevler.push({ n: pl.yeni[0].n, mod: 'yeni' }); else if (oneri) gorevler.push({ n: oneri, mod: 'yeni', oneri: true });
     pl.yakin.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'yakin' }));
     pl.uzak.filter(e => !gorevler.some(g => g.n === e.n)).forEach(e => gorevler.push({ n: e.n, mod: 'tekrar', tur: 'uzak' }));
+    const cap = S.ayar.ezGorevSinir === undefined ? 5 : S.ayar.ezGorevSinir;   // 0 = no limit
+    if (cap && gorevler.length > cap) { const kalan = gorevler.length - cap; gorevler.length = cap; gorevler.kalan = kalan; }
     return gorevler;
   }
   // Start today's chain from anywhere (home card): same behaviour as the Başla button on the Ezber screen
@@ -756,10 +760,12 @@
     const simdiMetin = yeniG ? yeniAd(yeniG) : (yakinlar[0] || uzaklar[0]) ? t('Tekrar: {0}', esc(surahNumberName((yakinlar[0] || uzaklar[0]).n))) : '';
     app.innerHTML = `${pageHeader(t('Ezber'), !isRootScreen())}<main>
       ${ilkKez ? '' : `<section class="kart ez-bugun">
-        <details class="ez-ayar"><summary aria-label="${t('Günlük yeni ders ayarı')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></summary><p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p></details>
+        <details class="ez-ayar"><summary aria-label="${t('Günlük yeni ders ayarı')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></summary><p class="kucukyazi ez-hedef">${t('Günlük yeni ders:')} ${[1, 3, 5, 10, 999].map(k => `<button class="cip ${hedef === k ? 'aktif' : ''}" data-hedef="${k}">${k === 999 ? t('Hepsi') : t('{0} ayet', k)}</button>`).join(' ')}</p>
+        <p class="kucukyazi ez-hedef">${t('Günde en çok görev:')} ${[3, 5, 8, 0].map(k => `<button class="cip ${(S.ayar.ezGorevSinir === undefined ? 5 : S.ayar.ezGorevSinir) === k ? 'aktif' : ''}" data-sinir="${k}">${k ? k : t('Hepsi')}</button>`).join(' ')}</p></details>
         <p class="ez-etiket">${t('Şimdi')}</p>
         ${simdiMetin || tekrarChips ? `${simdiMetin ? `<p class="ez-simdi">${simdiMetin}</p>` : ''}
           ${tekrarChips ? `<p class="ez-sonra"><small>${t('Sonra')}</small> ${tekrarChips}</p>` : ''}
+          ${gorevler.kalan ? `<p class="kucukyazi soluk ez-kalan">${t('{0} görev yarına kaldı.', gorevler.kalan)}</p>` : ''}
           <button class="btn genis ez-basla" id="ezBasla">${t('Başla · yaklaşık {0} dk', dkBugun)}</button>`
         : `<p class="ez-bos-not">${t('Bugün için ezber planı yok. Aşağıdan bir sûre ya da dua ekle.')}</p>`}
       </section>
@@ -799,6 +805,7 @@
     app.querySelectorAll('[data-ez-sekme]').forEach(b => b.onclick = () => { S.ayar.ezberSekme = b.dataset.ezSekme; saveState(); renderScreen(); });
     app.querySelectorAll('[data-ez-sure]').forEach(b => b.onclick = () => { memorizationChain = []; const e = memoState(+b.dataset.ezSure); openMemorization(+b.dataset.ezSure, e && e.tam ? 'tekrar' : 'yeni'); });
     app.querySelectorAll('[data-ez-gun]').forEach(b => b.onclick = () => { memorizationChain = []; openMemorization(+b.dataset.ezGun, 'tekrar'); });
+    app.querySelectorAll('[data-sinir]').forEach(b => b.onclick = () => { S.ayar.ezGorevSinir = +b.dataset.sinir; saveState(); renderScreen(); });
     app.querySelectorAll('[data-hedef]').forEach(b => b.onclick = () => { S.ayar.ezberHedef = +b.dataset.hedef; saveState(); renderScreen(); });
     // Ezber raporu: hocaya göndermek için düz metin (paylaş menüsü ya da panoya kopyala)
     const rp = $('#ezRapor'); if (rp) rp.onclick = () => {
