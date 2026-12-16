@@ -2020,3 +2020,57 @@ body.cocuk-modu .ust .logo { display: none; }
 .sure-ruku > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
 .ruku-liste { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 6px; }
 .ruku-cip { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1.5px solid var(--ana); border-radius: 22px; background: transparent; color: var(--metin); font: inherit; cursor: pointer; }
+
+/* Ezber ana sekme: tek "Şimdi" eylemi, Takıldıklarım satırı, Test hazırla ekranı */
+.ez-bugun { position: relative; }
+.ez-bugun .ez-ayar { margin: 0; }
+.ez-bugun .ez-ayar > summary { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; min-height: 44px; justify-content: center; border-radius: 50%; opacity: .9; list-style: none; }
+.ez-bugun .ez-ayar > summary::-webkit-details-marker { display: none; }
+.ez-bugun .ez-ayar[open] { margin-bottom: 8px; }
+.ez-bugun .ez-ayar[open] .ez-hedef { margin: 56px 0 12px; }
+.ez-simdi { margin: 0 0 6px; font-size: 1.3rem; font-weight: 750; line-height: 1.25; }
+.ez-sonra { margin: 0 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; opacity: .95; }
+.ez-sonra small { text-transform: uppercase; letter-spacing: .05em; opacity: .8; }
+.ez-takildi { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 56px; margin: 0 0 14px; padding: 10px 14px; text-align: left; font: inherit; color: var(--metin); background: var(--kart); border: 1.5px solid var(--altin, var(--ana)); border-radius: 16px; cursor: pointer; }
+.ez-takildi b { display: block; } .ez-takildi small { color: var(--soluk); }
+.ez-test h3 { margin: 4px 0 10px; }
+.ez-test-sec-liste { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.ez-test-sec { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; text-align: left; font: inherit; color: var(--metin); background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 16px; cursor: pointer; }
+.ez-test-sec small { display: block; color: var(--soluk); }
+.ez-test-sec > span:nth-child(2) { flex: 1; }
+.ez-test-sec > i { width: 22px; height: 22px; border: 2px solid var(--cizgi); border-radius: 50%; flex: none; }
+.ez-test-sec.aktif { border-color: var(--ana); background: color-mix(in srgb, var(--ana) 8%, var(--kart)); }
+.ez-test-sec.aktif > i { border-color: var(--ana); background: radial-gradient(circle, var(--ana) 45%, transparent 50%); }
+.ez-test-sec:disabled { opacity: .55; cursor: default; }
+.ez-test-say { display: flex; gap: 8px; margin-bottom: 18px; } .ez-test-say .cip { flex: 1; min-height: 44px; justify-content: center; }
+.ez-araclar .ez-kutu { min-height: 84px; }
+
+/* Ezber: main button contrast in dark theme, report link tap target */
+:root[data-tema="koyu"] .ez-bugun .ez-basla { background: #f3d98a; color: #1d2b1f; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) .ez-bugun .ez-basla { background: #f3d98a; color: #1d2b1f; } }
+.ez-rapor-link { min-height: 44px; padding: 10px 12px; }
+
+/* Ezber study screen: secondary settings folded into one panel */
+.ez-ayarlar { margin: 6px 0; }
+.ez-ayarlar > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--cizgi, rgba(128,128,128,.35)); border-radius: 22px; font-size: .9rem; font-weight: 650; color: var(--ana); }
+.ez-ayarlar > summary::-webkit-details-marker { display: none; }
+.ez-ayarlar > summary::before { content: '⚙'; margin-inline-end: 6px; }
+.ez-ayarlar[open] > summary { margin-bottom: 8px; }
+
+.ez-arac .cip, .ez-tekrar-sec .cip, .ez-giz-sec .cip { min-height: 44px; }
+.ez-ayarlar > summary::after { content: '▾'; margin-inline-start: 6px; font-size: .8rem; }
+.ez-ayarlar[open] > summary::after { content: '▴'; }
+.ez-ayarlar[open] { border-inline-start: 3px solid var(--ana); padding-inline-start: 10px; }
+.ez-bugun .ez-ayar[open] .ez-hedef + .ez-hedef { margin: 0 0 12px; }
+.ez-bugun .ez-kalan { margin: 6px 0 0; }
+.ez-yontem { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.ez-yontem .cip { min-height: 44px; }
+
+/* Ezber visual polish */
+.ez-bugun .ez-kalan { color: rgba(255,255,255,.85); }
+.ez-halka .tik { stroke: var(--iyi); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ez-halka .yuzde { font-size: 12px; font-weight: 700; fill: currentColor; }
+.ez-kutu-ik { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--ana) 12%, transparent); margin-bottom: 4px; }
+.ez-araclar .ez-kutu { justify-content: flex-start; }
+.ez-sayfa-rozet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--altin) 18%, transparent); color: var(--ana); font-size: .82rem; font-weight: 650; }
+.cip svg.ik, .ez-ekle-satir .btn svg.ik, .ez-bos .btn svg.ik { width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: 4px; }

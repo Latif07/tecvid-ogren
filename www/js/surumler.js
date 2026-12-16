@@ -1,9 +1,15 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.110';
+  const SURUM = '1.0.111';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.111', t: '2026-12-16', sa: '00:00', l: [
+      'Ezber ekranı yenilendi: "Şimdi" kartında tek Başla düğmesi, takıldığın ayetler için "Takıldıklarım" ve "Test hazırla" (Zorlandıklarım / Karma, 10-20-30 soru)',
+      'Boş ilk açılışta yalnız "İlk sûreni ekle"; araçlar 4 karta indi, halkada ✓ ve yüzde, çalışma ekranında "Sayfa" rozeti',
+      'Çalışma ekranında ikincil ayarlar tek "Ayarlar" panelinde; "Sondan başa" ve "Zincirle" yöntemleri buradan açılır',
+      'Bir seferde en çok görev sınırı (3/5/8/Hepsi); ezberledikten sonraki ilk 14 gün tekrar her gün, takılınca kutu bir basamak düşer',
+    ] },
     { s: '1.0.110', t: '2026-12-15', sa: '00:00', l: [
       'Rükû\' (ع) bölümleri: sayfada rükû sonunda ع işareti, ayet ekranında "Rükû\' 26/40", sûre ekranında rükû listesi (Hint-Pak usulü, 556 rükû; vakıf işareti değildir)',
       'Sayfa şeridinde ve ayet ekranında hizb; ayet ekranında iniş sırası ve okuma hızı düğmesi',
