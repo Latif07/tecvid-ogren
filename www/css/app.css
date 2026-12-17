@@ -2074,3 +2074,15 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-araclar .ez-kutu { justify-content: flex-start; }
 .ez-sayfa-rozet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--altin) 18%, transparent); color: var(--ana); font-size: .82rem; font-weight: 650; }
 .cip svg.ik, .ez-ekle-satir .btn svg.ik, .ez-bos .btn svg.ik { width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: 4px; }
+
+/* Ana sayfa ve üst çubuk görsel cilası: renk jetonları ve yapı aynı; yalnız gradyan, gölge ve köşe yumuşatma */
+.ust { background: linear-gradient(135deg, #0f5a47 0%, #0b4637 100%); box-shadow: 0 6px 18px rgba(15, 90, 71, .18); }
+.kart.kucuk { border-radius: 16px; }
+.gunluk-kart { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 10px 28px rgba(15, 90, 71, .28); }
+.gunluk-kart::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(closest-side, rgba(244, 230, 196, .35), transparent); pointer-events: none; }
+.hizli button { border-radius: 18px; padding: 14px 4px; border: 0; background: linear-gradient(180deg, #fffdf8, #f7f1e3); box-shadow: 0 2px 8px rgba(31, 42, 38, .07); }
+.hizli span { color: var(--metin); }
+.alt-menu { background: rgba(255, 253, 248, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 0; box-shadow: 0 -6px 24px rgba(31, 42, 38, .08); border-radius: 22px 22px 0 0; }
+.alt-menu button { transition: background .2s ease, color .2s ease; }
+.alt-menu button.aktif { background: linear-gradient(180deg, #e5f4ea, #d6eddc); }
+.bolum { border-radius: 18px; }
