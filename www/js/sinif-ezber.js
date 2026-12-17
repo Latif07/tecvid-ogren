@@ -752,10 +752,11 @@
     const duaStarted = duaList.filter(x => duaState(x).tam || duaState(x).ilk || duaState(x).son);
     const rows = tab === 'sure' ? liste.map(rowSure) : tab === 'dua' ? duaList.map(rowDua) : [...liste.map(rowSure), ...duaStarted.map(rowDua)];
     const bosKart = tab !== 'dua' && !rows.length, ilkKez = tab === 'hepsi' && !liste.length && !duaStarted.length, zorN = struggleList().length;
-    const duaChips = duaDue.map(x => `<button class="cip" data-git="muezzinMetin|${x.id}">${esc(x.ad)}</button>`).join(' ');
+    const capN = S.ayar.ezGorevSinir === undefined ? 5 : S.ayar.ezGorevSinir, duaShown = capN ? duaDue.slice(0, Math.max(0, capN - gorevler.length)) : duaDue, restN = (gorevler.kalan || 0) + duaDue.length - duaShown.length;   // the task cap covers dua reviews too
+    const duaChips = duaShown.map(x => `<button class="cip" data-git="muezzinMetin|${x.id}">${esc(x.ad)}</button>`).join(' ');
     const tekrarChips = [...yakinlar, ...uzaklar].map(g => chip(g)).join(' ') + (duaChips ? ' ' + duaChips : '');
     const bugunSatir = [yeniG ? [t('Yeni ders'), yeniAd(yeniG)] : null, tekrarChips ? [t('Tekrar'), tekrarChips] : null].filter(Boolean);
-    const dkBugun = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length + duaDue.length) * 3;
+    const dkBugun = (yeniG ? 8 : 0) + (yakinlar.length + uzaklar.length + duaShown.length) * 3;
     const arac = (id, ik, ad, alt, git) => `<button class="ez-kutu" ${id ? `id="${id}"` : `data-git="${git}"`}><span class="ez-kutu-ik">${ik}</span><b>${ad}</b>${alt ? `<small>${alt}</small>` : ''}</button>`;
     const simdiMetin = yeniG ? yeniAd(yeniG) : (yakinlar[0] || uzaklar[0]) ? t('Tekrar: {0}', esc(surahNumberName((yakinlar[0] || uzaklar[0]).n))) : '';
     app.innerHTML = `${pageHeader(t('Ezber'), !isRootScreen())}<main>
@@ -765,7 +766,7 @@
         <p class="ez-etiket">${t('Şimdi')}</p>
         ${simdiMetin || tekrarChips ? `${simdiMetin ? `<p class="ez-simdi">${simdiMetin}</p>` : ''}
           ${tekrarChips ? `<p class="ez-sonra"><small>${t('Sonra')}</small> ${tekrarChips}</p>` : ''}
-          ${gorevler.kalan ? `<p class="kucukyazi soluk ez-kalan">${t('{0} görev daha var; bitince yine Başla.', gorevler.kalan)}</p>` : ''}
+          ${restN ? `<p class="kucukyazi soluk ez-kalan">${t('{0} görev daha var; bitince yine Başla.', restN)}</p>` : ''}
           <button class="btn genis ez-basla" id="ezBasla">${t('Başla · yaklaşık {0} dk', dkBugun)}</button>`
         : `<p class="ez-bos-not">${t('Bugün için ezber planı yok. Aşağıdan bir sûre ya da dua ekle.')}</p>`}
       </section>

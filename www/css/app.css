@@ -2074,3 +2074,5 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-araclar .ez-kutu { justify-content: flex-start; }
 .ez-sayfa-rozet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--altin) 18%, transparent); color: var(--ana); font-size: .82rem; font-weight: 650; }
 .cip svg.ik, .ez-ekle-satir .btn svg.ik, .ez-bos .btn svg.ik { width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: 4px; }
+
+.ez-bos .btn { display: flex; align-items: center; justify-content: center; width: 100%; margin: 8px 0 0; }

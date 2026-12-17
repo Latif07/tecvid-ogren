@@ -13,6 +13,7 @@
   const readerToday = () => (quranState().gun[isoToday()] || []).length;
   // Ayet bazlı okuma: k.ay = { 'YYYY-MM-DD': ['n:a', ...] } (son 60 gün), k.ayetHedef: günlük ayet hedefi (0: yok). Sayfa hedefi ve hoca ödevi sayfa bazlı kalır.
   const readerAyahToday = () => (quranState().ay[isoToday()] || []).length;
+  const readerRukuToday = () => (quranState().ay[isoToday()] || []).filter(r => { const [n, a] = r.split(':').map(Number); return isRukuEnd(n, a); }).length;   // rukus finished today (their last ayah was read)
   function markAyahRead(n, a) {   // true: bugün ilk kez sayıldı
     const k = quranState(), l = k.ay[isoToday()] = k.ay[isoToday()] || [], an = n + ':' + a;
     if (l.includes(an)) return false;
@@ -20,6 +21,7 @@
   }
   function checkAyahGoal() {
     const k = quranState(), g = isoToday();
+    if (k.rukuHedef && readerRukuToday() >= k.rukuHedef && k.rukuTamam !== g) { k.rukuTamam = g; toast(t('Bugünkü rükû\' hedefi tamam: {0}. Allah kabul etsin!', k.rukuHedef)); }
     if (k.ayetHedef && readerAyahToday() >= k.ayetHedef && k.ayetTamam !== g) { k.ayetTamam = g; toast(t('Bugünkü ayet hedefi tamam: {0} ayet. Allah kabul etsin!', k.ayetHedef)); if (window.Konfeti) window.Konfeti.patlat($('.ak-ilerleme') || $('.ko-serit') || app, 18); }
   }
   const READER_COLORS = ['altin', 'yesil', 'mavi'];
@@ -48,11 +50,12 @@
     const devam = son
       ? `<button class="ko-devam" data-git="sayfa|${son.p}|${son.n ? son.n + ':' + son.a : ''}"><span class="ko-devam-ikon" aria-hidden="true">📖</span><span class="ko-devam-yazi"><small>${t('Kaldığın yer')}</small><b>${son.n ? `${esc(surahNumberName(son.n))} ${son.a}` : t('Sayfa {0}', son.p)}</b><small>${t('Sayfa {0}', son.p)} · ${t('Cüz {0}', findJuz(...(son.n ? [son.n, son.a] : M.sayfa[son.p - 1] || [1, 1])))}</small></span><span class="ko-devam-ok">${t('Devam et ›')}</span></button>`
       : `<button class="ko-devam" data-git="sayfa|1|1:1"><span class="ko-devam-ikon" aria-hidden="true">📖</span><span class="ko-devam-yazi"><b>${t('Kur\'an okumaya başla')}</b><small>${t('Fâtiha · Sayfa 1')}</small></span><span class="ko-devam-ok">${t('Başla ›')}</span></button>`;
-    const ayBu = readerAyahToday(), ayH = k.ayetHedef, ayY = ayH ? Math.min(100, Math.round(ayBu / ayH * 100)) : 0;
+    const ayBu = readerAyahToday(), rkBu = readerRukuToday(), ayH = k.ayetHedef, ayY = ayH ? Math.min(100, Math.round(ayBu / ayH * 100)) : 0;
     const konum = son && son.p ? (son.n ? [son.n, son.a] : M.sayfa[son.p - 1]) : null, cuzNo = konum ? findJuz(...konum) : 0, yuz = son && son.p ? Math.round(son.p / 604 * 100) : 0;
     const bn = son && son.n ? [son.n, son.a] : [1, 1];
     return `<section class="kart ko-ust">${devam}
       <div class="ko-ay-hedef"><div class="ko-ay-satir"><span>${ayH ? t('Bugün {0}/{1} ayet', ayBu, ayH) : t('Bugün {0} ayet', ayBu)}</span>${ayH ? `<span class="soluk">${ayBu >= ayH ? '✓' : t('{0} ayet kaldı', ayH - ayBu)}</span>` : ''}</div>${ayH ? `<div class="ko-ay-bar"><i style="width:${ayY}%"></i></div>` : ''}
+        ${k.rukuHedef ? `<div class="ko-ay-satir"><span>${t('Bugün {0}/{1} rükû\'', rkBu, k.rukuHedef)}</span><span class="soluk">${rkBu >= k.rukuHedef ? '✓' : t('{0} kaldı', k.rukuHedef - rkBu)}</span></div><div class="ko-ay-bar"><i style="width:${Math.min(100, Math.round(rkBu / k.rukuHedef * 100))}%"></i></div>` : ''}
         ${cuzNo ? `<div class="ko-ay-satir"><span>${t('Cüz {0}/30', cuzNo)}</span><span class="soluk">%${yuz}</span></div><div class="ko-ay-bar cuz"><i style="width:${Math.max(1, yuz)}%"></i></div>` : ''}</div>
       <details class="ko-daha"><summary>${t('Daha fazla')}</summary><div class="ko-ust-alt">
         <button class="ko-imler" data-git="ayetKart|${bn[0]}|${bn[1]}">📖 ${t('Ayet ayet oku')}</button>
@@ -563,6 +566,7 @@
         <div data-grup="durakisik">${sec(t('Durak ışıkları'), S.ayar.durakIsik === false ? 0 : 1, [[1, t('Açık')], [0, t('Kapalı')]])}${pauseLegend()}</div>
         <div data-grup="otokaydir">${sec(t('Otomatik kaydırma'), S.ayar.otoKaydir || 0, [[0, t('Kapalı')], [1, t('Yavaş')], [2, t('Orta')], [3, t('Hızlı')]])}</div>
         <div data-grup="ayhedef">${sec(t('Günlük ayet hedefi'), k.ayetHedef, [[5, '5'], [10, '10'], [20, '20'], [50, '50'], [100, '100'], [0, t('Yok')]])}</div>
+        <div data-grup="rukuhedef">${sec(t('Günlük rükû\' hedefi'), k.rukuHedef || 0, [[1, '1'], [2, '2'], [3, '3'], [0, t('Yok')]])}</div>
         <div data-grup="hedef">${sec(t('Günlük hedef'), k.hedef, [[1, '1'], [2, '2'], [5, '5'], [10, '10'], [20, '20'], [0, t('Yok')]])}</div>
         </details>
         <p class="kucukyazi soluk ko-menu-et">${t('Sayfaya git')}</p><div class="satir sola"><input id="koSayfaGit" type="number" min="1" max="604" value="${p}" inputmode="numeric" aria-label="${t('Sayfaya git')}"><button class="btn ikincil" id="koSayfaTamam">${t('Git')}</button></div>
@@ -577,7 +581,7 @@
       m.querySelector('#koSayfaTamam').onclick = () => { const q = +m.querySelector('#koSayfaGit').value; if (q >= 1 && q <= 604) { kapat(); git_(q); } };
       m.querySelectorAll('[data-grup] [data-ka]').forEach(x => x.onclick = () => {
         const g = x.closest('[data-grup]').dataset.grup, v = x.dataset.ka;
-        if (g === 'gorunum') k.gorunum = v; else if (g === 'tema') k.tema = v; else if (g === 'ar') { S.ayar.arYazi = +v; applyTheme(); } else if (g === 'renkli') S.ayar.renkli = v === '1'; else if (g === 'durak') S.ayar.durakGrup = v === '1'; else if (g === 'durakisik') S.ayar.durakIsik = v === '1'; else if (g === 'hedef') { k.hedef = +v; scheduleReminder(false); } else if (g === 'ayhedef') { k.ayetHedef = +v; } else if (g === 'otokaydir') { S.ayar.otoKaydir = +v; } else if (g === 'mealler') { const l = selectedMeals().map(z => z.id), y = l.includes(v) ? l.filter(i => i !== v) : l.concat(v); if (y.length) S.ayar.mealler = y; }
+        if (g === 'gorunum') k.gorunum = v; else if (g === 'tema') k.tema = v; else if (g === 'ar') { S.ayar.arYazi = +v; applyTheme(); } else if (g === 'renkli') S.ayar.renkli = v === '1'; else if (g === 'durak') S.ayar.durakGrup = v === '1'; else if (g === 'durakisik') S.ayar.durakIsik = v === '1'; else if (g === 'hedef') { k.hedef = +v; scheduleReminder(false); } else if (g === 'rukuhedef') k.rukuHedef = +v; else if (g === 'ayhedef') { k.ayetHedef = +v; } else if (g === 'otokaydir') { S.ayar.otoKaydir = +v; } else if (g === 'mealler') { const l = selectedMeals().map(z => z.id), y = l.includes(v) ? l.filter(i => i !== v) : l.concat(v); if (y.length) S.ayar.mealler = y; }
         saveState(); kapat(); renderScreen();
       });
     };
