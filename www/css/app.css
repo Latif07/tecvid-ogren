@@ -2087,3 +2087,9 @@ body.cocuk-modu .ust .logo { display: none; }
 .alt-menu button { transition: background .2s ease, color .2s ease; }
 .alt-menu button.aktif { background: linear-gradient(180deg, #e5f4ea, #d6eddc); }
 .bolum { border-radius: 18px; }
+
+/* Quran page: toast / auto-scroll above the taller bottom bar, live bar replaces it, soft shadow */
+body:has(.ko-alt) .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
+.ko-oto { bottom: calc(170px + env(safe-area-inset-bottom)); }
+.ko-alt { box-shadow: 0 -6px 18px rgba(0, 0, 0, .08); }
+body:has(#canliBar:not([hidden])) .ko-alt { display: none; }

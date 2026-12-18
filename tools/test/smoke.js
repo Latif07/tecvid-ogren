@@ -294,12 +294,13 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); S.sonSayfa = 28; S.kuran = Object.assign(S.kuran || {}, { son: { n: 2, a: 185, p: 28 } }); window.__TECVID.ana(); });
       await sayfa.waitForSelector('.alt-menu [data-sekme-git="sureler"]');
       await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('.ko-sayfa');
-      const kf = await sayfa.evaluate(() => ({ s28: /Sayfa 28/.test((document.querySelector('.ust h1') || {}).textContent || ''), alt: !!document.querySelector('.alt-menu [data-sekme-git="sureler"]'), sureler: !!document.querySelector('#koSureler'), geri: !!document.querySelector('.ust .geri') }));
-      kontrol('Kur\'an sekmesi: son sayfa varken doğrudan okuyucu (Sayfa 28) + alt bar + Sûreler düğmesi, geri oku yok', kf.s28 && kf.alt && kf.sureler && !kf.geri, JSON.stringify(kf));
-      await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('#sureAra');
-      kontrol('Kur\'an sekmesi: okurken sekmeye tekrar basınca sûre listesi açılıyor', !(await sayfa.$('.ko-sayfa')));
+      const kf = await sayfa.evaluate(() => { const r = document.querySelector('.ko-alt .ko-gez').getBoundingClientRect(); return { s28: /Sayfa 28/.test((document.querySelector('.ust h1') || {}).textContent || ''), alt: !!document.querySelector('.alt-menu'), geri: !!document.querySelector('.ust .geri'), kontrol: r.bottom <= innerHeight && r.height > 40 }; });
+      kontrol('Kur\'an sekmesi: son sayfa varken sayfa açılıyor (Sayfa 28), sekme çubuğu yok, ileri/geri satırı görünür, geri oku var', kf.s28 && !kf.alt && kf.geri && kf.kontrol, JSON.stringify(kf));
+      await sayfa.click('.ust .geri'); await sayfa.waitForSelector('#sureAra');
+      kontrol('Kur\'an sekmesi: sayfadan geri basınca içindekiler listesi (sekme çubuğuyla) açılıyor', !(await sayfa.$('.ko-sayfa')) && !!(await sayfa.$('.alt-menu')));
       await sayfa.evaluate(() => window.__TECVID.ana()); await sayfa.waitForSelector('.alt-menu [data-sekme-git="sureler"]');
       await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('.ko-sayfa');
+      await sayfa.evaluate(() => { window.__test.ac('sayfa', 28); }); await sayfa.waitForSelector('#koSureler');
       await sayfa.click('#koSureler'); await sayfa.waitForSelector('#sureAra');
       kontrol('okuyucu: Sûreler düğmesi listeyi açıyor', !(await sayfa.$('.ko-sayfa')));
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); delete S.sonSayfa; if (S.kuran) delete S.kuran.son; window.__TECVID.ana(); });

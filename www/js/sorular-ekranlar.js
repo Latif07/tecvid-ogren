@@ -234,7 +234,7 @@
     bulb: IK('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   };
   // [ekran, ikon, ad, aynı sekmeye ait diğer kök ekranlar]
-  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle', 'sayfa']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
+  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
   const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukSure', '🕌', 'Sûrelerim'], ['cocukIlerleme', '⭐', 'Yıldızlarım']];
   const currentTabs = () => isChildProfile() ? SEKMELER_C : SEKMELER_B;
   function bottomNav(ad) {
@@ -251,8 +251,9 @@
       if (b.classList.contains('aktif') && tab === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (isChildProfile() && tab === 'profil' && !(await window.ebeveynKilidi())) return;   // büyükler bölümü kilitli
       DAILY_STEPS = null;
-      // Kur'an sekmesi: okurken basınca içindekiler (liste) açılır; başka yerden basınca son sayfadan devam (ilk kez açana liste)
-      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = [ad !== 'sayfa' && son && M.sayfa.length ? ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']] : ['sureler', []]]; }
+      // Kur'an sekmesi: son sayfa varsa içindekiler listesinin üstünde o sayfa açılır (ilk kez açana yalnız liste)
+      // the page always sits on top of the contents list, like every other way of opening it: no tab bar over the page controls, Back returns to the list
+      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = ad !== 'sayfa' && son && M.sayfa.length ? [['sureler', []], ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']]] : [['sureler', []]]; }
       else screenStack = [[tab, []]];
       renderScreen(); window.scrollTo(0, 0);
     });

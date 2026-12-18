@@ -2435,4 +2435,5 @@ window.__EN_SOZLUK = {
   "{0} kaldı": "{0} left",
   "Günlük rükû' hedefi": "Daily ruku goal",
   "Bugünkü rükû' hedefi tamam: {0}. Allah kabul etsin!": "Today's ruku goal is done: {0}. May Allah accept it!",
+  "Ayeti okudum": "I have read this ayah",
 };
