@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.111';
+  const SURUM = '1.0.112';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.112', t: '2026-12-18', sa: '00:00', l: [
+      'Kur\'an sekmesinde günlük rükû\' hedefi (1/2/3): okuma ekranının ayarlarından (ayet hedefinin yanından) seçilir, kartta "Bugün 1/2 rükû\'" ilerlemesi görünür',
+      'Ezber: günlük görev sınırı dua tekrarlarını da kapsar; "Sondan başa" / "Zincirle" seçili durumu gösterir; ilk açılış düğmeleri eşit genişlikte',
+    ] },
     { s: '1.0.111', t: '2026-12-16', sa: '00:00', l: [
       'Ezber ekranı yenilendi: "Şimdi" kartında tek Başla düğmesi, takıldığın ayetler için "Takıldıklarım" ve "Test hazırla" (Zorlandıklarım / Karma, 10-20-30 soru)',
       'Boş ilk açılışta yalnız "İlk sûreni ekle"; araçlar 4 karta indi, halkada ✓ ve yüzde, çalışma ekranında "Sayfa" rozeti',
