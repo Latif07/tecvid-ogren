@@ -2075,6 +2075,7 @@ body.cocuk-modu .ust .logo { display: none; }
 .ez-sayfa-rozet { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 16px; background: color-mix(in srgb, var(--altin) 18%, transparent); color: var(--ana); font-size: .82rem; font-weight: 650; }
 .cip svg.ik, .ez-ekle-satir .btn svg.ik, .ez-bos .btn svg.ik { width: 18px; height: 18px; vertical-align: -3px; margin-inline-end: 4px; }
 
+.ez-bos .btn { display: flex; align-items: center; justify-content: center; width: 100%; margin: 8px 0 0; }
 /* Ana sayfa ve üst çubuk görsel cilası: renk jetonları ve yapı aynı; yalnız gradyan, gölge ve köşe yumuşatma */
 .ust { background: linear-gradient(135deg, #0f5a47 0%, #0b4637 100%); box-shadow: 0 6px 18px rgba(15, 90, 71, .18); }
 .kart.kucuk { border-radius: 16px; }

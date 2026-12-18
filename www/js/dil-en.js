@@ -2431,4 +2431,8 @@ window.__EN_SOZLUK = {
   "Sûre ekle": "Add a sūrah",
   "Dua ekle": "Add a dua",
   "Namaz dualarına bak": "See prayer duas",
+  "Bugün {0}/{1} rükû'": "Today {0}/{1} ruku",
+  "{0} kaldı": "{0} left",
+  "Günlük rükû' hedefi": "Daily ruku goal",
+  "Bugünkü rükû' hedefi tamam: {0}. Allah kabul etsin!": "Today's ruku goal is done: {0}. May Allah accept it!",
 };
