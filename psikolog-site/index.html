@@ -3,158 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Psk. Ayşe Örnek | Psikolog – Online ve Yüz Yüze Terapi</title>
-<meta name="description" content="Bireysel terapi, kaygı, depresyon ve ilişki danışmanlığı. Online ve yüz yüze randevu için hemen yazın.">
+<title>Sabit Aslan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
 <style>
-:root{--bg:#f7f5f0;--card:#fff;--ink:#2b3a35;--muted:#66756f;--green:#5f8f7b;--green-d:#46705e;--line:#e3e0d6;--wa:#25d366}
+/* Layout: tek sayfalık kişisel site; sabit üst bar, bölümler dikey akar, sağ altta WhatsApp düğmesi */
+:root{
+  --bg:#f2f6f4; --surface:#ffffff; --fg:#22332d; --muted:#5d6f68; --line:#dbe5e0;
+  --accent:#4f8571; --accent-d:#3b6957; --on-accent:#ffffff; --wa:#25d366; --on-wa:#06371b; --band:#e7efeb;
+  --font-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141c19; --surface:#1c2723; --fg:#e6efeb; --muted:#9db0a8; --line:#2c3b35;
+  --accent:#7bb59e; --accent-d:#9ccbb7; --on-accent:#0f1a16; --wa:#2fcf6d; --on-wa:#06371b; --band:#19231f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141c19; --surface:#1c2723; --fg:#e6efeb; --muted:#9db0a8; --line:#2c3b35;
+  --accent:#7bb59e; --accent-d:#9ccbb7; --on-accent:#0f1a16; --wa:#2fcf6d; --on-wa:#06371b; --band:#19231f; color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
-a{color:var(--green-d)}
-.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
-header{position:sticky;top:0;background:rgba(247,245,240,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font-weight:700;text-decoration:none;color:var(--ink)}
-nav{display:flex;gap:20px;align-items:center}
-nav a{text-decoration:none;color:var(--muted);font-size:15px}
-.btn{display:inline-block;background:var(--green);color:#fff!important;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600;border:0;font-size:16px;cursor:pointer}
-.btn:hover{background:var(--green-d)}
-.btn.wa{background:var(--wa);color:#073b1c!important}
-.btn.ghost{background:transparent;border:2px solid var(--green);color:var(--green-d)!important}
-.hero{padding:72px 0 56px;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
-.hero h1{font-size:2.4rem;line-height:1.2;margin:0 0 16px}
-.hero p{color:var(--muted);font-size:1.1rem}
+body{background:var(--bg);color:var(--fg);font:17px/1.65 var(--font-body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:var(--accent-d)}
+h1,h2{font-family:var(--font-display);font-weight:600;text-wrap:balance;line-height:1.15;margin:0}
+.in{max-width:1000px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
+.logo{font-family:var(--font-display);font-size:1.25rem;font-weight:600;color:var(--fg);text-decoration:none}
+nav{display:flex;gap:18px;align-items:center}
+nav a:not(.btn){color:var(--muted);text-decoration:none;font-size:.95rem}
+.lang{font:600 .85rem var(--font-body);color:var(--accent-d);background:transparent;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer}
+.btn{display:inline-block;background:var(--accent);color:var(--on-accent);padding:11px 22px;border-radius:999px;text-decoration:none;font:600 1rem var(--font-body);border:2px solid var(--accent);cursor:pointer}
+.btn:hover{filter:brightness(.94)}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:var(--on-wa)}
+.btn.ghost{background:transparent;color:var(--accent-d)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center;padding-block:64px 56px}
+.hero h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:16px}
+.hero p{color:var(--muted);font-size:1.1rem;margin:0}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
-.photo{aspect-ratio:4/5;border-radius:24px;background:linear-gradient(160deg,#cfe0d6,#a9c7b8);display:grid;place-items:center;color:#fff;font-size:14px;text-align:center}
-section{padding:56px 0}
-section h2{font-size:1.7rem;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 28px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.quick{margin-top:14px;font-size:.95rem}
+.photo{aspect-ratio:4/5;max-width:100%;border-radius:28px;background:linear-gradient(160deg,var(--band),var(--line));display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.9rem;padding:16px;overflow:hidden;position:relative}
+.photo .mono{font:600 clamp(4rem,12vw,7rem)/1 var(--font-display);color:var(--accent);opacity:.55;letter-spacing:.04em}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+section{padding-block:56px}
+.band{background:var(--band);border-block:1px solid var(--line)}
+h2{font-size:clamp(1.6rem,3.5vw,2.1rem);margin-bottom:8px}
+.sub{color:var(--muted);margin:0 0 28px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
 .card h3{margin:0 0 6px;font-size:1.05rem}
 .card p{margin:0;color:var(--muted);font-size:.95rem}
-.steps .num{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:10px}
-.alt{background:#fff;border-block:1px solid var(--line)}
-details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700;margin-bottom:10px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
 summary{cursor:pointer;font-weight:600}
 details p{margin:10px 0 0;color:var(--muted)}
-form{display:grid;gap:12px;max-width:520px}
-input,select,textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.contact>*{min-width:0}
+form{display:grid;gap:12px}
+label{font-size:.85rem;color:var(--muted);display:grid;gap:4px}
+input,select,textarea{font:inherit;color:var(--fg);padding:12px 14px;border:1px solid var(--line);border-radius:10px;width:100%;background:var(--surface)}
 .note{font-size:.85rem;color:var(--muted)}
-footer{padding:32px 0 90px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
-.float{position:fixed;right:16px;bottom:16px;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.addr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.addr code{font:600 .95rem var(--font-body);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding-block:32px 96px;color:var(--muted);font-size:.85rem}
+.float{position:fixed;z-index:25;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 18px rgba(0,0,0,.25)}
 @media(max-width:760px){
  .hero,.contact{grid-template-columns:1fr}
- .hero{padding-top:36px}.hero h1{font-size:1.9rem}
+ .hero{padding-block:32px 40px}
  nav a:not(.btn){display:none}
- .photo{max-height:280px;aspect-ratio:auto;height:240px}
+ .photo{aspect-ratio:auto;height:200px}
 }
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <a class="logo" href="#">Psk. Ayşe Örnek</a>
+
+<header><div class="in">
+  <a class="logo" href="#top">Sabit Aslan</a>
   <nav>
-    <a href="#hakkimda">Hakkımda</a><a href="#alanlar">Çalışma Alanları</a><a href="#surec">Süreç</a><a href="#sss">SSS</a>
-    <a class="btn" href="#randevu">Randevu Al</a>
+    <a href="#hakkimda" data-en="About">Hakkımda</a><a href="#alanlar" data-en="Areas of work">Çalışma Alanları</a><a href="#surec" data-en="Process">Süreç</a><a href="#yayinlar" data-en="Writing">Yayınlar</a><a href="#sss" data-en="FAQ">SSS</a>
+    <a class="btn" href="#randevu" data-en="Book">Randevu Al</a>
+    <button class="lang" id="lang" type="button" aria-label="Dil / Language">EN</button>
   </nav>
 </div></header>
 
-<main>
-<div class="wrap hero">
+<main id="top">
+<div class="in hero">
   <div>
-    <h1>Kendinizi anlamak ve iyi hissetmek için güvenli bir alan</h1>
-    <p>Klinik Psikolog. Yetişkinlere yönelik bireysel terapi; online ve yüz yüze seanslar.</p>
+    <h1 data-en="A safe space for your child and teenager">Çocuğunuzun ve ergeninizin yanında, güvenli bir alan</h1>
+    <p data-en="Psychological Counsellor · London. Child and adolescent counselling.">Psikolojik Danışman (Psychological Counsellor) · Londra. Çocuk ve ergen danışmanlığı.</p>
     <div class="cta">
-      <a class="btn" href="#randevu">Randevu Talep Et</a>
-      <a class="btn wa" id="waHero" href="#">WhatsApp'tan Soru Sor</a>
+      <a class="btn" href="#randevu" data-who="0" data-en="I'm a parent, I'd like to write">Ebeveyn olarak yazmak istiyorum</a>
+      <a class="btn ghost" href="#randevu" data-who="1" data-en="I'm a teenager, I'd like to write">Genç olarak yazmak istiyorum</a>
     </div>
+    <p class="quick"><a data-wa target="_blank" rel="noopener" href="#" data-en="Prefer to ask a quick question on WhatsApp?">Önce WhatsApp'tan kısaca soru sormak ister misiniz?</a></p>
   </div>
-  <div class="photo">Fotoğraf buraya<br>(profesyonel, sıcak bir portre)</div>
+  <div class="photo"><span class="mono">SA</span><img id="portre" alt="Sabit Aslan" hidden></div>
 </div>
 
-<section id="hakkimda" class="alt"><div class="wrap">
-  <h2>Hakkımda</h2>
-  <p class="sub">Merhaba, ben Ayşe. (Buraya 3–4 cümlelik samimi bir tanıtım: eğitim, deneyim, terapiye bakış açısı.)</p>
+<section id="hakkimda" class="band"><div class="in">
+  <h2 data-en="About me">Hakkımda</h2>
+  <p class="sub" data-en="Hello, I'm Sabit Aslan. I work as a Psychological Counsellor at ICMG London Education Center in Greater London. I share content on child and adolescent counselling and write columns for Londra Son Dakika.">Merhaba, ben Sabit Aslan. Greater London'daki ICMG London Education Center'da Psikolojik Danışman olarak çalışıyorum. Çocuk ve ergen danışmanlığı üzerine içerikler paylaşıyor, Londra Son Dakika'da köşe yazıları yazıyorum.</p>
   <div class="grid">
-    <div class="card"><h3>Eğitim</h3><p>Üniversite, lisans / yüksek lisans bilgileri</p></div>
-    <div class="card"><h3>Yaklaşım</h3><p>Bilişsel Davranışçı Terapi, Şema Terapi vb.</p></div>
-    <div class="card"><h3>Deneyim</h3><p>… yıldır bireysel danışmanlık</p></div>
+    <div class="card"><h3 data-en="Workplace">Çalıştığı kurum</h3><p data-en="ICMG London Education Center, Greater London">ICMG London Education Center, Greater London</p></div>
+    <div class="card"><h3 data-en="Focus">Odak</h3><p data-en="Child and adolescent counselling">Çocuk ve ergen danışmanlığı</p></div>
+    <div class="card"><h3 data-en="Training and approach">Eğitim ve yaklaşım</h3><p data-en="Degrees, training and approach to be added">Lisans, yüksek lisans ve terapi yaklaşımı bilgileri eklenecek</p></div>
   </div>
 </div></section>
 
-<section id="alanlar"><div class="wrap">
-  <h2>Çalışma Alanları</h2>
-  <p class="sub">Şu konularda destek veriyorum:</p>
+<section id="alanlar"><div class="in">
+  <h2 data-en="Areas of work">Çalışma Alanları</h2>
+  <p class="sub" data-en="Common topics in work with children and teenagers. This list is a sample and will be edited to match Sabit's actual areas.">Çocuk ve ergenlerle çalışırken ele alınan başlıca konular. Bu liste örnektir, Sabit'in gerçek çalışma alanlarına göre düzenlenecek.</p>
   <div class="grid">
-    <div class="card"><h3>Kaygı ve Panik</h3><p>Sürekli endişe, panik atak, sınav ve performans kaygısı</p></div>
-    <div class="card"><h3>Depresyon</h3><p>Isteksizlik, mutsuzluk, motivasyon kaybı</p></div>
-    <div class="card"><h3>İlişki Sorunları</h3><p>Partner, aile ve arkadaşlık ilişkilerinde zorlanmalar</p></div>
-    <div class="card"><h3>Stres ve Tükenmişlik</h3><p>İş yaşamı, yoğun tempo, baş etme becerileri</p></div>
-    <div class="card"><h3>Özgüven</h3><p>Kendilik algısı, sınır koyma, karar verme</p></div>
-    <div class="card"><h3>Yas ve Kayıp</h3><p>Zor yaşam olaylarında eşlik</p></div>
+    <div class="card"><h3 data-en="Anxiety and school worries">Kaygı ve Okul Endişesi</h3><p data-en="Constant worry, exam stress, settling into school">Sürekli endişe, sınav ve okula uyum kaygısı</p></div>
+    <div class="card"><h3 data-en="Feelings and behaviour">Duygu ve Davranış</h3><p data-en="Anger, withdrawal, attention and conduct difficulties">Öfke, içe kapanma, dikkat ve uyum zorlukları</p></div>
+    <div class="card"><h3 data-en="Friendships">Akran İlişkileri</h3><p data-en="Friendship, exclusion, bullying">Arkadaşlık, dışlanma, akran zorbalığı</p></div>
+    <div class="card"><h3 data-en="Adolescence">Ergenlik Dönemi</h3><p data-en="Identity, boundaries, conflict with parents">Kimlik, sınırlar, ebeveynle çatışma</p></div>
+    <div class="card"><h3 data-en="Confidence">Özgüven</h3><p data-en="Self-image, decision making, motivation">Kendilik algısı, karar verme, motivasyon</p></div>
+    <div class="card"><h3 data-en="Family communication">Aile İletişimi</h3><p data-en="Communication between parents and children">Ebeveyn ve çocuk arasındaki iletişim</p></div>
   </div>
 </div></section>
 
-<section id="surec" class="alt"><div class="wrap">
-  <h2>Süreç Nasıl İşliyor?</h2>
-  <p class="sub">İlk adımı atmak zor olabilir; süreç basit.</p>
-  <div class="grid steps">
-    <div class="card"><div class="num">1</div><h3>Mesaj atın</h3><p>WhatsApp veya form ile uygun gün/saati yazın.</p></div>
-    <div class="card"><div class="num">2</div><h3>İlk görüşme</h3><p>Sizi tanır, beklentilerinizi konuşuruz.</p></div>
-    <div class="card"><div class="num">3</div><h3>Düzenli seanslar</h3><p>Haftalık, 50 dakikalık seanslarla ilerleriz.</p></div>
+<section id="surec" class="band"><div class="in">
+  <h2 data-en="How it works">Süreç nasıl işliyor?</h2>
+  <p class="sub" data-en="Taking the first step can feel hard. It takes three small steps.">İlk adımı atmak zor olabilir. Süreç üç küçük adımdan oluşuyor.</p>
+  <div class="grid">
+    <div class="card"><div class="num">1</div><h3 data-en="Send a message">Mesaj atın</h3><p data-en="Write on WhatsApp or use the form. A few lines are enough.">WhatsApp'tan ya da formdan yazın. Birkaç satır yeterli.</p></div>
+    <div class="card"><div class="num">2</div><h3 data-en="First conversation">İlk görüşme</h3><p data-en="We get to know each other and talk about what you hope for.">Tanışır, beklentilerinizi ve ihtiyacınızı konuşuruz.</p></div>
+    <div class="card"><div class="num">3</div><h3 data-en="Regular sessions">Düzenli seanslar</h3><p data-en="We agree together on how often to meet and how to proceed.">Görüşme sıklığına ve yönteme birlikte karar veririz.</p></div>
   </div>
-  <p class="note" style="margin-top:20px">Seans ücreti: … ₺ · Online (Zoom/Meet) ve yüz yüze (… / İstanbul)</p>
+  <p class="note" style="margin-top:20px" data-en="Fee: … £ · Online (Zoom / Meet) and in person (… / London)">Seans ücreti: … £ · Online (Zoom / Meet) ve yüz yüze (… / Londra)</p>
 </div></section>
 
-<section id="sss"><div class="wrap">
-  <h2>Sık Sorulan Sorular</h2><p class="sub"></p>
-  <details><summary>Görüşmeler gizli mi?</summary><p>Evet. Seans içeriği gizlilik ilkesi ve etik kurallar gereği üçüncü kişilerle paylaşılmaz.</p></details>
-  <details><summary>Seans ne kadar sürer, ne sıklıkla görüşülür?</summary><p>Seanslar yaklaşık 50 dakikadır; genellikle haftada bir yapılır.</p></details>
-  <details><summary>Online terapi etkili mi?</summary><p>Birçok konuda yüz yüze terapi kadar etkili olduğu gösterilmiştir. Sessiz bir ortam ve internet bağlantısı yeterlidir.</p></details>
-  <details><summary>İptal / erteleme nasıl yapılır?</summary><p>Seanstan en az 24 saat önce haber vermeniz yeterlidir.</p></details>
+<section id="yayinlar"><div class="in">
+  <h2 data-en="Writing and social media">Yayınlar ve sosyal medya</h2>
+  <p class="sub" data-en="Posts and articles on child and adolescent psychology.">Çocuk ve ergen psikolojisi üzerine paylaşımlarım ve yazılarım.</p>
+  <div class="grid">
+    <div class="card"><h3>Instagram</h3><p><a href="https://www.instagram.com/psikolojisabitaslan/" target="_blank" rel="noopener">@psikolojisabitaslan</a><br><a href="https://www.instagram.com/psikolojiuk/" target="_blank" rel="noopener">@psikolojiuk</a></p></div>
+    <div class="card"><h3 data-en="Columns">Köşe yazıları</h3><p><a href="https://www.londrasondakika.com/yazar/sabit-aslan/" target="_blank" rel="noopener">Londra Son Dakika</a></p></div>
+    <div class="card"><h3>LinkedIn</h3><p><a href="https://uk.linkedin.com/in/sabit-aslan-26b3b11b6" target="_blank" rel="noopener" data-en="View profile">Profili görüntüle</a></p></div>
+  </div>
 </div></section>
 
-<section id="randevu" class="alt"><div class="wrap contact">
+<section id="sss" class="band"><div class="in">
+  <h2 data-en="Questions parents often ask">Ebeveynlerin sık sorduğu sorular</h2>
+  <p class="sub" data-en="Answers are drafts. Sabit will edit them to match how he actually works.">Cevaplar taslaktır. Sabit kendi çalışma biçimine göre düzenleyecek.</p>
+  <details><summary data-en="What happens in the first session?">İlk seansta ne olur?</summary><p data-en="The first meeting is for getting to know each other and listening. We talk about what brought you here and what you hope for, then decide together how to continue.">İlk görüşme tanışmak ve dinlemek içindir. Sizi buraya neyin getirdiğini ve beklentilerinizi konuşur, nasıl ilerleyeceğimize birlikte karar veririz.</p></details>
+  <details><summary data-en="Will I be in the session with my child?">Çocuğumla birlikte seansta olacak mıyım?</summary><p data-en="Often we start with a short talk with the parent and then work with the child. It depends on age and need, and we decide together.">Çoğu zaman önce ebeveynle kısa bir görüşme yapılır, sonra çocukla çalışılır. Yaşa ve ihtiyaca göre birlikte karar veririz.</p></details>
+  <details><summary data-en="My child does not want to talk. What should I do?">Çocuğum konuşmak istemiyor, ne yapmalıyım?</summary><p data-en="This is very common. There is no need to push. Starting with curiosity is enough, and the first step can simply be you writing to me.">Bu çok yaygın. Zorlamaya gerek yok; merakla başlamak yeterli. İlk adım, sizin bana yazmanız olabilir.</p></details>
+  <details><summary data-en="How do online sessions work with children?">Online seanslar çocuklarla nasıl işliyor?</summary><p data-en="From a quiet, comfortable room, with methods suited to the child's age. We talk through what setup works best for you.">Sessiz ve rahat bir odadan, çocuğun yaşına uygun yöntemlerle yapılır. Size en uygun düzeni birlikte konuşuruz.</p></details>
+  <details><summary data-en="When should I seek support?">Ne zaman destek almalıyım?</summary><p data-en="If the difficulty has lasted several weeks, or affects school, sleep, appetite or friendships, talking to someone is a good step. This is not a diagnosis, only a sign that support may help.">Zorlanma birkaç haftadır sürüyorsa ya da okulu, uykuyu, iştahı veya arkadaşlıkları etkiliyorsa konuşmak iyi bir adımdır. Bu bir tanı değil, destek aramak için bir işarettir.</p></details>
+  <details><summary data-en="Is what we talk about confidential?">Görüşmeler gizli mi?</summary><p data-en="Confidentiality is central. Situations that affect the safety of the child or others set its limits, and we talk about this openly in the first meeting.">Gizlilik esastır. Çocuğun veya başkalarının güvenliğini ilgilendiren durumlar bunun sınırını belirler; bunu ilk görüşmede açıkça konuşuruz.</p></details>
+</div></section>
+
+<section id="randevu"><div class="in contact">
   <div>
-    <h2>Randevu ve İletişim</h2>
-    <p class="sub">Formu doldurun; mesajınız WhatsApp veya e-posta ile bana ulaşır. Detaylı bilgi vermenize gerek yok, ayrıntıyı seansta konuşuruz.</p>
-    <p><a class="btn wa" id="waContact" href="#">WhatsApp ile yaz</a></p>
-    <p>✉️ <a id="mailLink" href="#">ornek@eposta.com</a><br>📍 Adres / Online</p>
-    <p class="note"><b>Acil durum:</b> Kendinize zarar verme düşüncesi varsa 112'yi arayın.</p>
+    <h2 data-en="Book or ask a question">Randevu ve iletişim</h2>
+    <p class="sub" data-en="Fill in the form to get a ready message. No need to share details; we talk about them in the session.">Formu doldurun, mesajınız hazır metne dönüşsün. Detaylı bilgi vermenize gerek yok; ayrıntıyı seansta konuşuruz.</p>
+    <p><a class="btn wa" data-wa target="_blank" rel="noopener" href="#" data-en="Write on WhatsApp">WhatsApp ile yaz</a></p>
+    <p class="addr"><span data-en="Email:">E-posta:</span> <code id="mailTxt">ornek@eposta.com</code></p>
+    <p class="note" data-en="Emergency: if someone's life is in danger call 999; for emotional support call Samaritans on 116 123.">Acil durumda: Birinin hayatı tehlikedeyse 999'u arayın; destek için Samaritans 116 123.</p>
   </div>
-  <form id="f">
-    <input name="ad" placeholder="Adınız" required>
-    <input name="tel" type="tel" placeholder="Telefon (isteğe bağlı)">
-    <select name="tur"><option>Online seans</option><option>Yüz yüze seans</option><option>Sadece soru sormak istiyorum</option></select>
-    <input name="zaman" placeholder="Uygun gün/saat (örn. hafta içi akşam)">
-    <textarea name="mesaj" rows="3" placeholder="Kısa not (isteğe bağlı)"></textarea>
-    <button class="btn" type="button" id="sendWa">WhatsApp ile gönder</button>
-    <button class="btn ghost" type="button" id="sendMail">E-posta ile gönder</button>
+  <form id="f" onsubmit="return false">
+    <label for="kim"><span data-en="Who is writing?">Kim yazıyor?</span><select id="kim" name="kim"><option value="Ebeveyn" data-en="A parent, for my child">Ebeveyn, çocuğum için</option><option value="Genç" data-en="A teenager, for myself">Genç, kendim için</option><option value="Soru" data-en="I just have a question">Sadece soru sormak istiyorum</option></select></label>
+    <label for="ad"><span data-en="Your name">Adınız</span><input id="ad" name="ad" autocomplete="given-name"></label>
+    <label for="tel"><span data-en="Phone (optional)">Telefon (isteğe bağlı)</span><input id="tel" name="tel" type="tel" autocomplete="tel"></label>
+    <label for="tur"><span data-en="Session type">Seans türü</span><select id="tur" name="tur"><option data-en="Online session">Online seans</option><option data-en="In person">Yüz yüze seans</option></select></label>
+    <label for="zaman"><span data-en="Suitable days and times">Uygun gün ve saat</span><input id="zaman" name="zaman" placeholder="örn. hafta içi akşam" data-en-ph="e.g. weekday evenings"></label>
+    <label for="mesaj"><span data-en="Short note (optional)">Kısa not (isteğe bağlı)</span><textarea id="mesaj" name="mesaj" rows="3"></textarea></label>
+    <a class="btn wa" id="sendWa" target="_blank" rel="noopener" href="#" data-en="Open message in WhatsApp">Mesajı WhatsApp'ta aç</a>
+    <button class="btn ghost" type="button" id="copyMsg" data-en="Copy message (for email)">Mesajı kopyala (e-posta için)</button>
+    <p class="note" id="copyNote" aria-live="polite" data-en="This is a sample site; buttons go to a placeholder number.">Bu bir örnek sitedir; düğmeler yer tutucu numaraya gider.</p>
   </form>
 </div></section>
 </main>
 
-<footer><div class="wrap">© 2026 Psk. Ayşe Örnek · Bu site bilgilendirme amaçlıdır, tanı ve tedavi yerine geçmez. · <a href="#">KVKK Aydınlatma Metni</a></div></footer>
+<footer><div class="in"><span data-en="© 2026 Sabit Aslan · This site is for information only and does not replace diagnosis or treatment. · Privacy notice">© 2026 Sabit Aslan · Bu site bilgilendirme amaçlıdır, tanı ve tedavi yerine geçmez. · Gizlilik Aydınlatma Metni</span></div></footer>
 
-<a class="btn wa float" id="waFloat" href="#">WhatsApp</a>
+<a class="btn wa float" data-wa target="_blank" rel="noopener" href="#">WhatsApp</a>
 
 <script>
-// Düzenle: telefon (uluslararası biçim, + ve boşluk olmadan) ve e-posta
-const TEL="905000000000", MAIL="ornek@eposta.com";
+// Düzenle: telefon (uluslararası biçim, + ve boşluk olmadan)
+const TEL="905000000000";
+const PORTRE=""; // portre fotoğrafı (data: URI) buraya gelecek
+if(PORTRE){const i=document.getElementById("portre");i.src=PORTRE;i.hidden=false;document.querySelector(".mono").hidden=true}
+let en=false;
 const wa=t=>"https://wa.me/"+TEL+"?text="+encodeURIComponent(t);
-const hello="Merhaba, randevu/bilgi almak istiyorum.";
-["waHero","waContact","waFloat"].forEach(i=>document.getElementById(i).href=wa(hello));
-document.getElementById("mailLink").href="mailto:"+MAIL;
-document.getElementById("mailLink").textContent=MAIL;
+const f=document.getElementById("f"), sendWa=document.getElementById("sendWa");
+function selText(n){const s=f.elements[n];return s.options[s.selectedIndex].textContent}
 function metin(){
-  const d=new FormData(document.getElementById("f"));
-  return `Merhaba, ben ${d.get("ad")||""}.\nSeans türü: ${d.get("tur")}\nUygun zaman: ${d.get("zaman")||"-"}\nTelefon: ${d.get("tel")||"-"}\nNot: ${d.get("mesaj")||"-"}`;
+  const v=n=>f.elements[n].value.trim();
+  return en
+   ? "Hello, I'm "+(v("ad")||"…")+".\nWriting as: "+selText("kim")+"\nSession type: "+selText("tur")+"\nSuitable times: "+(v("zaman")||"-")+"\nPhone: "+(v("tel")||"-")+"\nNote: "+(v("mesaj")||"-")
+   : "Merhaba, ben "+(v("ad")||"…")+".\nYazan: "+selText("kim")+"\nSeans türü: "+selText("tur")+"\nUygun zaman: "+(v("zaman")||"-")+"\nTelefon: "+(v("tel")||"-")+"\nNot: "+(v("mesaj")||"-");
 }
-function kontrol(){const f=document.getElementById("f");if(!f.ad.value.trim()){f.ad.focus();return false}return true}
-document.getElementById("sendWa").onclick=()=>{if(kontrol())open(wa(metin()),"_blank")};
-document.getElementById("sendMail").onclick=()=>{if(kontrol())location.href="mailto:"+MAIL+"?subject="+encodeURIComponent("Randevu talebi")+"&body="+encodeURIComponent(metin())};
+function guncelle(){
+  sendWa.href=wa(metin());
+  document.querySelectorAll("[data-wa]").forEach(a=>{if(a!==sendWa)a.href=wa(en?"Hello, I'd like to ask about an appointment.":"Merhaba, randevu/bilgi almak istiyorum.")});
+}
+f.addEventListener("input",guncelle);f.addEventListener("change",guncelle);
+document.querySelectorAll("[data-who]").forEach(a=>a.addEventListener("click",()=>{f.elements.kim.selectedIndex=+a.dataset.who;guncelle()}));
+document.querySelectorAll("[data-en]").forEach(e=>e.dataset.tr=e.textContent);
+document.querySelectorAll("[data-en-ph]").forEach(e=>e.dataset.trPh=e.placeholder);
+document.getElementById("lang").onclick=()=>{
+  en=!en;
+  document.documentElement.lang=en?"en":"tr";
+  document.querySelectorAll("[data-en]").forEach(e=>e.textContent=en?e.dataset.en:e.dataset.tr);
+  document.querySelectorAll("[data-en-ph]").forEach(e=>e.placeholder=en?e.dataset.enPh:e.dataset.trPh);
+  document.getElementById("lang").textContent=en?"TR":"EN";
+  guncelle();
+};
+guncelle();
+document.getElementById("copyMsg").onclick=async()=>{
+  const n=document.getElementById("copyNote");
+  try{await navigator.clipboard.writeText(metin());n.textContent=en?"Message copied.":"Mesaj kopyalandı."}
+  catch(e){n.textContent=en?"Could not copy; please select the text manually.":"Kopyalanamadı; metni elle seçin."}
+};
 </script>
 </body>
 </html>
