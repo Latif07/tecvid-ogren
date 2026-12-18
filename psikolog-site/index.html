@@ -161,6 +161,7 @@ footer{border-top:1px solid var(--line);padding-block:32px 96px;color:var(--mute
   <div>
     <h2 data-en="Book or ask a question">Randevu ve iletişim</h2>
     <p class="sub" data-en="Fill in the form to get a ready message. No need to share details; we talk about them in the session.">Formu doldurun, mesajınız hazır metne dönüşsün. Detaylı bilgi vermenize gerek yok; ayrıntıyı seansta konuşuruz.</p>
+    <p><a class="btn" id="takvim" target="_blank" rel="noopener" href="#" data-en="Pick a time from the calendar">Takvimden saat seç</a></p>
     <p><a class="btn wa" data-wa target="_blank" rel="noopener" href="#" data-en="Write on WhatsApp">WhatsApp ile yaz</a></p>
     <p class="addr"><span data-en="Email:">E-posta:</span> <code id="mailTxt">ornek@eposta.com</code></p>
     <p class="note" data-en="Emergency: if someone's life is in danger call 999; for emotional support call Samaritans on 116 123.">Acil durumda: Birinin hayatı tehlikedeyse 999'u arayın; destek için Samaritans 116 123.</p>
@@ -188,7 +189,12 @@ footer{border-top:1px solid var(--line);padding-block:32px 96px;color:var(--mute
 const TEL="905000000000";
 const PORTRE=""; // portre fotoğrafı (data: URI) buraya gelecek
 if(PORTRE){const i=document.getElementById("portre");i.src=PORTRE;i.hidden=false;document.querySelector(".mono").hidden=true}
+const BOOKING=""; // Cal.com / Calendly rezervasyon bağlantısı (https://...) buraya gelecek
 let en=false;
+{const tk=document.getElementById("takvim");
+ if(BOOKING){tk.href=BOOKING}
+ else{tk.setAttribute("aria-disabled","true");tk.style.opacity=".6";
+  tk.addEventListener("click",e=>{e.preventDefault();document.getElementById("copyNote").textContent=en?"The calendar link will be added once the booking account is set up.":"Takvim bağlantısı, randevu hesabı açılınca eklenecek."})}}
 const wa=t=>"https://wa.me/"+TEL+"?text="+encodeURIComponent(t);
 const f=document.getElementById("f"), sendWa=document.getElementById("sendWa");
 function selText(n){const s=f.elements[n];return s.options[s.selectedIndex].textContent}
