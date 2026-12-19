@@ -103,7 +103,7 @@
     const k = B() && B().kullanici();
     const gecilen = U.filter(u => isPassed(u.id)).length;
     const ezb = Object.values(S.ezber || {}).filter(e => e.tam).length;
-    const ad = AKTIF().ad || (k ? (k.displayName || k.email || '') : t('Misafir'));
+    const ad = AKTIF().ad || (k ? (k.displayName || k.email || '') : t('Profil {0}', PR.liste.indexOf(AKTIF()) + 1));
     const satir = (git_, baslik, alt) => `<button class="ben-satir" data-git="${git_}"><span class="bad"><b>${baslik}</b>${alt ? `<small>${alt}</small>` : ''}</span>${IKON.ok}</button>`;
     const ayar = (bol, ik, baslik, ozet) => `<button class="ben-satir" data-ayar-ac="${bol}"><span class="ben-ik">${IKON[ik]}</span><span class="bad"><b>${baslik}</b></span><small class="ben-ozet">${ozet}</small>${IKON.ok}</button>`;
     const tema = S.ayar.tema || 'sistem';
@@ -189,7 +189,7 @@
         <div class="satir sola"><button class="btn" id="kopyala">${t('Yedeği kopyala')}</button></div>
         <p>${t('Yedeği geri yüklemek için aşağıya yapıştır:')}</p>
         <textarea id="yukle" rows="3" placeholder="${t('Yedeği buraya yapıştır')}"></textarea>
-        <div class="satir sola"><button class="btn ikincil" id="geriyukle">${t('Geri yükle')}</button></div><p style="margin-top:20px"><b>${t('Sıfırla')}</b></p><p>${t('Bütün ilerleme ve geçmiş silinir.')}</p><button class="btn tehlike" id="sifirla">${t('Her şeyi sıfırla')}</button></div></details>
+        <div class="satir sola"><button class="btn ikincil" id="geriyukle">${t('Geri yükle')}</button></div><p style="margin-top:20px"><b>${t('Sıfırla')}</b></p><p>${t('Bu profilin ilerlemesi ve geçmişi silinir.')}</p><button class="btn tehlike" id="sifirla">${t('Bu profili sıfırla')}</button></div></details>
       <details class="ayar-dip" data-bol="k"><summary>${t('Kaynaklar')}</summary><ul class="kaynak">${KAYNAK.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
         <p class="soluk">${t('Tecvid kulakla öğrenilen bir ilimdir. Bu uygulama bir hocadan ders almanın yerini tutmaz, onu destekler.')}</p></details>
       <details class="ayar-dip geri-bildirim" data-bol="e"><summary>${t('Geri bildirim gönder')}</summary><p class="soluk">${t('Ne gördüğünü ya da ne istediğini yaz. Sürüm ve cihaz bilgisi otomatik eklenir; göndereceğin uygulamayı (mesaj, e-posta) sen seçersin.')}</p>
@@ -239,7 +239,7 @@
       catch (e) { toast(t('Yedek okunamadı: ') + e.message); }
     };
     $('#sifirla').onclick = async () => {
-      if (!confirm(signedIn() ? t('Emin misin? Bütün ilerleme ve test geçmişi silinecek (hesabındakiler de).') : t('Emin misin? Bütün ilerleme ve test geçmişi silinecek.'))) return;
+      if (!confirm(signedIn() ? t('Emin misin? Bu profilin ilerlemesi ve test geçmişi silinecek (hesabındakiler de).') : t('Emin misin? Bu profilin ilerlemesi ve test geçmişi silinecek.'))) return;
       const ayar = S.ayar; S = bos(); S.ayar = ayar; S.hesapUyariKapali = true; clearTimeout(yuklemeZamanlayici);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
       if (signedIn()) { try { await B().yukle(S, PR.aktif); } catch (e) { toast(t('Hesaptaki veriler silinemedi: internet yok')); } }

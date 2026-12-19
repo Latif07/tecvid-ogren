@@ -2093,3 +2093,14 @@ body:has(.ko-alt) .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
 .ko-oto { bottom: calc(170px + env(safe-area-inset-bottom)); }
 .ko-alt { box-shadow: 0 -6px 18px rgba(0, 0, 0, .08); }
 body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
+
+/* Dark theme: the bottom tab bar from the home polish must follow the theme */
+:root[data-tema="koyu"] .alt-menu { background: rgba(26, 31, 29, .94); box-shadow: 0 -6px 24px rgba(0, 0, 0, .4); }
+:root[data-tema="koyu"] .alt-menu button.aktif { background: linear-gradient(180deg, #1f3a30, #183128); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="acik"]) .alt-menu { background: rgba(26, 31, 29, .94); box-shadow: 0 -6px 24px rgba(0, 0, 0, .4); }
+  :root:not([data-tema="acik"]) .alt-menu button.aktif { background: linear-gradient(180deg, #1f3a30, #183128); }
+}
+/* reading settings: 44px tap targets */
+.ko-ayar .ko-secim button { min-height: 44px; min-width: 44px; }
+.tema-nokta { width: 44px; height: 44px; }
