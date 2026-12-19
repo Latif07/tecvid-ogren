@@ -933,6 +933,12 @@ const EKRANLAR = [
       const sinir = await sayfa.evaluate(() => { const S = window.__TECVID.S(), g = 864e5, now = Date.now(); S.ezber = {}; for (let n = 100; n < 110; n++) S.ezber[n] = { a: 3, tam: true, eklendi: now - 40 * g, bitti: now - 30 * g, son: now - 3 * g, kutu: 2, vade: now - g, zayif: [] }; delete S.ayar.ezGorevSinir; const k5 = memoTodayTasks(); S.ayar.ezGorevSinir = 0; const k0 = memoTodayTasks(); delete S.ayar.ezGorevSinir;
         S.ezber = { 112: { a: 4, tam: true, eklendi: now - 5 * g, bitti: now - 2 * g, son: now - g, kutu: 3, vade: 0 } }; markRepeated(112); const yeni = Math.round((S.ezber[112].vade - Date.now()) / g); S.ezber = {}; return { k5: k5.length, kalan: k5.kalan, k0: k0.length, yeni }; });
       kontrol('ezber: günlük görev sınırı (5) uygulanıyor, Hepsi sınırsız; ilk 14 gün tekrar her gün', sinir.k5 === 5 && sinir.k0 >= 10 && sinir.kalan === sinir.k0 - 5 && sinir.yeni === 1, JSON.stringify(sinir));
+      const dz = await sayfa.evaluate(() => { const S = window.__TECVID.S(), g = 864e5, now = Date.now();
+        S.ezber = { 112: { a: 4, tam: true, eklendi: now - 40 * g, bitti: now - 30 * g, son: 3, kutu: 2, vade: 0 } }; normalizeMemo(); const mig = { son: S.ezber[112].son, pos: S.ezber[112].pos };
+        markRepeated(112); markRepeated(112); const kutu = S.ezber[112].kutu;
+        S.ezber = { 112: { a: 4, tam: false, eklendi: now, son: 0 } }; S.srs = Object.assign(S.srs || {}, { 'h:t:112:2': { kutu: 1, hata: true } }); const zor = struggleList().map(x => x.n + ':' + x.a).join(); delete S.srs['h:t:112:2']; S.ezber = {};
+        return { mig, kutu, zor }; });
+      kontrol('ezber: eski "son" ayet imleci pos\'a taşınıyor, kutu günde bir kez artıyor, test hatası Takıldıklarım\'a düşüyor', dz.mig.son === 0 && dz.mig.pos === 3 && dz.kutu === 3 && dz.zor === '112:2', JSON.stringify(dz));
       const rk = await sayfa.evaluate(() => { const k = window.__TECVID.S().kuran = window.__TECVID.S().kuran || {}; k.ay = k.ay || {}; const g = isoToday(), eski = k.ay[g]; k.ay[g] = ['2:3', '2:7', '2:19']; const n = readerRukuToday(); const ih = Object.keys(window.__TECVID.S().ezber || {}).length; if (eski) k.ay[g] = eski; else delete k.ay[g]; return n; });
       kontrol('kuran: rükû\' sayacı yalnız rükû sonu ayetini sayıyor (2:7 → 1)', rk === 1, String(rk));
       await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });

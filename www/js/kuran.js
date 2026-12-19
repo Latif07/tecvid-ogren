@@ -423,9 +423,11 @@
     }
     // A page counts as read only when the reader turns the page (✓ Okudum, or a full Sen oku / Dinle run); staying on it or reading single words/ayahs never marks it
     clearTimeout(EKRAN.sayfa._zaman);
+    clearTimeout(EKRAN.sayfa._kz);
     // Kaldığın yer: ekranın üst kısmındaki ilk ayet
     const ayetEller = [...app.querySelectorAll('.ko-a')];
-    const yerBul = () => { if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return; const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
+    const yerBul = () => { if (!ayetEller[0] || !document.body.contains(ayetEller[0])) return; if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return;   // a timer left over from the previous page must not save that page's position
+     const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
     window.removeEventListener('scroll', EKRAN.sayfa._kaydir); EKRAN.sayfa._kaydir = () => { if (screenStack[screenStack.length - 1][0] !== 'sayfa') return window.removeEventListener('scroll', EKRAN.sayfa._kaydir); clearTimeout(EKRAN.sayfa._kz); EKRAN.sayfa._kz = setTimeout(yerBul, 250); };
     window.addEventListener('scroll', EKRAN.sayfa._kaydir, { passive: true });
     EKRAN.sayfa._yoksay = 0;

@@ -56,7 +56,7 @@
     if (LIVE) return stopLive();
     if (!navigator.mediaDevices || !window.AudioContext && !window.webkitAudioContext) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     const bar = $('#canliBar'); bar.hidden = false; bar.querySelector('.canli-durum').textContent = t('Hazırlanıyor…');
-    let O; try { O = await prepareReading(); await O.modelAc(p => { const e = bar.querySelector('.canli-durum'); if (e) e.textContent = t('Yapay zekâ modeli hazırlanıyor: {0}', percentString(Math.round(p * 100))); }); } catch (e) { bar.hidden = true; return toast(e.message || t('Okuma raporu yüklenemedi.')); }
+    let O; try { O = await prepareReading(); await O.modelAc(p => { const e = bar.querySelector('.canli-durum'); if (e) e.textContent = t('Yapay zekâ modeli hazırlanıyor: {0}', percentString(Math.round(p * 100))); }); } catch (e) { bar.hidden = true; return toast(modelErrText(e)); }
     let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); } catch (e) { bar.hidden = true; return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     stopAudio(); const mn = app.querySelector('main'); if (mn) mn.classList.add('canli-mod');
     const fon = await O.fonetik(n), x = SURAH(n), son_ = x.ayet.length;
@@ -356,6 +356,8 @@
   function openMemorization(n, mod, bas) { EZ = null; navigateTo('ezberCalis', n, mod || 'yeni', bas || ''); }
   const memorizationTaskName = g => g.mod === 'tekrar' ? t('{0} tekrarı', surahNumberName(g.n)) : t('{0} yeni ders', surahNumberName(g.n));
   let ezSettingsOpen = false;   // keeps the study-screen settings panel open across re-renders
+  // Raw engine errors (wasm / backend / network) are not shown to the learner
+  const modelErrText = e => { const m = (e && e.message) || String(e || ''); return /backend|wasm|\bort\b|fetch|network|Failed|undefined|TypeError/i.test(m) ? t('Yapay zekâ modeli yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.') : (m || t('Okuma raporu yüklenemedi.')); };
   EKRAN.ezberCalis = function (n, mod = 'yeni', bas, tek, endAyah) {   // endAyah: explicit range end chosen in the 'From–to' panel   // tek: yalnız 'bas' ayeti (zayıf ayet çalışması)
     n = +n; const x = SURAH(n);
     if (!x) {
@@ -367,12 +369,12 @@
     if (S.ayar.ezMeal && ayahScreenNoMeal !== n && !selectedMeals().every(z => mealData(z, n))) {
       Promise.all(selectedMeals().map(z => loadMealSource(z, n))).catch(() => { ayahScreenNoMeal = n; }).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); });
     }
-    addMemorization(n); const e = memoState(n), top = x.ayet.length;
+    addMemorization(n); normalizeMemo(); const e = memoState(n), top = x.ayet.length;
     if (mod === 'yeni' && !+bas && e.tam) mod = 'tekrar';
     if (mod === 'tekrar' && !e.tam && !e.a) mod = 'yeni';
     if (!EZ || EZ.n !== n || EZ.mod !== mod || EZ.yigin !== screenStack.length) {
-      const [b1, b2] = mod === 'tekrar' ? [1, e.tam ? top : e.a] : +tek && +bas ? [+bas, +bas] : +endAyah > +bas ? [+bas, Math.min(top, +endAyah)] : memorizationRange(n, +bas || Math.min(top, Math.max(e.a + 1, e.son || 0)));
-      if (mod === 'yeni') { e.son = b1; saveState(); }   // remember where the user was working, so reopening continues there
+      const [b1, b2] = mod === 'tekrar' ? [1, e.tam ? top : e.a] : +tek && +bas ? [+bas, +bas] : +endAyah > +bas ? [+bas, Math.min(top, +endAyah)] : memorizationRange(n, +bas || Math.min(top, Math.max(e.a + 1, e.pos || 0)));
+      if (mod === 'yeni') { e.pos = b1; saveState(); }   // remember where the user was working, so reopening continues there
       EZ = { n, mod, yigin: screenStack.length, bas: b1, bit: b2, adim: mod === 'tekrar' ? 1 : 0, gizKademe: 0, bakis: 0, ilkKelime: false, bitti: false, sonuc: null };
     }
     // Önceki sûreye bağlama: sûrenin ilk dersinde, önceki sûre (mushaf sırasıyla) tam ezberdeyse onun son ayetiyle birlikte okunur
@@ -645,7 +647,7 @@
       const a = +b.dataset.oku, kutu = document.getElementById('rapor-' + a);
       if (READING_RECORDS.r) { if (READING_RECORDS.a === a) READING_RECORDS.r.state !== 'inactive' && READING_RECORDS.r.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-      let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
+      let O; try { O = await prepareReading(); } catch (e) { return toast(modelErrText(e)); }
       let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
       if (ses) { ses.pause(); ses = null; }
       const parca = []; const r = new MediaRecorder(akis); Object.assign(READING_RECORDS, { r, n, a });
@@ -662,7 +664,7 @@
           const sonuc = await O.ayetRaporu(n, a, new Blob(parca, { type: r.mimeType || 'audio/webm' }));
           if (!document.body.contains(kutu)) return;
           kutu.innerHTML = reportHTML(n, a, sonuc); saveReport(n, a, sonuc);
-        } catch (e) { if (document.body.contains(kutu)) kutu.innerHTML = `<p class="hata">${esc(e.message || String(e))}</p>`; }
+        } catch (e) { if (document.body.contains(kutu)) kutu.innerHTML = `<p class="hata">${esc(modelErrText(e))}</p>`; }
       };
       r.start(); READING_RECORDS.zaman = setTimeout(() => r.state !== 'inactive' && r.stop(), 28000);
     });

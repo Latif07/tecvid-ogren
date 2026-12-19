@@ -2436,4 +2436,6 @@ window.__EN_SOZLUK = {
   "Günlük rükû' hedefi": "Daily ruku goal",
   "Bugünkü rükû' hedefi tamam: {0}. Allah kabul etsin!": "Today's ruku goal is done: {0}. May Allah accept it!",
   "Ayeti okudum": "I have read this ayah",
+  "Yeniden test hazırla": "Set up another test",
+  "Yapay zekâ modeli yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.": "The AI model could not be loaded. Check your internet connection and try again.",
 };

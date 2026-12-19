@@ -143,6 +143,7 @@
     const s = S.srs[k] || { kutu: 0, dogru: 0, yanlis: 0 };
     if (dogruMu) { s.kutu = Math.min(6, s.kutu + 1); s.dogru++; s.vade = nowMs() + ARALIK[s.kutu] * GUN; }
     else { s.kutu = 1; s.yanlis++; s.vade = nowMs() + 10 * 60000; }
+    s.hata = !dogruMu;   // last answer wrong: memorisation quiz mistakes feed the struggle list
     s.son = nowMs(); S.srs[k] = s;
   }
   function dueItems() {
@@ -690,7 +691,7 @@
         <p>${t('Senin cevabın: ')}${c ? metin(c.secilen) : '—'}<br>${t('Doğrusu: ')}<b class="yesil">${metin(q.dogru)}</b></p>${q.aciklama ? `<p class="soluk">${q.aciklama}</p>` : ''}</article>`).join('') + `<p class="soluk ortala">${t('Bu sorular tekrar listene eklendi. Yakında yeniden sorulacak.')}</p>` : ''}
       <div class="satir">
         ${puanli && !basarili && h.birim ? `<button class="btn ikincil" data-git="${unitById(h.birim).ara ? 'sinavGiris|' + h.birim : 'ders|' + h.birim}">${t('Tekrar dene')}</button>` : ''}
-        ${+gunlukten ? `<button class="btn" id="gunlugeDon">${t('📅 Günlük derse dön ›')}</button>` : sonraki ? `<button class="btn" data-git="${sonraki.ara ? 'sinavGiris|' + sonraki.id : 'ders|' + sonraki.id}">${t('Sonraki bölüm ›')}</button>` : `<button class="btn" data-git="ana">${t('Ana sayfa')}</button>`}
+        ${+gunlukten ? `<button class="btn" id="gunlugeDon">${t('📅 Günlük derse dön ›')}</button>` : sonraki ? `<button class="btn" data-git="${sonraki.ara ? 'sinavGiris|' + sonraki.id : 'ders|' + sonraki.id}">${t('Sonraki bölüm ›')}</button>` : h.kimlik === 'ezber' ? `<button class="btn ikincil" data-git="ezberTest">${t('Yeniden test hazırla')}</button><button class="btn" data-git="ezber">${t('Ezber\'e dön')} ›</button>` : `<button class="btn" data-git="ana">${t('Ana sayfa')}</button>`}
       </div></main>`;
     practiceSession = null;
     const gd = $('#gunlugeDon'); if (gd) gd.onclick = () => { screenStack = [['ana', []], ['gunluk', []]]; renderScreen(); window.scrollTo(0, 0); };
