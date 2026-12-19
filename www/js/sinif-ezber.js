@@ -430,7 +430,8 @@
   EKRAN.kuralAra = function (sinif) {
     app.innerHTML = `${pageHeader(t('Kural ara'))}<main>
       <article class="kart"><p>${t('Bir kural seç; bütün Kur\'an\'da kaç yerde geçtiğini ve hangi sûrelerde olduğunu gör.')}</p>
-        <div class="filtre">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="${sinif === k ? 'aktif' : ''}" data-sinif="${k}"><i class="tc-${k}"></i>${esc(ad)}</button>`).join('')}</div></article>
+        ${sinif ? `<div class="filtre">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="${sinif === k ? 'aktif' : ''}" data-sinif="${k}"><i class="tc-${k}"></i>${esc(ad)}</button>`).join('')}</div>`
+          : `<div class="kural-liste">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="kural-satir" data-sinif="${k}"><i class="tc-${k}"></i><span class="bad"><b>${esc(ad)}</b>${LEJ_ACIKLAMA[k] ? `<small>${esc(LEJ_ACIKLAMA[k].split(/(?<=[.!?])\s/)[0])}</small>` : ''}</span><span aria-hidden="true">›</span></button>`).join('')}</div>`}</article>
       <div id="sonuc">${sinif ? `<p class="soluk">${t('Taranıyor…')}</p>` : ''}</div></main>`;
     app.querySelectorAll('[data-sinif]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['kuralAra', [b.dataset.sinif]]; renderScreen(); });
     if (!sinif) return;
@@ -462,18 +463,22 @@
   function markMemorized(n, a) {
     addMemorization(n); const e = S.ezber[n], top = ayahCount(n);
     if (a > e.a) e.a = Math.min(a, top);
-    if (top && e.a >= top && !e.tam) { e.tam = true; e.bitti = nowMs(); e.kutu = 1; e.vade = nowMs() + GUN; e.son = nowMs(); toast(t('Maşallah! {0} sûresini ezberledin 🎉', surahNumberName(n))); }
+    if (top && e.a >= top && !e.tam) { e.tam = true; e.bitti = nowMs(); e.kutu = 1; e.kutuGun = isoToday(); e.vade = nowMs() + GUN; e.son = nowMs(); toast(t('Maşallah! {0} sûresini ezberledin 🎉', surahNumberName(n))); }
     updateStreak(); saveState();
   }
   function markRepeated(n) {
     const e = memoState(n); if (!e) return;
-    e.son = nowMs(); e.kutu = Math.min(6, (e.kutu || 0) + 1);
+    const today = isoToday(), first = e.kutuGun !== today;   // the box moves up once per day, however often it is repeated
+    e.son = nowMs(); e.kutuGun = today; if (first) e.kutu = Math.min(6, (e.kutu || 0) + 1);
     const young = !e.tam || nowMs() - (e.bitti || 0) < 14 * GUN;   // first two weeks after memorising: review every day
     e.vade = nowMs() + (young ? 1 : ARALIK[e.kutu]) * GUN; updateStreak(); saveState();
   }
   const startOfToday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
   // Hafızlık usulü günlük plan: yeni ders + yakın tekrar + uzak tekrar
+  // Older builds stored the ayah cursor in `son` (a small number); the cursor now lives in `pos` and `son` is always a timestamp
+  function normalizeMemo() { Object.values(S.ezber || {}).forEach(e => { if (e && e.son && e.son < 1e9) { e.pos = e.pos || e.son; e.son = 0; } }); }
   function memorizationPlan() {
+    normalizeMemo();
     const l = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e));
     const yeni = l.filter(e => !e.tam).sort((a, b) => b.eklendi - a.eklendi);
     const yakin = l.filter(e => (e.tam ? nowMs() - (e.bitti || 0) < 14 * GUN : e.a > 0) && (e.son || 0) < startOfToday());
@@ -657,6 +662,7 @@
     Object.entries(mine).forEach(([n, e]) => (e.zayif || []).forEach(a => out.set(`${n}:${a}`, { n: +n, a, why: 'zayif' })));
     const seen = new Set();
     (S.okuma || []).slice().reverse().forEach(x => { const k = `${x.n}:${x.a}`; if (seen.has(k)) return; seen.add(k); const e = mine[x.n]; if ((x.j || x.k) && e && x.a <= e.a && !out.has(k)) out.set(k, { n: x.n, a: x.a, why: 'okuma' }); });
+    Object.keys(S.srs || {}).forEach(k => { if (!k.startsWith('h:') || !S.srs[k].hata) return; const q = k.split(':'), n = +q[2], a = +q[3], e = mine[n], id = `${n}:${a}`; if (e && a <= e.a && !out.has(id)) out.set(id, { n, a, why: 'test' }); });   // wrong answers in the memorisation test
     return [...out.values()].sort((p, q) => p.n - q.n || p.a - q.a);
   }
   function memorizationKeys(adet = 10, mod = 'karma') {

@@ -13,7 +13,7 @@ const HOME_DEFAULTS = {
 };
 const HOME_QUICK = {
   kaldim: [IKON.kuran, 'Kaldığım yer'], tekrarla: [IKON.tekrar, 'Tekrarla'], ezber: [IKON.ezber, 'Ezber'], notlar: [IKON.not, 'Notlarım'], elifba: [IKON.filiz, 'Elif-Ba'], gunluk: [IKON.takvim, 'Bugünkü ders'],
-  kartlar: [IKON.kart, 'Hap kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], dua: [IKON.minare, 'Namaz duaları'], mufredat: [IKON.liste, 'Tecvid'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
+  kartlar: [IKON.kart, 'Özet kartlar'], kuranDinle: [IKON.kulaklik, 'Kur\'an dinle'], testler: [IKON.test, 'Testler'], muezzin: [IKON.minare, 'Müezzinlik'], dua: [IKON.minare, 'Namaz duaları'], mufredat: [IKON.liste, 'Tecvid'], ilerleme: [IKON.grafik, 'İlerleme'], tecvid: [IKON.tecvid, 'Tecvid'], ebAlistirma: [IKON.alistirma, 'Elif-Ba alıştırma'], ayetAra: [IKON.ara, 'Ayet ara'],
 };
 function homeQuickTargets(id) {
   const k = quranState(), s = k.son || {};
@@ -54,6 +54,8 @@ function homeCardHTML(id, c) {
     }
     case 'soru': return dailyQuestionCard();
     case 'elifba': {
+      const dersAdim = dailyPlan().adimlar.find(a => a.tur === 'ders' && !a.bitti);
+      if (dersAdim && ['e1', 'u0'].includes(dersAdim.id) && !homeLayout().gizli.includes('gunluk')) return '';   // today's lesson card already leads into Elif-Ba: do not show two start buttons for the same lesson
       const e1 = unitById('e1'), u0 = unitById('u0'), say = (e1 ? e1.sayfalar.length : 0) + (u0 ? u0.sayfalar.length - 1 : 0), ok = Math.min(say, (S.okunan.e1 || 0) + Math.max(0, (S.okunan.u0 || 1) - 1));
       return `<section class="kart ana-ozel ana-elifba"><div><h2><span class="ana-ik-satir">${IKON.filiz}</span>${t('Elif-Ba')}</h2><p class="soluk">${ok >= say && say ? t('Elif-Ba tamam. Maşallah!') : t('Harfleri ve harekeleri adım adım öğren.')}</p>
         <div class="bar"><div class="iyi" style="width:${say ? Math.round(ok / say * 100) : 0}%"></div></div><small class="soluk">${ok}/${say}</small></div>

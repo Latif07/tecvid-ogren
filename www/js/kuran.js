@@ -118,7 +118,7 @@
       <section class="kart ak-kart">${besmele}<div class="ayet ak-ar" dir="rtl" lang="ar">${kel} <span class="ayet-no">﴿${a.toLocaleString('ar-EG')}﴾</span></div>
         ${OKU[r] ? `<p class="okunus">${esc(OKU[r])}</p>` : ''}${meal.map(([z, m]) => `<p class="ko-meal">${esc(m)}${meal.length > 1 ? ` <small class="soluk">· ${esc(z.ad)}</small>` : ''}</p>`).join('')}</section>
       <div class="ak-dugme"><button class="btn ikincil" id="akOku">▶ ${t('Oku')}</button><button class="btn ikincil ${S.ayar.akTekrar ? 'aktif' : ''}" id="akTekrar" aria-pressed="${!!S.ayar.akTekrar}">${IKON.tekrar} ${t('Tekrar')}</button><button class="btn ikincil" id="akHiz" aria-label="${t('Okuma hızı')}">${S.ayar.hiz || 1}×</button></div><p class="ortala"><button class="link" id="akSayfa">📄 ${t('Sayfada göster')}</button></p></main>
-      <div class="ak-alt"><button class="btn ikincil" id="akGeri" aria-label="${t('Önceki ayet')}">‹</button><button class="btn ak-okudum" id="akOkudum">✓ ${t('Okudum')} ›</button><button class="btn ikincil" id="akIleri" aria-label="${t('Sonraki ayet')}">›</button></div>`;
+      <div class="ak-alt"><button class="btn ikincil" id="akGeri" aria-label="${t('Önceki ayet')}">‹</button><button class="btn ak-okudum" id="akOkudum">✓ ${t('Ayeti okudum')} ›</button><button class="btn ikincil" id="akIleri" aria-label="${t('Sonraki ayet')}">›</button></div>`;
     const gid = (nn, aa) => { stopAudio(); screenStack[screenStack.length - 1] = ['ayetKart', [nn, aa]]; renderScreen(); window.scrollTo(0, 0); };
     const sonraki = () => { if (a < top) return gid(n, a + 1); if (n < 114) return gid(n + 1, 1); toast(t('Hatmi bitirdin. Allah kabul etsin! 🤲')); };
     $('#akIleri').onclick = sonraki;
@@ -297,7 +297,7 @@
       </main>
       ${S.ayar.otoKaydir ? `<button class="ko-oto" id="koOto">▶ ${t('Kaydır')}</button>` : ''}
       <div class="ko-alt"><div class="ko-modlar" role="group" aria-label="${t('Okuma biçimi')}"><button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div><div class="ko-gez"><button class="btn ikincil ko-ok-btn" data-ko-git="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="${t('Önceki sayfa')}">‹</button>
-        <button class="btn ko-ileri ${okundu ? 'okundu' : ''}" id="koOkudum">${okundu ? `✓ ${t('Okundu')} · ${t('Sonraki sayfa')}` : `✓ ${t('Okudum')}`} ›</button>
+        <button class="btn ko-ileri ${okundu ? 'okundu' : ''}" id="koOkudum">${okundu ? `✓ ${t('Okundu')} · ${t('Sonraki')}` : `✓ ${t('Okudum')}`} ›</button>
         <button class="btn ikincil ko-ok-btn" id="koIleri" ${p >= 604 ? 'disabled' : ''} aria-label="${t('Sonraki sayfa')}">›</button></div></div>`;
     const git_ = (q, hd_) => { if (q < 1 || q > 604) return; if (LIVE) stopLive(true); screenStack[screenStack.length - 1] = ['sayfa', [q, hd_ || '']]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; };
     // Sesli takip (Talvia incelemesi): sayfadaki ayetler sûre sûre canlı takip motoruyla dinlenir; okunan kelimeler işaretlenir,
@@ -423,9 +423,11 @@
     }
     // A page counts as read only when the reader turns the page (✓ Okudum, or a full Sen oku / Dinle run); staying on it or reading single words/ayahs never marks it
     clearTimeout(EKRAN.sayfa._zaman);
+    clearTimeout(EKRAN.sayfa._kz);
     // Kaldığın yer: ekranın üst kısmındaki ilk ayet
     const ayetEller = [...app.querySelectorAll('.ko-a')];
-    const yerBul = () => { if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return; const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
+    const yerBul = () => { if (!ayetEller[0] || !document.body.contains(ayetEller[0])) return; if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return;   // a timer left over from the previous page must not save that page's position
+     const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
     window.removeEventListener('scroll', EKRAN.sayfa._kaydir); EKRAN.sayfa._kaydir = () => { if (screenStack[screenStack.length - 1][0] !== 'sayfa') return window.removeEventListener('scroll', EKRAN.sayfa._kaydir); clearTimeout(EKRAN.sayfa._kz); EKRAN.sayfa._kz = setTimeout(yerBul, 250); };
     window.addEventListener('scroll', EKRAN.sayfa._kaydir, { passive: true });
     EKRAN.sayfa._yoksay = 0;

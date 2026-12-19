@@ -42,7 +42,7 @@ function openAppTour() {
   const show = async dir => {
     if (tour.stop) return;
     const s = steps[i]; tour.target = null;
-    if (s.go) { const [ad, ...arg] = s.go, ek = screenStack[screenStack.length - 1]; if (!(ek && ek[0] === ad && String(ek[1][0] || '') === String(arg[0] || ''))) { screenStack = [[ad, arg]]; renderScreen(); window.scrollTo(0, 0); } }
+    if (s.go) { const [ad, ...arg] = s.go, ek = screenStack[screenStack.length - 1]; if (!(ek && ek[0] === ad && String(ek[1][0] || '') === String(arg[0] || ''))) { screenStack = ad === 'sayfa' ? [['sureler', []], [ad, arg]] : [[ad, arg]]; renderScreen(); window.scrollTo(0, 0); } }
     if (s.sel) {
       const e = await appTourWait(s.sel, tour); if (tour.stop) return;
       if (!e) { i += dir; if (i < 0 || i >= steps.length) return closeAppTour(true); return show(dir); }   // target not on this screen: skip the step

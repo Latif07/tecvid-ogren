@@ -748,9 +748,11 @@
     document.getElementById('kkYaz').onclick = () => window.print();
   };
   // Elif-Ba odak modu: ana uygulamadan ayrı, sade bir müfredat ekranı
+  // Cut a text at a word boundary (never mid-word) and add an ellipsis
+  const shortenAtWord = (x, n) => { x = String(x); if (x.length <= n) return x; const k = x.slice(0, n + 1).lastIndexOf(' '); return x.slice(0, k > n / 2 ? k : n).replace(/[\s,;:(]+$/, '') + '…'; };
   EKRAN.elifba = function () {
     const adimlar = [];
-    [['e1', 0], ['u0', 1]].forEach(([id, bas]) => { const u = unitById(id); if (!u) return; (u.sayfalar || []).forEach((s, i) => { if (i >= bas) adimlar.push({ id, i, ad: u.ad, ozet: String((s.h || s.t || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48) }); }); });
+    [['e1', 0], ['u0', 1]].forEach(([id, bas]) => { const u = unitById(id); if (!u) return; (u.sayfalar || []).forEach((s, i) => { if (i >= bas) adimlar.push({ id, i, ad: u.ad, ozet: String((s.h || s.t || '')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) }); }); });
     const okunan = id => S.okunan[id] || 0, bitti = a => okunan(a.id) > a.i;
     // Open sections are remembered while the app runs: the current step's group is open the first time, the rest are folded
     if (!EKRAN.elifba._acik) { EKRAN.elifba._acik = new Set(); const hepsiBitti = adimlar.every(bitti); EKRAN.elifba._acik.add(hepsiBitti && typeof bookCurrentGroup === 'function' && bookCurrentGroup() ? bookCurrentGroup() : 'adimlar'); }
@@ -765,7 +767,7 @@
       <button class="btn genis c-btn" id="ebDevam">${toplamOk ? t('▶ Devam et') : t('▶ Başla')}</button>
       ${window.ELIFBA_BOOK && typeof bookDueHTML === 'function' ? bookDueHTML() : ''}
       <div class="satir sola">${window.HARFKART ? `<button class="lejant-ac" data-git="harfKartlari">🔤 ${t('Harf kartları')}</button>` : ''}<button class="lejant-ac" data-git="ebAlistirma">✍️ ${t('Alıştırma')}</button><button class="lejant-ac" data-git="testler">${t('Testler')}</button></div>
-      <details class="kart bolum-grup eb-grup" data-eb-grup="adimlar" ${acik.has('adimlar') ? 'open' : ''}><summary><span class="bad"><b>${t('Harfler ve harekeler')}</b></span><span class="${ok === adimlar.length ? 'yesil' : 'soluk'} kucukyazi">${ok}/${adimlar.length}</span></summary><div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ad)} · ${a.i + 1}<small class="soluk"> ${esc(a.ozet)}</small></span></button>`).join('')}</div></details>
+      <details class="kart bolum-grup eb-grup" data-eb-grup="adimlar" ${acik.has('adimlar') ? 'open' : ''}><summary><span class="bad"><b>${t('Harfler ve harekeler')}</b></span><span class="${ok === adimlar.length ? 'yesil' : 'soluk'} kucukyazi">${ok}/${adimlar.length}</span></summary><div class="gunluk-adimlar">${adimlar.map((a, n) => `<button class="gunluk-adim ${bitti(a) ? 'bitti' : n === sira ? 'simdi' : ''}" data-eb="${n}"><span class="gunluk-no">${bitti(a) ? '✓' : n + 1}</span><span>${esc(a.ozet ? shortenAtWord(a.ozet, 60) : a.ad + ' · ' + (a.i + 1))}</span></button>`).join('')}</div></details>
       ${window.ELIFBA_BOOK && typeof bookSectionHTML === 'function' ? bookSectionHTML(acik) : ''}
       <button class="btn genis ikincil" id="ebAna">${t('Ana uygulamaya dön')}</button></main>`;
     const git_ = n => { const a = adimlar[n]; if (!a) return; EKRAN.elifba._kaydir = { y: window.scrollY, t: Date.now() }; EKRAN.ders._sayfa = EKRAN.ders._sayfa || {}; EKRAN.ders._sayfa[a.id] = a.i; navigateTo('ders', a.id); };

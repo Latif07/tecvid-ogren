@@ -143,6 +143,8 @@
     const s = S.srs[k] || { kutu: 0, dogru: 0, yanlis: 0 };
     if (dogruMu) { s.kutu = Math.min(6, s.kutu + 1); s.dogru++; s.vade = nowMs() + ARALIK[s.kutu] * GUN; }
     else { s.kutu = 1; s.yanlis++; s.vade = nowMs() + 10 * 60000; }
+    s.hata = !dogruMu;
+    if (dogruMu && k.startsWith('h:')) { const q = k.split(':'), son = ':' + q[2] + ':' + q[3]; Object.keys(S.srs).forEach(x => { if (x.startsWith('h:') && x.endsWith(son) && S.srs[x].hata) S.srs[x].hata = false; }); }   // any right answer on that ayah clears its mistake flag   // last answer wrong: memorisation quiz mistakes feed the struggle list
     s.son = nowMs(); S.srs[k] = s;
   }
   function dueItems() {
@@ -234,7 +236,7 @@
     bulb: IK('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   };
   // [ekran, ikon, ad, aynı sekmeye ait diğer kök ekranlar]
-  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle', 'sayfa']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
+  const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
   const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukSure', '🕌', 'Sûrelerim'], ['cocukIlerleme', '⭐', 'Yıldızlarım']];
   const currentTabs = () => isChildProfile() ? SEKMELER_C : SEKMELER_B;
   function bottomNav(ad) {
@@ -251,8 +253,9 @@
       if (b.classList.contains('aktif') && tab === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (isChildProfile() && tab === 'profil' && !(await window.ebeveynKilidi())) return;   // büyükler bölümü kilitli
       DAILY_STEPS = null;
-      // Kur'an sekmesi: okurken basınca içindekiler (liste) açılır; başka yerden basınca son sayfadan devam (ilk kez açana liste)
-      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = [ad !== 'sayfa' && son && M.sayfa.length ? ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']] : ['sureler', []]]; }
+      // Kur'an sekmesi: son sayfa varsa içindekiler listesinin üstünde o sayfa açılır (ilk kez açana yalnız liste)
+      // the page always sits on top of the contents list, like every other way of opening it: no tab bar over the page controls, Back returns to the list
+      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = ad !== 'sayfa' && son && M.sayfa.length ? [['sureler', []], ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']]] : [['sureler', []]]; }
       else screenStack = [[tab, []]];
       renderScreen(); window.scrollTo(0, 0);
     });
@@ -334,10 +337,11 @@
       <p class="soluk tecvid-ozet">${t('{0} / {1} bölüm geçildi', gecilen, U.length)}</p>
       <button class="ders-ince eb-giris" data-git="elifba"><span>${IKON.filiz} ${t('Elif-Ba odak modu: sıfırdan, adım adım')}</span><b>›</b></button>
       <nav class="tecvid-kutular">
-        ${window.KARTLAR ? kutu('kartlar', IKON.kart, t('Hap kartlar')) : ''}
+        ${window.KARTLAR ? kutu('kartlar', IKON.kart, t('Özet kartlar')) : ''}
         ${kutu('testler', IKON.test, t('Testler'))}
         ${kutu('sureTecvidSec', IKON.pusula, t('Sûre sûre tecvid'))}
       </nav>
+      <button class="ders-ince" data-git="kuralAra"><span>${IKON.ara} ${t('Kural ara: bir kuralın Kur\'an\'da nerede geçtiğini bul')}</span><b>›</b></button>
       ${beginnerTecvid ? `<details class="kart tecvid-hepsi"><summary><b>${t('Tüm tecvid bölümleri')}</b> <small class="soluk">${t('Elif-Ba\'dan sonra')}</small></summary>` : ''}
       ${SECTION_GROUPS.map(([ad, idler]) => { const l = idler.map(unitById).filter(Boolean), g = l.filter(u => isPassed(u.id)).length, simdi = siradaki && idler.includes(siradaki.id);
         return `<details class="kart bolum-grup ${simdi ? 'simdi' : ''}" data-grup-ad="${esc(ad)}" ${(EKRAN.tecvid._acik ? EKRAN.tecvid._acik.has(ad) : simdi) ? 'open' : ''}><summary><span class="bad"><b>${ad}</b>${simdi ? `<small>${t('Şu an buradasın')}</small>` : ''}</span><span class="${g === l.length ? 'yesil' : 'soluk'} kucukyazi">${g} / ${l.length}${g === l.length ? ' ✓' : ''}</span></summary>
@@ -689,7 +693,7 @@
         <p>${t('Senin cevabın: ')}${c ? metin(c.secilen) : '—'}<br>${t('Doğrusu: ')}<b class="yesil">${metin(q.dogru)}</b></p>${q.aciklama ? `<p class="soluk">${q.aciklama}</p>` : ''}</article>`).join('') + `<p class="soluk ortala">${t('Bu sorular tekrar listene eklendi. Yakında yeniden sorulacak.')}</p>` : ''}
       <div class="satir">
         ${puanli && !basarili && h.birim ? `<button class="btn ikincil" data-git="${unitById(h.birim).ara ? 'sinavGiris|' + h.birim : 'ders|' + h.birim}">${t('Tekrar dene')}</button>` : ''}
-        ${+gunlukten ? `<button class="btn" id="gunlugeDon">${t('📅 Günlük derse dön ›')}</button>` : sonraki ? `<button class="btn" data-git="${sonraki.ara ? 'sinavGiris|' + sonraki.id : 'ders|' + sonraki.id}">${t('Sonraki bölüm ›')}</button>` : `<button class="btn" data-git="ana">${t('Ana sayfa')}</button>`}
+        ${+gunlukten ? `<button class="btn" id="gunlugeDon">${t('📅 Günlük derse dön ›')}</button>` : sonraki ? `<button class="btn" data-git="${sonraki.ara ? 'sinavGiris|' + sonraki.id : 'ders|' + sonraki.id}">${t('Sonraki bölüm ›')}</button>` : h.kimlik === 'ezber' ? `<button class="btn ikincil" data-git="ezberTest">${t('Yeniden test hazırla')}</button><button class="btn" data-git="ezber">${t('Ezber\'e dön')} ›</button>` : `<button class="btn" data-git="ana">${t('Ana sayfa')}</button>`}
       </div></main>`;
     practiceSession = null;
     const gd = $('#gunlugeDon'); if (gd) gd.onclick = () => { screenStack = [['ana', []], ['gunluk', []]]; renderScreen(); window.scrollTo(0, 0); };

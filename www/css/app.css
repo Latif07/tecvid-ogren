@@ -2087,3 +2087,28 @@ body.cocuk-modu .ust .logo { display: none; }
 .alt-menu button { transition: background .2s ease, color .2s ease; }
 .alt-menu button.aktif { background: linear-gradient(180deg, #e5f4ea, #d6eddc); }
 .bolum { border-radius: 18px; }
+
+/* Quran page: toast / auto-scroll above the taller bottom bar, live bar replaces it, soft shadow */
+body:has(.ko-alt) .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
+.ko-oto { bottom: calc(170px + env(safe-area-inset-bottom)); }
+.ko-alt { box-shadow: 0 -6px 18px rgba(0, 0, 0, .08); }
+body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
+
+/* Dark theme: the bottom tab bar from the home polish must follow the theme */
+:root[data-tema="koyu"] .alt-menu { background: rgba(26, 31, 29, .94); box-shadow: 0 -6px 24px rgba(0, 0, 0, .4); }
+:root[data-tema="koyu"] .alt-menu button.aktif { background: linear-gradient(180deg, #1f3a30, #183128); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="acik"]) .alt-menu { background: rgba(26, 31, 29, .94); box-shadow: 0 -6px 24px rgba(0, 0, 0, .4); }
+  :root:not([data-tema="acik"]) .alt-menu button.aktif { background: linear-gradient(180deg, #1f3a30, #183128); }
+}
+/* reading settings: 44px tap targets */
+.ko-ayar .ko-secim button { min-height: 44px; min-width: 44px; }
+.tema-nokta { width: 44px; height: 44px; }
+
+/* Kural ara: rules listed with a one-line explanation */
+.kural-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.kural-satir { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; text-align: left; font: inherit; color: inherit; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; }
+.kural-satir .bad { flex: 1; display: flex; flex-direction: column; }
+.kural-satir small { color: var(--soluk); font-size: .78rem; line-height: 1.3; }
+.kural-satir i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+.kural-satir i { background: currentColor; }
