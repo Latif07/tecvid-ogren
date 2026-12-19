@@ -143,7 +143,8 @@
     const s = S.srs[k] || { kutu: 0, dogru: 0, yanlis: 0 };
     if (dogruMu) { s.kutu = Math.min(6, s.kutu + 1); s.dogru++; s.vade = nowMs() + ARALIK[s.kutu] * GUN; }
     else { s.kutu = 1; s.yanlis++; s.vade = nowMs() + 10 * 60000; }
-    s.hata = !dogruMu;   // last answer wrong: memorisation quiz mistakes feed the struggle list
+    s.hata = !dogruMu;
+    if (dogruMu && k.startsWith('h:')) { const q = k.split(':'), son = ':' + q[2] + ':' + q[3]; Object.keys(S.srs).forEach(x => { if (x.startsWith('h:') && x.endsWith(son) && S.srs[x].hata) S.srs[x].hata = false; }); }   // any right answer on that ayah clears its mistake flag   // last answer wrong: memorisation quiz mistakes feed the struggle list
     s.son = nowMs(); S.srs[k] = s;
   }
   function dueItems() {

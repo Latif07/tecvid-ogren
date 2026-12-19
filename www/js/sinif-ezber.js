@@ -462,7 +462,7 @@
   function markMemorized(n, a) {
     addMemorization(n); const e = S.ezber[n], top = ayahCount(n);
     if (a > e.a) e.a = Math.min(a, top);
-    if (top && e.a >= top && !e.tam) { e.tam = true; e.bitti = nowMs(); e.kutu = 1; e.vade = nowMs() + GUN; e.son = nowMs(); toast(t('Maşallah! {0} sûresini ezberledin 🎉', surahNumberName(n))); }
+    if (top && e.a >= top && !e.tam) { e.tam = true; e.bitti = nowMs(); e.kutu = 1; e.kutuGun = isoToday(); e.vade = nowMs() + GUN; e.son = nowMs(); toast(t('Maşallah! {0} sûresini ezberledin 🎉', surahNumberName(n))); }
     updateStreak(); saveState();
   }
   function markRepeated(n) {

@@ -892,7 +892,7 @@
       // İpucu yazıda hep görünür; sesle yalnızca o sorudaki ilk yanlışta söylenir
       const ilk = D.yanlisSoru !== D.i; D.yanlisSoru = D.i;
       const bal = document.querySelector('.c-balon-yazi'); if (bal && bal.dataset.soru === undefined) bal.dataset.soru = bal.innerHTML;   // keep the question on screen while the hint shows
-      speakBalloon((bal && bal.dataset.soru ? bal.dataset.soru + '<br>' : '') + t('Bir daha dene 🙂') + (ipucu ? ' ' + ipucu : ''), ilk ? undefined : false);
+      speakBalloon((bal && bal.dataset.soru ? bal.dataset.soru + '<br>' : '') + t('Bir daha dene 🙂') + (ipucu ? ' ' + ipucu : ''), ilk ? (t('Bir daha dene 🙂') + (ipucu ? ' ' + String(ipucu).replace(/<[^>]*>/g, '') : '')) : false);
     }
     function nextQuestion(d) {
       if (D.i + 1 < D.sorular.length) { D.i++; saveStation(); api.ciz(); return; }
