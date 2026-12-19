@@ -1,9 +1,16 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.112';
+  const SURUM = '1.0.113';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.113', t: '2026-12-19', sa: '00:00', l: [
+      'Kur\'an sekmesi son okunan sayfayı alt düğmeler görünür şekilde açıyor; geri oku listeye dönüyor',
+      'Ebeveyn kilidi: yazıyla verilen iki sayının toplamı soruluyor',
+      'Kural ara: kuralları açıklamalı listeden seç; Tecvid sekmesinden ulaşılır',
+      '"Hap kartlar" artık "Özet kartlar"; Elif-Ba adım listesi daha okunaklı; bugünkü derste çift Elif-Ba kartı görünmüyor',
+      'İlk açılışta isim alanı yaş kartlarının üstünde',
+    ] },
     { s: '1.0.112', t: '2026-12-18', sa: '00:00', l: [
       'Kur\'an sekmesinde günlük rükû\' hedefi (1/2/3): okuma ekranının ayarlarından (ayet hedefinin yanından) seçilir, kartta "Bugün 1/2 rükû\'" ilerlemesi görünür',
       'Ezber: günlük görev sınırı dua tekrarlarını da kapsar; "Sondan başa" / "Zincirle" seçili durumu gösterir; ilk açılış düğmeleri eşit genişlikte',
