@@ -841,7 +841,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); for (const k of ['anaTur', 'anaSira', 'anaGizli', 'hizli']) delete S.ayar[k]; S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [] }; S.okunan = {}; S.ilerleme = {}; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-hizli');
       const a1 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), kuran: !!document.querySelector('.ana-kuran'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git), hadis: !!document.querySelector('.hadis-kart') }));
-      kontrol('ana sayfa: sıfırdan (otomatik) profil — Elif-Ba kartı, hızlı erişimde Elif-Ba tekrarı yok (alıştırma var)', a1.elifba && !a1.kuran && a1.hizli.length === 4 && a1.hizli[0] === 'ebAlistirma' && !a1.hizli.includes('elifba') && !a1.hadis, JSON.stringify(a1));
+      kontrol('ana sayfa: sıfırdan (otomatik) profil — Elif-Ba kartı bugünkü ders kartıyla çift olmaz, hızlı erişimde Elif-Ba tekrarı yok (alıştırma var)', !a1.elifba && !a1.kuran && a1.hizli.length === 4 && a1.hizli[0] === 'ebAlistirma' && !a1.hizli.includes('elifba') && !a1.hadis, JSON.stringify(a1));
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.anaTur = 'kuran'; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-kuran');
       const a2 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git.split('|')[0]), ilk: document.querySelector('#app main').children[3] && document.querySelector('.ana-kuran') ? true : false }));
@@ -939,6 +939,8 @@ const EKRANLAR = [
         S.ezber = { 112: { a: 4, tam: false, eklendi: now, son: 0 } }; S.srs = Object.assign(S.srs || {}, { 'h:t:112:2': { kutu: 1, hata: true } }); const zor = struggleList().map(x => x.n + ':' + x.a).join(); delete S.srs['h:t:112:2']; S.ezber = {};
         return { mig, kutu, zor }; });
       kontrol('ezber: eski "son" ayet imleci pos\'a taşınıyor, kutu günde bir kez artıyor, test hatası Takıldıklarım\'a düşüyor', dz.mig.son === 0 && dz.mig.pos === 3 && dz.kutu === 3 && dz.zor === '112:2', JSON.stringify(dz));
+      const kilit = await sayfa.evaluate(async () => { localStorage.removeItem('tecvid-ogren.pin'); const pr = window.ebeveynKilidi(); await new Promise(r => setTimeout(r, 150)); const soru = (document.querySelector('.kilit-soru') || {}).textContent || ''; document.getElementById('kilitCevap').value = '1'; document.getElementById('kilitTamam').click(); await new Promise(r => setTimeout(r, 100)); const hata = !document.getElementById('kilitHata').hidden; document.getElementById('kilitVazgec').click(); return { soru, hata, sonuc: await pr }; });
+      kontrol('ebeveyn kilidi: ilk kurulumda iki yazılı sayının toplamı soruluyor, yanlış cevap reddediliyor', /artı/.test(kilit.soru) && kilit.hata && kilit.sonuc === false, JSON.stringify(kilit));
       const rk = await sayfa.evaluate(() => { const k = window.__TECVID.S().kuran = window.__TECVID.S().kuran || {}; k.ay = k.ay || {}; const g = isoToday(), eski = k.ay[g]; k.ay[g] = ['2:3', '2:7', '2:19']; const n = readerRukuToday(); const ih = Object.keys(window.__TECVID.S().ezber || {}).length; if (eski) k.ay[g] = eski; else delete k.ay[g]; return n; });
       kontrol('kuran: rükû\' sayacı yalnız rükû sonu ayetini sayıyor (2:7 → 1)', rk === 1, String(rk));
       await sayfa.evaluate(() => { window.__TECVID.S().ezber = {}; });

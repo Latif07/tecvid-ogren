@@ -337,10 +337,11 @@
       <p class="soluk tecvid-ozet">${t('{0} / {1} bölüm geçildi', gecilen, U.length)}</p>
       <button class="ders-ince eb-giris" data-git="elifba"><span>${IKON.filiz} ${t('Elif-Ba odak modu: sıfırdan, adım adım')}</span><b>›</b></button>
       <nav class="tecvid-kutular">
-        ${window.KARTLAR ? kutu('kartlar', IKON.kart, t('Hap kartlar')) : ''}
+        ${window.KARTLAR ? kutu('kartlar', IKON.kart, t('Özet kartlar')) : ''}
         ${kutu('testler', IKON.test, t('Testler'))}
         ${kutu('sureTecvidSec', IKON.pusula, t('Sûre sûre tecvid'))}
       </nav>
+      <button class="ders-ince" data-git="kuralAra"><span>${IKON.ara} ${t('Kural ara: bir kuralın Kur\'an\'da nerede geçtiğini bul')}</span><b>›</b></button>
       ${beginnerTecvid ? `<details class="kart tecvid-hepsi"><summary><b>${t('Tüm tecvid bölümleri')}</b> <small class="soluk">${t('Elif-Ba\'dan sonra')}</small></summary>` : ''}
       ${SECTION_GROUPS.map(([ad, idler]) => { const l = idler.map(unitById).filter(Boolean), g = l.filter(u => isPassed(u.id)).length, simdi = siradaki && idler.includes(siradaki.id);
         return `<details class="kart bolum-grup ${simdi ? 'simdi' : ''}" data-grup-ad="${esc(ad)}" ${(EKRAN.tecvid._acik ? EKRAN.tecvid._acik.has(ad) : simdi) ? 'open' : ''}><summary><span class="bad"><b>${ad}</b>${simdi ? `<small>${t('Şu an buradasın')}</small>` : ''}</span><span class="${g === l.length ? 'yesil' : 'soluk'} kucukyazi">${g} / ${l.length}${g === l.length ? ' ✓' : ''}</span></summary>

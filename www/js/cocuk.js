@@ -213,20 +213,20 @@
     return new Promise(coz => {
       const d = document.createElement('div'); d.className = 'modal-arka';
       document.body.appendChild(d);
-      let kip = baslangic, ilkPin = '', sayi = 0;
-      const bitir = v => { d.remove(); if (v) acikKadar = Date.now() + ACIK_SURE; coz(v); };
+      let kip = baslangic, ilkPin = '', sayi = 0, sayi2 = 0;
+      const bitir = v => { d.remove(); if (v) { acikKadar = Date.now() + ACIK_SURE; if (typeof PARENT_GATE !== 'undefined') PARENT_GATE.until = acikKadar; } coz(v); };   // one gate is enough: passing the lock also opens the child-profile screen
       const ciz = (hata) => {
-        if (kip === 'yazi') sayi = 100 + Math.floor(Math.random() * 900);
+        if (kip === 'yazi') { sayi = 100 + Math.floor(Math.random() * 400); sayi2 = 100 + Math.floor(Math.random() * 400); }   // a sum of two numbers written in words: a young child cannot do it
         const baslik = { gir: t('Büyükler için'), yazi: t('Büyükler için'), yeni: t('PIN belirle'), tekrar: t('PIN belirle') }[kip];
         const aciklama = {
           gir: t('Bu bölüm anne-baba ya da öğretmen içindir. 4 haneli PIN\'i gir.'),
-          yazi: zorla === 'unuttum' ? t('Yeni PIN belirlemek için yazıyla yazılan sayıyı rakamla gir:') : t('Bu bölüm anne-baba ya da öğretmen içindir. Yazıyla yazılan sayıyı rakamla gir:'),
+          yazi: zorla === 'unuttum' ? t('Yeni PIN belirlemek için yazıyla yazılan iki sayının toplamını rakamla gir:') : t('Bu bölüm anne-baba ya da öğretmen içindir. Yazıyla yazılan iki sayının toplamını rakamla gir:'),
           yeni: t('Çocuğun bilmeyeceği 4 haneli bir PIN seç. Büyükler bölümüne her girişte sorulur; açınca 5 dakika tekrar sormaz.'),
           tekrar: t('Aynı PIN\'i bir kez daha gir.'),
         }[kip];
         d.innerHTML = `<div class="modal kart kilit" role="dialog" aria-modal="true"><h2>👨‍👩‍👧 ${baslik}</h2>
           <p>${aciklama}</p>
-          ${kip === 'yazi' ? `<p class="kilit-soru"><b>${sayiYazi(sayi)}</b></p>` : ''}
+          ${kip === 'yazi' ? `<p class="kilit-soru"><b>${sayiYazi(sayi)} ${EN ? 'plus' : 'artı'} ${sayiYazi(sayi2)}</b></p>` : ''}
           <input ${kip === 'yazi' ? 'type="text"' : 'type="password" maxlength="4" class="pin-gir"'} inputmode="numeric" autocomplete="off" id="kilitCevap" aria-label="${t('Cevap')}">
           <p class="kirmizi kucukyazi" id="kilitHata" ${hata ? '' : 'hidden'}>${hata || ''}</p>
           <div class="satir"><button class="btn ikincil" id="kilitVazgec">${t('Vazgeç')}</button><button class="btn" id="kilitTamam">${t('Tamam')}</button></div>
@@ -237,7 +237,7 @@
         const dene = () => {
           const v = inp.value.replace(/\D/g, '');
           if (kip === 'gir') { if (pinOzet(v) === pinAl()) return bitir(true); return ciz(t('PIN yanlış, tekrar dene.')); }
-          if (kip === 'yazi') { if (+v === sayi) { if (pinAl() && zorla !== 'unuttum') return bitir(true); kip = 'yeni'; return ciz(); } return ciz(t('Olmadı, tekrar dene.')); }
+          if (kip === 'yazi') { if (+v === sayi + sayi2) { if (pinAl() && zorla !== 'unuttum') return bitir(true); kip = 'yeni'; return ciz(); } return ciz(t('Olmadı, tekrar dene.')); }
           if (v.length !== 4) return ciz(t('PIN 4 rakam olmalı.'));
           if (kip === 'yeni') { ilkPin = v; kip = 'tekrar'; return ciz(); }
           if (v !== ilkPin) { kip = 'yeni'; return ciz(t('İki PIN aynı değil, baştan gir.')); }

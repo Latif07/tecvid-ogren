@@ -430,7 +430,8 @@
   EKRAN.kuralAra = function (sinif) {
     app.innerHTML = `${pageHeader(t('Kural ara'))}<main>
       <article class="kart"><p>${t('Bir kural seç; bütün Kur\'an\'da kaç yerde geçtiğini ve hangi sûrelerde olduğunu gör.')}</p>
-        <div class="filtre">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="${sinif === k ? 'aktif' : ''}" data-sinif="${k}"><i class="tc-${k}"></i>${esc(ad)}</button>`).join('')}</div></article>
+        ${sinif ? `<div class="filtre">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="${sinif === k ? 'aktif' : ''}" data-sinif="${k}"><i class="tc-${k}"></i>${esc(ad)}</button>`).join('')}</div>`
+          : `<div class="kural-liste">${LEGEND.filter(([k]) => k !== 's').map(([k, ad]) => `<button class="kural-satir" data-sinif="${k}"><i class="tc-${k}"></i><span class="bad"><b>${esc(ad)}</b>${LEJ_ACIKLAMA[k] ? `<small>${esc(LEJ_ACIKLAMA[k].split(/(?<=[.!?])\s/)[0])}</small>` : ''}</span><span aria-hidden="true">›</span></button>`).join('')}</div>`}</article>
       <div id="sonuc">${sinif ? `<p class="soluk">${t('Taranıyor…')}</p>` : ''}</div></main>`;
     app.querySelectorAll('[data-sinif]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['kuralAra', [b.dataset.sinif]]; renderScreen(); });
     if (!sinif) return;
