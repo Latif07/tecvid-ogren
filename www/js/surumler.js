@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.116';
+  const SURUM = '1.0.117';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.117', t: '2026-12-22', sa: '00:00', l: [
+      'Web: bütün Kur\'an metni ve meal tek düğmeyle cihaza iniyor, internetsiz okunuyor (Kur\'an sekmesi ya da Ayarlar → İnternetsiz Kur\'an; yaklaşık 2 MB)',
+    ] },
     { s: '1.0.116', t: '2026-12-22', sa: '00:00', l: [
       'Hesabımı sil: hesap ve sunucudaki veriler uygulamadan silinebiliyor (Ayarlar → Hesap ve yedek); telefondaki ilerleme istersen kalıyor',
       'Eşitleme: okuma raporu, çalışma günleri ve çocuk süreleri birleştirmede kaybolmuyor',
