@@ -1936,7 +1936,6 @@ window.__EN_SOZLUK = {
  "Daha fazla ayar": "More settings",
  "Dene": "Try",
  "Devam": "Continue",
- "Devam etmek için işlemin sonucunu yaz.": "Type the answer to continue.",
  "Duymuyorum": "I can't hear",
  "Duyuyorum": "I can hear",
  "Ebeveyn kontrolü": "Parent check",
@@ -2440,4 +2439,7 @@ window.__EN_SOZLUK = {
   "Kural ara: bir kuralın Kur'an'da nerede geçtiğini bul": "Find a rule: see where it appears in the Qur'an",
   "İnternet yok. Bu sûre daha önce açılmadığı için gösterilemiyor. Bağlanınca tekrar dene.": "You are offline. This surah has not been opened before, so it cannot be shown. Try again once you are connected.",
   "{0} sûre": "{0} surahs",
+  "Devam etmek için ebeveyn kilidini aç.": "Open the parent lock to continue.",
+  "Kilidi aç": "Unlock",
+  "Eski sürümler ({0})": "Older versions ({0})",
 };

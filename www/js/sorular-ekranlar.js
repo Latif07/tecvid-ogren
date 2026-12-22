@@ -360,14 +360,15 @@
   const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const versionText = () => { const v = SRM(); return t('Sürüm {0}', v.SURUM) + (isNative() ? ' · Android' : ' · web' + (v.YAYIN ? ' ' + v.YAYIN : '')); };
   EKRAN.yenilikler = function () {
-    const v = SRM();
+    const v = SRM(), OPEN = 5;   // the newest five are open, older ones are folded
+    const folded = l => l.slice(0, OPEN).join('') + (l.length > OPEN ? `<details class="older-notes"><summary>${t('Eski sürümler ({0})', l.length - OPEN)}</summary>${l.slice(OPEN).join('')}</details>` : '');
     app.innerHTML = `${pageHeader(t('🆕 Yenilikler'))}<main>
       <section class="kart"><p><b>${esc(versionText())}</b></p><p class="soluk kucukyazi">${t('Her sürümde nelerin değiştiği. Test ederken hangi sürümde olduğunu buradan kontrol et.')}</p></section>
-      ${v.LISTE.map((x, i) => `<article class="kart yenilik ${x.s === v.SURUM ? 'simdiki' : ''}">
+      ${folded(v.LISTE.map(x => `<article class="kart yenilik ${x.s === v.SURUM ? 'simdiki' : ''}">
         <div class="satir" style="justify-content:space-between"><h2 style="margin:0">${t('Sürüm {0}', esc(x.s))}</h2><button class="link kucukyazi yenilik-tarih" data-sa="${esc(x.sa || '')}" aria-label="${t('Saati göster')}">${new Date(x.t + 'T12:00').toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</button></div>
         ${x.durum ? `<span class="rozet uyari">${esc(t(x.durum))}</span>` : x.s === v.SURUM ? `<span class="rozet ok">${t('Şu anki sürüm')}</span>` : ''}
-        <ul>${x.l.map(m => `<li>${esc(m)}</li>`).join('')}</ul></article>`).join('')}
-    </main>`
+        <ul>${x.l.map(m => `<li>${esc(m)}</li>`).join('')}</ul></article>`))}
+    </main>`;
     // Tapping the date shows the release time as well (and hides it again)
     app.querySelectorAll('.yenilik-tarih').forEach(b => { const d0 = b.textContent; b.onclick = () => { b.textContent = b.textContent === d0 ? (b.dataset.sa ? `${d0} · ${b.dataset.sa}` : `${d0} · ${t('saat kayıtlı değil')}`) : d0; }; });
   };
