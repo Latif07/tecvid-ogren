@@ -1,13 +1,13 @@
 # Oturum devir notu (handoff)
 
-> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-22, sürüm 1.0.115 (yayında).
+> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-22, sürüm 1.0.116 (yayında).
 
 ## Hedef
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an sesleri hep hoca kaydı (yapay ses yok).
 
 ## Son durum
-- Yayında: **1.0.115**, web CI (`web.yml`) yeşil.
-- APK: 1.0.113–1.0.115 için tetiklenmedi (kullanıcı istemedi); son APK 1.0.111/1.0.112. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
+- Yayında: **1.0.116**, web CI (`web.yml`) yeşil.
+- APK: 1.0.113–1.0.116 için tetiklenmedi (kullanıcı istemedi); son APK 1.0.111/1.0.112. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
 - Smoke: `node tools/test/smoke.js`.
 
@@ -35,7 +35,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kelime kelime meal için lisanslı kaynak yok.
 
 ## Sıradaki adımlar
-- **Dalda, yayınlanmadı:** hesap silme (`EKRAN.hesapSil`, `Bulut.hesapDogrula`/`hesapSil`). `accountDeleting` = silerken yükleme yok. `joinedCodes` = girilmiş bütün sınıf kodları (silme bunlarla kayıt bulur). `birlestir` artık tanımadığı alanı da korur. Sınıftan ayrılma/sınıf silme ses kayıtlarını da siler. Denenmedi: Google ile onay (web + Android), test hesabıyla bir kez denenmeli.
+- 1.0.116: hesap silme (`EKRAN.hesapSil`, `Bulut.hesapDogrula`/`hesapSil`). `accountDeleting` = silerken yükleme yok. `joinedCodes` = girilmiş bütün sınıf kodları (silme bunlarla kayıt bulur). `birlestir` artık tanımadığı alanı da korur. Sınıftan ayrılma/sınıf silme ses kayıtlarını da siler. Denenmedi: Google ile onay (web + Android), test hesabıyla bir kez denenmeli.
 - Arayüz sadeleştirme bitti (1.0.108–1.0.109: Bugün, ilk açılış, Kur'an sekmesi, Tecvid 3 kutu, Bugün'den giriş kartı kalktı, çocuk ses şeridi yalnız ilk açılışta).
 - 1.0.112: günlük rükû' hedefi (`k.rukuHedef`, okuma ekranı ayarlarından; kartta ilerleme), Ezber görev sınırı duaları da kapsar. Main'e ayrı oturumdan 'Ana sayfa ve alt çubuk görsel cila' (#61) girmişti; birleştirmede CSS çakışması elle çözüldü. Bekleyen: kâri kısayolu / tekrar sayacı / tam ekran alt çubuk (telefon izlenimine göre).
 - 1.0.115: küçükler 15–19 ve İngilizce veri metinleri. `data-en.js` = kart/ezan/dua/mahreç/harf adı çevirileri (anahtar: Türkçe metnin aynısı; Türkçe metin değişirse burada da değiştir, eksik kalan `DATA_EN_MISSING`'e düşer, smoke yakalar). Tek ebeveyn kilidi `askParentLock()`. Sürüm notları İngilizcede de Türkçe.

@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.115';
+  const SURUM = '1.0.116';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.116', t: '2026-12-22', sa: '00:00', l: [
+      'Hesabımı sil: hesap ve sunucudaki veriler uygulamadan silinebiliyor (Ayarlar → Hesap ve yedek); telefondaki ilerleme istersen kalıyor',
+      'Eşitleme: okuma raporu, çalışma günleri ve çocuk süreleri birleştirmede kaybolmuyor',
+      'Sınıftan ayrılınca ya da sınıf silinince gönderilen ses kayıtları da sunucudan siliniyor',
+    ] },
     { s: '1.0.115', t: '2026-12-22', sa: '00:00', l: [
       'İngilizce: özet kartlar, ezan, kamet, dualar, harf kartları ve mahreç dersi artık İngilizce; okunuşlar İngilizce yazımla',
       'Çocuk modunda tek ebeveyn kilidi: süre uzatma da PIN ile açılıyor, çarpma sorusu kalktı',
