@@ -6,31 +6,52 @@
     if (p.id === PR.aktif) return S;
     try { return JSON.parse(localStorage.getItem(p.id === 'p1' ? 'tecvid-ogren.v1' : 'tecvid-ogren.v1.' + p.id) || '{}'); } catch (e) { return {}; }
   }
+  // A child's last seven days (today included), the seven before them, and what was worked on. Day keys are UTC, like everywhere in the child mode
+  const topMixed = counts => Object.entries(counts || {}).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, n]) => { const [right, chosen] = k.split('|'); return { right, chosen, n }; });
+  function childWeek(v) {
+    const c = v.cocuk || {}, gun = c.gun || {}, sure = c.sure || {}, d = c.d || {}, stations = CHILD_MODE ? CHILD_MODE.DURAK : [];
+    const day = back => { const g = new Date(nowMs() - back * GUN), k = g.toISOString().slice(0, 10); return { k, date: g, stars: gun[k] || 0, minutes: sure[k] || 0, worked: gun[k] > 0 || sure[k] >= 1 }; };
+    const sum = l => ({ days: l.filter(x => x.worked).length, stars: l.reduce((a, x) => a + x.stars, 0), minutes: Math.round(l.reduce((a, x) => a + x.minutes, 0)) });
+    const days = [6, 5, 4, 3, 2, 1, 0].map(day);
+    const worked = stations.filter(x => d[x.id] && d[x.id].t && new Date(d[x.id].t).toISOString().slice(0, 10) >= days[0].k).sort((x, y) => d[y.id].t - d[x.id].t).map(x => ({ name: x.ad, stars: d[x.id].last || d[x.id].y || 0, isNew: !!d[x.id].first && new Date(d[x.id].first).toISOString().slice(0, 10) >= days[0].k }));
+    const perPair = {}; days.forEach(g => Object.entries((c.hataGun || {})[g.k] || {}).forEach(([k, n]) => { perPair[k] = (perPair[k] || 0) + n; }));
+    const mixed = topMixed(perPair);
+    return { days, now: sum(days), before: sum([13, 12, 11, 10, 9, 8, 7].map(day)), worked, mixed };
+  }
+  const weekDateText = d => d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const weekSums = x => [t('{0} gün', x.days), t('{0} dakika', x.minutes), t('{0} yıldız', x.stars)].join(' · ');
+  const childAdvice = w => !w.now.days ? t('Bu hafta hiç çalışılmamış. Her gün 5 dakikalık tek bir durak yeterli.')
+    : w.mixed.length ? t('Karıştırılan harfleri birlikte tekrar edin. Harfin sesini sizden duyması çok faydalıdır.') : t('Güzel gidiyor! Her gün kısa ve düzenli çalışmaya devam.');
+  function childWeekText(name, w) {
+    return [`${name} — ${weekDateText(w.days[0].date)} – ${weekDateText(w.days[6].date)}`, weekSums(w.now), w.before.days ? t('Geçen hafta: {0}', weekSums(w.before)) : '',
+      w.worked.length ? `\n${t('Bu hafta çalıştıkları')}:\n` + w.worked.map(x => `• ${x.name} ${'★'.repeat(x.stars)}`).join('\n') : '',
+      w.mixed.length ? `\n${t('Bu hafta karıştırdıkları:')} ` + w.mixed.map(x => `${x.right} – ${x.chosen}`).join(', ') : '', `\n${childAdvice(w)}`].filter(Boolean).join('\n');
+  }
   EKRAN.ebeveynOzet = function () {
-    const cocuklar = PR.liste.filter(p => p.yas === 'kucuk' || p.yas === 'cocuk');
-    const DURAK = CHILD_MODE ? CHILD_MODE.DURAK : [], hafta = nowMs() - 7 * GUN;
+    const cocuklar = PR.liste.filter(p => p.yas === 'kucuk' || p.yas === 'cocuk'), WORKED_MAX = 5;
+    const DURAK = CHILD_MODE ? CHILD_MODE.DURAK : [], nameOf = p => p.ad || t('Profil {0}', PR.liste.indexOf(p) + 1);
+    const mixedList = l => `<ul class="karisan">${l.map(x => `<li><span class="ar">${esc(x.right)}</span> ${t('yerine')} <span class="ar">${esc(x.chosen)}</span> <small class="soluk">${t('({0} kez)', x.n)}</small></li>`).join('')}</ul>`;
     const kart = p => {
-      const v = profileData(p), c = v.cocuk || { d: {}, gun: {} }, d = c.d || {}, gun = c.gun || {};
-      const buHaftaGun = Object.keys(gun).filter(k => new Date(k).getTime() >= hafta - GUN);
-      const yildizHafta = buHaftaGun.reduce((a, k) => a + gun[k], 0);
-      const durakHafta = Object.values(d).filter(x => x.t >= hafta).length;
+      const v = profileData(p), c = v.cocuk || {}, d = c.d || {}, w = childWeek(v), more = w.worked.length - WORKED_MAX;
       const harfTop = DURAK.filter(x => x.ada === 'harf').length, harf = c.gec && c.gec.harf ? harfTop : DURAK.filter(x => x.ada === 'harf' && d[x.id] && d[x.id].y).length;
       const sira = DURAK.find(x => !(d[x.id] && d[x.id].y));
       const kitap = DURAK.filter(x => x.page).sort((a, b) => a.page - b.page), kitapOk = kitap.filter(x => d[x.id] && d[x.id].y).length;
-      const karisan = Object.entries(c.hata || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
-      const dkHafta = Math.round(Object.entries(c.sure || {}).filter(([k]) => new Date(k).getTime() >= hafta - GUN).reduce((a, [, v]) => a + v, 0));
-      const birlikte = p.yas === 'kucuk' ? `<p class="oneri">👨‍👩‍👧 ${t('4–6 yaşta en iyi öğrenme, sizin yanında olduğunuz kısa oturumlarla olur. Haftada 2 gün birlikte oturun; harfi sizin sesinizden duysun. 15 dakikadan sonra uygulama mola önerir.')}</p>` : '';
-      const oneri = !buHaftaGun.length ? t('Bu hafta hiç çalışılmamış. Her gün 5 dakikalık tek bir durak yeterli.')
-        : karisan.length ? t('Karıştırılan harfleri birlikte tekrar edin. Harfin sesini sizden duyması çok faydalıdır.') : t('Güzel gidiyor! Her gün kısa ve düzenli çalışmaya devam.');
-      return `<article class="kart ozet-kart"><div class="profil-satir" style="padding:0">${avatar(p)}<div class="bad"><b>${esc(p.ad || t('Profil {0}', PR.liste.indexOf(p) + 1))}</b><small>${YAS_AD[p.yas]}</small></div></div>
-        <div class="c-istat"><div><b>${buHaftaGun.length}/7</b><small>${t('bu hafta çalıştığı gün')}</small></div><div><b>★ ${yildizHafta}</b><small>${t('bu hafta yıldız')}</small></div><div><b>${durakHafta}</b><small>${t('bu hafta durak')}</small></div></div>
-        <div class="grup-cubuk" style="margin-top:12px"><div class="satir-bilgi"><b>${t('Öğrenilen harfler')}</b><small>${harf}/${harfTop}</small></div><div class="pano-cubuk"><div style="width:${Math.round(harf / Math.max(1, harfTop) * 100)}%"></div></div></div>
-        <div class="grup-cubuk" style="margin-top:8px"><div class="satir-bilgi"><b>${t('Elif-Ba kitabı')}</b><small>${t('{0}/{1} sayfa', kitapOk, kitap.length)}</small></div><div class="pano-cubuk"><div style="width:${Math.round(kitapOk / Math.max(1, kitap.length) * 100)}%"></div></div></div>
-        <details class="kucukyazi ozet-sayfalar"><summary>${t('Sayfa sayfa')}</summary><ul class="karisan">${kitap.map(x => `<li>${d[x.id] && d[x.id].y ? '✓' : '○'} ${t('sayfa {0}', x.page)} · ${esc(x.ad)}</li>`).join('')}</ul></details>
-        <p><b>${t('Sıradaki durak:')}</b> ${sira ? esc(sira.ad) : t('Hepsi bitti 🎉')}</p>
-        ${karisan.length ? `<p><b>${t('En çok karıştırdığı:')}</b></p><ul class="karisan">${karisan.map(([k, n]) => { const [a, b] = k.split('|'); return `<li><span class="ar">${a}</span> ${t('yerine')} <span class="ar">${b}</span> <small class="soluk">${t('({0} kez)', n)}</small></li>`; }).join('')}</ul>` : ''}
-        ${dkHafta ? `<p class="soluk kucukyazi">⏱️ ${t('Bu hafta uygulamada yaklaşık {0} dakika geçirdi.', dkHafta)}</p>` : ''}
-        <p class="oneri">💡 ${oneri}</p>${birlikte}</article>`;
+      return `<article class="kart ozet-kart"><div class="profil-satir" style="padding:0">${avatar(p)}<div class="bad"><b>${esc(nameOf(p))}</b><small>${esc(weekDateText(w.days[0].date))} – ${esc(weekDateText(w.days[6].date))}</small></div></div>
+        <div class="c-istat"><div><b>${w.now.days}/7</b><small>${t('gün çalıştı')}</small></div><div><b>${w.now.minutes}</b><small>${t('dakika')}</small></div><div><b>★ ${w.now.stars}</b><small>${t('yıldız')}</small></div></div>
+        ${w.before.days ? `<p class="soluk kucukyazi week-before">${t('Geçen hafta: {0}', weekSums(w.before))}</p>` : ''}
+        <div class="c-hafta">${w.days.map((g, i) => { const name = g.date.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'short', timeZone: 'UTC' });
+          return `<div class="${g.worked ? 'dolu' : ''} ${i === 6 ? 'bugun' : ''}" role="img" aria-label="${esc(name)}: ${t('{0} yıldız', g.stars)}, ${t('{0} dakika', Math.round(g.minutes))}"><span>${g.stars ? '★' : g.worked ? '✓' : '·'}</span><b>${g.minutes >= 1 ? Math.round(g.minutes) + '′' : ''}</b><small>${esc(name)}</small></div>`; }).join('')}</div>
+        ${w.worked.length ? `<p class="week-title"><b>${t('Bu hafta çalıştıkları')}</b></p><ul class="week-list">${w.worked.slice(0, WORKED_MAX).map(x => `<li><span>${esc(x.name)}${x.isNew ? ` <em class="week-new">${t('yeni')}</em>` : ''}</span><span class="week-stars" role="img" aria-label="${t('{0} yıldız', x.stars)}">${'★'.repeat(x.stars)}</span></li>`).join('')}</ul>${more > 0 ? `<p class="soluk kucukyazi">${t('ve {0} durak daha', more)}</p>` : ''}` : ''}
+        ${w.mixed.length ? `<p class="week-title"><b>${t('Bu hafta karıştırdıkları:')}</b></p>${mixedList(w.mixed)}` : ''}
+        <p class="oneri">💡 ${childAdvice(w)}</p>
+        ${w.now.days ? `<button class="btn genis week-share" data-week-share="${esc(p.id)}">${IKON.paylas} ${t('Haftayı paylaş')}</button>` : ''}
+        <details class="week-progress"><summary>${t('Genel ilerleme')}</summary>
+          <p><b>${t('Sıradaki durak:')}</b> ${sira ? esc(sira.ad) : t('Hepsi bitti 🎉')}</p>
+          <div class="grup-cubuk"><div class="satir-bilgi"><b>${t('Öğrenilen harfler')}</b><small>${harf}/${harfTop}</small></div><div class="pano-cubuk"><div style="width:${Math.round(harf / Math.max(1, harfTop) * 100)}%"></div></div></div>
+          <div class="grup-cubuk" style="margin-top:8px"><div class="satir-bilgi"><b>${t('Elif-Ba kitabı')}</b><small>${t('{0}/{1} sayfa', kitapOk, kitap.length)}</small></div><div class="pano-cubuk"><div style="width:${Math.round(kitapOk / Math.max(1, kitap.length) * 100)}%"></div></div></div>
+          ${topMixed(c.hata).length ? `<p class="week-title"><b>${t('En çok karıştırdığı:')}</b></p>${mixedList(topMixed(c.hata))}` : ''}
+          <ul class="karisan ozet-sayfalar kucukyazi">${kitap.map(x => `<li>${d[x.id] && d[x.id].y ? '✓' : '○'} ${t('sayfa {0}', x.page)} · ${esc(x.ad)}</li>`).join('')}</ul>
+          ${p.yas === 'kucuk' ? `<p class="oneri">👨‍👩‍👧 ${t('4–6 yaşta en iyi öğrenme, sizin yanında olduğunuz kısa oturumlarla olur. Haftada 2 gün birlikte oturun; harfi sizin sesinizden duysun. 15 dakikadan sonra uygulama mola önerir.')}</p>` : ''}</details></article>`;
     };
     app.innerHTML = `${pageHeader(t('Çocuk özeti'))}<main>
       ${cocuklar.length ? cocuklar.map(kart).join('') : `<article class="kart"><p>${t('Henüz çocuk profili yok. Profiller bölümünden 4–6 ya da 7–12 yaş için profil ekleyebilirsin.')}</p><button class="btn" data-git="profiller">${t('Profiller')}</button></article>`}
@@ -39,6 +60,11 @@
         <label class="anahtar-satir"><input type="checkbox" id="haftaOzet" ${(S.ayar.haftaOzet || {}).acik ? 'checked' : ''}> ${t('Pazar akşamı hatırlat')}</label>
         <input type="time" id="haftaSaat" value="${(S.ayar.haftaOzet || {}).saat || '19:00'}">` : `<p class="soluk">${t('Bildirim hatırlatması Android uygulamasında çalışır. Burada her pazar ve pazartesi ana sayfada bir kart görürsünüz.')}</p>`}</article>` : ''}
       <p class="soluk kucukyazi">${t('Özet bu telefondaki verilerden hazırlanır.')}</p></main>`;
+    app.querySelectorAll('[data-week-share]').forEach(b => b.onclick = async () => {
+      const p = PR.liste.find(x => x.id === b.dataset.weekShare); if (!p) return;
+      const text = childWeekText(nameOf(p), childWeek(profileData(p)));
+      try { if (navigator.share) return await navigator.share({ text }); await navigator.clipboard.writeText(text); toast(t('Kopyalandı')); } catch (e) { if (!e || e.name !== 'AbortError') toast(t('Paylaşılamadı')); }
+    });
     const ho = $('#haftaOzet'), hs = $('#haftaSaat');
     const kur = async () => { S.ayar.haftaOzet = { acik: ho.checked, saat: hs.value || '19:00' }; saveState(); const ok = await setupWeeklySummary(true); if (ho.checked && !ok) { ho.checked = false; S.ayar.haftaOzet.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else if (ho.checked) toast(t('Tamam, her pazar {0}\'de hatırlatacağım.', hs.value)); };
     if (ho) { ho.onchange = kur; hs.onchange = () => { if (ho.checked) kur(); }; }

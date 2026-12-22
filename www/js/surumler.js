@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.118';
+  const SURUM = '1.0.119';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.119', t: '2026-12-22', sa: '00:00', l: [
+      'Çocuk özeti artık haftalık: son 7 gün, geçen haftayla karşılaştırma, çalıştığı duraklar ve o hafta karıştırdığı harfler',
+      'Çocuğun haftası tek düğmeyle metin olarak paylaşılabiliyor',
+      'Düzeltme: "bu hafta" 8 gün saymıyor; iki telefon eşitlenince çalışma dakikaları kaybolmuyor',
+    ] },
     { s: '1.0.118', t: '2026-12-22', sa: '00:00', l: [
       'Kur\'an dinlerken ayet tekrarı: 🔁 ile her ayet 1, 3, 5, 10 kez ya da sen ilerleyene kadar çalar',
       'Dinlerken kârinin adına dokununca kâri değişiyor; aynı ayet yeni sesle başlıyor',

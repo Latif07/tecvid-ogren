@@ -1201,10 +1201,27 @@ const EKRANLAR = [
         for (const yas of ['kucuk', 'cocuk']) { p.yas = yas; T.git('cocukDurak', 'p30'); await w(500); sonuc[yas] = (document.querySelector('.c-tanis p:not(.c-kitap-sayfa)') || {}).textContent || ''; }
         const sade = B.PAGES.find(x => x.id === 'p30').simple().replace(/<[^>]+>/g, ''), tam = B.PAGES.find(x => x.id === 'p30').rule().replace(/<[^>]+>/g, '');
         S.cocuk = { d: { k1: { y: 3, t: Date.now() }, p16: { y: 2, t: Date.now() } }, gun: {} }; p.yas = 'cocuk'; T.git('ebeveynOzet'); await w(500);
+        document.querySelector('.week-progress').open = true;
         const ozet = /2\/24 sayfa|2\/\d+ page/.test(document.body.innerText) && !!document.querySelector('.ozet-sayfalar li');
         S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { kucuk: sonuc.kucuk === sade, buyuk: sonuc.cocuk === tam, ozet, uz: [sade.length, tam.length] };
       });
       kontrol('Elif-Ba kitabı: 4–6 yaşta sade kural cümlesi, 7+ yaşta tam cümle; çocuk özetinde kitap ilerlemesi sayfa sayfa görünüyor', kitapKucuk.kucuk && kitapKucuk.buyuk && kitapKucuk.ozet && kitapKucuk.uz[0] < kitapKucuk.uz[1], JSON.stringify(kitapKucuk));
+      const weekTest = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif), oldAge = p.yas, oldC = S.cocuk, k = b => new Date(Date.now() - b * 864e5).toISOString().slice(0, 10), son = {}, gun = {}, sure = {};
+        for (let i = 0; i < 20; i++) { gun[k(i)] = 2; sure[k(i)] = 5; } delete gun[k(9)];
+        S.cocuk = { d: { k1: { y: 3, n: 2, t: Date.now(), last: 1, first: Date.now() - 864e5 }, k2: { y: 2, n: 4, t: Date.now() - 864e5 }, k3: { y: 1, n: 1, t: Date.now() - 9 * 864e5 } }, gun, sure, hata: { 'س|ش': 3, 'ح|خ': 9 }, hataGun: { [k(1)]: { 'س|ش': 2 }, [k(10)]: { 'ح|خ': 9 } } }; p.yas = 'cocuk'; delete gun[k(2)];
+        const w = childWeek(S); son.sums = JSON.stringify([w.now, w.before]) === '[{"days":7,"stars":12,"minutes":35},{"days":7,"stars":12,"minutes":35}]';
+        son.worked = w.worked.length === 2 && w.worked[0].isNew && w.worked[0].stars === 1 && !w.worked[1].isNew && w.worked[1].stars === 2 && w.mixed.length === 1 && w.mixed[0].n === 2;
+        T.git('ebeveynOzet'); let shared = ''; const had = Object.getOwnPropertyDescriptor(navigator, 'share'); Object.defineProperty(navigator, 'share', { configurable: true, value: async x => { shared = x.text; } });
+        document.querySelector('[data-week-share]').click(); await new Promise(r => setTimeout(r, 50)); son.share = /35/.test(shared) && /س – ش/.test(shared) && shared.split('•').length === 3; delete navigator.share; if (had) Object.defineProperty(navigator, 'share', had);
+        son.screen = document.querySelectorAll('.c-hafta > div.dolu').length === 7 && document.querySelectorAll('.week-list li').length === 2;
+        const m = birlestir({ cocuk: { sure: { a: 5, b: 1 } } }, { cocuk: { sure: { a: 2, c: 9 } } }).cocuk.sure; son.merge = m.a === 5 && m.b === 1 && m.c === 9;
+        const m2 = birlestir({ cocuk: { d: { a: { y: 3, n: 1, t: 5, last: 3, first: 5 }, b: { y: 1, n: 2, t: 9 } }, hataGun: { g: { x: 1 } } } }, { cocuk: { d: { a: { y: 1, n: 1, t: 8, last: 1, first: 8 }, b: { y: 1, n: 1, t: 3, last: 1, first: 3 } }, hataGun: { g: { x: 4 }, h: { z: 1 } } } }).cocuk;
+        son.merge2 = m2.d.a.y === 3 && m2.d.a.last === 1 && m2.d.a.first === 5 && !m2.d.b.first && m2.hataGun.g.x === 4 && m2.hataGun.h.z === 1;
+        S.cocuk = {}; T.git('ebeveynOzet'); son.empty = /0\/7/.test(document.querySelector('.c-istat').textContent) && !document.querySelector('.week-list, [data-week-share]');
+        S.cocuk = oldC; p.yas = oldAge; return son;
+      });
+      kontrol('çocuk özeti: son 7 gün, geçen hafta, çalışılanlar ve paylaşım metni doğru; dakikalar eşitlemede birleşiyor', Object.values(weekTest).every(Boolean), JSON.stringify(weekTest));
       // Kur'an Dinle: plays the ayahs of the page in order, then continues on the next page; listening alone does not mark the page read before it ends
       const dinleDevam = await sayfa.evaluate(async () => {
         const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)), oynayan = [], A0 = window.Audio, S = T.S();

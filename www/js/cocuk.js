@@ -888,7 +888,7 @@
     function wrongAnswer(el, ipucu, dogru, secilen) {
       if (isLocked()) return; lockUntil = Date.now() + 900;
       D.hata++;
-      if (dogru && secilen && LETTERS.includes(dogru) && LETTERS.includes(secilen)) { const c = C(); c.hata = c.hata || {}; const k = dogru + '|' + secilen; c.hata[k] = (c.hata[k] || 0) + 1; kaydet(); } tik(false); el.classList.remove('salla', 'yanlis'); void el.offsetWidth; el.classList.add('salla', 'yanlis'); setTimeout(() => { el.classList.remove('yanlis'); el.classList.add('soluk-sec'); }, 900);
+      if (dogru && secilen && LETTERS.includes(dogru) && LETTERS.includes(secilen)) { const c = C(); c.hata = c.hata || {}; const k = dogru + '|' + secilen; c.hata[k] = (c.hata[k] || 0) + 1; countDailyMix(c, k); kaydet(); } tik(false); el.classList.remove('salla', 'yanlis'); void el.offsetWidth; el.classList.add('salla', 'yanlis'); setTimeout(() => { el.classList.remove('yanlis'); el.classList.add('soluk-sec'); }, 900);
       // İpucu yazıda hep görünür; sesle yalnızca o sorudaki ilk yanlışta söylenir
       const ilk = D.yanlisSoru !== D.i; D.yanlisSoru = D.i;
       const bal = document.querySelector('.c-balon-yazi'); if (bal && bal.dataset.soru === undefined) bal.dataset.soru = bal.innerHTML;   // keep the question on screen while the hint shows
@@ -973,11 +973,17 @@
         });
       }
     }
+    // Letter mix-ups per day (two weeks kept), for the parents' weekly summary; c.hata is the all-time count
+    function countDailyMix(c, pair) {
+      const g = c.hataGun = c.hataGun || {}, day = g[bugun()] = g[bugun()] || {}; day[pair] = (day[pair] || 0) + 1;
+      Object.keys(g).sort().slice(0, -14).forEach(k => delete g[k]);
+    }
     function finishStation(d) {
       // 4–6 yaşta daha yumuşak: 1 hatayla da üç yıldız (karar: cocuk-testi-2026-11-18)
       const y = isYoungChild() ? (D.hata <= 1 ? 3 : D.hata <= 3 ? 2 : 1) : (D.hata === 0 ? 3 : D.hata <= 2 ? 2 : 1);
       const c = C(), onceki = c.d[d.id] || { y: 0, n: 0 }, oncekiToplam = toplamYildiz();
-      c.d[d.id] = { y: Math.max(onceki.y || 0, y), n: (onceki.n || 0) + 1, t: Date.now() };
+      c.d[d.id] = { y: Math.max(onceki.y || 0, y), n: (onceki.n || 0) + 1, t: Date.now(), last: y };   // y: best result, last: latest one, first: first time finished
+      const first = onceki.n ? onceki.first : Date.now(); if (first) c.d[d.id].first = first;
       const ek = Math.max(0, c.d[d.id].y - (onceki.y || 0)); c.gun[bugun()] = (c.gun[bugun()] || 0) + Math.max(1, ek);
       const yeniToplam = toplamYildiz();
       D.yeniCikartma = Math.floor(yeniToplam / STICKER_STEP) > Math.floor(oncekiToplam / STICKER_STEP) ? STICKERS[Math.min(STICKERS.length - 1, Math.floor(yeniToplam / STICKER_STEP) - 1)] : null;
