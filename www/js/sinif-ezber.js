@@ -22,7 +22,7 @@
   const readingDayCount = (z, gun) => ((z && z.ko) || {})[gun] || 0;
   const readingWeek = z => Object.entries((z && z.ko) || {}).filter(([d]) => d > new Date(nowMs() - 7 * GUN).toISOString().slice(0, 10)).reduce((a, [, v]) => a + v, 0);
   async function sendSummary() {
-    if (!signedIn() || !B().ozetGonder) return;
+    if (!signedIn() || accountDeleting || !B().ozetGonder) return;
     for (const c of studentClasses()) await B().ozetGonder(c.kod, c.ad, prepareSummary());
   }
   async function fetchClassInfo(kod, zorla) {
@@ -118,9 +118,9 @@
       const h = m => { $('#hata1').textContent = m || ''; }; h();
       if (kod.length !== 6) return h(t('Sınıf kodu 6 karakterdir.'));
       if (!ad) return h(t('Adını yaz.'));
-      if (l.some(c => c.kod === kod)) return h(t('Bu sınıftasın zaten.'));
+      if (studentClasses().some(c => c.kod === kod)) return h(t('Bu sınıftasın zaten.'));
       const btn = e.currentTarget; busyFlag(btn, true);
-      try { const s = await B().sinifaKatil(kod, ad, prepareSummary()); l.push({ kod, ad, sinifAd: s.ad || '' }); SB[kod] = { s, z: Date.now() }; saveState(); toast(t('Sınıfa katıldın ✓')); navigateTo('ogrSinif', kod); }
+      try { const s = await B().sinifaKatil(kod, ad, prepareSummary()); studentClasses().push({ kod, ad, sinifAd: s.ad || '' }); SB[kod] = { s, z: Date.now() }; saveState(); toast(t('Sınıfa katıldın ✓')); navigateTo('ogrSinif', kod); }
       catch (x) { h(x.message); busyFlag(btn, false); }
     };
     $('#olustur').onclick = async e => {
@@ -138,6 +138,12 @@
     }).catch(e => { const yer = $('#siniflarim'); if (yer) yer.innerHTML = `<p class="hata">${esc(e.message)}</p>`; });
   };
 
+  // Family profiles share one account, and so one class entry and its recordings: a sibling still in the class keeps them
+  async function classUsedByOtherProfile(kod) {
+    const has = d => (classListOf(d || {}) || []).some(c => c.kod === kod);
+    for (const p of PR.liste) if (p.id !== PR.aktif && (has(readProfileData(p.id)) || has(await B().indir(p.id)))) return true;
+    return false;
+  }
   // Öğrencinin bir sınıfı: ödev, sıralama, dinletmeler
   EKRAN.ogrSinif = function (kod) {
     if (!B() || !B().hazir || !signedIn()) return requireSignIn(t('Sınıf'));
@@ -170,10 +176,13 @@
       y.innerHTML = `<h2 class="baslik">${t('🎧 Ezber dinletmelerim')}</h2>` + l.slice(0, 10).map(d => `<div class="kayit"><div>${esc(surahNumberName(d.n))} <small>${dateString(d.tarih)}</small>${d.not ? `<small>“${esc(d.not)}”</small>` : ''}</div><div class="sag">${listeningStatus(d)}</div></div>`).join('');
     }).catch(() => { });
     $('#ozetGonder').onclick = async e => { const b_ = e.currentTarget; busyFlag(b_, true); try { await B().ozetGonder(kod, c.ad, prepareSummary()); toast(t('İlerlemen gönderildi ✓')); renderScreen(); } finally { busyFlag(b_, false); } };
-    $('#ayril').onclick = async () => {
+    $('#ayril').onclick = async e => {
+      const btn = e.currentTarget;
       if (!confirm(t('Sınıftan ayrılmak istiyor musun? Hocan artık ilerlemeni göremez.'))) return;
-      try { await B().siniftanAyril(kod); } catch (e) { if (!/izin|Permission/i.test(e.message)) return toast(e.message); }
-      const l = studentClasses(); l.splice(l.findIndex(x => x.kod === kod), 1); delete SB[kod]; saveState(); toast(t('Sınıftan ayrıldın')); goBack();
+      busyFlag(btn, true);
+      // Off the list first: a sync during the deletion would send the summary (and so the student's entry) again
+      S.joinedCodes = knownClassCodes(S); S.siniflar = studentClasses().filter(x => x.kod !== kod);
+      try { if (!(await classUsedByOtherProfile(kod))) await B().siniftanAyril(kod); } catch (x) { if (!/izin|Permission/i.test(x.message)) { S.siniflar = studentClasses().concat([c]); busyFlag(btn, false); return toast(x.message); } } delete SB[kod]; saveState(); toast(t('Sınıftan ayrıldın')); if (document.body.contains(btn)) goBack();
     };
   };
 
@@ -294,9 +303,11 @@
         if (!confirm(t('Bu öğrenci sınıftan çıkarılsın mı?'))) return;
         try { await B().ogrenciCikar(kod, b.dataset.cikar); toast(t('Öğrenci çıkarıldı')); renderScreen(); } catch (x) { toast(x.message); }
       });
-      $('#sinifSil').onclick = async () => {
+      $('#sinifSil').onclick = async e => {
+        const btn = e.currentTarget;
         if (!confirm(t('"{0}" sınıfı silinsin mi? Bu geri alınamaz.', s.ad || kod))) return;
-        try { await B().sinifSil(kod); toast(t('Sınıf silindi')); screenStack.pop(); renderScreen(); } catch (x) { toast(x.message); }
+        busyFlag(btn, true);
+        try { await B().sinifSil(kod); toast(t('Sınıf silindi')); if (document.body.contains(btn)) { screenStack.pop(); renderScreen(); } } catch (x) { toast(x.message); busyFlag(btn, false); }
       };
     }).catch(e => { if (document.body.contains(yer)) yer.innerHTML = `<article class="kart"><p class="hata">${esc(e.message)}</p><button class="btn" id="tekrarDene">${t('Tekrar dene')}</button></article>`; const b = $('#tekrarDene'); if (b) b.onclick = () => renderScreen(); });
   };

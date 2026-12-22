@@ -2134,3 +2134,4 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .modal-arka:has(.kilit) { z-index: 210; }   /* above the daily-limit screen (200) */
 .older-notes > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; padding: 0 4px; margin-bottom: 8px; }
 .older-notes > summary::after { content: '▾'; margin-left: 8px; } .older-notes[open] > summary::after { content: '▴'; }
+.form .secim-satir { display: flex; min-height: 44px; } .form .secim-satir input { width: 22px; height: 22px; flex: none; margin: 0; }

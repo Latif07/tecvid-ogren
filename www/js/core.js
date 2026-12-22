@@ -83,6 +83,11 @@
   let S;
   try { S = Object.assign(bos(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = bos(); }
   S.ayar = Object.assign(bos().ayar, S.ayar);
+  let accountDeleting = false;   // while the account is being deleted nothing may be uploaded, or the data would come back
+  // Every class code this profile has ever joined (kept after leaving), so account deletion can find its entries and recordings
+  const knownClassCodes = d => [...new Set([...(d.joinedCodes || []), ...(d.siniflar || (d.sinif ? [d.sinif] : [])).map(c => c.kod)])];
+  // The class list, or null when this copy knows nothing: an empty list only counts when the profile once joined a class (and left it)
+  const classListOf = d => { const l = d.siniflar || (d.sinif ? [d.sinif] : null); return l && (l.length || (d.joinedCodes || []).length) ? l : null; };
   let yuklemeZamanlayici = null, sonEsitleme = null, esitleniyor = false;
   const saveState = () => {
     S.degisti = Date.now();
@@ -116,8 +121,7 @@
     r.seri = Object.assign({}, r.seri, { en: Math.max(sa.en || 0, sb.en || 0, r.seri.gun || 0) });
     r.degisti = Math.max(a.degisti || 0, b.degisti || 0);
     r.hesapUyariKapali = a.hesapUyariKapali || b.hesapUyariKapali;
-    const sl = x => x.siniflar || (x.sinif ? [x.sinif] : null);
-    r.siniflar = sl(a) || sl(b) || [];
+    r.siniflar = classListOf(a) || classListOf(b) || []; r.joinedCodes = [...new Set([...knownClassCodes(a), ...knownClassCodes(b)])];
     r.ezber = {}; for (const n of new Set([...Object.keys(a.ezber || {}), ...Object.keys(b.ezber || {})])) {
       const x = (a.ezber || {})[n], y = (b.ezber || {})[n]; if (!x || !y) { r.ezber[n] = x || y; continue; }
       const yeni_ = (x.son || 0) >= (y.son || 0) ? x : y; r.ezber[n] = Object.assign({}, yeni_, { a: Math.max(x.a || 0, y.a || 0), tam: !!(x.tam || y.tam), eklendi: Math.min(x.eklendi || 0, y.eklendi || 0) || x.eklendi || y.eklendi, bitti: x.bitti || y.bitti });
@@ -143,37 +147,45 @@
       for (const k of new Set([...Object.keys(ca.gun || {}), ...Object.keys(cb.gun || {})])) r.cocuk.gun[k] = Math.max((ca.gun || {})[k] || 0, (cb.gun || {})[k] || 0);
     }
     r.sure = {}; for (const n of new Set([...Object.keys(a.sure || {}), ...Object.keys(b.sure || {})])) { const x = (a.sure || {})[n] || {}, y = (b.sure || {})[n] || {}; r.sure[n] = { en: Math.max(x.en || 0, y.en || 0) || null, dinlendi: Math.max(x.dinlendi || 0, y.dinlendi || 0) || null }; }
+    // Reading log: both phones' entries; per-day counters: the higher value
+    if (a.okuma || b.okuma) { const m_ = new Map(); [...(b.okuma || []), ...(a.okuma || [])].forEach(x => m_.set(x.t + ':' + x.n + ':' + x.a, x)); r.okuma = [...m_.values()].sort((x, y) => x.t - y.t).slice(-300); }
+    for (const k of ['gunler', 'cocukSn', 'cocukEk']) if (a[k] || b[k]) { r[k] = Object.assign({}, b[k]); for (const d of Object.keys(a[k] || {})) r[k][d] = Math.max(a[k][d] || 0, r[k][d] || 0); }
+    // Any field without its own rule above is kept too (this phone's value first): a merge must never drop data
+    for (const x of [a, b]) for (const k of Object.keys(x)) if (!(k in r) && k !== 'sinif') r[k] = x[k];
     return r;
   }
+  // No cloud copy: is the account still there? Deleted on another phone → signed out here, nothing is uploaded again
+  const accountGone = async remote => !remote && !!B().hesapVarMi && !(await B().hesapVarMi());
   async function pushToCloud() {
-    if (!signedIn() || esitleniyor) return;
+    if (!signedIn() || esitleniyor || accountDeleting) return;
     esitleniyor = true;
     try {
-      const uzak = await B().indir(PR.aktif);
+      const uzak = await B().indir(PR.aktif); if (await accountGone(uzak)) return;
+      if (uzak) { const l = classListOf(S) || classListOf(uzak); S.joinedCodes = [...new Set([...knownClassCodes(S), ...knownClassCodes(uzak)])]; if (l) { S.siniflar = l; delete S.sinif; } }   // classes joined on another phone survive even when the rest is not merged
       if (uzak && (uzak.degisti || 0) > (S.degisti || 0) - 1) { S = birlestir(S, Object.assign(bos(), uzak)); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
-      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); sendSummary();
+      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); await sendSummary();
     } catch (e) { /* internet yoksa sonra tekrar denenir */ }
     finally { esitleniyor = false; }
   }
   async function syncCloud(sessiz) {
-    if (!signedIn() || esitleniyor) return;
+    if (!signedIn() || esitleniyor || accountDeleting) return;
     esitleniyor = true;
     try {
-      const uzak = await B().indir(PR.aktif);
+      const uzak = await B().indir(PR.aktif); if (await accountGone(uzak)) return;
       if (uzak) S = birlestir(S, Object.assign(bos(), uzak));
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); applyTheme(); sendSummary();
+      await B().yukle(S, PR.aktif); sonEsitleme = Date.now(); applyTheme(); await sendSummary();
       await syncProfiles();
       if (!sessiz) toast(t('Verilerin hesabınla eşitlendi ✓'));
     } catch (e) { if (!sessiz) toast(t('Eşitlenemedi: ') + (e.message || t('internet bağlantısı yok'))); }
     finally { esitleniyor = false; }
-    if (!practiceSession) renderScreen();
+    if (!practiceSession && !(screenStack.length && screenStack[screenStack.length - 1][0] === 'hesapSil')) renderScreen();   // the delete form keeps what was typed
   }
   // Profil listesi hesapta da tutulur; yeni telefonda giriş yapınca profiller gelir
   async function syncProfiles() {
-    if (!signedIn() || !B().profilIndir) return;
+    if (!signedIn() || accountDeleting || !B().profilIndir) return;
     try {
-      const uzak = await B().profilIndir();
+      const uzak = await B().profilIndir(); if (await accountGone(uzak)) return;
       const once = JSON.stringify(PR.liste);
       if (uzak && uzak.liste) { const r = mergeProfiles(PR, uzak); PR.liste = r.liste; PR.silinen = r.silinen; saveProfiles(); }
       await B().profilYukle({ liste: PR.liste.concat(PR.silinen || []) });
@@ -187,7 +199,7 @@
     const hesapEkrani = () => screenStack.length && ['hesap', 'sinif', 'profil', 'profiller', 'kimCalisiyor'].includes(screenStack[screenStack.length - 1][0]);
     if (!practiceSession && hesapEkrani()) renderScreen();
     window.Bulut.dinle(u => {
-      const uid = u ? u.uid : null; if (uid === onceki) return; onceki = uid;
+      const uid = u ? u.uid : null; if (uid === onceki) return; onceki = uid; if (!u) accountDeleting = false;
       try { if (u) localStorage.setItem('tecvid-ogren.bulut', '1'); else localStorage.removeItem('tecvid-ogren.bulut'); } catch (e) { }
       if (u) syncCloud(true); else if (!practiceSession && hesapEkrani()) renderScreen();
     });

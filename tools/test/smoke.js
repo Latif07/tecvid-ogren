@@ -538,12 +538,14 @@ const EKRANLAR = [
       await pg.addInitScript(() => {
         const L = () => JSON.parse(localStorage.getItem('mockcloud') || '{}'), W = o => localStorage.setItem('mockcloud', JSON.stringify(o));
         if (!localStorage.getItem('mockcloud')) W({ profiller: JSON.stringify([{ id: 'p1', ad: 'Ben', yas: 'buyuk' }, { id: 'pa', ad: 'Ayse', yas: 'cocuk' }, { id: 'pb', ad: 'Burak', yas: 'cocuk' }]) });
-        const M = { kullanici: () => ({ uid: 'u', email: 'a@b' }), dinle(f) { setTimeout(() => f({ uid: 'u' }), 0); return () => { }; },
+        const M = { hazir: true, kullanici: () => ({ uid: 'u', email: 'a@b' }), dinle(f) { setTimeout(() => f({ uid: 'u' }), 0); return () => { }; },
           async indir(pid) { const c = L(); return c['v:' + pid] ? JSON.parse(c['v:' + pid]) : null; }, async yukle(v, pid) { const c = L(); c['v:' + pid] = JSON.stringify(v); W(c); },
           async profilIndir() { const c = L(); return c.profiller ? { liste: JSON.parse(c.profiller) } : null; }, async profilYukle(p) { const c = L(); c.profiller = JSON.stringify(p.liste); W(c); },
-          async profilSil(pid) { const c = L(); delete c['v:' + pid]; W(c); } };
+          async profilSil(pid) { const c = L(); delete c['v:' + pid]; W(c); },
+          hesapTuru: () => 'password', async siniflarim() { return [{ kod: 'ABC234', ad: 'Kurs' }]; }, async hesapDogrula(p) { if (p !== 'dogru') throw new Error('Şifre hatalı.'); }, async hesapSil(codes) { W({ silindi: codes }); M.kullanici = () => null; } };
         Object.defineProperty(window, 'Bulut', { get: () => M, set: () => { } });
       });
+      await pg.route('**/js/bulut.js', r => r.fulfill({ contentType: 'text/javascript', body: "window.dispatchEvent(new Event('bulut-hazir'));" }));   // the real module would overwrite the mock
       const yerel = () => pg.evaluate(() => JSON.parse(localStorage.getItem('tecvid-ogren.profiller')).liste.map(p => p.id));
       const bulut = () => pg.evaluate(() => JSON.parse(JSON.parse(localStorage.getItem('mockcloud')).profiller).filter(p => !p.silindi).map(p => p.id));
       await pg.goto(url, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => window.__TECVID); await pg.waitForTimeout(1200);
@@ -557,6 +559,20 @@ const EKRANLAR = [
       kontrol('profil: silinen profil yerelde ve bulutta gitti', !(await yerel()).includes('pb') && !(await bulut()).includes('pb'));
       await pg.reload(); await pg.waitForFunction(() => window.__TECVID); await pg.waitForTimeout(1200);
       kontrol('profil: yeniden açınca silinen profil geri gelmiyor', !(await yerel()).includes('pb') && (await yerel()).length === 2, hatalar.slice(once).join(' | '));
+      const merged = await pg.evaluate(() => { const m = birlestir({ okuma: [{ t: 2, n: 1, a: 1 }], gunler: { d1: 1 }, siniflar: [], eb: { x: 1 } }, { okuma: [{ t: 1, n: 1, a: 1 }], gunler: { d2: 1 }, siniflar: [{ kod: 'K' }], gs: 5 }); return [m.okuma.length, Object.keys(m.gunler).length, m.siniflar.length, m.joinedCodes.join(), m.eb.x, m.gs].join(); });
+      kontrol('eşitleme: okuma raporu, çalışma günleri, sınıf ve diğer alanlar birleşince kaybolmuyor', merged === '2,2,1,K,1,5', merged);
+      const sibling = await pg.evaluate(async () => { await window.Bulut.yukle({ siniflar: [{ kod: 'KRD234' }] }, 'pa'); return [await classUsedByOtherProfile('KRD234'), await classUsedByOtherProfile('YOK234')].join(); });
+      kontrol('sınıf: kardeş profil aynı sınıftaysa ayrılınca kayıtlar silinmez', sibling === (await pg.evaluate(() => PR.aktif === 'pa') ? 'false,false' : 'true,false'), sibling);
+      await pg.evaluate(() => { const T = window.__TECVID; T.S().siniflar = [{ kod: 'KOD234', ad: 'A' }]; T.S().ilerleme = { u0: { gecti: true } }; T.git('hesapSil'); });
+      await pg.waitForFunction(() => !document.querySelector('#delOwn').hidden);
+      const tryDelete = async pw => { await pg.fill('#delPassword', pw); await pg.click('#delOk'); await pg.click('.modal-arka [data-c="1"]'); await pg.waitForTimeout(500); };
+      await tryDelete('yanlis');
+      const refused = await pg.evaluate(() => /Şifre hatalı/.test(document.querySelector('#delError').textContent) && !document.querySelector('#delOk').disabled && !!JSON.parse(localStorage.getItem('mockcloud')).profiller);
+      await pg.evaluate(() => { accountDeleting = true; }); await tryDelete('yanlis');
+      kontrol('hesap silme: yarım kalan silmede yanlış şifre yüklemeyi yeniden açmaz', await pg.evaluate(() => accountDeleting && /bir kısmı silindi/.test(document.querySelector('#delError').textContent)));
+      await tryDelete('dogru'); await pg.waitForTimeout(2000);
+      const gone = await pg.evaluate(() => ({ cloud: JSON.parse(localStorage.getItem('mockcloud')), classes: window.__TECVID.S().siniflar, kept: !!window.__TECVID.S().ilerleme.u0, screen: !!document.querySelector('#delOk') }));
+      kontrol('hesap silme: yanlış şifre silmez; doğru şifre siler, veri geri yüklenmez, telefondaki ilerleme kalır', refused && JSON.stringify(gone.cloud) === '{"silindi":["KOD234","KRD234"]}' && !gone.classes.length && gone.kept && !gone.screen, JSON.stringify([refused, gone]));
     } catch (e) { kontrol('profil yönetimi', false, e.message.split('\n')[0]); }
   }
 
