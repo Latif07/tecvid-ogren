@@ -52,7 +52,7 @@
   const STC = { r: '', acik: false, q: null, cevap: null };
   EKRAN.sureTecvid = function (n, a) {
     n = +n; a = +a || 1;
-    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Sûre sûre tecvid'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => toast(t('Sûre açılamadı.'))); return; }
+    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Sûre sûre tecvid'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => surahLoadFailed('sureTecvid', n)); return; }
     const x = SURAH(n), N = x.ayet.length; a = Math.min(Math.max(1, a), N);
     const r = `${n}:${a}`, { l, w, ofs } = ayahRules(r);
     if (STC.r !== r) {
@@ -120,7 +120,7 @@
     app.innerHTML = `${pageHeader(t('Sûre sûre tecvid'))}<main>
       <article class="kart stc-giris"><p>${t('Bir sûre seç, ayet ayet ilerle: önce dinle, sonra ayetteki bütün tecvid kurallarını kelime kelime gör ve dinle. İstersen "Kendini dene"yi aç; kuralları görmeden önce sen bul.')}</p></article>
       <div class="bolumler">${SURAHS.map(x => { const v = st[x.n] || 0, N = x.ayet.length;
-        return `<button class="bolum" data-git="sureTecvid|${x.n}|${v && v < N ? v + 1 : 1}"><span class="ikon ar">${esc(x.ar)}</span><span class="bad"><small>${t('{0} ayet', N)}</small>${esc(surahName(x))}</span>${v >= N ? `<span class="rozet ok">✓</span>` : v ? `<span class="rozet simdi">${v}/${N}</span>` : ''}</button>`; }).join('')}</div>
+        return `<button class="bolum" data-git="sureTecvid|${x.n}|${v && v < N ? v + 1 : 1}"><span class="ikon ar surah-ar">${esc(x.ar)}</span><span class="bad"><small>${t('{0} ayet', N)}</small>${esc(surahName(x))}</span>${v >= N ? `<span class="rozet ok">✓</span>` : v ? `<span class="rozet simdi">${v}/${N}</span>` : ''}</button>`; }).join('')}</div>
       <h2 class="baslik">${t('Sık okunanlar')}</h2>
       <div class="bolumler" id="sikOkunan">${FREQUENTLY_READ.map(([n, a_, ad]) => { const v = st[n] || 0;
         return `<button class="bolum" data-git="sureTecvid|${n}|${a_ > 1 ? a_ : v ? v + 1 : 1}"><span class="ikon">📖</span><span class="bad"><small>${a_ > 1 ? t('Bakara {0}', a_ === 255 ? '255' : '285–286') : t('{0}. sûre', n)}</small>${esc(ad())}</span>${a_ === 1 && v ? `<span class="rozet simdi">${v}</span>` : ''}</button>`; }).join('')}</div>
@@ -499,12 +499,14 @@
   EKRAN.mesk = function (n, a) {
     if (n === undefined) return meshkPicker();   // no ayah given: show the surah list
     n = +n; a = +a;
-    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Meşk'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => toast(t('Sûre açılamadı.'))); return; }
+    if (!SURAH(n)) { app.innerHTML = `${pageHeader(t('Meşk'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => renderScreen()).catch(() => surahLoadFailed('mesk', n)); return; }
     if (MESHK_STATE.n !== n || MESHK_STATE.a !== a) Object.assign(MESHK_STATE, { n, a, p: 0, dogru: 0, sonuc: null });
     const x = SURAH(n), w = x.ayet[a - 1].split(' '), P = meshkParts(n, a), [i, j] = P[MESHK_STATE.p] || P[0];
     const hedef = S.ayar.meskTekrar || 3, tam = P.length > 1 && MESHK_STATE.p === P.length - 1, bitti = MESHK_STATE.p >= P.length;
     const r = `${n}:${a}`;
-    const kelimeler = w.map((k, q) => `<span class="${!bitti && q >= i && q <= j ? 'mesk-simdi' : (bitti || P.slice(0, MESHK_STATE.p).some(([s, e]) => q >= s && q <= e && !(s === 0 && e === w.length - 1)) ? 'mesk-tamam' : '')}">${esc(k)}</span>`).join(' ');
+    // Matching and audio stay on the Medina words; the screen shows the script chosen in settings
+    let off = 0; wordHTML.renksiz = true; const shown = w.map(k => { const h = wordHTML(r, k, off); off += k.length + 1; return h; }); wordHTML.renksiz = false;
+    const kelimeler = shown.map((h, q) => `<span class="${!bitti && q >= i && q <= j ? 'mesk-simdi' : (bitti || P.slice(0, MESHK_STATE.p).some(([s, e]) => q >= s && q <= e && !(s === 0 && e === w.length - 1)) ? 'mesk-tamam' : '')}">${h}</span>`).join(' ');
     app.innerHTML = `${pageHeader(t('Meşk · {0} {1}', esc(surahName(x)), a))}<main>
       <div class="mesk-adimlar">${P.map((_, q) => `<span class="${q < MESHK_STATE.p || bitti ? 'tamam' : q === MESHK_STATE.p ? 'simdi' : ''}">${q === P.length - 1 && P.length > 1 ? '★' : q + 1}</span>`).join('')}</div>
       <article class="kart"><div class="ayet mesk-ayet" dir="rtl" lang="ar">${kelimeler} <span class="ayet-no">﴿${a.toLocaleString('ar-EG')}﴾</span></div></article>
@@ -541,7 +543,7 @@
           // Parçanın başında/sonunda durup başlamak okunuşu biraz değiştirir (hemze-i vasl, vakf): bu kenar notları sayılmaz
           if (!tam) K = K.map((k, q) => Object.assign({}, k, { notes: k.notes.filter(z => !((q === 0 && i > 0 && /^(added|letter|vowel)$/.test(z.rule)) || (q === K.length - 1 && j < w.length - 1 && /^(dropped|vowel)$/.test(z.rule)))) }));
           const jali = K.reduce((s, k) => s + k.notes.filter(z => z.severity === 'jali').length, 0), khafi = K.reduce((s, k) => s + k.notes.filter(z => z.severity !== 'jali').length, 0);
-          const satir = K.filter(k => k.notes.length).map(k => `<li><b class="ar">${esc(w[i + k.index])}</b> <button class="sesbtn ikincil mini" data-ses="${wordUrl(r, i + k.index + 1)}">🔊</button> ${k.notes.map(z => `<span class="${z.severity === 'jali' ? 'kirmizi' : 'turuncu'}">${z.severity === 'jali' ? '' : t('kontrol et: ')}${metin(z.msg)}</span>`).join(' · ')}</li>`).join('');
+          const satir = K.filter(k => k.notes.length).map(k => `<li><b class="ar">${shown[i + k.index] || ''}</b> <button class="sesbtn ikincil mini" data-ses="${wordUrl(r, i + k.index + 1)}">🔊</button> ${k.notes.map(z => `<span class="${z.severity === 'jali' ? 'kirmizi' : 'turuncu'}">${z.severity === 'jali' ? '' : t('kontrol et: ')}${metin(z.msg)}</span>`).join(' · ')}</li>`).join('');
           MESHK_STATE.bekliyor = false;
           if (!jali) {
             MESHK_STATE.dogru++;
@@ -564,8 +566,8 @@
     const l = (window.SURELER || []);
     app.innerHTML = `${pageHeader(t('🎓 Meşk'))}<main>
       <article class="kart"><p>${t('Hoca (kâri) ayeti parça parça okur, sen tekrar edersin; okuyuşun incelenir. Her parçayı birkaç kez doğru okuyunca sonrakine geçilir.')}</p>
-        <p class="soluk kucukyazi">${t('Herhangi bir sûrede meşk yapmak için Kur\'an sekmesinde ayetin altındaki “🎓 Meşk” düğmesine dokun.')}</p></article>
-      <div class="bolumler">${l.map(x => { const tamam = x.ayet.filter((_, i) => (S.mesk || {})[x.n + ':' + (i + 1)] && S.mesk[x.n + ':' + (i + 1)].tamam).length; return `<button class="bolum" data-git="mesk|${x.n}|${Math.min(x.ayet.length, tamam + 1)}"><span class="ikon ar">${esc(x.ar)}</span><span class="bad"><small>${t('{0}/{1} ayet', tamam, x.ayet.length)}</small>${esc(surahName(x))}</span><span class="rozet">›</span></button>`; }).join('')}</div>
+        <p class="soluk kucukyazi">${t('Herhangi bir sûrede meşk yapmak için sûreyi aç, ayetin altındaki “⋯” düğmesine, sonra “🎓 Meşk”e dokun.')}</p></article>
+      <div class="bolumler">${l.map(x => { const tamam = x.ayet.filter((_, i) => (S.mesk || {})[x.n + ':' + (i + 1)] && S.mesk[x.n + ':' + (i + 1)].tamam).length; return `<button class="bolum" data-git="mesk|${x.n}|${Math.min(x.ayet.length, tamam + 1)}"><span class="ikon ar surah-ar">${esc(x.ar)}</span><span class="bad"><small>${t('{0}/{1} ayet', tamam, x.ayet.length)}</small>${esc(surahName(x))}</span><span class="rozet">›</span></button>`; }).join('')}</div>
     </main>`;
   };
 
@@ -663,7 +665,7 @@
   const cardUnit = uid => (window.KARTLAR || []).find(k => (k.unit || []).includes(uid));
   EKRAN.kartlar = function () {
     const L = window.KARTLAR || [];
-    app.innerHTML = `${pageHeader(t('Hap bilgi kartları'))}<main>
+    app.innerHTML = `${pageHeader(t('Özet kartlar'))}<main>
       <p class="soluk kucukyazi">${t('Her konunun tek bakışta özeti. Önce ders sayfalarından öğren; kartlar tekrar içindir.')}</p>
       <div class="kart-liste">${L.map(k => `<button class="tecvid-kutu kart-kutu" data-git="kart|${k.id}"><span>${k.ik}</span>${esc(t(k.ad))}</button>`).join('')}</div>
       <button class="btn genis ikincil" data-git="kartYazdir">${IKON.yazdir} ${t('Hepsini yazdır / PDF')}</button>

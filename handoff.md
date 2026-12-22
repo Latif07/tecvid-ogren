@@ -1,13 +1,13 @@
 # Oturum devir notu (handoff)
 
-> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-18, sürüm 1.0.112 (yayında).
+> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-22, sürüm 1.0.114 (yayında).
 
 ## Hedef
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an sesleri hep hoca kaydı (yapay ses yok).
 
 ## Son durum
-- Yayında: **1.0.112** (PR #62), web CI (`web.yml`) yeşil.
-- APK: 1.0.112 için derleme tetiklendi (`apk.yml`, 2026-12-18); öncesi 1.0.111 (başarılı). Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
+- Yayında: **1.0.114**, web CI (`web.yml`) yeşil.
+- APK: 1.0.113 ve 1.0.114 için tetiklenmedi (kullanıcı istemedi); son APK 1.0.111/1.0.112. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
 - Smoke: `node tools/test/smoke.js`.
 
@@ -37,6 +37,8 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 ## Sıradaki adımlar
 - Arayüz sadeleştirme bitti (1.0.108–1.0.109: Bugün, ilk açılış, Kur'an sekmesi, Tecvid 3 kutu, Bugün'den giriş kartı kalktı, çocuk ses şeridi yalnız ilk açılışta).
 - 1.0.112: günlük rükû' hedefi (`k.rukuHedef`, okuma ekranı ayarlarından; kartta ilerleme), Ezber görev sınırı duaları da kapsar. Main'e ayrı oturumdan 'Ana sayfa ve alt çubuk görsel cila' (#61) girmişti; birleştirmede CSS çakışması elle çözüldü. Bekleyen: kâri kısayolu / tekrar sayacı / tam ekran alt çubuk (telefon izlenimine göre).
+- 1.0.114: denetim düzeltmeleri (liste ve kalanlar: `docs/toplanti-2026-12-22-genel.md`). `sw.js`'te sûre ve model önbellekleri ayrı, adları içerik karmasından (`KURAN_YER`/`MODEL_YER`, `web.yml` doldurur). `surahLoadFailed(ekran, no)` = açılamayan sûre + Tekrar dene. Sırada: hesap silme, gizlilik politikası (sahip adı/iletişim kullanıcıdan), İngilizce eksikler, küçükler 15–19.
+- 1.0.113: Kur'an sekmesi son sayfayı alt düğmeler görünür açar (`screenStack` = sureler+sayfa), ebeveyn kilidi iki yazılı sayının toplamı (+ `PARENT_GATE` açılır), 'Özet kartlar' adı, Kural ara listesi (Tecvid sekmesi), Elif-Ba adım listesi başlıkları, bugünkü ders Elif-Ba ise ana kart gizli, ilk açılışta isim alanı kartların üstünde. Durak işaretleri (2:1, 2:2, 112:1) büyük olasılıkla Diyanet yazımı, hata değil; basılı mushaftan bir kez bakılacak.
 - 1.0.111: Ezber yenilendi (Şimdi kartı, Takıldıklarım, Test hazırla = `EKRAN.ezberTest`/`ezberTakildi`, tek Ayarlar paneli, görev sınırı `S.ayar.ezGorevSinir`, ilk 14 gün her gün tekrar). Kalanlar: görev sınırı dualara uygulanmıyor; Sondan başa/Zincirle birbirini kapatmıyor; koyu temada halka yüzdesi doğrulanmadı.
 - 1.0.110: rükû' (ع) bölümleri (`ruku.js`, Hint-Pak 556 rükû'; vakıf işareti değildir), hizb, iniş sırası, ayet ekranı hız düğmesi. Okuma raporunda "Düzeltilecek ayetler" (son okuyuş esas), ezber/sûre ekranında kelime dokununca Latin kart.
 - Kur'an sekmesi referans uygulamadan kalanlar: rükû' bazlı günlük hedef (1–3 rükû'), kâri seçimi/tekrar sayacı/tam ekran alt çubuğu, tefsir (lisanslı kaynak şart), ayet sesi indirme (sûre bazında zaten var).

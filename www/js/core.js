@@ -547,6 +547,13 @@
     x.ayet.forEach((a, i) => { const r = `${n}:${i + 1}`; AYAH[r] = a; if (x.renk[i + 1]) RENK[r] = x.renk[i + 1]; });
     delete x.renk; QURAN[n] = x; return x;
   }
+  // A surah that was never opened is not in the offline cache: say why, and offer a retry in place of the endless "loading" text
+  const surahFailText = () => navigator.onLine === false ? t('İnternet yok. Bu sûre daha önce açılmadığı için gösterilemiyor. Bağlanınca tekrar dene.') : t('Sûre açılamadı. İnternet bağlantını kontrol et.');
+  function surahLoadFailed(screen, id) {   // id: surah (or page) number; ignore a late failure of another one
+    const top = screenStack[screenStack.length - 1], m = app.querySelector('main'); if (!top || top[0] !== screen || +top[1][0] !== +id || !m) return;
+    m.innerHTML = `<section class="kart" role="alert"><p>${surahFailText()}</p><div class="satir sola"><button class="btn" id="surahRetry">${t('Tekrar dene')}</button></div></section>`;
+    $('#surahRetry').onclick = () => renderScreen();
+  }
   // Tekrar listesindeki başka sûrelerin soruları için o sûreleri önceden yükle
   (async () => {
     await quranIndex();

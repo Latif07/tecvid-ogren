@@ -570,7 +570,7 @@
     };
     async function goster() {
       kutu.innerHTML = `<p class="soluk ortala">${t('Yükleniyor…')}</p>`;
-      let x; try { x = await loadSurah(n); } catch (e) { kutu.innerHTML = `<p class="hata">${t('Sûre açılamadı.')}</p><div class="satir"><button class="btn" id="aeKapat">${t('Kapat')}</button></div>`; kutu.querySelector('#aeKapat').onclick = kapat; return; }
+      let x; try { x = await loadSurah(n); } catch (e) { kutu.innerHTML = `<p class="hata">${surahFailText()}</p><div class="satir"><button class="btn" id="aeKapat">${t('Kapat')}</button></div>`; kutu.querySelector('#aeKapat').onclick = kapat; return; }
       let mealler = []; try { mealler = await Promise.all(selectedMeals().map(async k => [k, ((await loadMealSource(k, n)) || [])[a - 1] || ''])); } catch (e) { }
       const top = ayahCount(n), p = findPage(n, a), sayfadaMi = ops.ayetler && ops.ayetler.some(r => r[0] === n && r[1] === a);
       const sayim = {}; (RENK[`${n}:${a}`] || []).forEach(([, , kd]) => { sayim[kd] = (sayim[kd] || 0) + 1; });
@@ -742,7 +742,7 @@
     const pl = memorizationPlan(), hd = khatmStatus(), due = hDue(), hedef = S.ayar.ezberHedef || 3;
     // Bugünkü görevler: yeni ders → yakın tekrar → uzak tekrar (sırayla, tek Başla düğmesiyle)
     const gorevler = memoTodayTasks(pl);
-    const yeniAd = g => { const e = memoState(g.n), bas = (e ? e.a : 0) + 1, x = SURAH(g.n); if (!x) return t('{0}, {1}. ayetten', esc(surahNumberName(g.n)), bas); const [b1, b2] = memorizationRange(g.n, Math.min(bas, x.ayet.length)); return `${esc(surahNumberName(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
+    const yeniAd = g => { const e = memoState(g.n), bas = (e ? e.a : 0) + 1, x = SURAH(g.n); if (!x) return t('{0}, {1}. ayetten', esc(surahNumberName(g.n)), bas); const [b1, b2] = memorizationRange(g.n, Math.min(bas, x.ayet.length)); return `${esc(surahNumberName(g.n))} ${b1 === b2 ? b1 : b1 + '–' + b2}. ${b1 === b2 ? t('ayet') : t('ayetler')}${g.oneri ? ' · ' + t('öneri') : ''}`; };
     const yakinlar = gorevler.filter(g => g.tur === 'yakin'), uzaklar = gorevler.filter(g => g.tur === 'uzak'), yeniG = gorevler.find(g => g.mod === 'yeni');
     const chip = g => `<button class="cip ez-gun-sure" data-ez-gun="${g.n}">${esc(surahNumberName(g.n))}</button>`;   // tap a due surah to repeat just that one
     const liste = Object.entries(S.ezber || {}).map(([n, e]) => Object.assign({ n: +n }, e)).sort((a, b) => (a.tam - b.tam) || (b.eklendi - a.eklendi));
@@ -856,7 +856,7 @@
     n = +n; const x = SURAH(n);
     if (!x) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
-      loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'tekrarla' && +ek[1][0] === n) renderScreen(); }).catch(() => toast(t('Sûre açılamadı.')));
+      loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'tekrarla' && +ek[1][0] === n) renderScreen(); }).catch(() => surahLoadFailed('tekrarla', n));
       return;
     }
     if (LIVE) stopLive(true);

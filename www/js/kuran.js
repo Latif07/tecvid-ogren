@@ -97,7 +97,7 @@
   let ayahScreenNoMeal = 0;
   EKRAN.ayetKart = function (n, a) {
     n = Math.min(114, Math.max(1, +n || 1)); const x = SURAH(n);
-    if (!x) { app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ayetKart' && +ek[1][0] === n) renderScreen(); }).catch(() => toast(t('Sûre açılamadı.'))); return; }
+    if (!x) { app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ayetKart' && +ek[1][0] === n) renderScreen(); }).catch(() => surahLoadFailed('ayetKart', n)); return; }
     stopAudio();
     if (ayahScreenNoMeal !== n && !selectedMeals().every(z => mealData(z, n))) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
@@ -237,6 +237,8 @@
     app.querySelectorAll('[data-im-sil]').forEach(b => b.onclick = () => { const [n, a] = b.dataset.imSil.split(':').map(Number); k.imler = k.imler.filter(x => !(x.n === n && x.a === a)); saveState(); renderScreen(); });
   };
   // Okuma ekranı: sayfa sayfa; üç görünüm, üç tema
+  // Two lines, so the page number is never cut off by a long surah name
+  const readerTitle = (n, p) => `<span class="reader-title">${esc(surahNumberName(n))}</span> <small class="reader-page">${t('Sayfa {0}', p)}</small>`;
   EKRAN.sayfa = function (p, hedef) {
     p = Math.min(604, Math.max(1, +p || 1));
     if (!M.sayfa.length) { app.innerHTML = `${pageHeader(t('Sayfa'))}<main><p class="hata">${t('Sayfa bilgisi yüklenemedi.')}</p></main>`; return; }
@@ -246,7 +248,7 @@
     if (eksik.length || mealEksik.length || kmEksik.length) {
       app.innerHTML = `${pageHeader(t('Sayfa {0}', p))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
       Promise.all([...eksik.map(loadSurah), ...mealEksik.map(n => Promise.all(selectedMeals().map(k => loadMealSource(k, n))).catch(() => null)), ...kmEksik.map(loadWordMeal)]).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p) renderScreen(); })
-        .catch(() => { const m = app.querySelector('main'); if (m) m.innerHTML = `<p class="hata">${t('Sûre açılamadı.')}</p>`; });
+        .catch(() => surahLoadFailed('sayfa', p));
       return;
     }
     const [n0, a0] = ay[0];
@@ -281,7 +283,7 @@
     const baslikN = hedef && /^\d+:\d+$/.test(hedef) ? +String(hedef).split(':')[0] : k.son && k.son.p === p && sureler_.includes(k.son.n) ? k.son.n : n0;
     if (!(S.sonSureler || [])[0] || S.sonSureler[0] !== baslikN) { S.sonSureler = [baslikN].concat((S.sonSureler || []).filter(x => x !== baslikN)).slice(0, 6); saveState(); }
     const kokOkuma = isRootScreen();   // Kur'an sekmesinden doğrudan açıldıysa: geri oku yok, Sûreler düğmesi + alt sekme çubuğu
-    app.innerHTML = `${pageHeader(`${esc(surahNumberName(baslikN))} · ${t('Sayfa {0}', p)}`, !kokOkuma, `${kokOkuma ? `<button class="hesapbtn ko-ayar-btn" id="koSureler" aria-label="${t('Sûreler')}">📖</button>` : ''}<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
+    app.innerHTML = `${pageHeader(readerTitle(baslikN, p), !kokOkuma, `${kokOkuma ? `<button class="hesapbtn ko-ayar-btn" id="koSureler" aria-label="${t('Sûreler')}">📖</button>` : ''}<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
       <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))} · ${t('Hizb {0}', findHizb(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}</div>
       <main class="oku-ekran tema-${k.tema} gor-${gor}" id="okuEkran">
         <div class="ko-kaydir" id="koKaydir" hidden aria-hidden="true"><i id="koKaydirTut"></i></div>
@@ -427,7 +429,7 @@
     // Kaldığın yer: ekranın üst kısmındaki ilk ayet
     const ayetEller = [...app.querySelectorAll('.ko-a')];
     const yerBul = () => { if (!ayetEller[0] || !document.body.contains(ayetEller[0])) return; if (Date.now() < (EKRAN.sayfa._yoksay || 0)) return;   // a timer left over from the previous page must not save that page's position
-     const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.textContent = `${surahNumberName(n)} · ${t('Sayfa {0}', p)}`; } };
+     const ust_ = 110; let sec = ayetEller[0]; for (const el of ayetEller) { const r = el.getBoundingClientRect(); if (r.bottom > ust_) { sec = el; break; } } if (sec) { const [n, a] = sec.dataset.ayet.split(':').map(Number); saveLastReaderPosition(n, a, p); const h1 = $('.ust h1'); if (h1) h1.innerHTML = readerTitle(n, p); } };
     window.removeEventListener('scroll', EKRAN.sayfa._kaydir); EKRAN.sayfa._kaydir = () => { if (screenStack[screenStack.length - 1][0] !== 'sayfa') return window.removeEventListener('scroll', EKRAN.sayfa._kaydir); clearTimeout(EKRAN.sayfa._kz); EKRAN.sayfa._kz = setTimeout(yerBul, 250); };
     window.addEventListener('scroll', EKRAN.sayfa._kaydir, { passive: true });
     EKRAN.sayfa._yoksay = 0;
@@ -595,7 +597,7 @@
     if (!x) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
       loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sure' && +ek[1][0] === n) renderScreen(); })
-        .catch(() => { app.querySelector('main').innerHTML = `<p class="hata">${t('Sûre açılamadı.')}</p>`; });
+        .catch(() => surahLoadFailed('sure', n));
       return;
     }
     // Ezber artık kendi ekranında (Ezber çalış); eski bağlantılar oraya yönlenir
