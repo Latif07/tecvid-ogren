@@ -293,6 +293,7 @@
           <li>${t('Kelimeye dokun: kelime kartı açılır. Ayet numarasına dokun: meal, dinle, yer imi, not.')}</li>
           <li>${t('🎙️ Sen oku: sen okudukça okuduğun yer işaretlenir, hatalar gösterilir, sayfa bitince sonraki sayfaya geçilir.')}</li>
           <li>${t('🗣️ Hocadan tekrar: hoca ayeti okur, sen tekrar edersin, sonra sonraki ayete geçilir.')}</li>
+          <li>${t('▶ Dinlerken 🔁 ile ayetin kaç kez çalacağını seç; kâriyi değiştirmek için adına dokun.')}</li>
           <li>${t('▶ Dinle: sayfa baştan sona seçili hocayla dinlenir.')}</li></ul></details>
         ${TAKIP_HATA.size ? `<div class="satir ortala"><button class="btn ikincil" id="koHatalar">🔍 ${t('Hatalarımı göster ({0})', TAKIP_HATA.size)}</button></div>` : ''}
         <div class="canli-bar" id="canliBar" hidden>${liveBarHTML(true)}</div>
@@ -447,17 +448,24 @@
     ekran.addEventListener('touchstart', e => { const t_ = e.touches[0]; dx0 = t_.clientX; dy0 = t_.clientY; pullEnd = atBottom(); pullTop = window.scrollY <= 0; }, { passive: true });
     ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); else if (Math.abs(dy) > 110 && Math.abs(dx) < 60) { if (dy < 0 && pullEnd && atBottom()) git_(p + 1); else if (dy > 0 && pullTop && window.scrollY <= 0 && p > 1) git_(p - 1); } }, { passive: true });
     // Continue listening: the previous page finished and moved here
-    if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); }, 500); }
+    if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); else { EKRAN.sayfa._eko = false; EKRAN.sayfa._repeat = null; } }, 500); }   // left meanwhile: the next listen starts with its own settings
     // Sayfayı dinle: sayfadaki ayetler sırayla
     // Sayfayı dinle: mini oynatıcı (önceki / duraklat / sonraki ayet, hız, ilerleme) ve tam ekran görünümü
     $('#koEko').onclick = () => { if (koSure) return koSure.dur(); EKRAN.sayfa._eko = true; $('#koDinle').click(); };
     $('#koDinle').onclick = ev => {
       const btn = ev.currentTarget;
       if (koSure) { koSure.dur(); return; }
-      const is = { iptal: false, j: -1, au: null, duraklat: false, eko: !!EKRAN.sayfa._eko, bekle: null }; EKRAN.sayfa._eko = false; koSure = is; btn.textContent = '⏹ ' + t('Durdur');
+      const is = { iptal: false, j: -1, au: null, duraklat: false, eko: !!EKRAN.sayfa._eko, bekle: null, repeat: EKRAN.sayfa._repeat == null ? (S.ayar.ayahRepeat || 1) : EKRAN.sayfa._repeat, round: 1, waiting: false, pending: null }; EKRAN.sayfa._eko = false; EKRAN.sayfa._repeat = null; koSure = is; btn.textContent = '⏹ ' + t('Durdur');
       const temizle = () => app.querySelectorAll('.ko-a.calan').forEach(x => x.classList.remove('calan'));
-      const bitir = () => { is.iptal = true; if (is.izle) is.izle.stop(); if (is.vad) { is.vad.close(); is.vad = null; } clearInterval(is.iz); if (koSure === is) koSure = null; if (document.body.contains(btn)) btn.textContent = '▶ ' + t('Dinle'); temizle(); const m = document.getElementById('koMini'); if (m) m.remove(); };
-      is.dur = () => { is.iptal = true; clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); bitir(); };
+      const bitir = () => { is.iptal = true; if (is.izle) is.izle.stop(); if (is.vad) { is.vad.close(); is.vad = null; } clearInterval(is.iz); if (koSure === is) koSure = null; if (document.body.contains(btn)) btn.textContent = '▶ ' + t('Dinle'); temizle(); document.querySelectorAll('#koMini, .reciter-sheet').forEach(x => x.remove()); };
+      // Cuts off whatever is running (sound, silence after an ayah, "your turn"), so another ayah or reciter can start cleanly
+      const cut = () => { clearTimeout(is.bekle); clearInterval(is.echoTimer); if (is.izle) { is.izle.stop(); is.izle = null; } is.waiting = false; is.pending = null; app.querySelectorAll('.ko-a.sira-sende').forEach(x => x.classList.remove('sira-sende')); if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; };
+      const jump = j => { cut(); is.round = 1; oynat(Math.max(0, j)); };
+      // After an ayah: goes on now, or, when paused meanwhile, once play is pressed
+      const proceed = f => { if (is.iptal) return; if (is.duraklat) is.pending = f; else f(); };
+      const nextStep = j => { if (is.repeat === 0 || is.round < is.repeat) { is.round++; oynat(j, true); } else { is.round = 1; oynat(j + 1); } };
+      is.dur = () => { is.iptal = true; cut(); bitir(); };
+      const REPEATS = [1, 3, 5, 10, 0];   // 0: until the listener moves on
       const HIZLAR = [0.75, 1, 1.25, 1.5, 2];
       const mini = () => {
         let m = document.getElementById('koMini');
@@ -465,27 +473,41 @@
           m = document.createElement('div'); m.id = 'koMini'; m.className = 'ko-mini'; m.setAttribute('role', 'region'); m.setAttribute('aria-label', t('Oynatıcı'));
           m.innerHTML = `<button class="ko-mini-kucult" id="koMiniKucult" aria-label="${t('Küçült')}">⌄</button>
             <div class="ko-mini-tam"><p class="ayet" dir="rtl" lang="ar" id="koMiniAr"></p><p class="ko-meal" id="koMiniMeal"></p><p class="ko-mini-yer" id="koMiniYer2"></p></div>
-            <div class="ko-mini-ust"><div class="ko-mini-ad"><b id="koMiniYer"></b><small id="koMiniKari"></small></div>
+            <div class="ko-mini-ust"><button class="ko-mini-ad" id="koMiniReciter" aria-label="${t('Kâri değiştir')}"><b id="koMiniYer"></b><small><span id="koMiniKari"></span> ▾</small></button>
               <button id="koMiniGeri" aria-label="${t('Önceki ayet')}">⏮</button><button id="koMiniOyna" aria-label="${t('Duraklat')}">⏸</button><button id="koMiniIleri" aria-label="${t('Sonraki ayet')}">⏭</button><button id="koMiniTam" aria-label="${t('Büyüt')}">⤢</button><button id="koMiniKapat" aria-label="${t('Kapat')}">✕</button></div>
             <div class="ko-mini-bar"><i id="koMiniBar"></i></div>
-            <div class="ko-mini-hiz"><button id="koMiniEko" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniMik" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniEksi" aria-label="${t('Yavaşlat')}">−</button><span id="koMiniHiz"></span><button id="koMiniArti" aria-label="${t('Hızlandır')}">+</button></div>`;
+            <div class="ko-mini-hiz"><button id="koMiniRepeat" class="ko-mini-eko"></button><button id="koMiniEko" class="ko-mini-eko" aria-pressed="false"></button><button id="koMiniMik" class="ko-mini-eko" aria-pressed="false"></button><span class="ko-mini-speed"><button id="koMiniEksi" aria-label="${t('Yavaşlat')}">−</button><span id="koMiniHiz"></span><button id="koMiniArti" aria-label="${t('Hızlandır')}">+</button></span></div>`;
           document.body.appendChild(m);
           m.querySelector('#koMiniKapat').onclick = () => is.dur();
           m.querySelector('#koMiniTam').onclick = () => m.classList.add('tam');
           m.querySelector('#koMiniKucult').onclick = () => m.classList.remove('tam');
-          m.querySelector('#koMiniOyna').onclick = () => { if (!is.au) return; is.duraklat = !is.duraklat; if (is.duraklat) is.au.pause(); else is.au.play().catch(() => { }); m.querySelector('#koMiniOyna').textContent = is.duraklat ? '▶' : '⏸'; m.querySelector('#koMiniOyna').setAttribute('aria-label', is.duraklat ? t('Oynat') : t('Duraklat')); };
-          m.querySelector('#koMiniIleri').onclick = () => { clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; oynat(is.j + 1); };
-          m.querySelector('#koMiniGeri').onclick = () => { clearTimeout(is.bekle); if (is.au) is.au.onended = null; stopAudio(); is.duraklat = false; oynat(Math.max(0, is.j - 1)); };
+          is.drawPlay = () => { const b = m.querySelector('#koMiniOyna'); b.textContent = is.duraklat ? '▶' : '⏸'; b.setAttribute('aria-label', is.duraklat ? t('Oynat') : t('Duraklat')); };
+          const setPaused = on => {
+            if (!is.au || is.duraklat === on) return; is.duraklat = on;
+            if (on) is.au.pause(); else if (is.pending) { const f = is.pending; is.pending = null; f(); } else if (!is.waiting) is.au.play().catch(() => { });
+            is.drawPlay();
+          };
+          m.querySelector('#koMiniOyna').onclick = () => setPaused(!is.duraklat);
+          is.drawRepeat = () => { const b = m.querySelector('#koMiniRepeat'), on = is.repeat !== 1; b.textContent = '🔁 ' + (is.repeat === 0 ? '∞' : on ? `${Math.min(is.round, is.repeat)}/${is.repeat}` : '1×'); b.classList.toggle('aktif', on); b.setAttribute('aria-label', is.repeat === 0 ? t('Ayet tekrarı: durdurana kadar') : t('Ayet tekrarı: {0} kez', is.repeat)); };
+          m.querySelector('#koMiniRepeat').onclick = () => {
+            is.repeat = REPEATS[(REPEATS.indexOf(is.repeat) + 1) % REPEATS.length]; is.round = 1; is.drawRepeat();
+            S.ayar.ayahRepeat = is.repeat || 1; saveState();   // "until I move on" is only for now: next time it would look stuck
+          };
+          m.querySelector('#koMiniReciter').onclick = () => {
+            const was = is.duraklat; setPaused(true);
+            reciterSheet(picked => { if (is.iptal) return; if (!picked) return setPaused(was); const r = is.round; cut(); is.round = r; oynat(is.j, true); });
+          };
+          m.querySelector('#koMiniIleri').onclick = () => jump(is.j + 1);
+          m.querySelector('#koMiniGeri').onclick = () => jump(is.j - 1);
           const hizDeg = d => { const h = S.ayar.hiz || 1, i = Math.min(HIZLAR.length - 1, Math.max(0, HIZLAR.indexOf(h) < 0 ? 1 : HIZLAR.indexOf(h)) + d); S.ayar.hiz = HIZLAR[i]; saveState(); if (is.au) is.au.playbackRate = HIZLAR[i]; m.querySelector('#koMiniHiz').textContent = HIZLAR[i] + '×'; };
           m.querySelector('#koMiniEksi').onclick = () => hizDeg(-1); m.querySelector('#koMiniArti').onclick = () => hizDeg(1);
           m.querySelector('#koMiniHiz').textContent = (S.ayar.hiz || 1) + '×';
           // Echo mode: the reciter reads the ayah, then it is silent while you repeat it, then the next ayah (button: on/off; long wait: 1× / 1.5× / 2× of the ayah length)
-          const ekoCiz = () => { const b = m.querySelector('#koMiniEko'); b.textContent = is.eko ? `🗣️ ${t('Tekrar açık')} · ${S.ayar.ekoBekle || 1.5}×` : `🗣️ ${t('Tekrar kapalı')}`; b.setAttribute('aria-pressed', is.eko ? 'true' : 'false'); b.classList.toggle('aktif', is.eko); };
+          const ekoCiz = () => { const b = m.querySelector('#koMiniEko'); b.textContent = is.eko ? `🗣️ ${t('Hocadan tekrar')} ✓ ${S.ayar.ekoBekle || 1.5}×` : `🗣️ ${t('Hocadan tekrar')}`; b.setAttribute('aria-pressed', is.eko ? 'true' : 'false'); b.classList.toggle('aktif', is.eko); };
           const mikCiz = () => { const b = m.querySelector('#koMiniMik'); b.hidden = !is.eko; b.textContent = S.ayar.ekoMik ? `🎙️ ${t('Sesimi algıla: açık')}` : `🎙️ ${t('Sesimi algıla: kapalı')}`; b.setAttribute('aria-pressed', S.ayar.ekoMik ? 'true' : 'false'); b.classList.toggle('aktif', !!S.ayar.ekoMik); };
           is.ekoCiz = () => { ekoCiz(); mikCiz(); }; ekoCiz(); mikCiz();
           m.querySelector('#koMiniMik').onclick = async () => { if (S.ayar.ekoMik) { S.ayar.ekoMik = false; if (is.vad) { is.vad.close(); is.vad = null; } } else { try { is.vad = await echoVadOpen(); S.ayar.ekoMik = true; } catch (e) { toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); } } saveState(); mikCiz(); };
           m.querySelector('#koMiniEko').onclick = () => { if (!is.eko) is.eko = true; else { const l = [1, 1.5, 2], i = l.indexOf(S.ayar.ekoBekle || 1.5); if (i === l.length - 1) is.eko = false; else S.ayar.ekoBekle = l[i + 1]; saveState(); } ekoCiz(); mikCiz(); };
-          m.querySelector('#koMiniKari').textContent = currentReciter().ad;
           is.iz = setInterval(() => {
             if (is.iptal) return;
             if (!document.body.contains(btn)) return is.dur();   // başka ekrana geçildi
@@ -494,33 +516,35 @@
         }
         return m;
       };
-      const oynat = j => {
+      const oynat = (j, again) => {   // again: same ayah once more (repeat, new reciter), so the page does not jump
         if (is.iptal || !document.body.contains(btn)) return bitir();
         temizle();
         if (j >= ay.length) {   // end of the page: the whole page was listened to; continue with the next page
           const devam = p < 604 && !is.iptal; bitir(); markPageRead(p, true);
-          if (devam) { EKRAN.sayfa._dinleDevam = true; EKRAN.sayfa._eko = is.eko; git_(p + 1); } else if (p >= 604) toast(t('Mushafın sonuna geldin. Allah kabul etsin! 🤲'));
+          if (devam) { EKRAN.sayfa._dinleDevam = true; EKRAN.sayfa._eko = is.eko; EKRAN.sayfa._repeat = is.repeat; git_(p + 1); } else if (p >= 604) toast(t('Mushafın sonuna geldin. Allah kabul etsin! 🤲'));
           return;
         }
         if (j < 0) j = 0;
-        is.j = j; const [n, a] = ay[j], el = app.querySelector(`.ko-a[data-ayet="${n}:${a}"]`); if (el) { el.classList.add('calan'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        const m = mini(); m.querySelector('#koMiniYer').textContent = `${surahNumberName(n)} · ${t('{0}. ayet', a)}`; m.querySelector('#koMiniYer2').textContent = `${surahNumberName(n)} ${n}:${a}`;
+        is.j = j; const [n, a] = ay[j], el = app.querySelector(`.ko-a[data-ayet="${n}:${a}"]`); if (el) { el.classList.add('calan'); if (!again) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        is.waiting = false; const m = mini(); is.drawPlay(); is.drawRepeat(); m.querySelector('#koMiniKari').textContent = currentReciter().ad; m.querySelector('#koMiniYer').textContent = `${surahNumberName(n)} · ${t('{0}. ayet', a)}`; m.querySelector('#koMiniYer2').textContent = `${surahNumberName(n)} ${n}:${a}`;
         const y = SURAH(n); m.querySelector('#koMiniAr').textContent = y ? y.ayet[a - 1] : '';
         m.querySelector('#koMiniMeal').textContent = selectedMeals().map(z => (mealData(z, n) || [])[a - 1]).filter(Boolean).join(' ');
         const bar = m.querySelector('#koMiniBar'); if (bar) bar.style.width = '0%';
         const au = new Audio(audioSource(ayahUrl(`${n}:${a}`))); ses = au; is.au = au; au.playbackRate = S.ayar.hiz || 1;
         au.onended = () => {
-          if (!is.eko) return setTimeout(() => oynat(j + 1), 300);
+          is.waiting = true;
+          if (!is.eko) { is.bekle = setTimeout(() => proceed(() => nextStep(j)), 300); return; }
           // echo mode: stay silent for a while (the ayah's own length × factor) so the user can repeat it, with a visible countdown
           const ms = Math.max(2000, Math.round((au.duration || 4) * 1000 / (S.ayar.hiz || 1) * (S.ayar.ekoBekle || 1.5))), t0 = Date.now(), mm = document.getElementById('koMini'), kari = mm && mm.querySelector('#koMiniKari'), bar2 = mm && mm.querySelector('#koMiniBar');
           if (kari) kari.textContent = `🎙️ ${t('Şimdi sen oku…')}`; if (el) el.classList.add('sira-sende');
-          const iz = setInterval(() => { if (is.iptal) return clearInterval(iz); if (bar2) bar2.style.width = Math.max(0, 100 - (Date.now() - t0) / ms * 100) + '%'; }, 200);
-          const ileri = () => { if (is.iptal || is.j !== j) return; clearInterval(iz); clearTimeout(is.bekle); if (is.izle) is.izle.stop(); if (el) el.classList.remove('sira-sende'); if (kari) kari.textContent = currentReciter().ad; oynat(j + 1); };
+          const iz = is.echoTimer = setInterval(() => { if (is.iptal) return clearInterval(iz); if (bar2) bar2.style.width = Math.max(0, 100 - (Date.now() - t0) / ms * 100) + '%'; }, 200);
+          const ileri = () => { if (is.iptal || is.au !== au || !is.waiting) return; is.waiting = false; clearInterval(iz); clearTimeout(is.bekle); if (is.izle) is.izle.stop(); if (el) el.classList.remove('sira-sende'); if (kari) kari.textContent = currentReciter().ad; proceed(() => nextStep(j)); };
           // timer fallback: never cut the user off while they are still speaking (detector mode extends the wait up to 2×)
           const bekleBit = () => { if (is.izle && is.izle.konusuyor() && Date.now() - t0 < ms * 2) { is.bekle = setTimeout(bekleBit, 300); return; } ileri(); };
           is.bekle = setTimeout(bekleBit, ms);
-          if (S.ayar.ekoMik) (async () => { try { if (!is.vad) is.vad = await echoVadOpen(); if (is.iptal) return is.vad.close(); is.izle = echoVadWatch(is.vad, () => { if (!is.iptal) setTimeout(ileri, 250); }); } catch (e) { S.ayar.ekoMik = false; saveState(); if (is.ekoCiz) is.ekoCiz(); } })();
-        }; au.onerror = () => { is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); }; au.play().catch(() => is.dur());
+          if (S.ayar.ekoMik) (async () => { try { if (!is.vad) is.vad = await echoVadOpen(); if (is.iptal) return is.vad.close(); if (!is.waiting || is.au !== au) return; is.izle = echoVadWatch(is.vad, () => { if (!is.iptal) setTimeout(ileri, 250); }); } catch (e) { S.ayar.ekoMik = false; saveState(); if (is.ekoCiz) is.ekoCiz(); } })();
+        }; au.onerror = () => { if (is.au !== au || is.iptal) return; is.dur(); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); };
+        au.play().catch(e => { if (is.au === au && !is.duraklat && !(e && e.name === 'AbortError')) is.dur(); });   // paused or replaced while still loading is not a failure
       };
       stopAudio();
       // started from a chosen ayah (ayah card: "Buradan tekrarla" / "Buradan dinle"): begin there instead of the page start

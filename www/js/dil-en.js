@@ -2350,8 +2350,6 @@ window.__EN_SOZLUK = {
  "bir sûreyi istediğin kadar": "repeat a surah as much as you like",
  "hocana gönder": "send to your teacher",
  "Hocadan sonra tekrar": "Repeat after the teacher",
- "Tekrar açık": "Repeat on",
- "Tekrar kapalı": "Repeat off",
  "Şimdi sen oku…": "Now you read…",
  "Hocadan tekrar": "Echo",
  "Okuma biçimi": "Reading mode",
@@ -2481,4 +2479,8 @@ window.__EN_SOZLUK = {
   "İnternetsiz Kur'an": "Offline Quran",
   "Bütün sûreleri bu cihaza indir": "Save all surahs on this device",
   "İndirme hazır değil. Uygulamayı internet varken kapatıp yeniden aç.": "The download is not ready. Close the app and open it again while online.",
+  "Ayet tekrarı: durdurana kadar": "Verse repeat: until you move on",
+  "Ayet tekrarı: {0} kez": "Verse repeat: {0} times",
+  "▶ Dinlerken 🔁 ile ayetin kaç kez çalacağını seç; kâriyi değiştirmek için adına dokun.": "▶ While listening, use 🔁 to choose how many times a verse plays; tap the reciter's name to change it.",
+  "Son dinlediklerin": "Recently used",
 };
