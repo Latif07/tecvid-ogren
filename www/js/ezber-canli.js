@@ -362,7 +362,7 @@
     n = +n; const x = SURAH(n);
     if (!x) {
       app.innerHTML = `${pageHeader(esc(surahNumberName(n)))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
-      loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); }).catch(() => toast(t('Sûre açılamadı.')));
+      loadSurah(n).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); }).catch(() => surahLoadFailed('ezberCalis', n));
       return;
     }
     if (LIVE) stopLive(true);
@@ -687,7 +687,7 @@
     const o1 = oran(once), o2 = oran(simdi_);
     app.innerHTML = `${pageHeader(isChildProfile() ? t('Okuma raporu') : t('İlerleme'))}<main>
       ${progressTabs('okumaRaporu')}
-      <article class="kart"><p>${t('Bir sûre aç, ayetin altındaki 🎤 düğmesine dokun ve oku. Yapay zekâ okuyuşunu dinler; kelime kelime harf, hareke, med, ğunne, ihfâ, iklâb, idğâm, şedde ve kalkale hatalarını gösterir.')}</p>
+      <article class="kart"><p>${t('Bir sûre aç, ayetin altındaki “⋯” düğmesine, sonra “🎤 Oku, kontrol et”e dokun ve oku. Yapay zekâ okuyuşunu dinler; kelime kelime harf, hareke, med, ğunne, ihfâ, iklâb, idğâm, şedde ve kalkale hatalarını gösterir.')}</p>
         <p class="soluk kucukyazi">${t('Model telefonda çalışır, ses hiçbir yere gönderilmez. Yapay zekâ yanılabilir; bir hocanın yerini tutmaz.')}</p>
         <button class="btn" data-sekme-git-ic="sureler">${t('Sûre seç ve oku')}</button></article>
       ${top ? `<div class="istatler kart"><div><b>${top}</b><small>${t('okunan ayet')}</small></div><div><b>${percentString(Math.round(temiz / top * 100))}</b><small>${t('hatasız')}</small></div><div><b>${acik}</b><small>${t('açık hata')}</small></div><div><b>${ince}</b><small>${t('ince hata')}</small></div></div>

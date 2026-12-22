@@ -1935,7 +1935,7 @@ body:not(.cocuk-modu) .emo { filter: grayscale(.9) contrast(.9); opacity: .78; f
 .ez-bos-not { margin: 0 0 8px; }
 .ez-sekme { display: flex; gap: 6px; margin: 4px 0 12px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 4px; }
 .ez-sekme button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: none; font: inherit; font-weight: 650; color: var(--soluk); }
-.ez-sekme button.aktif { background: var(--ana); color: #fff; } .ez-sekme small { opacity: .8; font-weight: 500; }
+.ez-sekme button.aktif { background: var(--ana-btn, var(--ana)); color: #fff; } .ez-sekme small { opacity: .8; font-weight: 500; }
 .ez-liste { display: flex; flex-direction: column; gap: 8px; }
 .ez-satir { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; text-align: left; font: inherit; color: inherit; }
 .ez-satir .ez-halka { width: 40px; height: 40px; flex: none; } .ez-ad { flex: 1; display: flex; flex-direction: column; } .ez-ad small { color: var(--soluk); } .ez-ok { color: var(--soluk); font-size: 1.3rem; }
@@ -2112,3 +2112,25 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .kural-satir small { color: var(--soluk); font-size: .78rem; line-height: 1.3; }
 .kural-satir i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
 .kural-satir i { background: currentColor; }
+
+/* Audit fixes (22 Dec 2026) */
+/* white on gold was unreadable (1.9:1 in dark): dark ink on gold passes in both themes */
+.gunluk-adim.simdi .gunluk-no, .mesk-adimlar span.simdi, .hkt-no, .sesbtn.caliyor, .c-oynat.caliyor { color: #1f1603; }
+/* Arabic surah names in lists: the icon column was 34px, names spilled out of the card */
+.bolum .ikon.surah-ar { width: 82px; font-size: 1.3rem; line-height: 1.5; white-space: nowrap; }
+/* reader header: surah name and page number on two lines, the page number is never cut */
+.reader-title { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.reader-page { display: block; font-size: .78rem; font-weight: 600; opacity: .9; line-height: 1.2; }
+/* small locked stations: three or more letters stay inside the circle */
+.c-durak-mini .c-durak-ic { white-space: nowrap; overflow: hidden; }
+.c-durak-mini .ar, .c-durak-mini .ar.uzun-ikon { font-size: .68rem; line-height: 1.2; }
+/* summary cards on phones: rule name and example on one line, explanation at full width below */
+@media screen and (max-width: 480px) {
+  .kk-tablo:not(.kk-isik) tr { display: grid; grid-template-columns: 1fr auto; border-bottom: 1px solid var(--cizgi); padding: 6px 0; }
+  .kk-tablo:not(.kk-isik) th, .kk-tablo:not(.kk-isik) td { border-bottom: 0; }
+  .kk-tablo:not(.kk-isik) th { grid-area: 1 / 1; white-space: normal; }
+  .kk-tablo:not(.kk-isik) td { grid-area: 2 / 1 / 3 / 3; }
+  .kk-tablo:not(.kk-isik) td.kk-ornek { grid-area: 1 / 2; }
+  .kk-isik th { white-space: normal; }
+}
+@media (max-width: 350px) { .ust:has(.reader-page) .logo { display: none; } }

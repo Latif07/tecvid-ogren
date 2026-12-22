@@ -41,6 +41,9 @@ jobs:
       - name: Sürüm numarasını yaz (önbellek yenilensin)
         run: |
           sed -i "s/SURUM_YER/${{ github.run_number }}-${GITHUB_SHA::7}/" www/sw.js
+          # data caches are named after the content, so a new version does not wipe downloaded surahs or the model
+          K=$(git rev-parse HEAD:www/kuran); M=$(git rev-parse HEAD:www/model); O=$(git rev-parse HEAD:www/js/ort)
+          sed -i "s/KURAN_YER/${K::10}/; s/MODEL_YER/${M::10}-${O::10}/" www/sw.js
           sed -i "s/YAYIN_YER/#${{ github.run_number }}/" www/js/surumler.js
           # the newest release note gets the real publish date and time (UK time), never a hand-written one
           V=$(grep -o "SURUM = '[^']*'" www/js/surumler.js | cut -d"'" -f2)

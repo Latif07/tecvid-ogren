@@ -5,6 +5,8 @@ Not: Bu **simüle edilmiş bir toplantıdır**. Tasarımcı, UI, geliştirici, �
 Yöntem: yaklaşık 70 yetişkin ekranı (açık, koyu, İngilizce, 320 px, büyük yazı) ve 8 çocuk ekranı Playwright ile çizildi; ilk açılış (4 yol), çocuk modundan çıkış ve çevrimdışı açılış denendi. Gerçek telefon, mikrofon ve ses çalma denenmedi.
 
 ## A. Hatalar
+
+Durum: 1–4 ve 7–14 düzeltildi (yayın bekliyor). Açık: 5, 6, 15–19.
 Önemli
 1. Çevrimdışı (web): uygulama açılıyor, ama önceden açılmamış sûre/sayfa "Sûre açılamadı" diyor; "internet yok" demiyor. (`sw.js`, KABUK'ta sûre verisi yok)
 2. Web: her yeni sürüm eski önbelleğin tamamını siliyor; açılmış sûreler ve 23 MB okuma modeli yeniden iniyor. (`sw.js` activate)

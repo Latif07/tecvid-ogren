@@ -120,6 +120,20 @@ const EKRANLAR = [
     } catch (e) { kontrol(`ekran: ${ad}`, false, e.message.split('\n')[0]); }
   }
 
+  // Audit fixes (22 Dec 2026): names inside the card, chosen script in Meşk, page number visible, offline message with retry
+  try {
+    const af = await sayfa.evaluate(async () => {
+      const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)), r = {};
+      const spill = () => [...document.querySelectorAll('.surah-ar')].filter(e => e.scrollWidth > e.clientWidth + 1).length + '/' + document.querySelectorAll('.surah-ar').length;
+      T.git('mesk'); await w(150); r.mesk = spill(); T.git('sureTecvidSec'); await w(150); r.stc = spill();
+      T.git('mesk', 1, 2); await w(200); r.words = [...document.querySelectorAll('.mesk-ayet > span:not(.ayet-no)')].map(e => e.textContent).join(' '); r.expect = ayahText('1:2');
+      T.git('sayfa', 255); await w(900); const pg = document.querySelector('.reader-page'); r.page = pg && pg.textContent; r.cut = pg && pg.scrollWidth > pg.clientWidth + 1;
+      const f0 = window.fetch; window.fetch = () => Promise.reject(new Error('offline')); T.git('sure', 50); await w(200); r.retry = !!document.getElementById('surahRetry');
+      window.fetch = f0; if (r.retry) document.getElementById('surahRetry').click(); await w(900); r.back = !!document.querySelector('.ayet-kart'); return r;
+    });
+    kontrol('denetim: sûre adları kart içinde, Meşk seçili yazımda, sayfa no kesilmiyor, açılmayan sûre "Tekrar dene" ile açılıyor', /^0\/[1-9]/.test(af.mesk) && /^0\/[1-9]/.test(af.stc) && af.words === af.expect && /255/.test(af.page) && !af.cut && af.retry && af.back, JSON.stringify(af));
+  } catch (e) { kontrol('denetim düzeltmeleri testi çalıştı', false, String(e).slice(0, 200)); }
+
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {
     const once = hatalar.length;

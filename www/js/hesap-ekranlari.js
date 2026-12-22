@@ -47,7 +47,7 @@
       <label class="hb-secenek"><input type="checkbox" id="hbMuc" ${mucevved ? 'checked' : ''}> ${t('Mücevved (makamlı) kayıtları da kat')}</label>
     </main>`;
     bindReciterTab();
-    const metin = () => { const x = SURAH(1); if (!x) return; const yer = $('#hbMetin'); if (yer) yer.innerHTML = x.ayet.map((a, i) => `${esc(a)} <span class="ayet-no">﴿${(i + 1).toLocaleString('ar-EG')}﴾</span>`).join(' '); };
+    const metin = () => { const x = SURAH(1); if (!x) return; const yer = $('#hbMetin'); if (yer) yer.innerHTML = x.ayet.map((a, i) => `${esc(ayahText(`1:${i + 1}`))} <span class="ayet-no">﴿${(i + 1).toLocaleString('ar-EG')}﴾</span>`).join(' '); };
     if (SURAH(1)) metin(); else loadSurah(1).then(metin).catch(() => { });
     const goster = () => {
       const yer = $('#hbSonuc'); if (!yer || !S.hocaBul) return;
@@ -499,7 +499,7 @@
       <h2>${PR.liste.length > 1 ? t('Bu profili kim kullanacak?') : t('Uygulamayı kim kullanacak?')}</h2>
       <label class="alan"><span>${t('Adı (isteğe bağlı)')}</span><input id="pAd" maxlength="20" value="${esc(p.ad || '')}" placeholder="${t('Örn. Beyza')}" autocomplete="off"></label>
       <div class="yas-kartlar">${AGE_CARDS.map(([k, ik, ad, alt]) => `<button class="yas-kart y-${k}" data-yas="${k}"><span>${ik}</span><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>
-      <p class="soluk kucukyazi">${t('Yaş grubu yalnızca uygulamayı yaşa göre ayarlamak için kullanılır ve bir daha sorulmaz. Profil → Profiller bölümünden değiştirilebilir.')}</p></main>`;
+      <p class="soluk kucukyazi">${t('Yaş grubu yalnızca uygulamayı yaşa göre ayarlamak için kullanılır ve bir daha sorulmaz. Ben → Profiller ve çocuk modu bölümünden değiştirilebilir.')}</p></main>`;
     app.querySelectorAll('[data-yas]').forEach(b => b.onclick = () => {
       p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); saveProfiles(); syncProfiles();
       if (p.yas !== 'buyuk') S.ayar.seviye = 'cocuk';
@@ -644,6 +644,7 @@
     const g = S.gecmis.filter(h => h.tur !== 'alistirma');
     const ort = a => a.length ? Math.round(a.reduce((x, y) => x + y.yuzde, 0) / a.length) : null;
     const son10 = ort(g.slice(-10));
+    const plan = memorizationPlan(), memoDue = plan.yakin.filter(e => !plan.yeni[0] || e.n !== plan.yeni[0].n).length + plan.uzak.length;   // surahs due for review in Ezber (today's new lesson is not a review)
     const hafta = ts => Math.floor((nowMs() - ts) / (7 * GUN));
     const buHafta = g.filter(h => hafta(h.tarih) === 0), gecenHafta = g.filter(h => hafta(h.tarih) === 1);
     const ezberAyet = Object.values(S.ezber || {}).reduce((a, e) => a + (e.tam ? (e.toplam || e.a || 0) : (e.a || 0)), 0);
@@ -674,7 +675,7 @@
         <div><span>📈</span><b>${son10 == null ? '—' : percentString(son10)}</b><small>${t('son 10 ortalama')}</small></div>
         <div><span>🗓️</span><b>${buHafta.length}</b><small>${t('bu hafta test')}${gecenHafta.length ? ` · ${buHafta.length >= gecenHafta.length ? '▲' : '▼'} ${t('geçen hafta {0}', gecenHafta.length)}` : ''}</small></div>
         <div><span>🧠</span><b>${ezberAyet}</b><small>${t('ezber âyet')}</small></div>
-        <div><span>🔁</span><b>${dueItems().length}</b><small>${t('tekrar bekleyen')}</small></div>
+        <div><span>🔁</span><b>${dueItems().length + memoDue}</b><small>${t('tekrar bekleyen')}${memoDue ? ' · ' + t('{0} sûre', memoDue) : ''}</small></div>
       </div>
       ${thisWeekCard()}
       <h2 class="baslik">${t('Konu grupları')}</h2>
