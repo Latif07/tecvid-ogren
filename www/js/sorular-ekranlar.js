@@ -171,7 +171,7 @@
   // ------------------------------------------------------------ yönlendirme
   let screenStack = [];
   function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
-  function goBack() { if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  function goBack() { if (document.querySelector('.delete-cover')) return; if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   const homeRoot = () => isChildProfile() ? 'cocuk' : 'ana';
   function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
@@ -264,7 +264,7 @@
   history.pushState(null, '');
   try {
     const CapApp = window.capEklenti('App');
-    if (CapApp) CapApp.addListener('backButton', () => { if (screenStack.length > 1) goBack(); else if (screenStack[0][0] !== homeRoot() && !['hosgeldin', 'kimCalisiyor'].includes(screenStack[0][0])) homePage(); else CapApp.exitApp(); });
+    if (CapApp) CapApp.addListener('backButton', () => { if (document.querySelector('.delete-cover')) return; if (screenStack.length > 1) goBack(); else if (screenStack[0][0] !== homeRoot() && !['hosgeldin', 'kimCalisiyor'].includes(screenStack[0][0])) homePage(); else CapApp.exitApp(); });
   } catch (e) { /* tarayıcıda yok */ }
 
   const pageHeader = (baslik, geriVar = true, sag = '') => `<header class="ust">${geriVar ? `<button class="geri" data-git="geri" aria-label="${t('Geri')}">‹</button>` : '<img class="logo" src="icons/icon-192.png" alt="">'}<h1>${baslik}</h1>${sag}</header>`;
@@ -826,11 +826,13 @@
           <p>${t('İlerlemen, test geçmişin ve açtığın bölümler bu hesapta saklanır. Başka bir telefonda aynı hesapla girersen kaldığın yerden devam edersin.')}</p>
           <button class="btn genis" id="esitle">${t('🔄 Şimdi eşitle')}</button>
           <button class="btn genis ikincil" data-git="sinif">${t('👨‍🏫 Sınıf (hoca–öğrenci)')}</button>
-          <button class="btn genis ikincil" id="cikis">${t('Çıkış yap')}</button></article></main>`;
+          <button class="btn genis ikincil" id="cikis">${t('Çıkış yap')}</button></article>
+        <p class="ortala"><button class="link tehlike-yazi" data-git="hesapSil">${t('Hesabımı sil')}</button></p></main>`;
       $('#esitle').onclick = () => syncCloud(false);
       $('#cikis').onclick = async () => {
         if (!confirm(t('Çıkış yapılsın mı? İlerlemen hesabında kalır; bu telefondan silinir.'))) return;
-        try { await b.yukle(S); } catch (e) { if (!confirm(t('Son değişiklikler hesaba yüklenemedi (internet yok). Yine de çıkış yapılsın mı? Yüklenmemiş ilerleme kaybolur.'))) return; }
+        if (accountDeleting) { await b.cikis(); toast(t('Çıkış yapıldı')); return homePage(); }   // half-deleted account: this phone may hold the only copy, so keep it
+        try { await b.yukle(S, PR.aktif); } catch (e) { if (!confirm(t('Son değişiklikler hesaba yüklenemedi (internet yok). Yine de çıkış yapılsın mı? Yüklenmemiş ilerleme kaybolur.'))) return; }
         await b.cikis(); Object.keys(SB).forEach(k => delete SB[k]); const ayar = S.ayar; S = bos(); S.ayar = ayar; S.hesapUyariKapali = true; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
         toast(t('Çıkış yapıldı')); homePage();
       };

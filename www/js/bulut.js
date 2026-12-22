@@ -5,9 +5,10 @@ import { initializeApp } from './firebase/firebase-app.js';
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail,
-  GoogleAuthProvider, signInWithCredential, signOut, signInWithPopup, browserPopupRedirectResolver
+  GoogleAuthProvider, signInWithCredential, signOut, signInWithPopup, browserPopupRedirectResolver,
+  EmailAuthProvider, reauthenticateWithCredential, reauthenticateWithPopup, deleteUser, reload
 } from './firebase/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, getDocs, serverTimestamp } from './firebase/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, limit, getDocs, getDocsFromServer, getDocFromServer, serverTimestamp } from './firebase/firebase-firestore.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
 const authReady = FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('BURAYA');
@@ -33,6 +34,8 @@ const AUTH_ERRORS = {
   'auth/user-not-found': 'Bu e-posta ile hesap bulunamadı.',
   'auth/too-many-requests': 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.',
   'auth/network-request-failed': 'İnternet bağlantısı yok. Bağlanınca tekrar dene.',
+  'auth/requires-recent-login': 'Güvenlik için yeniden onay gerekiyor.',
+  'auth/user-mismatch': 'Başka bir Google hesabı seçtin. Bu hesapla giriş yaptığın Google hesabını seç.',
 };
 const AUTH_ERRORS_EN = {
   'auth/invalid-email': 'The email address is not valid.',
@@ -44,11 +47,44 @@ const AUTH_ERRORS_EN = {
   'auth/user-not-found': 'No account found with this email.',
   'auth/too-many-requests': 'Too many attempts. Wait a little and try again.',
   'auth/network-request-failed': 'No internet connection. Try again when you are online.',
+  'auth/requires-recent-login': 'Please confirm again for security.',
+  'auth/user-mismatch': 'You chose a different Google account. Choose the one you signed in with.',
 };
 const EN = window.DIL === 'en';
 const normalizeText = (tr, en) => EN ? en : tr;
 const turkishError = e => (EN ? AUTH_ERRORS_EN : AUTH_ERRORS)[e && e.code] || (e && e.message) || normalizeText('Bilinmeyen hata', 'Unknown error');
 function isReady() { if (!authReady) throw new Error(normalizeText('Hesap sistemi henüz yapılandırılmadı.', 'The account system is not configured yet.')); }
+
+// Google window (web) or native sheet (Android). reauth: confirm the signed-in user again instead of signing in
+async function googleAuth(reauth) {
+  isReady();
+  const Cap = window.Capacitor;
+  if (!(Cap && Cap.isNativePlatform && Cap.isNativePlatform())) {
+    // Web sürümü (iPhone / tarayıcı): Google açılır penceresi
+    try { return (await (reauth ? reauthenticateWithPopup(currentUser, new GoogleAuthProvider(), browserPopupRedirectResolver) : signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver))).user; }
+    catch (e) {
+      if (/popup-closed|cancelled-popup/.test(e && e.code)) throw new Error(normalizeText('Google girişi iptal edildi.', 'Google sign-in was cancelled.'));
+      if (/popup-blocked/.test(e && e.code)) throw new Error(normalizeText('Açılır pencere engellendi. Tarayıcı ayarlarından izin ver ya da e-postayla giriş yap.', 'The pop-up was blocked. Allow pop-ups or sign in with email.'));
+      if (/unauthorized-domain/.test(e && e.code)) throw new Error(normalizeText('Google girişi bu adreste henüz açık değil. Şimdilik e-postayla giriş yap.', 'Google sign-in is not enabled on this address yet. Use email for now.'));
+      throw new Error(turkishError(e));
+    }
+  }
+  const FA = window.capEklenti('FirebaseAuthentication');
+  if (!FA) throw new Error(normalizeText('Google girişi şu an kullanılamıyor.', 'Google sign-in is not available right now.'));
+  let sonuc;
+  // Önce Android Credential Manager; "[16] Account reauth failed" gibi bir hatada eski Google Sign-In akışıyla bir kez daha denenir
+  // (@capacitor-firebase/authentication 7.2+: useCredentialManager seçeneği, varsayılan true)
+  try { sonuc = await FA.signInWithGoogle(); }
+  catch (e1) {
+    if (/cancel/i.test(e1 && e1.message) && !/reauth/i.test(e1 && e1.message)) throw new Error(normalizeText('Google girişi iptal edildi.', 'Google sign-in was cancelled.'));
+    try { sonuc = await FA.signInWithGoogle({ useCredentialManager: false }); }
+    catch (e) { throw new Error(/cancel/i.test(e && e.message) ? normalizeText('Google girişi iptal edildi.', 'Google sign-in was cancelled.') : normalizeText('Google girişi başarısız: ', 'Google sign-in failed: ') + (e && e.message) + ' (' + (e1 && e1.message) + ')'); }
+  }
+  const idToken = sonuc && sonuc.credential && sonuc.credential.idToken;
+  if (!idToken) throw new Error(normalizeText('Google girişi tamamlanamadı.', 'Google sign-in could not be completed.'));
+  const credential = GoogleAuthProvider.credential(idToken);
+  try { return (await (reauth ? reauthenticateWithCredential(currentUser, credential) : signInWithCredential(auth, credential))).user; } catch (e) { throw new Error(turkishError(e)); }
+}
 
 window.Bulut = {
   hazir: authReady,
@@ -57,34 +93,7 @@ window.Bulut = {
   async kayit(eposta, sifre) { isReady(); try { return (await createUserWithEmailAndPassword(auth, eposta.trim(), sifre)).user; } catch (e) { throw new Error(turkishError(e)); } },
   async giris(eposta, sifre) { isReady(); try { return (await signInWithEmailAndPassword(auth, eposta.trim(), sifre)).user; } catch (e) { throw new Error(turkishError(e)); } },
   async sifreSifirla(eposta) { isReady(); try { await sendPasswordResetEmail(auth, eposta.trim()); } catch (e) { throw new Error(turkishError(e)); } },
-  async googleIle() {
-    isReady();
-    const Cap = window.Capacitor;
-    if (!(Cap && Cap.isNativePlatform && Cap.isNativePlatform())) {
-      // Web sürümü (iPhone / tarayıcı): Google açılır penceresi
-      try { return (await signInWithPopup(auth, new GoogleAuthProvider(), browserPopupRedirectResolver)).user; }
-      catch (e) {
-        if (/popup-closed|cancelled-popup/.test(e && e.code)) throw new Error(normalizeText('Google girişi iptal edildi.', 'Google sign-in was cancelled.'));
-        if (/popup-blocked/.test(e && e.code)) throw new Error(normalizeText('Açılır pencere engellendi. Tarayıcı ayarlarından izin ver ya da e-postayla giriş yap.', 'The pop-up was blocked. Allow pop-ups or sign in with email.'));
-        if (/unauthorized-domain/.test(e && e.code)) throw new Error(normalizeText('Google girişi bu adreste henüz açık değil. Şimdilik e-postayla giriş yap.', 'Google sign-in is not enabled on this address yet. Use email for now.'));
-        throw new Error(turkishError(e));
-      }
-    }
-    const FA = window.capEklenti('FirebaseAuthentication');
-    if (!FA) throw new Error(normalizeText('Google girişi şu an kullanılamıyor.', 'Google sign-in is not available right now.'));
-    let sonuc;
-    // Önce Android Credential Manager; "[16] Account reauth failed" gibi bir hatada eski Google Sign-In akışıyla bir kez daha denenir
-    // (@capacitor-firebase/authentication 7.2+: useCredentialManager seçeneği, varsayılan true)
-    try { sonuc = await FA.signInWithGoogle(); }
-    catch (e1) {
-      if (/cancel/i.test(e1 && e1.message) && !/reauth/i.test(e1 && e1.message)) throw new Error(normalizeText('Google girişi iptal edildi.', 'Google sign-in was cancelled.'));
-      try { sonuc = await FA.signInWithGoogle({ useCredentialManager: false }); }
-      catch (e) { throw new Error(/cancel/i.test(e && e.message) ? normalizeText('Google girişi iptal edildi.', 'Google sign-in was cancelled.') : normalizeText('Google girişi başarısız: ', 'Google sign-in failed: ') + (e && e.message) + ' (' + (e1 && e1.message) + ')'); }
-    }
-    const idToken = sonuc && sonuc.credential && sonuc.credential.idToken;
-    if (!idToken) throw new Error(normalizeText('Google girişi tamamlanamadı.', 'Google sign-in could not be completed.'));
-    try { return (await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))).user; } catch (e) { throw new Error(turkishError(e)); }
-  },
+  googleIle: () => googleAuth(false),
   async cikis() {
     if (!auth) return;
     try { const Cap = window.Capacitor; if (Cap && Cap.isNativePlatform && Cap.isNativePlatform()) { const FA = window.capEklenti('FirebaseAuthentication'); if (FA) await FA.signOut(); } } catch (e) { /* yoksay */ }
@@ -123,8 +132,66 @@ function profileDoc(pid) { return !pid || pid === 'p1' ? doc(db, 'users', curren
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 function loginRequired() { isReady(); if (!currentUser) throw new Error(normalizeText('Önce giriş yapmalısın.', 'You need to sign in first.')); }
-const networkError = e => { const m = String(e && (e.code || e.message) || ''); if (/permission/i.test(m)) return new Error(normalizeText('Bu işlem için izin yok. Sınıf kodunu kontrol et.', 'Permission denied. Check the class code.')); if (/unavailable|network|offline/i.test(m)) return new Error(normalizeText('İnternet bağlantısı yok.', 'No internet connection.')); return e instanceof Error ? e : new Error(m); };
+const networkError = e => { const m = String(e && (e.code || e.message) || ''); if (/permission/i.test(m)) return new Error(normalizeText('Bu işlem için izin yok. Sınıf kodunu kontrol et.', 'Permission denied. Check the class code.')); if (/unavailable|network|offline|timeout/i.test(m)) return new Error(normalizeText('İnternet bağlantısı yok.', 'No internet connection.')); return e instanceof Error ? e : new Error(m); };
+// A delete waits for the server for ever when the connection drops: give up after 20 s
+const withTimeout = (p, ms = 20000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('network timeout')), ms))]);
+// Deletes a query's documents step by step. Recordings (up to 900 KB, downloaded before deleting) go one at a time with a long limit for slow links
+async function eraseQuery(source, step = 10) {
+  for (;;) {
+    const docs = (await withTimeout(getDocsFromServer(query(source, limit(step))), 60000)).docs; if (!docs.length) return;
+    await withTimeout(Promise.all(docs.map(d => deleteDoc(d.ref))));
+  }
+}
+// Teacher: students' entries and recordings first (the rules look at the class document), then the class itself
+async function eraseClass(kod) {
+  await eraseQuery(collection(db, 'classes', kod, 'dinletme'), 1);
+  await eraseQuery(collection(db, 'classes', kod, 'ogrenciler'));
+  await withTimeout(deleteDoc(doc(db, 'classes', kod)));
+}
+// Student: own recordings, then own entry
+async function eraseMembership(kod) {
+  await eraseQuery(query(collection(db, 'classes', kod, 'dinletme'), where('ogrUid', '==', currentUser.uid)), 1);
+  await withTimeout(deleteDoc(doc(db, 'classes', kod, 'ogrenciler', currentUser.uid)));
+}
 Object.assign(window.Bulut, {
+  // 'password' or 'google': how the user confirms who they are before deleting the account
+  hesapTuru: () => currentUser && currentUser.providerData.some(p => p.providerId === 'password') ? 'password' : 'google',
+  // False when the account was deleted on another device (this one is signed out then); throws without internet
+  async hesapVarMi() {
+    if (!currentUser) return false;
+    try { await withTimeout(reload(currentUser)); return true; }
+    catch (e) { if (!/user-not-found|user-token-expired|user-disabled/.test(e && e.code)) throw e; await this.cikis(); return false; }
+  },
+  // Confirms the signed-in user again (Firebase asks for this before a deletion)
+  async hesapDogrula(password) {
+    loginRequired();
+    if (this.hesapTuru() !== 'password') { await googleAuth(true); return; }
+    try { await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, password)); }
+    catch (e) { throw new Error(/invalid-credential|wrong-password/.test(e && e.code) ? normalizeText('Şifre hatalı.', 'Wrong password.') : turkishError(e)); }
+  },
+  // Deletes the account and everything stored for it; call hesapDogrula first. classCodes: classes known on this phone (those in
+  // the cloud data are added). An error with .partial = true means some data is already gone
+  async hesapSil(classCodes, password) {
+    loginRequired();
+    const uid = currentUser.uid, userRef = doc(db, 'users', uid); let started = false;
+    try {
+      const main = await withTimeout(getDocFromServer(userRef)), profiles = (await withTimeout(getDocsFromServer(collection(db, 'users', uid, 'profiller')))).docs;
+      const codes = new Set(classCodes || []);
+      [main, ...profiles].forEach(d => { try { const v = JSON.parse((d.data() || {}).veri || 'null') || {}; (v.joinedCodes || []).forEach(k => codes.add(k)); (v.siniflar || (v.sinif ? [v.sinif] : [])).forEach(c => c && c.kod && codes.add(c.kod)); } catch (e) { /* unreadable backup: nothing to find in it */ } });
+      const own = (await withTimeout(getDocsFromServer(query(collection(db, 'classes'), where('hocaUid', '==', uid))))).docs;
+      started = true;
+      for (const kod of codes) await eraseMembership(kod);
+      for (const c of own) await eraseClass(c.id);
+      await eraseQuery(collection(db, 'users', uid, 'profiller'));
+      await withTimeout(deleteDoc(userRef));
+      try { await withTimeout(deleteUser(currentUser)); }
+      catch (e) {   // erasing many recordings can outlast the few minutes Firebase accepts the confirmation for
+        if (!(e && e.code === 'auth/requires-recent-login' && this.hesapTuru() === 'password')) throw e;
+        await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, password)); await withTimeout(deleteUser(currentUser));
+      }
+    } catch (e) { const x = /^auth\//.test(e && e.code || '') ? new Error(turkishError(e)) : networkError(e); x.partial = started; throw x; }
+    try { const FA = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.capEklenti('FirebaseAuthentication'); if (FA) await FA.signOut(); } catch (e) { /* the account is already gone */ }
+  },
   async sinifOlustur(ad) {
     loginRequired();
     for (let i = 0; i < 5; i++) {
@@ -140,7 +207,7 @@ Object.assign(window.Bulut, {
   },
   async siniflarim() {
     loginRequired();
-    try { const q = await getDocs(query(collection(db, 'classes'), where('hocaUid', '==', currentUser.uid))); return q.docs.map(d => Object.assign({ kod: d.id }, d.data())); } catch (e) { throw networkError(e); }
+    try { const q = await withTimeout(getDocsFromServer(query(collection(db, 'classes'), where('hocaUid', '==', currentUser.uid)))); /* from the server: offline must be an error, not "no classes" */ return q.docs.map(d => Object.assign({ kod: d.id }, d.data())); } catch (e) { throw networkError(e); }
   },
   async sinifaKatil(kod, ad, ozet) {
     loginRequired();
@@ -152,7 +219,7 @@ Object.assign(window.Bulut, {
     if (!currentUser || !kod) return;
     try { await setDoc(doc(db, 'classes', kod, 'ogrenciler', currentUser.uid), { ad: String(ad).slice(0, 60), ozet, guncelleme: serverTimestamp() }); } catch (e) { /* sonra tekrar denenir */ }
   },
-  async siniftanAyril(kod) { loginRequired(); try { await deleteDoc(doc(db, 'classes', kod, 'ogrenciler', currentUser.uid)); } catch (e) { throw networkError(e); } },
+  async siniftanAyril(kod) { loginRequired(); try { await eraseMembership(kod); } catch (e) { throw networkError(e); } },
   async ogrenciler(kod) {
     loginRequired();
     try { const q = await getDocs(collection(db, 'classes', kod, 'ogrenciler')); return q.docs.map(d => Object.assign({ uid: d.id }, d.data(), { guncelleme: d.data().guncelleme ? d.data().guncelleme.toMillis() : null })); } catch (e) { throw networkError(e); }
@@ -176,6 +243,6 @@ Object.assign(window.Bulut, {
   },
   async dinletmeDegerlendir(kod, id, puan, not) { loginRequired(); try { await updateDoc(doc(db, 'classes', kod, 'dinletme', id), { puan, not: String(not || '').slice(0, 300) }); } catch (e) { throw networkError(e); } },
   async dinletmeSil(kod, id) { loginRequired(); try { await deleteDoc(doc(db, 'classes', kod, 'dinletme', id)); } catch (e) { throw networkError(e); } },
-  async sinifSil(kod) { loginRequired(); try { await deleteDoc(doc(db, 'classes', kod)); } catch (e) { throw networkError(e); } }
+  async sinifSil(kod) { loginRequired(); try { await eraseClass(kod); } catch (e) { throw networkError(e); } }
 });
 window.dispatchEvent(new Event('bulut-hazir'));

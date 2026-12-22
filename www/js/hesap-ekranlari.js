@@ -137,6 +137,96 @@
     app.querySelectorAll('[data-ayar-ac]').forEach(b => b.onclick = () => { SETTINGS_OPEN.clear(); SETTINGS_OPEN.add(b.dataset.ayarAc); navigateTo('ayarlar'); });
   };
 
+  // ------------------------------------------------------------ delete the account
+  const profileKey = id => id === 'p1' ? 'tecvid-ogren.v1' : 'tecvid-ogren.v1.' + id;
+  const readProfileData = id => { if (id === PR.aktif) return S; try { return JSON.parse(localStorage.getItem(profileKey(id)) || 'null') || {}; } catch (e) { return {}; } };
+  const writeProfileData = (id, d) => { try { localStorage.setItem(profileKey(id), JSON.stringify(d)); } catch (e) { throw new Error(t('Kaydedilemedi: ') + e.message); } };
+  // A deleted profile's class codes go to another profile, so account deletion still finds them
+  function handOverCodes(from, codes) {
+    if (from !== PR.aktif) { S.joinedCodes = [...new Set([...knownClassCodes(S), ...codes])]; saveState(); return; }
+    const to = PR.liste.find(p => p.id !== from); if (!to) return;
+    const d = readProfileData(to.id); d.joinedCodes = [...new Set([...knownClassCodes(d), ...codes])]; try { writeProfileData(to.id, d); } catch (e) { }
+  }
+  // Brings every profile's cloud progress to this phone (sync only downloads the open profile) before the cloud copy is deleted
+  async function downloadAllProfiles() {
+    for (const p of PR.liste) {
+      const remote = await B().indir(p.id); if (!remote) continue;
+      const merged = birlestir(Object.assign(bos(), readProfileData(p.id)), Object.assign(bos(), remote));
+      if (p.id === PR.aktif) S = merged;
+      writeProfileData(p.id, merged);
+    }
+  }
+  // Empties a voice-recording database without creating it when it does not exist
+  const clearDatabase = name => new Promise(done => {
+    try {
+      const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => done(); r.onblocked = () => done();
+      r.onsuccess = () => { const db = r.result, stores = [...db.objectStoreNames]; if (!stores.length) { db.close(); return done(); } const x = db.transaction(stores, 'readwrite'); stores.forEach(s => x.objectStore(s).clear()); x.oncomplete = x.onerror = x.onabort = () => { db.close(); done(); }; };
+    } catch (e) { done(); }
+  });
+  // Everything the user made on this phone; language, theme and downloaded reciter audio stay
+  async function eraseLocalData() {
+    const keep = ['tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses'];
+    try { Object.keys(localStorage).filter(k => /^(tecvid-ogren|hk)\./.test(k) && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    const ln = LN(); if (ln) { try { await ln.cancel({ notifications: [...REMINDER_ID, ...WEEK_ID].map(id => ({ id })) }); } catch (e) { } }
+    await Promise.all(['tecvid-notses', 'husn-harf-ses'].map(clearDatabase));
+  }
+  EKRAN.hesapSil = function () {
+    if (!B() || !B().hazir || !signedIn()) return EKRAN.hesap();
+    const k = B().kullanici(), withPassword = B().hesapTuru() === 'password';
+    app.innerHTML = `${pageHeader(t('Hesabımı sil'))}<main>
+      <article class="kart"><h2>${esc(k.email || k.displayName || t('Hesap'))}</h2>
+        <p>${t('Hesabın ve sunucudaki verilerin kalıcı olarak silinir. Geri alınamaz.')}</p>
+        <ul><li>${PR.liste.length > 1 ? t('{0} profilin ilerlemesi ve notları (çocuk profilleri dahil)', PR.liste.length) : t('İlerlemen ve notların')}</li><li>${t('Katıldığın sınıflardaki kaydın ve gönderdiğin ses kayıtları')}</li><li id="delOwn" hidden></li></ul></article>
+      <article class="kart form">
+        ${withPassword ? `<label>${t('Onay için şifreni yaz')}<input id="delPassword" type="password" autocomplete="current-password"></label>` : `<p>${t('Onay için Google hesabını bir kez daha seçmen istenecek.')}</p>`}
+        <label class="secim-satir"><input type="checkbox" id="delLocal"> ${t('Bu telefondaki ilerlemeyi de sil')}</label>
+        <p class="soluk kucukyazi">${t('İşaretlemezsen ilerlemen yalnızca bu telefonda kalır; uygulamayı hesapsız kullanmaya devam edersin.')}</p>
+        <p class="hata" id="delError" role="alert"></p>
+        <button class="btn genis ikincil" id="delRetry" hidden>${t('Tekrar dene')}</button>
+        <button class="btn genis tehlike" id="delOk" disabled>${t('Hesabımı kalıcı olarak sil')}</button>
+        <button class="btn genis ikincil" id="delCancel">${t('Vazgeç')}</button></article></main>`;
+    const btn = $('#delOk'), fail = m => { const e = $('#delError'); if (e) e.textContent = m || ''; };
+    let own = null;   // classes the user teaches: the button opens only once they are known
+    const loadOwn = async () => {
+      btn.disabled = true; $('#delRetry').hidden = true; fail();
+      try { own = await B().siniflarim(); } catch (x) { fail(x.message); if ($('#delRetry')) $('#delRetry').hidden = false; return; }
+      const li = $('#delOwn'); if (!li) return;
+      if (own.length) { li.hidden = false; li.innerHTML = `<b>${esc(ownText())}</b>`; }
+      btn.disabled = false;
+    };
+    const ownText = () => t('Hocası olduğun {0} sınıf: {1}. Öğrencilerin için de kapanır.', own.length, own.map(c => c.ad || c.kod).join(', '));
+    $('#delRetry').onclick = loadOwn; loadOwn();
+    $('#delCancel').onclick = goBack;
+    btn.onclick = async () => {
+      const password = withPassword ? $('#delPassword').value : '', local = $('#delLocal').checked; fail();
+      if (withPassword && !password) return fail(t('Şifreni yaz.'));
+      if (isChildProfile()) { window.ebeveynPin.kilitle(); if (!(await askParentLock())) return; }
+      const text = local ? t('Hesabın ve bu telefondaki bütün profiller silinecek. Geri alınamaz.') : t('Hesabın ve sunucudaki verilerin silinecek. Geri alınamaz.');
+      if (!(await confirmDialog(t('Hesabın silinsin mi?'), text + (own.length ? ' ' + ownText() : ''), t('Evet, sil')))) return;
+      // Covers the whole screen: leaving half way (back button, profile switch) must not be possible
+      const cover = document.createElement('div'); cover.className = 'modal-arka delete-cover'; cover.setAttribute('role', 'alertdialog'); cover.setAttribute('aria-modal', 'true');
+      cover.innerHTML = `<div class="modal kart"><h2>${t('Hesabın siliniyor…')}</h2><p>${t('Uygulamayı kapatma.')}</p></div>`; document.body.appendChild(cover);
+      if (document.activeElement) document.activeElement.blur();
+      const wasPartial = accountDeleting;   // still set from an earlier attempt that stopped half way
+      accountDeleting = true; clearTimeout(yuklemeZamanlayici);
+      try {
+        await B().hesapDogrula(password);   // first: a Google window may only open straight after the tap
+        for (let i = 0; esitleniyor && i < 150; i++) await new Promise(r => setTimeout(r, 100));
+        if (esitleniyor) throw new Error(t('Eşitleme bitmedi; bağlantını kontrol et.'));
+        if (!local) await downloadAllProfiles();
+        await B().hesapSil(PR.liste.flatMap(p => knownClassCodes(readProfileData(p.id))), password);
+      } catch (x) {
+        cover.remove(); const partial = x.partial || wasPartial;
+        if (!partial) accountDeleting = false;   // after a partial deletion nothing is uploaded until the app is opened again
+        fail(x.message + ' ' + (partial ? t('Verilerinin bir kısmı silindi ama hesabın duruyor. Bitirmek için tekrar dene.') : t('Hesabın silinmedi; tekrar deneyebilirsin.'))); return;
+      }
+      if (local) { await eraseLocalData(); location.reload(); return; }
+      Object.keys(SB).forEach(c => delete SB[c]);
+      PR.liste.forEach(p => { const d = readProfileData(p.id); d.siniflar = []; d.joinedCodes = []; delete d.sinif; try { writeProfileData(p.id, d); } catch (e) { } });
+      accountDeleting = false; cover.remove(); toast(t('Hesabın silindi')); homePage();
+    };
+  };
+
   const SETTINGS_OPEN = new Set();   // Ayarlar'da açık bölümler (ekran yeniden çizilince kapanmasın)
   EKRAN.ayarlar = function () {
     const yedek = JSON.stringify(S);
@@ -184,7 +274,7 @@
         <div class="ayar-govde">
         <div class="dil-sec"><button class="btn ${DIL === 'tr' ? '' : 'ikincil'}" data-dil="tr">Türkçe</button><button class="btn ${DIL === 'en' ? '' : 'ikincil'}" data-dil="en">English</button></div></div></details>
       <details class="kart ayar-bolum" data-bol="y"><summary><span class="ayar-ik">${IKON.bulut}</span><span class="ayar-bas"><b>${t('Hesap ve yedek')}</b><small>${hk ? esc(hk.email || '') : t('Giriş yapılmadı')}</small></span></summary>
-        <div class="ayar-govde"><div class="satir sola"><button class="btn ${hk ? 'ikincil' : ''}" data-git="hesap">${hk ? t('Hesabım') : t('Giriş yap / Hesap aç')}</button></div><p style="margin-top:16px"><b>${t('Yedek')}</b></p><p>${t('İlerlemen ve geçmişin telefonda saklanır. Uygulamayı silmeden önce ya da yeni bir telefona geçerken yedeğini kopyalayıp bir yere (not, e-posta) kaydet.')}</p>
+        <div class="ayar-govde"><div class="satir sola"><button class="btn ${hk ? 'ikincil' : ''}" data-git="hesap">${hk ? t('Hesabım') : t('Giriş yap / Hesap aç')}</button>${hk ? `<button class="link tehlike-yazi" data-git="hesapSil">${t('Hesabımı sil')}</button>` : ''}</div><p style="margin-top:16px"><b>${t('Yedek')}</b></p><p>${t('İlerlemen ve geçmişin telefonda saklanır. Uygulamayı silmeden önce ya da yeni bir telefona geçerken yedeğini kopyalayıp bir yere (not, e-posta) kaydet.')}</p>
         <textarea id="yedek" rows="4" readonly aria-label="${t('Yedek verisi')}">${esc(yedek)}</textarea>
         <div class="satir sola"><button class="btn" id="kopyala">${t('Yedeği kopyala')}</button></div>
         <p>${t('Yedeği geri yüklemek için aşağıya yapıştır:')}</p>
@@ -240,9 +330,9 @@
     };
     $('#sifirla').onclick = async () => {
       if (!confirm(signedIn() ? t('Emin misin? Bu profilin ilerlemesi ve test geçmişi silinecek (hesabındakiler de).') : t('Emin misin? Bu profilin ilerlemesi ve test geçmişi silinecek.'))) return;
-      const ayar = S.ayar; S = bos(); S.ayar = ayar; S.hesapUyariKapali = true; clearTimeout(yuklemeZamanlayici);
+      const ayar = S.ayar, codes = knownClassCodes(S); S = bos(); S.ayar = ayar; S.joinedCodes = codes; S.hesapUyariKapali = true; clearTimeout(yuklemeZamanlayici);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
-      if (signedIn()) { try { await B().yukle(S, PR.aktif); } catch (e) { toast(t('Hesaptaki veriler silinemedi: internet yok')); } }
+      if (signedIn() && !accountDeleting) { try { await B().yukle(S, PR.aktif); } catch (e) { toast(t('Hesaptaki veriler silinemedi: internet yok')); } }
       homePage();
     };
     app.querySelectorAll('.ayar-bolum').forEach(d => { if (SETTINGS_OPEN.has(d.dataset.bol)) d.open = true; d.addEventListener('toggle', () => { if (d.open) SETTINGS_OPEN.add(d.dataset.bol); else SETTINGS_OPEN.delete(d.dataset.bol); }); });
@@ -581,6 +671,7 @@
       PR.silinen = (PR.silinen || []).filter(x => x.id !== p.id).concat([{ id: p.id, silindi: true, d: Date.now() }]);
       saveProfiles(); syncProfiles();
       const kesinlestir = () => {   // geri alma süresi dolunca: yerel ilerleme verisini ve bulut veri belgesini sil
+        const codes = knownClassCodes(readProfileData(p.id)); if (codes.length) handOverCodes(p.id, codes);
         try { localStorage.removeItem(anahtar); } catch (e) { }
         if (signedIn() && B().profilSil) B().profilSil(p.id).catch(() => { });
       };
