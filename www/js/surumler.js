@@ -1,9 +1,17 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.113';
+  const SURUM = '1.0.114';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.114', t: '2026-12-22', sa: '00:00', l: [
+      'İnternetsizken açılmamış sûrede açıklama ve "Tekrar dene" düğmesi çıkıyor',
+      'Web: yeni sürüm gelince inmiş sûreler ve okuma modeli artık silinmiyor (bu sürümde bir kez yeniden iner)',
+      'Meşk ve "Sesime göre bul" ayarda seçili mushaf yazısını gösteriyor; Meşk ve Sûre sûre tecvid listelerinde sûre adları karttan taşmıyor',
+      'Okuma sayfasının başlığında sayfa numarası ayrı satırda, kesilmiyor',
+      'İlerleme: "tekrar bekleyen" sayısı ezber sûrelerini de içeriyor',
+      'Özet kart tabloları telefonda daha rahat okunuyor; koyu temada numaralar ve seçili sekme daha belirgin',
+    ] },
     { s: '1.0.113', t: '2026-12-19', sa: '00:00', l: [
       'Kur\'an sekmesi son okunan sayfayı alt düğmeler görünür şekilde açıyor; geri oku listeye dönüyor',
       'Ebeveyn kilidi: yazıyla verilen iki sayının toplamı soruluyor',
