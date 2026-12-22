@@ -529,6 +529,23 @@ const EKRANLAR = [
     } catch (e) { kontrol('sayfa gezinmesi / hızlı paket', false, e.message.split('\n')[0] + ' @' + ((e.stack.match(/smoke\.js:(\d+)/) || [])[1])); }
   }
 
+  // İnternetsiz Kur'an (service worker yok; önbelleği test açar)
+  {
+    try {
+      const pg = await (await yerelContext(tarayici,{ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' })).newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
+      await pg.goto(url, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => window.__TECVID);
+      await pg.evaluate(() => { window.__TECVID.PR().liste[0].yas = 'buyuk'; window.__TECVID.git('sureler'); }); await pg.waitForTimeout(300);
+      const noCache = await pg.evaluate(() => document.querySelector('#offlineQuran').hidden);
+      await pg.evaluate(async () => { await caches.open('tecvid-kuran-test'); await showOfflineQuran(); });
+      let block = true; await pg.route('**/kuran/tr/1*.json', r => block ? r.abort() : r.continue());
+      await pg.click('#offlineStart'); await pg.waitForFunction(() => !offlineJob && document.querySelector('#offlineStart'), null, { timeout: 60000 });
+      const half = await pg.evaluate(async () => (await offlineMissing(await offlineCache())).length); block = false;
+      await pg.click('#offlineStart'); await pg.waitForFunction(() => !offlineJob && document.querySelector('#offlineQuran').hidden, null, { timeout: 60000 });
+      const left = await pg.evaluate(async () => (await offlineMissing(await offlineCache())).length);
+      kontrol('internetsiz Kur\'an: önbellek yoksa gizli; kesilen indirme kalanlardan sürüyor ve bitince kart kalkıyor', noCache && half > 0 && left === 0 && !errs.length, JSON.stringify([noCache, half, left, errs]));
+      await pg.close();
+    } catch (e) { kontrol('internetsiz Kur\'an', false, e.message.split('\n')[0]); }
+  }
   // Profil yönetimi (bulut girişi taklit edilir): düzenleme yeni profil açmamalı, silme onay istemeli ve kalıcı olmalı
   {
     const once = hatalar.length;

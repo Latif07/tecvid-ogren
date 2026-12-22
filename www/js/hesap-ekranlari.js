@@ -165,7 +165,7 @@
   });
   // Everything the user made on this phone; language, theme and downloaded reciter audio stay
   async function eraseLocalData() {
-    const keep = ['tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses'];
+    const keep = ['tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses', OFFLINE_WANTED, OFFLINE_HIDDEN];
     try { Object.keys(localStorage).filter(k => /^(tecvid-ogren|hk)\./.test(k) && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
     const ln = LN(); if (ln) { try { await ln.cancel({ notifications: [...REMINDER_ID, ...WEEK_ID].map(id => ({ id })) }); } catch (e) { } }
     await Promise.all(['tecvid-notses', 'husn-harf-ses'].map(clearDatabase));
@@ -264,6 +264,8 @@
         <p class="soluk">${t('Geleneksel meşk usulü: kâri ayeti parça parça okur, sen tekrar edersin, okuyuşun incelenir. Açınca Kur\'an sekmesindeki ayetlerde ve Profil\'de görünür.')}</p>
         <div class="satir sola"><button class="btn ${S.ayar.mesk ? '' : 'ikincil'}" data-mesk="1">${t('Açık')}</button><button class="btn ${S.ayar.mesk ? 'ikincil' : ''}" data-mesk="0">${t('Kapalı')}</button></div>
         ${S.ayar.mesk ? `<p style="margin-top:12px"><b>${t('Her parça kaç kez doğru okunsun?')}</b></p><div class="satir sola">${[1, 3, 5].map(v => `<button class="btn ${(S.ayar.meskTekrar || 3) === v ? '' : 'ikincil'}" data-mtekrar="${v}">${v}</button>`).join('')}</div>` : ''}</div></details>
+      ${nativeApp() ? '' : `<details class="kart ayar-bolum" data-bol="i"><summary><span class="ayar-ik">${IKON.kuran}</span><span class="ayar-bas"><b>${t('İnternetsiz Kur\'an')}</b><small>${t('Bütün sûreleri bu cihaza indir')}</small></span></summary>
+        <div class="ayar-govde"><div class="offline-quran" id="offlineQuran"><p class="soluk">${t('İndirme hazır değil. Uygulamayı internet varken kapatıp yeniden aç.')}</p></div></div></details>`}
       <details class="kart ayar-bolum" data-bol="h"><summary><span class="ayar-ik">${IKON.zil}</span><span class="ayar-bas"><b>${t('Hatırlatma')}</b><small>${hat.acik ? esc(hat.saat || '') : t('Kapalı')}</small></span></summary>
         <div class="ayar-govde">
         <p class="soluk">${t('Her gün seçtiğin saatte telefonuna bir hatırlatma gelir. O gün zaten çalıştıysan gelmez.')}</p>
@@ -289,6 +291,7 @@
         <p class="soluk kucukyazi">${esc(navigator.userAgent)}</p></details>
       <p class="soluk kucukyazi ayar-surum">${esc(versionText())}</p>
     </main>`;
+    showOfflineQuran();
     app.querySelectorAll('[data-dil]').forEach(b => b.onclick = () => { if (b.dataset.dil === DIL) return; try { localStorage.setItem('tecvid-ogren.dil', b.dataset.dil); } catch (e) { } location.reload(); });
     app.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { S.ayar.tema = b.dataset.tema; applyTheme(); saveState(); renderScreen(); });
     app.querySelectorAll('[data-renk]').forEach(b => b.onclick = () => { S.ayar.renk = b.dataset.renk; applyTheme(); saveState(); renderScreen(); });

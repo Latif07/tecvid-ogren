@@ -2135,3 +2135,6 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .older-notes > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; padding: 0 4px; margin-bottom: 8px; }
 .older-notes > summary::after { content: '▾'; margin-left: 8px; } .older-notes[open] > summary::after { content: '▴'; }
 .form .secim-satir { display: flex; min-height: 44px; } .form .secim-satir input { width: 22px; height: 22px; flex: none; margin: 0; }
+.offline-quran p { margin: 0 0 8px; } .offline-quran .bar { margin-bottom: 12px; }
+.offline-quran p:has(> .offline-close) { display: flex; align-items: center; justify-content: space-between; margin: -10px -12px 0 0; }
+.offline-close { width: 44px; height: 44px; border: 0; background: none; color: var(--soluk); font-size: 1rem; cursor: pointer; }
