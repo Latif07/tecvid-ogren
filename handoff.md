@@ -1,13 +1,13 @@
 # Oturum devir notu (handoff)
 
-> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-22, sürüm 1.0.118 (yayında).
+> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-22, sürüm 1.0.119 (yayında).
 
 ## Hedef
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an sesleri hep hoca kaydı (yapay ses yok).
 
 ## Son durum
-- Yayında: **1.0.118**, web CI (`web.yml`) yeşil.
-- APK: 1.0.113–1.0.118 için tetiklenmedi (kullanıcı istemedi); son APK 1.0.111/1.0.112. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
+- Yayında: **1.0.119**, web CI (`web.yml`) yeşil.
+- APK: 1.0.113–1.0.119 için tetiklenmedi (kullanıcı istemedi); son APK 1.0.111/1.0.112. Yeniden almak için `gh api repos/Latif07/tecvid-ogren/actions/workflows/apk.yml/dispatches -X POST -f ref=main`.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
 - Smoke: `node tools/test/smoke.js`.
 
@@ -35,7 +35,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kelime kelime meal için lisanslı kaynak yok.
 
 ## Sıradaki adımlar
-- **Dalda, yayınlanmadı:** haftalık veli özeti = `EKRAN.ebeveynOzet` yenilendi (`childWeek()`: son 7 gün + önceki 7 gün, çalışılanlar; durakta `last`/`first`, harf karışması günlük `cocuk.hataGun`; `childWeekText()` paylaşım metni). `birlestir` çocuk dakikalarını (`cocuk.sure`) da birleştirir.
+- 1.0.119: haftalık veli özeti = `EKRAN.ebeveynOzet` yenilendi (`childWeek()`: son 7 gün + önceki 7 gün, çalışılanlar; durakta `last`/`first`, harf karışması günlük `cocuk.hataGun`; `childWeekText()` paylaşım metni). `birlestir` çocuk dakikalarını (`cocuk.sure`) da birleştirir.
 - 1.0.118: okuma oynatıcısında ayet tekrarı (🔁 1/3/5/10/∞, `S.ayar.ayahRepeat`; ∞ kaydedilmez) ve kâri adına dokununca `reciterSheet()` (kuran-sheet.js). Oynatıcıda geçişler `cut()`/`proceed()` üzerinden (çift ses olmasın).
 - 1.0.117: internetsiz Kur'an (`offline-quran.js`, yalnız web): Kur'an sekmesinde kart + Ayarlar bölümü; dosyalar `sw.js`'in `tecvid-kuran-*` önbelleğine iner (~2 MB veri), veri değişince eksikler açılışta sessizce tamamlanır.
 - 1.0.116: hesap silme (`EKRAN.hesapSil`, `Bulut.hesapDogrula`/`hesapSil`). `accountDeleting` = silerken yükleme yok. `joinedCodes` = girilmiş bütün sınıf kodları (silme bunlarla kayıt bulur). `birlestir` artık tanımadığı alanı da korur. Sınıftan ayrılma/sınıf silme ses kayıtlarını da siler. Denenmedi: Google ile onay (web + Android), test hesabıyla bir kez denenmeli.
