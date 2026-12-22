@@ -12,8 +12,8 @@ Ekranlar: anaDuzenle:93
 ## app-tour.js (73 satır)
 Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:5 closeAppTour:18 appTourWait:22 openAppTour:23 steps:25 tour:28 show:42 maybeOpenAppTour:68
 
-## app.js (114 satır)
-Üst düzey: profileData:5 WEEK_ID:47 setupWeeklySummary:48 weeklySummaryCard:67 surahAudioStatus:76 switchToAdult:82 introCard:90 startApp:102
+## app.js (140 satır)
+Üst düzey: profileData:5 topMixed:10 childWeek:11 weekDateText:21 weekSums:22 childAdvice:23 childWeekText:25 WEEK_ID:73 setupWeeklySummary:74 weeklySummaryCard:93 surahAudioStatus:102 switchToAdult:108 introCard:116 startApp:128
 
 ## arama.js (46 satır)
 Ekranlar: ayetAra:20
@@ -26,11 +26,11 @@ Ekranlar: ayetAra:20
 Ekranlar: parentGate:11
 Üst düzey: PARENT_GATE:4 CHILD_ISLANDS:5 CHILD_LIMITS:6 parentGateOpen:7 askParentLock:9 profileScreen:18 childUsedSeconds:26 childLimitSeconds:27 childLimitSection:28 main:29 cur:30 childTickCount:39 childGuardTick:40 childLimitCheck:47 limit:48 box:49
 
-## cocuk.js (1254 satır)
+## cocuk.js (1260 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 HarfSes:138 MASCOT_COLORS:184 mascotColor:185 MASKOT:186 PIN_KEY:195 acikKadar:196 pinOzet:197 pinAl:198 pinYaz:199 sayiYazi:200 lockDialog:212 ebeveynKilidi:254 pinDegistir:259 LETTER_INFO:266 reducedMotion:276 NON_CONNECTING:277 SIMILAR_LETTERS:278 VOWEL_MARKS:279 VOWEL_NAMES:280 VOWEL_PLACES:282 THIN_LETTERS:283 readSyllable:284 bareLetterSound:289 longVowel:290 randomInt:293 pickOne:294 karistir:295 esc:296 arabicSpan:297 BASMALA:298 SPOKEN_READING:300 spokenInstruction:302 ICON_READ:303 WORD_EXAMPLES:305 PRAISE:309
 
-## core.js (604 satır)
-Üst düzey: AYAH:5 PASS_RATIO:8 ARALIK:9 PKEY:13 saveProfiles:17 AKTIF:18 isChildProfile:19 YAS_AD:20 KEY:21 switchProfile:22 mergeProfiles:27 app:35 RECITERS:38 currentReciter:71 LEGEND:74 legendHTML:79 bos:82 accountDeleting:86 knownClassCodes:88 classListOf:90 yuklemeZamanlayici:91 saveState:92 applyTheme:97 TEST_SURUM:103 signedIn:104 birlestir:105 accountGone:158 pushToCloud:159 syncCloud:170 syncProfiles:185 bindCloud:195 isoToday:211 nowMs:212 GUN:213 updateStreak:214 esc:222 shuffle:223 unique:224 metin:226 toast:227 undoToast:229 confirmDialog:236 dateString:247 durationString:248 unitById:249 lessonList:250 percentString:251 isPassed:254 isUnlocked:256 unlockedLessons:260 learnedRules:261 pad:264 ayahUrl:265 wordUrl:266 ses:267 playingButton:269 setButtonPlaying:270 releaseButton:281 stopAudio:288 cal:293 SES_KEY:324 localAudioSet:325 localAudioBase:326 saveLocalAudio:327 localAudioPath:329 audioSource:335 downloadList:341 downloadedCount:349 downloadState:350 startDownload:351 showDownload:370 deleteReciterAudio:375 deleteAllAudio:380 RECORDINGS:387 recorder:388 recordingHTML:389 refreshRecordingBox:398 shareRecording:403 startRecording:415 stopRecording:435 playSequence:436 TR_YAZI:462 yazimTr:464 TR_FONT:465 loadTrFont:466 loadTr:474 chooseTr:475 trParca:477 medineAyet:485 HARF:486 harfNorm:487 kumeler:488 trColored:490 trBasmala:504 ayahText:506 wordHTML:511 ayahHTML:528 SURAHS:545 SURAH:546 surahName:547 QURAN:549 surahNumberName:550 quranIndex:551 loadSurah:556 surahFailText:563 surahLoadFailed:564 trPlain:575 LEJ_AD:577 LEJ_ACIKLAMA:578 ayahPartHTML:584 audioButtons:597
+## core.js (608 satır)
+Üst düzey: AYAH:5 PASS_RATIO:8 ARALIK:9 PKEY:13 saveProfiles:17 AKTIF:18 isChildProfile:19 YAS_AD:20 KEY:21 switchProfile:22 mergeProfiles:27 app:35 RECITERS:38 currentReciter:71 LEGEND:74 legendHTML:79 bos:82 accountDeleting:86 knownClassCodes:88 classListOf:90 yuklemeZamanlayici:91 saveState:92 applyTheme:97 TEST_SURUM:103 signedIn:104 birlestir:105 accountGone:162 pushToCloud:163 syncCloud:174 syncProfiles:189 bindCloud:199 isoToday:215 nowMs:216 GUN:217 updateStreak:218 esc:226 shuffle:227 unique:228 metin:230 toast:231 undoToast:233 confirmDialog:240 dateString:251 durationString:252 unitById:253 lessonList:254 percentString:255 isPassed:258 isUnlocked:260 unlockedLessons:264 learnedRules:265 pad:268 ayahUrl:269 wordUrl:270 ses:271 playingButton:273 setButtonPlaying:274 releaseButton:285 stopAudio:292 cal:297 SES_KEY:328 localAudioSet:329 localAudioBase:330 saveLocalAudio:331 localAudioPath:333 audioSource:339 downloadList:345 downloadedCount:353 downloadState:354 startDownload:355 showDownload:374 deleteReciterAudio:379 deleteAllAudio:384 RECORDINGS:391 recorder:392 recordingHTML:393 refreshRecordingBox:402 shareRecording:407 startRecording:419 stopRecording:439 playSequence:440 TR_YAZI:466 yazimTr:468 TR_FONT:469 loadTrFont:470 loadTr:478 chooseTr:479 trParca:481 medineAyet:489 HARF:490 harfNorm:491 kumeler:492 trColored:494 trBasmala:508 ayahText:510 wordHTML:515 ayahHTML:532 SURAHS:549 SURAH:550 surahName:551 QURAN:553 surahNumberName:554 quranIndex:555 loadSurah:560 surahFailText:567 surahLoadFailed:568 trPlain:579 LEJ_AD:581 LEJ_ACIKLAMA:582 ayahPartHTML:588 audioButtons:601
 
 ## ders-ekranlari.js (801 satır)
 Üst düzey: LETTER_RE:6 TANWIN_RE:7 labelRule:8 ayahRules:36 pronunciationShown:51 STC:52 FREQUENTLY_READ:117 ISK:135 arabicSounds:136 bindArabicSounds:146 findLetterName:166 ARABIC_LETTER_NAMES:168 speakArabicLetter:170 playLetterSound:177 articulationHTML:185 bindArticulation:213 ARTICULATION_RECORDING:236 articulationRead:237 HKV:272 letterCardOrder:273 articulationPointName:274 articulationPointDesc:275 letterCardButton:276 bindLetterDiagram:277 LETTER_CARD_TYPES:304 letterCardVideos:305 storyCards:378 dailyQuestionPool:433 dailyQuestionKey:439 GS_EK:446 dailyQuestion:447 dailyQuestionBack:448 dailyQuestionOption:449 dailyQuestionCard:450 bindDailyQuestion:473 meshkPicker:565 OKEY:575 saveSessionState:576 unfinishedSession:579 unfinishedCard:580 bindUnfinished:586 HEDEF:592 dailyStepName:593 dailyPlan:594 DAILY_STEPS:611 finishDailyStep:612 startDailyStep:617 dailyStrip:634 dailyCard:650 PAUSE_LIGHTS:658 PAUSE_NAMES:659 pauseLight:660 pauseLegend:661 findCard:664 cardUnit:665 cardRowList:675 cardRows:682 cardLightTable:688 cardBody:691 cardText:700 bindCardSound:704
@@ -96,5 +96,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (469 satır)
+## surumler.js (474 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

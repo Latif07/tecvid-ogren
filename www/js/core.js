@@ -143,8 +143,12 @@
     if (a.cocuk || b.cocuk) {   // çocuk modu: durak başına en iyi yıldız, gün başına en çok yıldız
       const ca = a.cocuk || {}, cb = b.cocuk || {}; r.cocuk = Object.assign({}, cb, ca, { d: {}, gun: {} });   // seviye, renk, hata vb. korunur
       if (ca.gec || cb.gec) r.cocuk.gec = Object.assign({}, cb.gec, ca.gec); if (ca.yk || cb.yk) { r.cocuk.yk = {}; for (const k of new Set([...Object.keys(ca.yk || {}), ...Object.keys(cb.yk || {})])) r.cocuk.yk[k] = Math.max((ca.yk || {})[k] || 0, (cb.yk || {})[k] || 0); }
-      for (const k of new Set([...Object.keys(ca.d || {}), ...Object.keys(cb.d || {})])) { const x = (ca.d || {})[k] || {}, y = (cb.d || {})[k] || {}; r.cocuk.d[k] = { y: Math.max(x.y || 0, y.y || 0), n: Math.max(x.n || 0, y.n || 0), t: Math.max(x.t || 0, y.t || 0) }; }
+      for (const k of new Set([...Object.keys(ca.d || {}), ...Object.keys(cb.d || {})])) { const x = (ca.d || {})[k] || {}, y = (cb.d || {})[k] || {}; const o = r.cocuk.d[k] = { y: Math.max(x.y || 0, y.y || 0), n: Math.max(x.n || 0, y.n || 0), t: Math.max(x.t || 0, y.t || 0) }, newer = (x.t || 0) >= (y.t || 0) ? x : y;
+        if (newer.last) o.last = newer.last;
+        const done = [x, y].filter(z => z.n); if (done.length && done.every(z => z.first)) o.first = Math.min(...done.map(z => z.first)); }   // finished before this was recorded: unknown, so not "new"
       for (const k of new Set([...Object.keys(ca.gun || {}), ...Object.keys(cb.gun || {})])) r.cocuk.gun[k] = Math.max((ca.gun || {})[k] || 0, (cb.gun || {})[k] || 0);
+      if (ca.sure || cb.sure) { r.cocuk.sure = Object.assign({}, cb.sure); for (const k of Object.keys(ca.sure || {})) r.cocuk.sure[k] = Math.max(ca.sure[k] || 0, r.cocuk.sure[k] || 0); }   // minutes per day
+      if (ca.hataGun || cb.hataGun) { const g = r.cocuk.hataGun = {}; for (const src of [cb.hataGun || {}, ca.hataGun || {}]) for (const d of Object.keys(src)) { g[d] = g[d] || {}; for (const k of Object.keys(src[d])) g[d][k] = Math.max(g[d][k] || 0, src[d][k]); } }
     }
     r.sure = {}; for (const n of new Set([...Object.keys(a.sure || {}), ...Object.keys(b.sure || {})])) { const x = (a.sure || {})[n] || {}, y = (b.sure || {})[n] || {}; r.sure[n] = { en: Math.max(x.en || 0, y.en || 0) || null, dinlendi: Math.max(x.dinlendi || 0, y.dinlendi || 0) || null }; }
     // Reading log: both phones' entries; per-day counters: the higher value
