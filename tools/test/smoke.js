@@ -967,6 +967,17 @@ const EKRANLAR = [
       await enSayfa.waitForFunction(() => window.__TECVID, null, { timeout: 20000 });
       const enYuk = await enSayfa.evaluate(() => ({ dosya: !!document.querySelector('script[src*="dil-en.js"]'), a: window.t('Ayet ara'), b: window.t('Notlarım'), dil: window.DIL }));
       kontrol('dil: İngilizce seçilince dil-en.js yükleniyor ve çeviri çalışıyor', enYuk.dosya && enYuk.dil === 'en' && enYuk.a === 'Search verses' && enYuk.b === 'My notes', JSON.stringify(enYuk));
+      const enData = await enSayfa.evaluate(async () => {
+        const T = window.__TECVID, bad = [], turkish = /[ğışĞİŞâîû]/;
+        for (const [name, id] of [['kart', 'med'], ['kart', 'vakf'], ['kart', 'mahrec'], ['muezzin'], ['muezzinMetin', 'ezan'], ['muezzin', 'dua'], ['muezzinMetin', 'd-kunut'], ['harfKarti', 'ض']]) {
+          T.git(name, id); await new Promise(r => setTimeout(r, 60));
+          document.querySelectorAll('#app a').forEach(x => x.remove());   // source and channel names stay Turkish
+          document.querySelectorAll('#hkVideoKaynak').forEach(x => x.remove());
+          const text = document.querySelector('#app').textContent; if (turkish.test(text)) bad.push(name + ':' + (id || '') + ' ' + text.slice(Math.max(0, text.search(turkish) - 20), text.search(turkish) + 20));
+        }
+        T.ana(); return { missing: window.DATA_EN_MISSING, bad };
+      });
+      kontrol('dil: İngilizcede kart, ezan, dua ve harf kartı metinleri çevrili (data-en.js)', Array.isArray(enData.missing) && !enData.missing.length && !enData.bad.length, JSON.stringify(enData));
       const enKitap = await enSayfa.evaluate(() => {
         const B = window.ELIFBA_BOOK, bad = [], tr = /[ÇĞİÖŞÜçğıöşü]/;
         B.PAGES.forEach(p => {
@@ -1063,27 +1074,29 @@ const EKRANLAR = [
       kontrol('özel gün: Arefe 1 gün önceden, Bayram günleri içinde görünür, boş günde görünmez', sd[0] === 'Arefe' && sd[1] === 'Ramazan Bayramı' && sd[2] === null && sd[3] === 0, JSON.stringify(sd));
       await sayfa.evaluate(() => { const r = window.__TECVID.specialDayNow(); window.__sd = r; });
       const gate = await sayfa.evaluate(async () => {
-        const T = window.__TECVID, p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas; p.yas = 'cocuk'; T.PARENT_GATE.until = 0; T.PARENT_GATE.a = 0;
+        const T = window.__TECVID, p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas; p.yas = 'cocuk'; T.PARENT_GATE.until = 0;
         T.git('profil'); await new Promise(r => setTimeout(r, 400));
         const kapi = !!document.querySelector('.parent-gate');
-        document.querySelector('#pgInput').value = String(T.PARENT_GATE.a * T.PARENT_GATE.b + 1); document.querySelector('#pgOk').click(); await new Promise(r => setTimeout(r, 200));
-        const yanlis = !document.querySelector('#pgHata').hidden || !!document.querySelector('.parent-gate');
-        document.querySelector('#pgInput').value = String(T.PARENT_GATE.a * T.PARENT_GATE.b); document.querySelector('#pgOk').click(); await new Promise(r => setTimeout(r, 400));
+        const lock0 = window.ebeveynKilidi, answer = v => { window.ebeveynKilidi = async () => { if (v) T.PARENT_GATE.until = Date.now() + 60000; return v; }; };
+        answer(false); document.querySelector('#pgOpen').click(); await new Promise(r => setTimeout(r, 200));
+        const yanlis = !!document.querySelector('.parent-gate');
+        answer(true); document.querySelector('#pgOpen').click(); await new Promise(r => setTimeout(r, 400)); window.ebeveynKilidi = lock0;
         const acildi = !document.querySelector('.parent-gate') && !!document.querySelector('.child-limit');
         p.yas = eski; return { kapi, yanlis, acildi };
       });
-      kontrol('çocuk modu: Büyükler bölümü ebeveyn sorusuyla kapalı; yanlış cevap açmaz, doğru cevap açar ve süre seçimi görünür', gate.kapi && gate.yanlis && gate.acildi, JSON.stringify(gate));
+      kontrol('çocuk modu: Büyükler bölümü ebeveyn kilidiyle kapalı; vazgeçince açılmaz, kilit açılınca açılır ve süre seçimi görünür', gate.kapi && gate.yanlis && gate.acildi, JSON.stringify(gate));
       const lim = await sayfa.evaluate(async () => {
         const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas; p.yas = 'cocuk';
         const day = new Date().toISOString().slice(0, 10); S.ayar.cocukLimit = 15; S.cocukSn = { [day]: 15 * 60 }; S.cocukEk = {};
         T.childLimitCheck(); const var1 = !!document.getElementById('childLimit');
-        T.PARENT_GATE.a = 7; T.PARENT_GATE.b = 8; document.querySelector('#clInput').value = '56'; document.querySelector('#clOk').click();
+        const lock0 = window.ebeveynKilidi, clicks = async v => { window.ebeveynKilidi = async () => { if (v) T.PARENT_GATE.until = Date.now() + 60000; return v; }; document.querySelector('#clOk').click(); await new Promise(r => setTimeout(r, 50)); };
+        await clicks(false); const refused = !!document.getElementById('childLimit'); await clicks(true); window.ebeveynKilidi = lock0; const relocked = T.PARENT_GATE.until === 0;
         const var2 = !!document.getElementById('childLimit');
         S.ayar.cocukLimit = 0; T.childLimitCheck(); const var3 = !!document.getElementById('childLimit');
         p.yas = eski; delete S.ayar.cocukLimit; S.cocukSn = {}; S.cocukEk = {}; document.querySelectorAll('#childLimit').forEach(x => x.remove());
-        return { var1, var2, var3 };
+        return { var1, refused, relocked, var2, var3 };
       });
-      kontrol('çocuk modu: günlük süre dolunca kilit ekranı çıkar; ebeveyn sorusu 10 dk ekler; sınırsızda çıkmaz', lim.var1 === true && lim.var2 === false && lim.var3 === false, JSON.stringify(lim));
+      kontrol('çocuk modu: günlük süre dolunca kilit ekranı çıkar; ebeveyn kilidi açılınca 10 dk eklenir; sınırsızda çıkmaz', lim.var1 === true && lim.refused && lim.relocked && lim.var2 === false && lim.var3 === false, JSON.stringify(lim));
       const cg = await sayfa.evaluate(async () => {
         const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms)), tema0 = S.ayar.tema;
         p.yas = 'cocuk'; T.git('cocuk'); await w(600);

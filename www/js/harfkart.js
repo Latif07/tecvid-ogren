@@ -78,9 +78,9 @@
   function drawDiagram(aktif, ops = {}) {
     const a = n => n === aktif ? ' aktif' : '';
     const m = n => ARTICULATION_POINTS[n - 1], bolgeAktif = b => aktif && m(aktif).bolge === b ? ' aktif' : '';
-    const nokta = ([n, x, y]) => `<g class="ms-nokta${a(n)}" data-mno="${n}" role="button" tabindex="0" aria-label="${n}. mahreç: ${m(n).ad}${m(n).harfler.length ? ' — ' + m(n).harfler.join(' ') : ''}"><circle class="ms-hit" cx="${x}" cy="${y}" r="15"/><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 3.5}">${n}</text></g>`;
+    const nokta = ([n, x, y]) => `<g class="ms-nokta${a(n)}" data-mno="${n}" role="button" tabindex="0" aria-label="${t('{0}. mahreç: {1}', n, m(n).ad)}${m(n).harfler.length ? ' — ' + m(n).harfler.join(' ') : ''}"><circle class="ms-hit" cx="${x}" cy="${y}" r="15"/><circle cx="${x}" cy="${y}" r="10"/><text x="${x}" y="${y + 3.5}">${n}</text></g>`;
     const ucAktif = aktif >= 9 && aktif <= 14;
-    return `<svg viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" class="msema${ops.kucuk ? ' kucuk' : ''}" role="group" aria-label="Mahreç şeması">
+    return `<svg viewBox="0 0 340 300" xmlns="http://www.w3.org/2000/svg" class="msema${ops.kucuk ? ' kucuk' : ''}" role="group" aria-label="${t('Mahreç şeması')}">
   <path class="ms-yuz" d="M92 6 C70 10 58 30 54 52 L46 70 C40 78 22 88 20 96 C19 102 26 106 38 108 L40 120 C30 124 26 130 27 138 C28 144 32 147 40 150 C32 154 28 158 29 166 C30 176 36 184 40 194 C42 206 46 214 60 220 L120 230 C136 236 144 252 148 300"/>
   <path class="ms-yuz" d="M92 6 C150 -4 230 6 262 36 C292 66 296 120 280 160 C268 192 262 230 262 300"/>
   <path class="ms-geniz${bolgeAktif('geniz')}" data-mno="17" d="M42 104 C60 88 96 80 140 80 C176 80 204 88 214 102 L216 118 C190 110 150 108 110 110 C80 112 60 114 44 116 Z"/>
@@ -91,7 +91,7 @@
   <rect class="ms-dis" x="52" y="132" width="9" height="15" rx="2"/><rect class="ms-dis" x="54" y="160" width="9" height="13" rx="2"/>
   <path class="ms-dudak${bolgeAktif('dudak')}" data-mno="16" d="M40 122 C28 126 25 134 28 140 C32 146 40 148 48 146 L50 132 Z M40 152 C30 156 28 164 31 170 C34 176 42 178 50 176 L52 160 Z"/>
   ${DOT.map(nokta).join('')}
-  <g class="ms-uc${ucAktif ? ' aktif' : ''}"><path class="ms-bag" d="M62 160 L60 232"/><rect x="8" y="232" width="104" height="66" rx="10"/><text class="ms-uc-baslik" x="60" y="246">Dil ucu · 9–14</text>
+  <g class="ms-uc${ucAktif ? ' aktif' : ''}"><path class="ms-bag" d="M62 160 L60 232"/><rect x="8" y="232" width="104" height="66" rx="10"/><text class="ms-uc-baslik" x="60" y="246">${t('Dil ucu · 9–14')}</text>
   ${TIP.map(nokta).join('')}</g>
 </svg>`;
   }

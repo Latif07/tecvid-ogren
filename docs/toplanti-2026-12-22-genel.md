@@ -6,7 +6,7 @@ Yöntem: yaklaşık 70 yetişkin ekranı (açık, koyu, İngilizce, 320 px, büy
 
 ## A. Hatalar
 
-Durum: 1–4 ve 7–14 düzeltildi (yayın bekliyor). Açık: 5, 6, 15–19.
+Durum: 1–4, 7–14 yayında (1.0.114); 6, 15, 16, 17, 19 düzeltildi (1.0.115). 18: ölçüldü, 6 kat yavaş işlemcide 0,6–0,7 sn; değişiklik gerekmedi. Açık: 5.
 Önemli
 1. Çevrimdışı (web): uygulama açılıyor, ama önceden açılmamış sûre/sayfa "Sûre açılamadı" diyor; "internet yok" demiyor. (`sw.js`, KABUK'ta sûre verisi yok)
 2. Web: her yeni sürüm eski önbelleğin tamamını siliyor; açılmış sûreler ve 23 MB okuma modeli yeniden iniyor. (`sw.js` activate)

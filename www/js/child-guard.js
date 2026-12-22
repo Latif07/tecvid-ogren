@@ -1,21 +1,17 @@
-/* Kur'an Yolum — child mode guard: parent gate (arithmetic question) before the adult area, and a daily time limit. */
+/* Kur'an Yolum — child mode guard: parent lock (same PIN dialog as cocuk.js) before the adult area, and a daily time limit. */
 /* app.js bölündü: bu dosyalar sırayla yüklenir, aynı genel kapsamı paylaşır (bkz. TODO.md). */
 'use strict';
-const PARENT_GATE = { until: 0, a: 0, b: 0 };   // until: timestamp until which the gate stays open
-const PARENT_GATE_MINUTES = 5;
+const PARENT_GATE = { until: 0 };   // until: timestamp until which the gate stays open
 const CHILD_ISLANDS = [['harf', 'Harf Adası'], ['hareke', 'Hareke Adası'], ['okuma', 'Okuma Adası']];   // can be switched off by the parent
 const CHILD_LIMITS = [0, 15, 30, 45, 60];       // minutes per day, 0 = unlimited
 const parentGateOpen = () => Date.now() < PARENT_GATE.until;
-function newParentQuestion() { PARENT_GATE.a = 6 + Math.floor(Math.random() * 4); PARENT_GATE.b = 6 + Math.floor(Math.random() * 4); }
-const parentAnswerOk = v => +v === PARENT_GATE.a * PARENT_GATE.b;
+// Opens the parent lock once (a second tap while it is open does nothing)
+const askParentLock = async () => document.querySelector('.modal.kilit') ? false : window.ebeveynKilidi();
 // Gate screen: shown instead of the adult area while a child profile is active
 EKRAN.parentGate = function () {
-  if (!PARENT_GATE.a) newParentQuestion();
   app.innerHTML = `${pageHeader(t('Ebeveyn kontrolü'))}<main class="parent-gate"><section class="kart"><h2>${t('Bu bölüm büyükler için')}</h2>
-    <p class="soluk">${t('Devam etmek için işlemin sonucunu yaz.')}</p><p class="parent-q" aria-live="polite">${PARENT_GATE.a} × ${PARENT_GATE.b} = ?</p>
-    <input id="pgInput" type="number" inputmode="numeric" autocomplete="off" aria-label="${t('Sonuç')}"><div class="satir sola"><button class="btn" id="pgOk">${t('Devam')}</button></div><p class="hata" id="pgHata" hidden>${t('Olmadı, tekrar dene.')}</p></section></main>`;
-  const go = () => { if (parentAnswerOk($('#pgInput').value)) { PARENT_GATE.until = Date.now() + PARENT_GATE_MINUTES * 60000; PARENT_GATE.a = 0; renderScreen(); } else { $('#pgHata').hidden = false; newParentQuestion(); $('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; $('#pgInput').value = ''; } };
-  $('#pgOk').onclick = go; $('#pgInput').onkeydown = e => { if (e.key === 'Enter') go(); };
+    <p class="soluk">${t('Devam etmek için ebeveyn kilidini aç.')}</p><div class="satir sola"><button class="btn" id="pgOpen">🔒 ${t('Kilidi aç')}</button></div></section></main>`;
+  $('#pgOpen').onclick = async () => { if (await askParentLock()) renderScreen(); };
 };
 // Wrap the profile screen: gate for child profiles, plus the daily-limit chooser for the parent
 {
@@ -53,11 +49,11 @@ function childLimitCheck() {
   let box = document.getElementById('childLimit');
   if (!over) { if (box) box.remove(); return; }
   if (box) return;
-  newParentQuestion(); box = document.createElement('div'); box.id = 'childLimit'; box.className = 'child-limit-overlay'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  box = document.createElement('div'); box.id = 'childLimit'; box.className = 'child-limit-overlay'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
   box.innerHTML = `<div class="child-limit-kutu"><div class="child-limit-ikon" aria-hidden="true">🌙</div><h2>${t('Bugünlük yeterli!')}</h2><p>${t('Yarın yine birlikte öğreniriz. Allah razı olsun.')}</p>
-    <details class="child-limit-ebeveyn"><summary>${t('Ebeveyn: süreyi uzat')}</summary><p class="parent-q">${PARENT_GATE.a} × ${PARENT_GATE.b} = ?</p><input id="clInput" type="number" inputmode="numeric" aria-label="${t('Sonuç')}"><button class="btn kucuk" id="clOk">${t('10 dakika ekle')}</button></details></div>`;
+    <details class="child-limit-ebeveyn"><summary>${t('Ebeveyn: süreyi uzat')}</summary><button class="btn kucuk" id="clOk">🔒 ${t('10 dakika ekle')}</button></details></div>`;
   document.body.appendChild(box);
-  box.querySelector('#clOk').onclick = () => { if (!parentAnswerOk(box.querySelector('#clInput').value)) { newParentQuestion(); box.querySelector('.parent-q').textContent = `${PARENT_GATE.a} × ${PARENT_GATE.b} = ?`; box.querySelector('#clInput').value = ''; return; }
+  box.querySelector('#clOk').onclick = async () => { window.ebeveynPin.kilitle(); const opened = await askParentLock(); window.ebeveynPin.kilitle(); PARENT_GATE.until = 0; if (!opened) return;   // always ask here, and lock again: extra time must not open the adult area
     S.cocukEk = S.cocukEk || {}; S.cocukEk[isoToday()] = (S.cocukEk[isoToday()] || 0) + 10; saveState(); box.remove(); };
 }
 setInterval(childGuardTick, 10000);

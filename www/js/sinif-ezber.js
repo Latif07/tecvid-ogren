@@ -332,8 +332,8 @@
   const searchKey = s => trPlain(s).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا');
   const surahSearchText = x => searchKey(x.n + ' ' + x.tr + ' ' + x.en + ' ' + (SURAH_NICKNAMES[x.n] || '') + ' ' + (x.ar || ''));
   // Dua search text: name (Turkish + English), Arabic lines, reading and meaning
-  const duaSearchText = x => searchKey([x.ad, t(x.ad), x.alt || '', ...(x.satir || []).flatMap(l => [l.ar, l.ok, l.tr])].join(' '));
-  const duaScore = (x, q) => { if (!q) return 1; const ad = searchKey(x.ad + ' ' + t(x.ad)); if (ad.split(' ').some(w => w.startsWith(q))) return 80; return duaSearchText(x).includes(q) ? 50 : 0; };
+  const duaSearchText = x => searchKey([x.ad, t(x.ad), x.searchTr || '', x.alt || '', ...(x.satir || []).flatMap(l => [l.ar, l.ok, l.tr])].join(' '));
+  const duaScore = (x, q) => { if (!q) return 1; const ad = searchKey(x.ad + ' ' + t(x.ad) + ' ' + (x.nameTr || '')); if (ad.split(' ').some(w => w.startsWith(q))) return 80; return duaSearchText(x).includes(q) ? 50 : 0; };
   // "maun suresi" → "maun": filler words are dropped from the query
   const cleanSurahQuery = raw => searchKey(raw).replace(/\b(suresi|sure|surah|sura|suresini|suresine)\b/g, ' ').replace(/\s+/g, ' ').trim();
   const consonants = s => s.replace(/[aeiou\s]/g, '').replace(/(.)\1+/g, '$1');

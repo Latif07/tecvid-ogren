@@ -536,7 +536,7 @@ body.cocuk-modu .alt-menu button { font-size: .8rem; } body.cocuk-modu .alt-menu
 .gunluk-adimlar { display: grid; gap: 8px; margin: 12px 0; }
 .gunluk-adim { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 16px; padding: 12px; font-weight: 600; }
 .gunluk-adim.simdi { border-color: var(--altin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--altin) 25%, transparent); }
-.gunluk-adim.bitti { opacity: .7; } .gunluk-adim.bitti span:last-child { text-decoration: line-through; }
+.gunluk-adim.bitti { opacity: .85; }
 .gunluk-no { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); font-weight: 800; }
 .gunluk-adim.bitti .gunluk-no { background: var(--iyi); color: #fff; } .gunluk-adim.simdi .gunluk-no { background: var(--altin); color: #fff; }
 .gunluk-serit { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--altin-acik); border: 1px solid var(--altin); border-radius: 14px; padding: 8px 12px; margin-bottom: 12px; font-size: .88rem; font-weight: 650; flex-wrap: wrap; }
@@ -1730,15 +1730,12 @@ main h2 { font-size: 1.3rem; line-height: 1.3; margin-top: 0; }
 .special-day-card h2 { margin: 2px 0 4px; }
 .special-bayram { border-color: #2e8b3e; }
 /* Child guard */
-.parent-gate .parent-q { font-size: 2rem; font-weight: 700; text-align: center; margin: 12px 0; }
-.parent-gate input, .child-limit-ebeveyn input { width: 100%; box-sizing: border-box; padding: 12px; font: inherit; font-size: 1.2rem; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--bg); color: inherit; margin-bottom: 10px; }
 .child-limit { margin-bottom: 16px; }
 .child-limit-overlay { position: fixed; inset: 0; z-index: 200; background: #fff7e3; color: #1f2a26; display: flex; align-items: center; justify-content: center; padding: 24px; }
 .child-limit-kutu { text-align: center; max-width: 360px; }
 .child-limit-ikon { font-size: 4rem; }
 .child-limit-ebeveyn { margin-top: 28px; text-align: start; color: #1f2a26; }
 .child-limit-ebeveyn summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
-.child-limit-ebeveyn .parent-q { font-size: 1.6rem; font-weight: 700; }
 
 /* Errors panel: collapsible items, header and footer always visible, no scroll behind it */
 body.modal-acik { overflow: hidden; }
@@ -2134,3 +2131,6 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
   .kk-isik th { white-space: normal; }
 }
 @media (max-width: 350px) { .ust:has(.reader-page) .logo { display: none; } }
+.modal-arka:has(.kilit) { z-index: 210; }   /* above the daily-limit screen (200) */
+.older-notes > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; padding: 0 4px; margin-bottom: 8px; }
+.older-notes > summary::after { content: '▾'; margin-left: 8px; } .older-notes[open] > summary::after { content: '▴'; }
