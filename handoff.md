@@ -28,7 +28,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - GitHub GraphQL kapalı → PR aç/birleştir yalnız `gh api` REST.
 
 ## Bilinen sıkıntılar
-- Flaky: son 15 web çalışmasının 5'i smoke'ta düştü; CI artık bir kez yeniden dener (`web.yml`). Kök neden açık.
+- Smoke: 2026-12-22'de 16/16 yerel koşu geçti (tek çekirdek, yavaşlatılmış CPU dahil), ara sıra düşme tekrarlanmadı; CI'daki yeniden deneme kaldırıldı. Eski düşmelerin çoğu gerçek hataydı.
 - Latin okunuş (`okunus-uret.js`) kural tabanlı taslak: hamza, ihfâ, gunne, med süreleri yok; çocuk profilinde gizli. Hocaya gösterilmeli (20–30 ayet).
 - VAD gerçek ortamda (hoparlör/gürültü) doğrulanmadı.
 - Ses "ekran kapanınca devam" hatası: ekran kimliği belirsiz, kullanıcıdan bekliyor.
@@ -47,7 +47,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kur'an sekmesi referans uygulamadan kalanlar: rükû' bazlı günlük hedef (1–3 rükû'), kâri seçimi/tekrar sayacı/tam ekran alt çubuğu, tefsir (lisanslı kaynak şart), ayet sesi indirme (sûre bazında zaten var).
 - Hizb sayımı referans uygulamayla farklı (Bakara 211: biz 4, o 3); quran-meta verisini kullanıyoruz.
 - Ezber: günlük görevleri 3–5 ile sınırla; ilk 3 günde daha sık tekrar.
-- Test/CI: smoke flaky kök neden, service worker çevrimdışı testi, çocuk ebeveyn kilidi testi, bulut birleştirme (`birlestir`) testi.
+- Test/CI: service worker çevrimdışı testi, çocuk ebeveyn kilidi testi, bulut birleştirme (`birlestir`) testi.
 - Play Store hazırlığı (release keystore, gizlilik politikası, hesap); APK "yeni sürüm" kontrolü.
 - Yapılacaklar tablosu (Google Sheet): 226 ve 230. satırlar eski; değiştirmeden önce kullanıcıya sor.
 
