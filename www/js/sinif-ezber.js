@@ -409,9 +409,10 @@
       ${son.length ? `<div class="son-sureler" id="sonSureler"><small class="soluk">${t('Son açtıkların')}</small><div class="cipler">${son.map(n => `<button class="cip" data-sure-ac="${n}">${esc(surahName(SURAH(n) || { tr: '', en: '' }) || surahNumberName(n))}</button>`).join('')}</div></div>` : ''}
       <div id="kisaSureler" class="son-sureler"><small class="soluk">${t('Namaz sûreleri')}</small><div class="cipler">${[1, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114].map(n => `<button class="cip" data-sure-ac="${n}">${esc(surahNumberName(n))}</button>`).join('')}</div></div>
       <div id="sureSonuc" class="bolumler" hidden></div>
+      <section class="kart offline-quran" id="offlineQuran" data-place="tab" hidden></section>
       <div id="tumSureler"><p class="soluk">${t('Yükleniyor…')}</p></div>
     </main>`;
-    bindQuranTabs(); bindGoTo('git', (q, h) => navigateTo('sayfa', q, h));
+    bindQuranTabs(); bindGoTo('git', (q, h) => navigateTo('sayfa', q, h)); showOfflineQuran();
     quranIndex().then(l => {
       fillGoToSurah('git', l || []);
       const yer = $('#tumSureler'); if (!yer) return;
