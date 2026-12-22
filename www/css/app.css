@@ -2138,3 +2138,16 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .offline-quran p { margin: 0 0 8px; } .offline-quran .bar { margin-bottom: 12px; }
 .offline-quran p:has(> .offline-close) { display: flex; align-items: center; justify-content: space-between; margin: -10px -12px 0 0; }
 .offline-close { width: 44px; height: 44px; border: 0; background: none; color: var(--soluk); font-size: 1rem; cursor: pointer; }
+.ko-mini { grid-template-columns: minmax(0, 1fr); }
+.ko-mini button { min-width: 44px; min-height: 44px; } .ko-mini-ust { gap: 0; }
+.ko-mini button.ko-mini-ad { text-align: start; min-width: 0; padding: 0 4px; justify-content: center; font-size: 1rem; }
+.ko-mini-ad b, .ko-mini-ad small { max-width: 100%; } .ko-mini-ad small { display: flex; gap: 4px; } #koMiniKari { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ko-mini-hiz { flex-wrap: wrap; gap: 0 4px; } .ko-mini .ko-mini-hiz .ko-mini-eko { font-size: .85rem; padding: 0 6px; } #koMiniRepeat { min-width: 60px; }
+.ko-mini-speed { display: inline-flex; align-items: center; } #koMiniHiz { min-width: 34px; text-align: center; }
+.ko-mini.tam button.ko-mini-ad { flex: 0 1 auto; max-width: 45%; }
+.reciter-sheet .modal { width: min(92vw, 420px); max-height: 80vh; display: flex; flex-direction: column; padding: 14px; }
+.reciter-head { display: flex; align-items: center; justify-content: space-between; } .reciter-head h2 { margin: 0; }
+.reciter-list { overflow: auto; min-height: 0; }
+.reciter-row { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 1px solid var(--cizgi); background: none; color: inherit; font: inherit; text-align: start; }
+.reciter-row.aktif { font-weight: 700; color: var(--ana); }
+.reciter-row small { display: block; font-weight: 400; } .reciter-row:has(small) { padding: 6px 12px; }

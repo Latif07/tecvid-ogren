@@ -171,7 +171,9 @@
   // ------------------------------------------------------------ yönlendirme
   let screenStack = [];
   function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
-  function goBack() { if (document.querySelector('.delete-cover')) return; if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  // An open reciter list is closed first; nothing may be left while an account is being deleted
+  const backBlocked = () => { const c = document.querySelector('.reciter-sheet [data-close]'); if (c) c.click(); return !!c || !!document.querySelector('.delete-cover'); };
+  function goBack() { if (backBlocked()) return; if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   const homeRoot = () => isChildProfile() ? 'cocuk' : 'ana';
   function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
@@ -264,7 +266,7 @@
   history.pushState(null, '');
   try {
     const CapApp = window.capEklenti('App');
-    if (CapApp) CapApp.addListener('backButton', () => { if (document.querySelector('.delete-cover')) return; if (screenStack.length > 1) goBack(); else if (screenStack[0][0] !== homeRoot() && !['hosgeldin', 'kimCalisiyor'].includes(screenStack[0][0])) homePage(); else CapApp.exitApp(); });
+    if (CapApp) CapApp.addListener('backButton', () => { if (backBlocked()) return; if (screenStack.length > 1) goBack(); else if (screenStack[0][0] !== homeRoot() && !['hosgeldin', 'kimCalisiyor'].includes(screenStack[0][0])) homePage(); else CapApp.exitApp(); });
   } catch (e) { /* tarayıcıda yok */ }
 
   const pageHeader = (baslik, geriVar = true, sag = '') => `<header class="ust">${geriVar ? `<button class="geri" data-git="geri" aria-label="${t('Geri')}">‹</button>` : '<img class="logo" src="icons/icon-192.png" alt="">'}<h1>${baslik}</h1>${sag}</header>`;

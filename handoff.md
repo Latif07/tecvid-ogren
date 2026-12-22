@@ -35,6 +35,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kelime kelime meal için lisanslı kaynak yok.
 
 ## Sıradaki adımlar
+- **Dalda, yayınlanmadı:** okuma oynatıcısında ayet tekrarı (🔁 1/3/5/10/∞, `S.ayar.ayahRepeat`; ∞ kaydedilmez) ve kâri adına dokununca `reciterSheet()` (kuran-sheet.js). Oynatıcıda geçişler `cut()`/`proceed()` üzerinden (çift ses olmasın).
 - 1.0.117: internetsiz Kur'an (`offline-quran.js`, yalnız web): Kur'an sekmesinde kart + Ayarlar bölümü; dosyalar `sw.js`'in `tecvid-kuran-*` önbelleğine iner (~2 MB veri), veri değişince eksikler açılışta sessizce tamamlanır.
 - 1.0.116: hesap silme (`EKRAN.hesapSil`, `Bulut.hesapDogrula`/`hesapSil`). `accountDeleting` = silerken yükleme yok. `joinedCodes` = girilmiş bütün sınıf kodları (silme bunlarla kayıt bulur). `birlestir` artık tanımadığı alanı da korur. Sınıftan ayrılma/sınıf silme ses kayıtlarını da siler. Denenmedi: Google ile onay (web + Android), test hesabıyla bir kez denenmeli.
 - Arayüz sadeleştirme bitti (1.0.108–1.0.109: Bugün, ilk açılış, Kur'an sekmesi, Tecvid 3 kutu, Bugün'den giriş kartı kalktı, çocuk ses şeridi yalnız ilk açılışta).
