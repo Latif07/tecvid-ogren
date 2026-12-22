@@ -365,7 +365,7 @@ window.__EN_SOZLUK = {
     "Harfler 17 mahrece göre sıralı. Kırmızı harfler kalın okunur. Harfe dokun: okunuşu, mahreci, videosu ve Kur'an'dan kelimeleri.": "Letters are ordered by the 17 makhraj points. Red letters are heavy. Tap a letter for its sound, makhraj, video and words from the Qur'an.",
     "Harf yok: nûn ve mîmin ğunnesi buradan çıkar.": "No letter: the ghunnah of nūn and mīm comes from here.",
     "Harf kartı": "Letter card",
-    "Üstün, esre, ötre. Hoca sesi kaydedilmişse dokununca çalar; yoksa aşağıdaki video ve kelimelerden dinle.": "Üstün, esre, ötre (fatha, kasra, damma). If a teacher has recorded them, tap to listen; otherwise listen in the video and words below.",
+    "Üstün, esre, ötre. Hoca sesi kaydedilmişse dokununca çalar; yoksa aşağıdaki video ve kelimelerden dinle.": "Fatha, kasra, damma. If a teacher has recorded them, tap to listen; otherwise listen in the video and words below.",
     "Mahreç {0}": "Makhraj {0}",
     "Med harfi olunca: {0}. mahreç, {1}.": "As a madd letter: makhraj {0}, {1}.",
     "Bütün mahreçler": "All makhraj points",
@@ -2442,4 +2442,8 @@ window.__EN_SOZLUK = {
   "Devam etmek için ebeveyn kilidini aç.": "Open the parent lock to continue.",
   "Kilidi aç": "Unlock",
   "Eski sürümler ({0})": "Older versions ({0})",
+  "{0}. mahreç: {1}": "Makhraj {0}: {1}",
+  "Medine mushafı (Hafs)": "Madani muṣḥaf (Ḥafṣ)",
+  "Türk mushafı": "Turkish muṣḥaf",
+  "Dil ucu · 9–14": "Tongue tip · 9–14",
 };

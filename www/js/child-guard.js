@@ -53,7 +53,7 @@ function childLimitCheck() {
   box.innerHTML = `<div class="child-limit-kutu"><div class="child-limit-ikon" aria-hidden="true">🌙</div><h2>${t('Bugünlük yeterli!')}</h2><p>${t('Yarın yine birlikte öğreniriz. Allah razı olsun.')}</p>
     <details class="child-limit-ebeveyn"><summary>${t('Ebeveyn: süreyi uzat')}</summary><button class="btn kucuk" id="clOk">🔒 ${t('10 dakika ekle')}</button></details></div>`;
   document.body.appendChild(box);
-  box.querySelector('#clOk').onclick = async () => { window.ebeveynPin.kilitle(); if (!(await askParentLock())) return;   // always ask here, even right after an earlier unlock
+  box.querySelector('#clOk').onclick = async () => { window.ebeveynPin.kilitle(); const opened = await askParentLock(); window.ebeveynPin.kilitle(); PARENT_GATE.until = 0; if (!opened) return;   // always ask here, and lock again: extra time must not open the adult area
     S.cocukEk = S.cocukEk || {}; S.cocukEk[isoToday()] = (S.cocukEk[isoToday()] || 0) + 10; saveState(); box.remove(); };
 }
 setInterval(childGuardTick, 10000);

@@ -2,7 +2,7 @@
 // Read this map first, then Read only the needed range (offset/limit). Refresh: node tools/build_kod_haritasi.js
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'www', 'js');
-const skip = /^(dil-en|ayahs|content|content-en|sureler|mushaf|okunus|soru-seviye|sozluk|ses-harita|kartlar|mujde|harfkart-kelime|firebase-config|capacitor|tecvid-renk|tr-yazim-hazir)\.js$/;
+const skip = /^(dil-en|data-en|ayahs|content|content-en|sureler|mushaf|okunus|soru-seviye|sozluk|ses-harita|kartlar|mujde|harfkart-kelime|firebase-config|capacitor|tecvid-renk|tr-yazim-hazir)\.js$/;
 const out = ['# Kod haritası', '', 'Otomatik üretilir (`node tools/build_kod_haritasi.js`). Önce buraya bak, sonra yalnız gereken satırları `Read` ile `offset`/`limit` kullanarak oku. `ad:satır` biçimindedir.', ''];
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js') && !skip.test(f)).sort()) {
   const lines = fs.readFileSync(path.join(dir, f), 'utf8').split('\n'), screens = [], names = [];

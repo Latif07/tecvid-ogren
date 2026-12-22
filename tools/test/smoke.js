@@ -967,6 +967,17 @@ const EKRANLAR = [
       await enSayfa.waitForFunction(() => window.__TECVID, null, { timeout: 20000 });
       const enYuk = await enSayfa.evaluate(() => ({ dosya: !!document.querySelector('script[src*="dil-en.js"]'), a: window.t('Ayet ara'), b: window.t('Notlarım'), dil: window.DIL }));
       kontrol('dil: İngilizce seçilince dil-en.js yükleniyor ve çeviri çalışıyor', enYuk.dosya && enYuk.dil === 'en' && enYuk.a === 'Search verses' && enYuk.b === 'My notes', JSON.stringify(enYuk));
+      const enData = await enSayfa.evaluate(async () => {
+        const T = window.__TECVID, bad = [], turkish = /[ğışĞİŞâîû]/;
+        for (const [name, id] of [['kart', 'med'], ['kart', 'vakf'], ['kart', 'mahrec'], ['muezzin'], ['muezzinMetin', 'ezan'], ['muezzin', 'dua'], ['muezzinMetin', 'd-kunut'], ['harfKarti', 'ض']]) {
+          T.git(name, id); await new Promise(r => setTimeout(r, 60));
+          document.querySelectorAll('#app a').forEach(x => x.remove());   // source and channel names stay Turkish
+          document.querySelectorAll('#hkVideoKaynak').forEach(x => x.remove());
+          const text = document.querySelector('#app').textContent; if (turkish.test(text)) bad.push(name + ':' + (id || '') + ' ' + text.slice(Math.max(0, text.search(turkish) - 20), text.search(turkish) + 20));
+        }
+        T.ana(); return { missing: window.DATA_EN_MISSING, bad };
+      });
+      kontrol('dil: İngilizcede kart, ezan, dua ve harf kartı metinleri çevrili (data-en.js)', Array.isArray(enData.missing) && !enData.missing.length && !enData.bad.length, JSON.stringify(enData));
       const enKitap = await enSayfa.evaluate(() => {
         const B = window.ELIFBA_BOOK, bad = [], tr = /[ÇĞİÖŞÜçğıöşü]/;
         B.PAGES.forEach(p => {
@@ -1078,14 +1089,14 @@ const EKRANLAR = [
         const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas; p.yas = 'cocuk';
         const day = new Date().toISOString().slice(0, 10); S.ayar.cocukLimit = 15; S.cocukSn = { [day]: 15 * 60 }; S.cocukEk = {};
         T.childLimitCheck(); const var1 = !!document.getElementById('childLimit');
-        const lock0 = window.ebeveynKilidi, clicks = async v => { window.ebeveynKilidi = async () => v; document.querySelector('#clOk').click(); await new Promise(r => setTimeout(r, 50)); };
-        await clicks(false); const refused = !!document.getElementById('childLimit'); await clicks(true); window.ebeveynKilidi = lock0;
+        const lock0 = window.ebeveynKilidi, clicks = async v => { window.ebeveynKilidi = async () => { if (v) T.PARENT_GATE.until = Date.now() + 60000; return v; }; document.querySelector('#clOk').click(); await new Promise(r => setTimeout(r, 50)); };
+        await clicks(false); const refused = !!document.getElementById('childLimit'); await clicks(true); window.ebeveynKilidi = lock0; const relocked = T.PARENT_GATE.until === 0;
         const var2 = !!document.getElementById('childLimit');
         S.ayar.cocukLimit = 0; T.childLimitCheck(); const var3 = !!document.getElementById('childLimit');
         p.yas = eski; delete S.ayar.cocukLimit; S.cocukSn = {}; S.cocukEk = {}; document.querySelectorAll('#childLimit').forEach(x => x.remove());
-        return { var1, refused, var2, var3 };
+        return { var1, refused, relocked, var2, var3 };
       });
-      kontrol('çocuk modu: günlük süre dolunca kilit ekranı çıkar; ebeveyn kilidi açılınca 10 dk eklenir; sınırsızda çıkmaz', lim.var1 === true && lim.refused && lim.var2 === false && lim.var3 === false, JSON.stringify(lim));
+      kontrol('çocuk modu: günlük süre dolunca kilit ekranı çıkar; ebeveyn kilidi açılınca 10 dk eklenir; sınırsızda çıkmaz', lim.var1 === true && lim.refused && lim.relocked && lim.var2 === false && lim.var3 === false, JSON.stringify(lim));
       const cg = await sayfa.evaluate(async () => {
         const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif) || T.PR().liste[0], eski = p.yas, w = ms => new Promise(r => setTimeout(r, ms)), tema0 = S.ayar.tema;
         p.yas = 'cocuk'; T.git('cocuk'); await w(600);
