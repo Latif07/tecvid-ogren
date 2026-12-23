@@ -83,3 +83,22 @@ function readerSheet(o) {
   draw();
   return el;
 }
+  // Quick reciter change while listening: last used ones on top, then all by style. done(true) = another one was chosen, done(false) = closed
+  function reciterSheet(done) {
+    const now = currentReciter(), recent = (S.ayar.recentReciters || []).map(id => RECITERS.find(k => k.id === id)).filter(k => k && k !== now).slice(0, 3);
+    const row = (k, style) => `<button class="reciter-row ${k === now ? 'aktif' : ''}" data-reciter="${k.id}" ${k === now ? 'aria-current="true"' : ''}><span>${esc(k.ad)}${style ? `<small class="soluk">${esc(k.tur)}</small>` : ''}</span>${k === now ? '<span aria-hidden="true">✓</span>' : ''}</button>`;
+    const group = (title, l, style) => l.length ? `<p class="kucukyazi soluk ko-menu-et">${esc(title)}</p>${l.map(k => row(k, style)).join('')}` : '';
+    const d = document.createElement('div'); d.className = 'modal-arka reciter-sheet';
+    d.innerHTML = `<div class="modal kart" role="dialog" aria-modal="true" aria-label="${t('Kâri değiştir')}"><div class="reciter-head"><h2>${t('Kâri değiştir')}</h2><button class="offline-close" data-close aria-label="${t('Kapat')}">✕</button></div>
+      <div class="reciter-list">${group(t('Son dinlediklerin'), recent, true)}${unique(RECITERS.map(k => k.tur)).map(tur => group(tur, RECITERS.filter(k => k.tur === tur))).join('')}</div></div>`;
+    document.body.appendChild(d);
+    const close = picked => { d.remove(); document.removeEventListener('keydown', esc_); done(picked); }, esc_ = e => { if (e.key === 'Escape') close(false); };
+    document.addEventListener('keydown', esc_);
+    d.onclick = e => {
+      if (e.target === d || e.target.closest('[data-close]')) return close(false);
+      const b = e.target.closest('[data-reciter]'); if (!b) return; if (b.dataset.reciter === now.id) return close(false);
+      S.ayar.recentReciters = [now.id, ...(S.ayar.recentReciters || []).filter(x => x !== now.id && x !== b.dataset.reciter)].slice(0, 3); S.ayar.kari = b.dataset.reciter; saveState(); close(true);
+    };
+    if (!recent.length) { const a = d.querySelector('.reciter-row.aktif'); if (a) a.scrollIntoView({ block: 'center' }); }
+    d.querySelector('[data-close]').focus();
+  }

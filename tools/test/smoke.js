@@ -1201,10 +1201,27 @@ const EKRANLAR = [
         for (const yas of ['kucuk', 'cocuk']) { p.yas = yas; T.git('cocukDurak', 'p30'); await w(500); sonuc[yas] = (document.querySelector('.c-tanis p:not(.c-kitap-sayfa)') || {}).textContent || ''; }
         const sade = B.PAGES.find(x => x.id === 'p30').simple().replace(/<[^>]+>/g, ''), tam = B.PAGES.find(x => x.id === 'p30').rule().replace(/<[^>]+>/g, '');
         S.cocuk = { d: { k1: { y: 3, t: Date.now() }, p16: { y: 2, t: Date.now() } }, gun: {} }; p.yas = 'cocuk'; T.git('ebeveynOzet'); await w(500);
+        document.querySelector('.week-progress').open = true;
         const ozet = /2\/24 sayfa|2\/\d+ page/.test(document.body.innerText) && !!document.querySelector('.ozet-sayfalar li');
         S.cocuk = { d: {}, gun: {} }; p.yas = eski; return { kucuk: sonuc.kucuk === sade, buyuk: sonuc.cocuk === tam, ozet, uz: [sade.length, tam.length] };
       });
       kontrol('Elif-Ba kitabı: 4–6 yaşta sade kural cümlesi, 7+ yaşta tam cümle; çocuk özetinde kitap ilerlemesi sayfa sayfa görünüyor', kitapKucuk.kucuk && kitapKucuk.buyuk && kitapKucuk.ozet && kitapKucuk.uz[0] < kitapKucuk.uz[1], JSON.stringify(kitapKucuk));
+      const weekTest = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, S = T.S(), p = T.PR().liste.find(x => x.id === T.PR().aktif), oldAge = p.yas, oldC = S.cocuk, k = b => new Date(Date.now() - b * 864e5).toISOString().slice(0, 10), son = {}, gun = {}, sure = {};
+        for (let i = 0; i < 20; i++) { gun[k(i)] = 2; sure[k(i)] = 5; } delete gun[k(9)];
+        S.cocuk = { d: { k1: { y: 3, n: 2, t: Date.now(), last: 1, first: Date.now() - 864e5 }, k2: { y: 2, n: 4, t: Date.now() - 864e5 }, k3: { y: 1, n: 1, t: Date.now() - 9 * 864e5 } }, gun, sure, hata: { 'س|ش': 3, 'ح|خ': 9 }, hataGun: { [k(1)]: { 'س|ش': 2 }, [k(10)]: { 'ح|خ': 9 } } }; p.yas = 'cocuk'; delete gun[k(2)];
+        const w = childWeek(S); son.sums = JSON.stringify([w.now, w.before]) === '[{"days":7,"stars":12,"minutes":35},{"days":7,"stars":12,"minutes":35}]';
+        son.worked = w.worked.length === 2 && w.worked[0].isNew && w.worked[0].stars === 1 && !w.worked[1].isNew && w.worked[1].stars === 2 && w.mixed.length === 1 && w.mixed[0].n === 2;
+        T.git('ebeveynOzet'); let shared = ''; const had = Object.getOwnPropertyDescriptor(navigator, 'share'); Object.defineProperty(navigator, 'share', { configurable: true, value: async x => { shared = x.text; } });
+        document.querySelector('[data-week-share]').click(); await new Promise(r => setTimeout(r, 50)); son.share = /35/.test(shared) && /س – ش/.test(shared) && shared.split('•').length === 3; delete navigator.share; if (had) Object.defineProperty(navigator, 'share', had);
+        son.screen = document.querySelectorAll('.c-hafta > div.dolu').length === 7 && document.querySelectorAll('.week-list li').length === 2;
+        const m = birlestir({ cocuk: { sure: { a: 5, b: 1 } } }, { cocuk: { sure: { a: 2, c: 9 } } }).cocuk.sure; son.merge = m.a === 5 && m.b === 1 && m.c === 9;
+        const m2 = birlestir({ cocuk: { d: { a: { y: 3, n: 1, t: 5, last: 3, first: 5 }, b: { y: 1, n: 2, t: 9 } }, hataGun: { g: { x: 1 } } } }, { cocuk: { d: { a: { y: 1, n: 1, t: 8, last: 1, first: 8 }, b: { y: 1, n: 1, t: 3, last: 1, first: 3 } }, hataGun: { g: { x: 4 }, h: { z: 1 } } } }).cocuk;
+        son.merge2 = m2.d.a.y === 3 && m2.d.a.last === 1 && m2.d.a.first === 5 && !m2.d.b.first && m2.hataGun.g.x === 4 && m2.hataGun.h.z === 1;
+        S.cocuk = {}; T.git('ebeveynOzet'); son.empty = /0\/7/.test(document.querySelector('.c-istat').textContent) && !document.querySelector('.week-list, [data-week-share]');
+        S.cocuk = oldC; p.yas = oldAge; return son;
+      });
+      kontrol('çocuk özeti: son 7 gün, geçen hafta, çalışılanlar ve paylaşım metni doğru; dakikalar eşitlemede birleşiyor', Object.values(weekTest).every(Boolean), JSON.stringify(weekTest));
       // Kur'an Dinle: plays the ayahs of the page in order, then continues on the next page; listening alone does not mark the page read before it ends
       const dinleDevam = await sayfa.evaluate(async () => {
         const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)), oynayan = [], A0 = window.Audio, S = T.S();
@@ -1250,6 +1267,30 @@ const EKRANLAR = [
         window.Audio = A0; return son;
       });
       kontrol('Kur\'an Dinle (derin): önceki/sonraki ayet, duraklat/sürdür, durdur (okundu işaretlenmez), sayfadan ayrılınca durur, son sayfada biter', Object.values(dinleDerin).every(Boolean), JSON.stringify(dinleDerin));
+      // Repeat counter and quick reciter change in the player (the fake sound ends only when the test says so)
+      const repeatTest = await sayfa.evaluate(async () => {
+        const T = window.__TECVID, w = ms => new Promise(r => setTimeout(r, ms)), S = T.S(), A0 = window.Audio, log = [], son = {}, $1 = q => document.querySelector(q), oldK = S.ayar.kari;
+        window.Audio = function (src) { this.src = src; this.duration = .1; this.play = () => { this.on = true; return Promise.resolve(); }; this.pause = () => { this.on = false; }; log.push(this); };
+        const last = () => log[log.length - 1], end = async () => { last().onended(); await w(380); }, at = () => ($1('.ko-a.calan') || { dataset: {} }).dataset.ayet;
+        delete S.ayar.ayahRepeat; T.git('sayfa', 28); await w(1200); $1('#koDinle').click(); await w(50);
+        const a0 = at(); await end(); son.once = at() !== a0; $1('#koMiniGeri').click();
+        $1('#koMiniRepeat').click(); son.label = $1('#koMiniRepeat').textContent; await end(); son.second = at() === a0 && /2\/3/.test($1('#koMiniRepeat').textContent);
+        // reciter: opening pauses, closing continues, choosing restarts the same ayah in the new voice and keeps the count
+        $1('#koMiniReciter').click(); son.paused = !last().on; $1('.reciter-sheet [data-close]').click(); son.resumed = last().on && !$1('.reciter-sheet');
+        $1('#koMiniReciter').click(); $1('.reciter-row:not(.aktif)').click(); const chosen = currentReciter();
+        son.reciter = last().src.includes(chosen.klasor) && at() === a0 && /2\/3/.test($1('#koMiniRepeat').textContent) && $1('#koMiniKari').textContent === chosen.ad;
+        await end(); son.third = at() === a0; await end(); son.next = at() !== a0 && /1\/3/.test($1('#koMiniRepeat').textContent);
+        // still loading: pausing rejects play(), which must not close the player; the back button closes only the list
+        const P0 = last().play; last().play = function () { return Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })); };
+        $1('#koMiniReciter').click(); await w(30); goBack(); await w(30); son.back = !$1('.reciter-sheet') && !!$1('#koMini') && screenStack[screenStack.length - 1][0] === 'sayfa'; last().play = P0;
+        // paused in the short gap after an ayah: nothing starts by itself, play goes on
+        const n0 = log.length; last().onended(); $1('#koMiniOyna').click(); await w(450); son.gapHeld = log.length === n0; $1('#koMiniOyna').click(); await w(50); son.gapGoes = log.length === n0 + 1;
+        // next during the gap must not start two sounds
+        const n1 = log.length; last().onended(); $1('#koMiniIleri').click(); await w(450); son.noDouble = log.length === n1 + 1;
+        for (let i = 0; i < 3; i++) $1('#koMiniRepeat').click(); const a1 = at(); for (let i = 0; i < 12; i++) await end(); son.endless = at() === a1 && S.ayar.ayahRepeat === 1;
+        $1('#koMiniKapat').click(); window.Audio = A0; S.ayar.kari = oldK; delete S.ayar.ayahRepeat; delete S.ayar.recentReciters; return son;
+      });
+      kontrol('oynatıcı: ayet tekrarı sayıyor; kâri değişince aynı ayet yeni sesle sürüyor; duraklatma ve geçiş çift ses başlatmıyor', Object.values(repeatTest).every(Boolean), JSON.stringify(repeatTest));
       const kitapTekrar = await sayfa.evaluate(async () => {
         const T = window.__TECVID, B = window.ELIFBA_BOOK, S = T.S(), w = ms => new Promise(r => setTimeout(r, ms)), eski = S.ilerleme, gun = 864e5, sonuc = {};
         S.ilerleme = { 'kitap-p16': { en: 100, deneme: 1, gecti: true, son: Date.now() - 2 * gun, dz: 1 }, 'kitap-p17': { en: 50, deneme: 1, son: Date.now() - 2 * gun, dz: 0 }, 'kitap-p18': { en: 100, deneme: 1, gecti: true, son: Date.now(), dz: 1 } };
