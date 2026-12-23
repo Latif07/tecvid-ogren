@@ -6,7 +6,7 @@ Cami etkinlikleri için kayıt uygulaması (Firebase Hosting, Firestore, Auth, F
 
 1. Firebase konsolunda yeni bir proje oluşturun; **Blaze** planına geçin (Cloud Functions için gerekli).
 2. Authentication'da e-posta/şifre girişini açın, admin kullanıcıyı ekleyin.
-3. `firebase login` ve `firebase use <proje-id>`.
+3. `firebase-tools`'u global kurun (`npm i -g firebase-tools`) ya da `functions/` içinden `npx firebase` kullanın (aşağıdaki `firebase` komutları için geçerli). Ardından `firebase login` ve `firebase use <proje-id>`.
 4. Gizli anahtarlar (repoya yazılmaz):
    ```
    firebase functions:secrets:set STRIPE_SECRET_KEY
@@ -25,8 +25,10 @@ Kullanıcı çıkış yapıp tekrar girmelidir.
 
 ## Test
 
+Emülatör için Java gerekir (yerel `firebase-tools` v13 ile Java 11+ yeterlidir; `npx firebase-tools` en son sürümü çeker ve Java 25 ister, kullanmayın).
+
 ```
-cd etkinlik
-npx firebase-tools emulators:exec --only firestore --project demo-etkinlik "npm --prefix functions test"
+npm --prefix functions install
+npm --prefix functions run test:emu
 ```
-Emülatör olmadan `npm test` kural testlerini atlar. Stripe test kartı: `4242 4242 4242 4242` (herhangi bir gelecek tarih ve CVC).
+Emülatör olmadan `npm --prefix functions test` kural testlerini atlar. Stripe test kartı: `4242 4242 4242 4242` (herhangi bir gelecek tarih ve CVC).
