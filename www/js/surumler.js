@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.119';
+  const SURUM = '1.0.120';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.120', t: '2026-12-23', sa: '00:00', l: [
+      'Ezber: "Sondan başa" ve "Zincirle" artık birlikte seçili kalmıyor',
+      'Ezber halkasında hiç başlanmamış sûrede görünen nokta kaldırıldı',
+    ] },
     { s: '1.0.119', t: '2026-12-22', sa: '00:00', l: [
       'Çocuk özeti artık haftalık: son 7 gün, geçen haftayla karşılaştırma, çalıştığı duraklar ve o hafta karıştırdığı harfler',
       'Çocuğun haftası tek düğmeyle metin olarak paylaşılabiliyor',
