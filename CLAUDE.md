@@ -18,3 +18,4 @@ Tecvid öğreten Capacitor/Android uygulaması. Saf JS, derleme adımı yok. Web
 - `www/js/*.js`: özellik başına bir modül (okuma, mahrec, sozluk, dualar...).
 - `tools/`: yardımcı betikler. `docs/`: tanıtım görselleri.
 - Meal ekleme: `tools/build_meal_tanzil.py` (docstring'e bak) + `sinif-ezber.js` içindeki `MEAL_KAYNAK` listesine bir satır. Lisansı önce kontrol et.
+- `etkinlik/`: cami etkinlik kaydı için ayrı Firebase uygulaması; kendi `etkinlik/README.md` dosyası var. Testler: `npm --prefix etkinlik/functions test` ve `cd etkinlik && node --test 'public/test/*.test.js'`.

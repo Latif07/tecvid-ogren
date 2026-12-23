@@ -2,3 +2,5 @@ node_modules/
 .firebase/
 *.log
 .env*
+functions/.secret.local
+functions/.secret.*
