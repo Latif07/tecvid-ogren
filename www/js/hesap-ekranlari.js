@@ -117,6 +117,7 @@
         ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
         ${S.ayar.mesk ? satir('mesk', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
         ${isChildProfile() ? '' : satir('meetings', t('Toplantı tutanağı'), t('Yoklama, kararlar ve PDF tutanak'))}
+        ${isChildProfile() ? '' : satir('anaDuzenle', t('Ana sayfayı düzenle'), t('Kartlar, sıra ve hızlı erişim'))}
         ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
       </section>
       <section class="kart ben-grup">
@@ -124,6 +125,7 @@
         ${PR.liste.some(p => p.yas === 'kucuk' || p.yas === 'cocuk') ? satir('ebeveynOzet', t('Çocuk özeti'), t('Haftası, çalıştıkları, karıştırdığı harfler; paylaş')) : ''}
         ${satir('hesap', k ? t('Hesabım') : t('Giriş yap / Hesap aç'), k ? esc(k.email || '') : t('İlerlemen kaybolmasın'))}
       </section>
+      ${isChildProfile() ? '' : introCard()}
       <h2 class="ben-baslik">${t('Ayarlar')}</h2>
       <section class="kart ben-grup">
         ${ayar('g', 'gorunum', t('Görünüm'), esc(({ sistem: t('Telefona göre'), acik: t('Açık'), koyu: t('Koyu') })[tema] || ''))}
@@ -135,6 +137,7 @@
       <p class="ben-dip soluk kucukyazi"><button class="link" data-git="yenilikler">${t('Yenilikler')}</button>${installable() ? ` · <button class="link" id="profilYukle">${t('Uygulama olarak yükle')}</button>` : ''}${FS() ? ` · <button class="link" data-git="indir">${t('İnternetsiz ses')}</button>` : ''} · ${esc(versionText())}</p>
     </main>`;
     const pyk = $('#profilYukle'); if (pyk) pyk.onclick = installPwa;
+    const tur = $('#turAc'); if (tur) tur.onclick = () => openAppTour();
     app.querySelectorAll('[data-ayar-ac]').forEach(b => b.onclick = () => { SETTINGS_OPEN.clear(); SETTINGS_OPEN.add(b.dataset.ayarAc); navigateTo('ayarlar'); });
   };
 
