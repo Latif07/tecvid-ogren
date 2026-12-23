@@ -5,7 +5,7 @@ import { formatGbp } from './pricing.js';
 import { formatDate } from './dates.js';
 import {
   MAX_STUDENTS, parsePricePence, parseCapacity, validateEdit, recomputeAmount, summarize,
-  matchesSearch, activeStudentsExcept,
+  matchesSearch, activeStudentsExcept, paidAmount, amountText,
 } from './admin-logic.js';
 import {
   toCsv, withBom, registrationsToRows, PAYMENT_LABELS, METHOD_LABELS, STATUS_LABELS,
@@ -28,11 +28,13 @@ function showError(text) {
   if (text) box.focus();
 }
 
+const SAVE_ERROR = 'İşlem tamamlanamadı. Bağlantıyı ve yetkinizi kontrol edip tekrar deneyin.';
+
 async function run(fn) {
   showError('');
   try { return await fn(); } catch (err) {
     console.error(err);
-    showError('İşlem tamamlanamadı. Bağlantıyı ve yetkinizi kontrol edip tekrar deneyin.');
+    showError(SAVE_ERROR);
     return undefined;
   }
 }
@@ -61,9 +63,8 @@ $('login').addEventListener('submit', async (e) => {
 });
 
 $('logout').addEventListener('click', async () => {
-  await data.logout();
-  state.event = null;
-  showLoggedOut();
+  try { await data.logout(); } catch (err) { console.error(err); }
+  location.reload(); // drops children's data from the DOM and memory
 });
 
 // ---- events ----
@@ -118,6 +119,8 @@ $('e-cancel').addEventListener('click', () => { $('event-form').hidden = true; }
 
 $('event-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const btn = $('e-submit');
+  if (btn.disabled) return;
   showError('');
   const title = $('e-title').value.trim();
   if (!title) { showError('Etkinlik adı boş olamaz.'); return; }
@@ -127,6 +130,7 @@ $('event-form').addEventListener('submit', async (e) => {
   if (price.error) { showError(price.error); return; }
   const cap = parseCapacity($('e-cap').value);
   if (cap.error) { showError(cap.error); return; }
+  btn.disabled = true; // a double click must not create two events
   await run(async () => {
     const id = await data.saveEvent(editingEventId, {
       title, description: $('e-desc').value.trim(), date, location: $('e-loc').value.trim(),
@@ -135,7 +139,7 @@ $('event-form').addEventListener('submit', async (e) => {
     await loadEvents();
     $('event-form').hidden = true;
     if (state.event && state.event.id === id) await selectEvent(state.events.find((x) => x.id === id));
-  });
+  }).finally(() => { btn.disabled = false; });
 });
 
 // ---- registrations ----
@@ -165,8 +169,8 @@ function actionButton(text, handler, secondary = true) {
   return b;
 }
 
-async function change(id, fn) {
-  await fn(id);
+async function change(target, fn) {
+  await fn(target);
   state.regs = await data.listRegistrations(state.event.id);
   renderRegs();
 }
@@ -176,7 +180,7 @@ function rowActions(r) {
   if (r.status === 'active' && r.paymentStatus === 'unpaid' && r.method === 'cash') {
     box.append(actionButton('Nakit ödendi', async () => {
       if (!confirm('Bu kayıt nakit ödendi olarak işaretlensin mi?')) return;
-      await change(r.id, data.markCashPaid);
+      await change(r, data.markCashPaid);
     }, false));
   }
   if (r.paymentStatus === 'paid') {
@@ -219,7 +223,7 @@ function renderRegs() {
       td('Öğrenciler', students),
       td('Yöntem', METHOD_LABELS[r.method] || r.method || ''),
       td('Ödeme', PAYMENT_LABELS[r.paymentStatus] || r.paymentStatus || ''),
-      td('Tutar', formatGbp(r.amount || 0)),
+      td('Tutar', amountText(r)),
       td('Durum', STATUS_LABELS[r.status] || r.status || ''),
       td('İşlemler', rowActions(r)));
     body.append(tr);
@@ -320,12 +324,23 @@ $('edit-form').addEventListener('submit', async (e) => {
     if (typeof cap === 'number' && r.status === 'active' && activeStudentsExcept(state.regs, r.id) + count > cap) {
       msg += `\n\nUyarı: etkinlik kapasitesi (${cap}) aşılacak.`;
     }
-    if (r.paymentStatus === 'paid') msg += '\n\nBu kayıt ödenmiş; fark için ayrıca işlem yapmanız gerekebilir.';
+    if (r.paymentStatus === 'paid') {
+      patch.amountPaid = paidAmount(r); // pins older records that have no amountPaid yet
+      msg += `\n\nBu kayıt ödenmiş; fark için ayrıca işlem yapmanız gerekebilir. Ödenen tutar (${formatGbp(patch.amountPaid)}) kayıtlı haliyle kalır.`;
+    }
     if (!confirm(`${msg}\n\nDevam edilsin mi?`)) return;
   }
-  await run(async () => {
+  try {
     await data.updateRegistration(r.id, patch);
-    $('edit-dialog').close();
+  } catch (saveErr) {
+    // The page-level error box is hidden behind the modal dialog.
+    console.error(saveErr);
+    $('edit-error').textContent = SAVE_ERROR;
+    $('edit-error').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  $('edit-dialog').close();
+  await run(async () => {
     state.regs = await data.listRegistrations(state.event.id);
     renderRegs();
   });

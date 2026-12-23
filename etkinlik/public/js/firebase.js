@@ -8,6 +8,7 @@ import {
   getFunctions, connectFunctionsEmulator, httpsCallable,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js';
 import { firebaseConfig } from './config.js';
+import { sortUpcomingFirst } from './dates.js';
 
 const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
 // Emulator projects need a project id even when config.js still holds placeholders.
@@ -27,12 +28,11 @@ if (isLocal) {
 }
 
 const withId = (d) => ({ id: d.id, ...d.data() });
-const toMillis = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : new Date(v).getTime() || 0);
 
-// Open events, soonest first. Sorted on the client to avoid a composite index.
+// Open events: upcoming soonest first, then past ones. Sorted on the client to avoid a composite index.
 export async function listOpenEvents() {
   const snap = await getDocs(query(collection(db, 'events'), where('status', '==', 'open')));
-  return snap.docs.map(withId).sort((a, b) => toMillis(a.date) - toMillis(b.date));
+  return sortUpcomingFirst(snap.docs.map(withId));
 }
 
 export async function getEvent(id) {
@@ -44,5 +44,3 @@ export async function callCreateRegistration(payload) {
   const res = await httpsCallable(functions, 'createRegistration')(payload);
   return res.data;
 }
-
-export { toMillis };

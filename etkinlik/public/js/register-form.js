@@ -1,9 +1,9 @@
 // Registration form behaviour: dynamic student rows, live total, submit.
 import { callCreateRegistration } from './firebase.js';
 import { formatGbp, totalPence } from './pricing.js';
+import { isCheckoutUrl, saveCheckoutUrl } from './checkout-url.js';
 
 const MAX_STUDENTS = 10;
-const CHECKOUT_PREFIX = 'https://checkout.stripe.com/';
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -24,6 +24,8 @@ export function initRegisterForm(ev) {
   const totalEl = document.getElementById('total');
   const errorEl = document.getElementById('error');
   const submitBtn = document.getElementById('submit');
+  const submitLabel = submitBtn.textContent;
+  const isFree = ev.pricePerStudent === 0;
   let counter = 0;
 
   const rows = () => [...studentsBox.querySelectorAll('fieldset')];
@@ -59,7 +61,12 @@ export function initRegisterForm(ev) {
 
   addBtn.addEventListener('click', addStudent);
   addStudent();
+  document.getElementById('method-box').hidden = isFree;
   form.hidden = false;
+
+  const enableSubmit = () => { submitBtn.disabled = false; submitBtn.textContent = submitLabel; };
+  // Back from Stripe via the back/forward cache: the page returns with the button still disabled.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) enableSubmit(); });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -77,7 +84,8 @@ export function initRegisterForm(ev) {
     const bad = students.findIndex((s) => !Number.isInteger(s.age));
     if (bad >= 0) { showError(`${bad + 1}. öğrencinin yaşı tam sayı olmalı.`); return; }
 
-    const method = data.get('method');
+    // Free events have no payment step; the server marks zero-total registrations as paid.
+    const method = isFree ? 'cash' : data.get('method');
     const payload = {
       eventId: ev.id,
       guardian: {
@@ -94,19 +102,20 @@ export function initRegisterForm(ev) {
     try {
       const res = await callCreateRegistration(payload);
       if (res.checkoutUrl) {
-        if (typeof res.checkoutUrl === 'string' && res.checkoutUrl.startsWith(CHECKOUT_PREFIX)) {
+        if (isCheckoutUrl(res.checkoutUrl)) {
+          saveCheckoutUrl(res.checkoutUrl);
           location.assign(res.checkoutUrl);
           return;
         }
         throw new Error('invalid-checkout-url');
       }
-      location.assign(method === 'cash' ? 'sonuc.html?ok=1&cash=1' : 'sonuc.html?ok=1');
+      const kind = isFree ? '&free=1' : method === 'cash' ? '&cash=1' : '';
+      location.assign(`sonuc.html?ok=1${kind}`);
     } catch (err) {
       // Server HttpsError messages are Turkish and meant for the user.
       const known = err && err.code && err.message && !/^internal$/i.test(err.message);
       showError(known ? err.message : 'Kayıt tamamlanamadı. Lütfen tekrar deneyin.');
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Kaydı tamamla';
+      enableSubmit();
     }
   });
 }

@@ -5,7 +5,8 @@ import {
 import {
   signInWithEmailAndPassword, signOut, getIdTokenResult, onAuthStateChanged,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { db, auth, toMillis } from './firebase.js';
+import { db, auth } from './firebase.js';
+import { toMillis } from './dates.js';
 
 const withId = (d) => ({ id: d.id, ...d.data() });
 
@@ -71,6 +72,7 @@ export async function updateRegistration(id, patch) {
   await updateDoc(doc(db, 'registrations', id), { ...patch, updatedAt: serverTimestamp() });
 }
 
-export const markCashPaid = (id) => updateRegistration(id, { paymentStatus: 'paid' });
+export const markCashPaid = (reg) =>
+  updateRegistration(reg.id, { paymentStatus: 'paid', amountPaid: reg.amount || 0 });
 export const cancelRegistration = (id) => updateRegistration(id, { status: 'cancelled' });
 export const markRefunded = (id) => updateRegistration(id, { paymentStatus: 'refunded' });

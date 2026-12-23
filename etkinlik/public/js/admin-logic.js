@@ -1,4 +1,6 @@
 // Pure admin helpers (no DOM, no CDN imports). Limits mirror functions/src/registration.js.
+import { formatGbp } from './pricing.js';
+
 export const MAX_STUDENTS = 10;
 export const MAX_NAME = 100;
 export const MAX_NOTES = 500;
@@ -47,6 +49,18 @@ export function validateEdit({ guardian, students }) {
 
 export const recomputeAmount = (studentCount, pricePerStudent) => studentCount * pricePerStudent;
 
+// Money actually received (pence); records without amountPaid count as paid in full.
+export const paidAmount = (reg) => reg.amountPaid ?? reg.amount ?? 0;
+
+// Amount cell of a registration row.
+export function amountText(reg) {
+  const amount = reg.amount || 0;
+  if (typeof reg.amountPaid === 'number' && reg.amountPaid !== amount) {
+    return `ödenen ${formatGbp(reg.amountPaid)} / tutar ${formatGbp(amount)}`;
+  }
+  return formatGbp(amount);
+}
+
 // Cancelled registrations are excluded from every figure.
 export function summarize(regs) {
   const out = { registrations: 0, students: 0, paid: 0, unpaid: 0 };
@@ -54,7 +68,7 @@ export function summarize(regs) {
     if (r.status === 'cancelled') continue;
     out.registrations += 1;
     out.students += r.studentCount || 0;
-    if (r.paymentStatus === 'paid') out.paid += r.amount || 0;
+    if (r.paymentStatus === 'paid') out.paid += paidAmount(r);
     else if (r.paymentStatus === 'unpaid') out.unpaid += r.amount || 0;
   }
   return out;

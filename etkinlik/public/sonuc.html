@@ -10,25 +10,26 @@
   <main>
     <h1 id="heading"></h1>
     <p id="text" class="notice" role="status"></p>
+    <p><a id="resume" class="btn" hidden>Ödemeye devam et</a></p>
     <p><a id="link" class="btn" href="index.html">Etkinliklere dön</a></p>
   </main>
   <script type="module">
-    const q = new URLSearchParams(location.search);
-    let heading = 'Sayfa bulunamadı';
-    let text = 'Bu sayfa doğrudan açılmamalı. Etkinlik listesine dönebilirsiniz.';
-    if (q.get('cancelled') === '1') {
-      heading = 'Ödeme tamamlanmadı';
-      text = 'Kart ödemesi iptal edildi, ücret alınmadı. Dilerseniz tekrar deneyebilirsiniz.';
-      document.getElementById('link').textContent = 'Etkinliklere dön ve tekrar dene';
-    } else if (q.get('ok') === '1' && q.get('cash') === '1') {
-      heading = 'Kaydınız alındı';
-      text = 'Kaydınız alındı. Ödemenizi etkinlikte nakit yapabilirsiniz.';
-    } else if (q.get('ok') === '1') {
-      heading = 'Ödeme alındı';
-      text = 'Teşekkürler, ödemeniz alındı ve kaydınız tamamlandı.';
+    import { resultView } from './js/result-view.js';
+    import { readCheckoutUrl, clearCheckoutUrl } from './js/checkout-url.js';
+
+    const query = new URLSearchParams(location.search);
+    if (query.get('ok') === '1') clearCheckoutUrl();
+    const view = resultView(query, readCheckoutUrl());
+    document.getElementById('heading').textContent = view.heading;
+    document.getElementById('text').textContent = view.text;
+    const link = document.getElementById('link');
+    link.textContent = view.linkText;
+    if (view.resumeUrl) {
+      const resume = document.getElementById('resume');
+      resume.href = view.resumeUrl;
+      resume.hidden = false;
+      link.classList.add('secondary');
     }
-    document.getElementById('heading').textContent = heading;
-    document.getElementById('text').textContent = text;
   </script>
 </body>
 </html>
