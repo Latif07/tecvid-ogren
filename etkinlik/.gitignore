@@ -4,3 +4,6 @@ node_modules/
 .env*
 functions/.secret.local
 functions/.secret.*
+functions/anahtar*.json
+*service-account*.json
+*-firebase-adminsdk-*.json
