@@ -45,7 +45,7 @@ Her sayfanın kural metni uygulamadaki hâliyle aşağıda. Hoca / Diyanet kitab
 - [ ] İki ötre harfi “un” sesiyle okutur. Harfin üstüne gelir.
 
 ## Kelime sonundaki he (ه) (sayfa 25)
-- [ ] Kelime sonundaki he (ه) iki şekilde okunur. Harekeli bir harften sonra gelirse uzatılarak; harekesiz veya cezimli bir harften sonra gelirse uzatılmadan okunur.
+- [ ] Kelime sonunda zamir olan he (ه), harekeli bir harften sonra gelirse uzatılarak; harekesiz veya cezimli bir harften sonra gelirse uzatılmadan okunur. Sonraki harfin durumu da okunuşu etkiler. He kelimenin aslındansa zamir gibi uzatılmaz. (Kaynak: Diyanet Tecvidli Elif-Ba ve Elif-Ba 2024, 9. konu; hoca onayı değildir.)
 
 ## Gizli medler (sayfa 25)
 - [ ] Gizli med işareti harfin üstüne veya altına gelir. Harfi “â” veya “î” diye uzun okutur.
