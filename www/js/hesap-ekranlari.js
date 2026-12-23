@@ -116,6 +116,7 @@
         ${isChildProfile() ? satir('okumaRaporu', t('Okuma raporu'), t('Okuyuşundaki hatalar ve gelişimin')) : ''}
         ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
         ${S.ayar.mesk ? satir('mesk', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
+        ${isChildProfile() ? '' : satir('meetings', t('Toplantı tutanağı'), t('Yoklama, kararlar ve PDF tutanak'))}
         ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
       </section>
       <section class="kart ben-grup">
@@ -168,6 +169,7 @@
     const keep = ['tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses', OFFLINE_WANTED, OFFLINE_HIDDEN];
     try { Object.keys(localStorage).filter(k => /^(tecvid-ogren|hk)\./.test(k) && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
     const ln = LN(); if (ln) { try { await ln.cancel({ notifications: [...REMINDER_ID, ...WEEK_ID].map(id => ({ id })) }); } catch (e) { } }
+    await meetingCancelReminders();
     await Promise.all(['tecvid-notses', 'husn-harf-ses'].map(clearDatabase));
   }
   EKRAN.hesapSil = function () {
@@ -179,7 +181,7 @@
         <ul><li>${PR.liste.length > 1 ? t('{0} profilin ilerlemesi ve notları (çocuk profilleri dahil)', PR.liste.length) : t('İlerlemen ve notların')}</li><li>${t('Katıldığın sınıflardaki kaydın ve gönderdiğin ses kayıtları')}</li><li id="delOwn" hidden></li></ul></article>
       <article class="kart form">
         ${withPassword ? `<label>${t('Onay için şifreni yaz')}<input id="delPassword" type="password" autocomplete="current-password"></label>` : `<p>${t('Onay için Google hesabını bir kez daha seçmen istenecek.')}</p>`}
-        <label class="secim-satir"><input type="checkbox" id="delLocal"> ${t('Bu telefondaki ilerlemeyi de sil')}</label>
+        <label class="secim-satir"><input type="checkbox" id="delLocal"> ${t('Bu telefondaki ilerlemeyi de sil')}${meetingHasData() ? ' ' + t('(toplantı tutanakları dahil)') : ''}</label>
         <p class="soluk kucukyazi">${t('İşaretlemezsen ilerlemen yalnızca bu telefonda kalır; uygulamayı hesapsız kullanmaya devam edersin.')}</p>
         <p class="hata" id="delError" role="alert"></p>
         <button class="btn genis ikincil" id="delRetry" hidden>${t('Tekrar dene')}</button>
@@ -229,7 +231,7 @@
 
   const SETTINGS_OPEN = new Set();   // Ayarlar'da açık bölümler (ekran yeniden çizilince kapanmasın)
   EKRAN.ayarlar = function () {
-    const yedek = JSON.stringify(S);
+    const yedek = JSON.stringify(meetingHasData() ? { ...S, meetings: meetingExport() } : S);
     const hk = B() && B().kullanici();
     const tema = S.ayar.tema || 'sistem';
     const hat = S.ayar.hatirlat || { acik: false, saat: '20:00' };
@@ -328,7 +330,8 @@
     app.querySelectorAll('[data-hiz]').forEach(b => b.onclick = () => { S.ayar.hiz = +b.dataset.hiz; saveState(); renderScreen(); });
     $('#kopyala').onclick = async () => { try { await navigator.clipboard.writeText(yedek); toast(t('Kopyalandı')); } catch (e) { const x = $('#yedek'); x.select(); document.execCommand('copy'); toast(t('Kopyalandı')); } };
     $('#geriyukle').onclick = () => {
-      try { const v = JSON.parse($('#yukle').value); if (!v.ilerleme || !v.gecmis) throw new Error(t('Geçersiz yedek')); S = birlestir(Object.assign(bos(), v), S); saveState(); toast(t('Yedek yüklendi')); homePage(); }
+      try { const v = JSON.parse($('#yukle').value); if (!v.ilerleme || !v.gecmis) throw new Error(t('Geçersiz yedek')); const meetings = v.meetings; delete v.meetings;   // kept under their own key, never inside the synced state
+        S = birlestir(Object.assign(bos(), v), S); saveState(); if (meetings && meetings.data) { meetingMerge(meetings.data); meetingSave(); } toast(t('Yedek yüklendi')); homePage(); }
       catch (e) { toast(t('Yedek okunamadı: ') + e.message); }
     };
     $('#sifirla').onclick = async () => {
