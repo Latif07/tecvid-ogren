@@ -2165,3 +2165,35 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .week-stars { color: #f2a516; white-space: nowrap; } .week-new { font-style: normal; font-size: .75rem; font-weight: 650; padding: 1px 8px; border-radius: 99px; background: var(--altin-acik); color: var(--metin); }
 .week-share { margin-top: 12px; } ul.ozet-sayfalar { list-style: none; padding: 0; margin-top: 12px; } .week-progress > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; margin-top: 4px; }
 .week-progress > summary::after { content: '▾'; margin-left: 8px; } .week-progress[open] > summary::after { content: '▴'; }
+
+/* Elif-Ba first page: tappable letters as even tiles; the floating speaker icons made the row unreadable */
+.eb-hero { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; letter-spacing: normal; opacity: 1; }
+.eb-hero .ar-ses { display: flex; align-items: center; justify-content: center; width: calc(25% - 6px); min-height: 80px; margin: 0; padding: 0 0 14px; font-size: 2.6rem; line-height: 1.6; background: var(--bg); border: 1px solid var(--cizgi); border-radius: 14px; }
+.eb-hero .ar-ses::before { content: none; }
+.eb-hero .ar-ses:hover, .eb-hero .ar-ses.caliyor { background: var(--iyi-bg); border-color: var(--ana); }
+/* "Daha fazla öğren": one compact row, icon and label together, a single chevron */
+.eb-detay.kart { padding: 0; }
+.eb-detay summary { justify-content: flex-start; gap: 8px; }
+.eb-detay summary::after { margin-inline-start: auto; }
+
+/* Meeting report (meeting.js) */
+.mt-list { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; margin-top: 10px; cursor: pointer; }
+.mt-att { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+.mt-who { display: flex; flex-direction: column; min-width: 0; } .mt-who small { color: var(--soluk); }
+.mt-mark { flex: 0 0 48px; height: 44px; font-size: 1.3rem; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--kart); color: var(--metin); }
+.mt-item { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; } .mt-no { flex: 0 0 22px; padding-top: 10px; color: var(--soluk); }
+.mt-fields { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mt-fields textarea, .mt-fields input, main > input[data-f] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); }
+.mt-logo { max-width: 220px; max-height: 90px; display: block; margin: 8px 0; }
+.mt-summary { display: block; font-size: .9rem; color: var(--soluk); margin-top: 2px; }
+.mt-due { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: .9rem; } .mt-due input[type=date] { width: auto; }
+.mt-chk { display: flex; align-items: center; gap: 6px; } .mt-chk input { width: auto; }
+.mt-open { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
+.mt-open .mt-mark { flex: 0 0 44px; } .mt-open-text { flex: 1; text-align: left; background: none; border: 0; padding: 0; color: var(--metin); font: inherit; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+.mt-open-text small { color: var(--soluk); } .mt-open.late .mt-open-text small, .mt-open.today .mt-open-text small { color: #c0392b; font-weight: 600; } .mt-open.soon .mt-open-text small { color: #d9822b; font-weight: 600; }
+.mt-warn { background: rgba(217,130,43,.15); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.mt-item .link { flex: 0 0 44px; min-height: 44px; margin: 0; padding: 0; text-decoration: none; }
+.mt-fields input, .mt-fields textarea, main > input[data-f], input[type=date][data-f] { min-height: 44px; }
+label.btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+input[type=date][data-f] { font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); }
+[data-add] { margin-top: 8px; }

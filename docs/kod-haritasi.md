@@ -54,11 +54,13 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
 
-## hesap-ekranlari.js (822 satır)
-Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:141 readProfileData:142 writeProfileData:143 handOverCodes:145 downloadAllProfiles:151 clearDatabase:160 eraseLocalData:167 SETTINGS_OPEN:230 REMINDER_ID:346 reminderPhrases:349 reminderText:354 scheduleReminder:366 testNotification:391 fullWordHTML:402 HADITH_AR:408 hadithText:409 hadithSource:410 AGE_CARDS:412 avatar:413 LEVEL_TOPICS:423 LEVEL_READING:434 levelPick:435 SVO:445 svOkut:463 levelReadingStatus:488 startLevelTest:489 finishLevelTopic:497 levelNext:506 levelNeverSeen:522 finishLevelTest:523 placeByLevel:529 LEVEL_STATUS:548 shouldAskLevel:563 SECTION_GROUPS:695 badges:696 thisWeekCard:714 progressTabs:734 bindProgressTabs:735 showOpening:790 CHILD_MODE:804 MESHK_STATE:808 meshkParts:809 altRef:818
+## hesap-ekranlari.js (827 satır)
+Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:142 readProfileData:143 writeProfileData:144 handOverCodes:146 downloadAllProfiles:152 clearDatabase:161 eraseLocalData:168 SETTINGS_OPEN:232 REMINDER_ID:349 reminderPhrases:352 reminderText:357 scheduleReminder:369 testNotification:394 fullWordHTML:405 HADITH_AR:411 hadithText:412 hadithSource:413 AGE_CARDS:415 ageIcon:417 avatar:418 LEVEL_TOPICS:428 LEVEL_READING:439 levelPick:440 SVO:450 svOkut:468 levelReadingStatus:493 startLevelTest:494 finishLevelTopic:502 levelNext:511 levelNeverSeen:527 finishLevelTest:528 placeByLevel:534 LEVEL_STATUS:553 shouldAskLevel:568 SECTION_GROUPS:700 badges:701 thisWeekCard:719 progressTabs:739 bindProgressTabs:740 showOpening:795 CHILD_MODE:809 MESHK_STATE:813 meshkParts:814 altRef:823
 
 ## hocabul.js (60 satır)
 Üst düzey: FMIN:6 percentile:7 yarim:8 tMin:11 yin:12 extractFeatures:25 compareFeatures:48 nearestMatch:54 api:57
+
+## jspdf.umd.min.js (399 satır)
 
 ## kuran-sheet.js (105 satır)
 Üst düzey: READER_SHEET:4 closeReaderSheet:5 sheetWordHTML:7 readerSheet:9 cur:11 onKey:14 playFromSheet:17 draw:19 reciterSheet:87
@@ -68,6 +70,10 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 
 ## mahrec.js (62 satır)
 Üst düzey: KANAL:6 WORDS:35 WORD_PAGE:40 VIDEO_NAMES:41 FEEL:44 PAGE:56 LETTER_ORDER:57 zaman:58 kelime:59
+
+## meeting.js (292 satır)
+Ekranlar: meetings:53 meetingSetup:76 meetingEdit:96
+Üst düzey: MEETING_KEY:5 MEETING_DEFAULT_ROLES:6 meetingNewId:10 meetingLoad:11 raw:12 MEETING:17 meetingSave:18 meetingFind:19 meetingPresent:20 meetingDateTR:21 meetingNew:22 meetingSet:26 MEETING_NEW_ITEM:27 meetingBind:29 meetingListHTML:35 meetingOpenDecisions:44 out:45 meetingDueLabel:48 hay:56 del:92 MEETING_MARK:95 count:109 meetingLoadScript:121 meetingBase64:127 bytes:128 meetingBuildPdf:132 doc:135 logo:140 BOTTOM:141 footer:143 newPage:144 row:145 band:162 list:179 meetingDeliver:193 file:194 url:200 meetingSharePdf:203 MEETING_NOTIF_BASE:213 meetingSyncTimer:214 meetingQueueSync:215 meetingCancelReminders:217 meetingSyncReminders:222 MEETING_BACKUP_NOTIF:241 meetingSyncBackupReminder:242 meetingExport:257 meetingHasData:258 meetingBackup:259 meetingMerge:270 str:271 isDate:272 had:273 meetingRestore:286
 
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
@@ -96,5 +102,5 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (483 satır)
+## surumler.js (488 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
