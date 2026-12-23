@@ -2379,7 +2379,7 @@ window.__EN_SOZLUK = {
   "Bölümler, okuma, hatalar ve zayıf konular": "Units, reading, mistakes and weak topics",
   "Bu ayetin tecvidi": "Tajweed of this verse",
   "Bu ayette belirgin bir tecvid kuralı yok.": "No notable tajweed rule in this verse.",
-  "📖 Daha fazla öğren ›": "📖 Learn more ›",
+  "📖 Daha fazla öğren": "📖 Learn more",
   "🔒 {0} durak daha": "🔒 {0} more stops",
   "Sûre ya da dua ara": "Search surahs or duas",
   "Sûre ya da dua ara…": "Search surahs or duas…",

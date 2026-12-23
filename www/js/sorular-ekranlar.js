@@ -482,7 +482,7 @@
         icerik = `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` +
           `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${heroMap[id] || ''}${introHtml ? `<div class="eb-giris-metin">${introHtml}</div>` : ''}</article>` +
           `<div class="ders-inceler eb-one-cik">${hikayeGir}</div>` +
-          `<details class="eb-detay kart"><summary>${t('📖 Daha fazla öğren ›')}</summary><div class="eb-detay-icerik">${pauseLight(s.h)}</div></details>` +
+          `<details class="eb-detay kart"><summary>${t('📖 Daha fazla öğren')}</summary><div class="eb-detay-icerik">${pauseLight(s.h)}</div></details>` +
           `<div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>` +
           `${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}` +
           `<div class="satir"><button class="btn ikincil" data-sayfa="${i - 1}" disabled>${t('‹ Önceki')}</button><button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button></div>` +

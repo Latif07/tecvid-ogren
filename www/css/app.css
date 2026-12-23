@@ -2165,3 +2165,13 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .week-stars { color: #f2a516; white-space: nowrap; } .week-new { font-style: normal; font-size: .75rem; font-weight: 650; padding: 1px 8px; border-radius: 99px; background: var(--altin-acik); color: var(--metin); }
 .week-share { margin-top: 12px; } ul.ozet-sayfalar { list-style: none; padding: 0; margin-top: 12px; } .week-progress > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 650; margin-top: 4px; }
 .week-progress > summary::after { content: '▾'; margin-left: 8px; } .week-progress[open] > summary::after { content: '▴'; }
+
+/* Elif-Ba first page: tappable letters as even tiles; the floating speaker icons made the row unreadable */
+.eb-hero { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; letter-spacing: normal; opacity: 1; }
+.eb-hero .ar-ses { display: flex; align-items: center; justify-content: center; width: calc(25% - 6px); min-height: 80px; margin: 0; padding: 0 0 14px; font-size: 2.6rem; line-height: 1.6; background: var(--bg); border: 1px solid var(--cizgi); border-radius: 14px; }
+.eb-hero .ar-ses::before { content: none; }
+.eb-hero .ar-ses:hover, .eb-hero .ar-ses.caliyor { background: var(--iyi-bg); border-color: var(--ana); }
+/* "Daha fazla öğren": one compact row, icon and label together, a single chevron */
+.eb-detay.kart { padding: 0; }
+.eb-detay summary { justify-content: flex-start; gap: 8px; }
+.eb-detay summary::after { margin-inline-start: auto; }
