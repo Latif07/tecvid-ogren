@@ -599,7 +599,7 @@
       <div class="yas-kartlar">${AGE_CARDS.map(([k, ik, ad, alt]) => `<button class="yas-kart y-${k}" data-yas="${k}"><span>${ageIcon(k)}</span><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>
       <p class="soluk kucukyazi">${t('Yaş grubu yalnızca uygulamayı yaşa göre ayarlamak için kullanılır ve bir daha sorulmaz. Ben → Profiller ve çocuk modu bölümünden değiştirilebilir.')}</p></main>`;
     app.querySelectorAll('[data-yas]').forEach(b => b.onclick = () => {
-      p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); saveProfiles(); syncProfiles();
+      p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); meetingQueueSync(false); saveProfiles(); syncProfiles();
       if (p.yas !== 'buyuk') S.ayar.seviye = 'cocuk';
       saveState();
       if (shouldAskLevel()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); }
@@ -657,7 +657,7 @@
       if (b.dataset.kaydet === 'yeni') {
         const id = 'p' + Date.now().toString(36);
         PR.liste.push({ id, ad, yas: yb.dataset.fy, d: Date.now() }); toast(t('Profil eklendi ✓'));
-      } else { const p = PR.liste.find(x => x.id === b.dataset.kaydet); p.ad = ad; p.yas = yb.dataset.fy; p.d = Date.now(); toast(t('Kaydedildi ✓')); }
+      } else { const p = PR.liste.find(x => x.id === b.dataset.kaydet); p.ad = ad; p.yas = yb.dataset.fy; p.d = Date.now(); meetingQueueSync(false); toast(t('Kaydedildi ✓')); }
       saveProfiles(); syncProfiles();
       if (oncekiCocuk !== isChildProfile()) { homePage(); return; }   // aktif profilin modu değişti
       yenile();

@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.121';
+  const SURUM = '1.0.122';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.122', t: '2026-12-23', sa: '06:00', l: [
+      'Yeni: Toplantı tutanağı (Ben sekmesinde): yoklama, gündem, kararlar, PDF ve yedek',
+      'Elif-Ba ilk sayfasında harfler dokunulabilir kutular oldu',
+    ] },
     { s: '1.0.121', t: '2026-12-23', sa: '00:00', l: [
       'Ana sayfada "Bugünkü dersim" büyük kart oldu: ilerleme halkası ve tek "Başla" düğmesi',
       'İlk açılıştaki yaş kartlarına renkli, net simgeler',

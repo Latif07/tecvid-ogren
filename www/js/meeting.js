@@ -195,7 +195,13 @@ async function meetingDeliver(blob, name) {
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; throw e; }
   }
-  const fs = FS();
+  const fs = FS(), share = window.capEklenti && window.capEklenti('Share');
+  if (fs && share) {   // Android app: write to the cache folder, then open the system share sheet
+    try {
+      const { uri } = await fs.writeFile({ directory: 'CACHE', path: name, data: await meetingBase64(blob), recursive: true });
+      await share.share({ title: name, files: [uri] }); return 'shared';
+    } catch (e) { if (/cancel/i.test((e && e.message) || '')) return 'cancelled'; }   // any other failure: save to Documents below
+  }
   if (fs) { await fs.writeFile({ directory: 'DOCUMENTS', path: name, data: await meetingBase64(blob), recursive: true }); return 'saved'; }
   const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
   return 'downloaded';
@@ -223,6 +229,7 @@ async function meetingSyncReminders(ask) {
   const ln = window.capEklenti && window.capEklenti('LocalNotifications'); if (!ln) return false;
   try {
     await ln.cancel({ notifications: Array.from({ length: MEETING_NOTIF_MAX }, (_, i) => ({ id: MEETING_NOTIF_BASE + i })) });
+    if (isChildProfile()) return true;   // decision texts must not appear while a child uses the phone
     const items = meetingOpenDecisions().filter(x => x.d.due); if (!items.length) return true;
     let perm = await ln.checkPermissions(); if (perm.display !== 'granted' && ask) perm = await ln.requestPermissions();
     if (perm.display !== 'granted') { if (ask) toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); return false; }
@@ -243,7 +250,7 @@ async function meetingSyncBackupReminder(ask) {
   const ln = window.capEklenti && window.capEklenti('LocalNotifications'); if (!ln) return;
   try {
     await ln.cancel({ notifications: [{ id: MEETING_BACKUP_NOTIF }] });
-    if (!MEETING.dirty || !MEETING.dirtySince || !MEETING.reports.length) return;
+    if (isChildProfile() || !MEETING.dirty || !MEETING.dirtySince || !MEETING.reports.length) return;
     const at = new Date(MEETING.dirtySince + 24 * 3600 * 1000); if (at.getTime() <= Date.now() + 60000) return;
     let perm = await ln.checkPermissions(); if (perm.display !== 'granted' && ask) perm = await ln.requestPermissions(); if (perm.display !== 'granted') return;
     await ln.schedule({ notifications: [{ id: MEETING_BACKUP_NOTIF, title: t('Toplantı yedeği'), body: t('Son değişikliklerin yedeği alınmadı. Yedeklemek için dokun.'), schedule: { at, allowWhileIdle: true }, isExactNotification: false, extra: { git: 'meetings' } }] });
