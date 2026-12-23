@@ -23,9 +23,9 @@
   EKRAN.gizlilik = function () {
     app.innerHTML = `${pageHeader(t('Gizlilik bilgisi'))}<main class="privacy">
       <article class="kart"><h2>${t('Kim sorumlu?')}</h2><ul>
-        <li>${t('Veri sorumlusu:')} <mark class="priv-todo">${t('[DOLDURULACAK: veri sorumlusunun adı ve adresi]')}</mark></li>
-        <li>${t('İletişim:')} <mark class="priv-todo">${t('[DOLDURULACAK: iletişim e-postası]')}</mark></li>
-        <li>${t('Verilerin işlenmesinin hukuki dayanağı ve haklarınız:')} <mark class="priv-todo">${t('[DOLDURULACAK: hukuki dayanak, haklar ve şikâyet mercii]')}</mark></li>
+        <li>${t('Veri sorumlusu:')} Latif Türk</li>
+        <li>${t('İletişim:')} mrlatifturk@gmail.com</li>
+        <li>${t('Verilerin işlenmesinin hukuki dayanağı ve haklarınız:')} ${t('Verilerini rızana dayanarak işleriz. Verilerine erişme, düzeltme ve silme isteme, rızanı geri çekme hakkın vardır. Şikâyet: Birleşik Krallık’ta ICO, Türkiye’de Kişisel Verileri Koruma Kurumu.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Hesap açmadan')}</h2><ul>
         <li>${t('İlerlemen, testlerin, notların (sesli notlar dahil), profiller (ad ve yaş grubu), toplantı tutanakları ve hata kaydı bu cihazda saklanır.')}</li>
@@ -55,15 +55,15 @@
         <li>${t('Geri bildirim, yedek ve kayıt paylaşımı yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Saklama ve silme')}</h2><ul>
-        <li>${t('Saklama süresi:')} <mark class="priv-todo">${t('[DOLDURULACAK: hesap verisi ve ses kayıtları ne kadar saklanacak]')}</mark> ${t('Uygulama bunları süre dolunca kendiliğinden silmez.')}</li>
+        <li>${t('Saklama süresi:')} ${t('Hesap verisi ve ses kayıtları en fazla 12 ay saklanır; süresi dolanlar elle silinir.')} ${t('Uygulama bunları süre dolunca kendiliğinden silmez.')}</li>
         <li>${t('Hesabı silmek: Ben → Hesabım → Hesabımı sil. Hesap verisi, katıldığın sınıflardaki kaydın, gönderdiğin ses kayıtları ve hocası olduğun sınıflar silinir.')}</li>
         <li>${t('Sınıftan ayrılmak o sınıftaki kaydını ve ses kayıtlarını siler (aynı hesaptaki başka bir profil hâlâ sınıftaysa kalır). Hoca da kayıtları silebilir.')}</li>
         <li>${t('Bir profili silmek ya da sıfırlamak, sınıflara gönderilmiş bilgileri silmez.')}</li>
-        <li>${t('Uygulamaya giremiyorsan silme isteği:')} <mark class="priv-todo">${t('[DOLDURULACAK: silme isteği yolu (e-posta ya da web adresi)]')}</mark></li>
+        <li>${t('Uygulamaya giremiyorsan silme isteği:')} ${t('mrlatifturk@gmail.com adresine e-posta gönder.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Çocuklar')}</h2><ul>
         <li>${t('Çocuk için hesap açmak ya da sınıfa ses göndermek velinin ya da vasinin onayıyla yapılmalıdır. Uygulama yaşı ve veliliği doğrulayamaz.')}</li>
-        <li>${t('Veli onayı gereken yaş sınırı:')} <mark class="priv-todo">${t('[DOLDURULACAK: yaş sınırı (Birleşik Krallık ve Türkiye)]')}</mark></li>
+        <li>${t('Veli onayı gereken yaş sınırı:')} ${t('18 yaşından küçükler için veli ya da vasi onayı istenir.')}</li>
       </ul></article>
     </main>`;
   };
