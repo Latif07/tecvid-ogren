@@ -379,13 +379,15 @@
     const vade = dueItems().length;
     const siradaki = U.find(u => !isPassed(u.id));
     const k = B() && B().kullanici();
+    const heroFirst = homeHeroFirst();
     app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
-      <main>
+      <main class="${homeLayout().gizli.includes('gunluk') ? '' : 'has-hero'}">
         <p class="selam"><b>${AKTIF().ad ? t('Selâmün aleyküm, {0}', esc(AKTIF().ad)) : t('Selâmün aleyküm')}</b><small>${greetingByTime()} · ${new Date().toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></p>
+        ${heroFirst ? homeCardHTML('gunluk') : ''}
         ${introCard()}${installCard()}${reminderCard()}${weeklySummaryCard()}
         <div id="odevYer"></div>
         ${homeStreakCard()}${homeSpecialDayCard()}
-        ${homeCards({ gecilen, toplam, siradaki, vade })}
+        ${homeCards({ gecilen, toplam, siradaki, vade }, heroFirst ? 'gunluk' : '')}
         ${iosInstallCard()}
         <p class="surum-satir"><button class="link" data-git="yenilikler">${esc(versionText())} · ${t('Yenilikler')} ›</button></p>
       </main>`;

@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.120';
+  const SURUM = '1.0.121';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.121', t: '2026-12-23', sa: '00:00', l: [
+      'Ana sayfada "Bugünkü dersim" büyük kart oldu: ilerleme halkası ve tek "Başla" düğmesi',
+      'İlk açılıştaki yaş kartlarına renkli, net simgeler',
+      'Düzeltme: ilk ziyaretten sonra internet kesilince harf sesleri de bulunuyor',
+    ] },
     { s: '1.0.120', t: '2026-12-23', sa: '00:00', l: [
       'Ezber: "Sondan başa" ve "Zincirle" artık birlikte seçili kalmıyor',
       'Ezber halkasında hiç başlanmamış sûrede görünen nokta kaldırıldı',
