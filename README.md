@@ -18,6 +18,11 @@ Minikler için oyunlu harf yolculuğu, çocuklar için okuma oyunları, gençler
 
 ---
 
+## Hemen kullan
+
+- **[▶ Tarayıcıda dene](https://latif07.github.io/tecvid-ogren/)**
+- **[⬇ Android uygulamasını indir (APK)](https://github.com/Latif07/tecvid-ogren/releases/latest/download/tecvid-ogren.apk)**: indirdikten sonra telefon "bilinmeyen kaynak" izni isteyebilir.
+
 ## Ekran görüntüleri
 
 <p align="center">
@@ -165,3 +170,14 @@ Kod `main` dalına her gönderildiğinde GitHub Actions (`.github/workflows/apk.
 - **Yazı tipi:** Scheherazade New — SIL International, OFL 1.1
 
 > Tecvid kulaktan öğrenilen bir ilimdir. Bu uygulama bir hocadan ders almanın yerini tutmaz, onu destekler.
+
+## Diğer uygulamalarımız
+
+| Uygulama | Ne işe yarar? | Bağlantı |
+|---|---|---|
+| **Siyer Yolum** | Peygamberimizin hayatı ve dört halife dönemi | [Tarayıcıda dene](https://latif07.github.io/siyer-yolum/) · [Android APK](https://github.com/Latif07/siyer-yolum/releases/latest/download/siyer-yolum.apk) |
+| **Poster Hazırlayıcı** | Etkinlik posterleri dakikalar içinde | [Tarayıcıda dene](https://latif07.github.io/GeneratePoster/) |
+| **Davetli** | Etkinlikler için oturma planı | [Tarayıcıda dene](https://latif07.github.io/davetli/) |
+| **Emoji Dedektif** | Çocuklar için emoji bulmaca oyunu | [Tarayıcıda dene](https://latif07.github.io/emoji-dedektif/) |
+
+Bütün çalışmalar: [LT Digital](https://ltdigital.pages.dev)
