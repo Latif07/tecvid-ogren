@@ -38,8 +38,8 @@
         <li>${t('Sesli notlar ve toplantı tutanakları hesaba yüklenmez.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Sınıfa katılırsan')}</h2><ul>
-        <li>${t('Sınıf koduyla katılan giriş yapmış herkes ve sınıfı açan hoca; yazdığın adı, bölüm ve test sonuçlarını, ezberini, okuma sayılarını, serini ve çocuk profiliyse yıldızlarını görebilir. Bu özet her eşitlemede güncellenir.')}</li>
-        <li>${t('“Sıralamada adım görünmesin” seçeneği adını yalnızca sıralama ekranında gizler; veriyi diğer hesaplara kapatmaz.')}</li>
+        <li>${t('Sınıfı açan hoca; yazdığın adı, bölüm ve test sonuçlarını, ezberini, okuma sayılarını, serini ve çocuk profiliyse yıldızlarını görebilir. Diğer öğrenciler göremez. Bu özet her eşitlemede güncellenir.')}</li>
+        <li>${t('Sınıf kodunu bilen giriş yapmış kişiler sınıfın adını, ödevini ve toplam yıldız sayısını görebilir.')}</li>
         <li>${t('Uygulama hocanın kimliğini doğrulamaz. Sınıf kodunu yalnızca tanıdığın hocadan al.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Hocaya ses kaydı')}</h2><ul>
