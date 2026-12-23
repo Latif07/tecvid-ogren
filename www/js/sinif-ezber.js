@@ -1,6 +1,16 @@
 /* Kur'an Yolum — Sınıf (hoca–öğrenci), ezber/hıfz, Tekrarla */
 /* app.js bölündü: bu dosyalar sırayla yüklenir, aynı genel kapsamı paylaşır (bkz. TODO.md). */
 'use strict';
+// Student-written data ends up in the teacher's innerHTML: keep nothing that can form markup
+function safeClassData(v) {
+  if (typeof v === 'string') return v.replace(/[<>"'`&]/g, '');
+  if (Array.isArray(v)) return v.map(safeClassData);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [safeClassData(k), safeClassData(x)]));
+  return v;
+}
+const safeStudent = x => ({ ...x, ozet: safeClassData(x.ozet) });
+// The name and the teacher's note are escaped where shown; audio data must stay base64
+const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses: String(d.ses || '').replace(/[^A-Za-z0-9+/=]/g, ''), mime: String(d.mime || 'audio/webm').replace(/[^\w/;=.+ -]/g, ''), n: Number(d.n) || 0, sure: Number(d.sure) || 0, tarih: Number(d.tarih) || 0 });
   // ------------------------------------------------------------ sınıf (hoca–öğrenci)
   // Öğrenci birden çok sınıfa katılabilir: S.siniflar = [{ kod, ad, sinifAd }]. Özet, eşitlemede her sınıfa gönderilir.
   const studentClasses = () => { if (!S.siniflar) { S.siniflar = S.sinif ? [S.sinif] : []; delete S.sinif; } return S.siniflar; };
@@ -200,7 +210,7 @@
     if (!B() || !B().hazir || !signedIn()) return requireSignIn(t('Sınıf'));
     app.innerHTML = `${pageHeader(t('Sınıf raporu'))}<main id="sr"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
     const yer = $('#sr');
-    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod)]).then(([s, l]) => {
+    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod).then(l => l.map(safeStudent))]).then(([s, l]) => {
       if (!document.body.contains(yer) || !s) return;
       l = l.filter(x => x.onay !== false);
       const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = isoToday(); l.sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr'));
@@ -224,7 +234,7 @@
     if (!B() || !B().hazir || !signedIn()) return requireSignIn(t('Sınıf'));
     app.innerHTML = `${pageHeader(t('Sınıf'))}<main id="sd"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
     const yer = $('#sd');
-    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod)]).then(([s, hepsi]) => {
+    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod).then(l => l.map(safeStudent))]).then(([s, hepsi]) => {
       if (!document.body.contains(yer)) return;
       if (!s) { yer.innerHTML = `<p class="hata">${t('Bu kodla bir sınıf bulunamadı.')}</p>`; return; }
       const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = isoToday();
@@ -287,7 +297,7 @@
         if (!confirm(t('Bu istek reddedilsin mi?'))) return;
         try { await B().ogrenciCikar(kod, b.dataset.reddet); renderScreen(); } catch (x) { toast(x.message); }
       });
-      quranIndex().then(() => B().dinletmeler(kod)).then(l => {
+      quranIndex().then(() => B().dinletmeler(kod).then(l => l.map(safeRecording))).then(l => {
         const y = $('#dinletmeler'); if (!y) return;
         if (!l.length) { y.innerHTML = `<p class="soluk">${t('Henüz gelen ezber kaydı yok. Öğrenciler Ezber modunda "Hocama ezber dinlet" ile gönderir.')}</p>`; return; }
         y.innerHTML = l.slice(0, 30).map(d => `<article class="kart kucuk"><div class="satir" style="justify-content:space-between"><b>${esc(d.ad || '?')}</b>${listeningStatus(d)}</div>
