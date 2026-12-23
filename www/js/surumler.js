@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.123';
+  const SURUM = '1.0.124';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.124', t: '2026-12-23', sa: '11:30', l: [
+      'Ana sayfa yenilendi: tek büyük ders kartı ve dört geniş kısayol',
+      '"Uygulamada neler var?" ve "Ana sayfayı düzenle" artık Ben sekmesinde',
+    ] },
     { s: '1.0.123', t: '2026-12-23', sa: '10:00', l: [
       'İçerik düzeltmesi: kelime sonundaki zamir he kuralı, cîm durağı ve لا notu',
     ] },
