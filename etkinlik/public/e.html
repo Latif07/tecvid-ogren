@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etkinliğe kayıt</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main>
+    <p><a href="index.html">← Etkinlikler</a></p>
+    <h1 id="title">Etkinliğe kayıt</h1>
+    <p id="meta" class="muted"></p>
+    <p id="description"></p>
+    <p id="message" class="notice" hidden></p>
+    <form id="form" novalidate hidden>
+      <div id="error" class="alert" role="alert" aria-live="polite" tabindex="-1"></div>
+      <fieldset>
+        <legend>Veli bilgileri</legend>
+        <label for="g-name">Ad soyad</label>
+        <input id="g-name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="g-phone">Telefon</label>
+        <input id="g-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" required>
+        <label for="g-email">E-posta</label>
+        <input id="g-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      </fieldset>
+      <div id="students"></div>
+      <p>
+        <button type="button" id="add" class="btn secondary">Öğrenci ekle</button>
+      </p>
+      <p class="total">Toplam: <span id="total">£0.00</span></p>
+      <fieldset>
+        <legend>Ödeme yöntemi</legend>
+        <label class="radio"><input type="radio" name="method" value="card" checked> Kartla öde</label>
+        <label class="radio"><input type="radio" name="method" value="cash"> Nakit öde (etkinlikte)</label>
+      </fieldset>
+      <button type="submit" id="submit" class="btn block">Kaydı tamamla</button>
+    </form>
+  </main>
+  <script type="module">
+    import { getEvent } from './js/firebase.js';
+    import { formatDate } from './js/dates.js';
+    import { initRegisterForm } from './js/register-form.js';
+
+    const id = new URLSearchParams(location.search).get('id');
+    const message = document.getElementById('message');
+    const showMessage = (text) => { message.textContent = text; message.hidden = false; };
+
+    try {
+      const ev = id ? await getEvent(id) : null;
+      if (!ev) {
+        showMessage('Etkinlik bulunamadı.');
+      } else {
+        document.getElementById('title').textContent = ev.title || '';
+        document.title = ev.title || document.title;
+        document.getElementById('meta').textContent = [formatDate(ev.date), ev.location].filter(Boolean).join(' · ');
+        document.getElementById('description').textContent = ev.description || '';
+        if (ev.status !== 'open') {
+          showMessage('Bu etkinlik için kayıt kapalı.');
+        } else {
+          initRegisterForm(ev);
+        }
+      }
+    } catch (e) {
+      showMessage('Etkinlik yüklenemedi. Lütfen daha sonra tekrar deneyin.');
+    }
+  </script>
+</body>
+</html>

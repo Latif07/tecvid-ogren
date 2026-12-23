@@ -1,1 +1,59 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><title>Etkinlik Kayıt</title><body>Yakında.</body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Etkinlikler</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <main>
+    <h1>Etkinlikler</h1>
+    <div id="error" class="alert" role="alert" aria-live="polite"></div>
+    <p id="loading" class="muted">Yükleniyor…</p>
+    <div id="list"></div>
+  </main>
+  <script type="module">
+    import { listOpenEvents } from './js/firebase.js';
+    import { formatGbp } from './js/pricing.js';
+    import { formatDate } from './js/dates.js';
+
+    const list = document.getElementById('list');
+    const loading = document.getElementById('loading');
+
+    function eventCard(ev) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      const h = document.createElement('h2');
+      h.textContent = ev.title || '';
+      const meta = document.createElement('p');
+      meta.className = 'muted';
+      meta.textContent = [formatDate(ev.date), ev.location].filter(Boolean).join(' · ');
+      const price = document.createElement('p');
+      price.textContent = ev.pricePerStudent > 0
+        ? `Öğrenci başına ${formatGbp(ev.pricePerStudent)}` : 'Ücretsiz';
+      const a = document.createElement('a');
+      a.className = 'btn';
+      a.href = `e.html?id=${encodeURIComponent(ev.id)}`;
+      a.textContent = 'Kayıt ol';
+      card.append(h, meta, price, a);
+      return card;
+    }
+
+    try {
+      const events = await listOpenEvents();
+      loading.remove();
+      if (!events.length) {
+        const p = document.createElement('p');
+        p.textContent = 'Şu anda kayıt açık etkinlik yok.';
+        list.append(p);
+      } else {
+        events.forEach((ev) => list.append(eventCard(ev)));
+      }
+    } catch (e) {
+      loading.remove();
+      document.getElementById('error').textContent = 'Etkinlikler yüklenemedi. Lütfen daha sonra tekrar deneyin.';
+    }
+  </script>
+</body>
+</html>
