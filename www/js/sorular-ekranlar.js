@@ -381,21 +381,18 @@
     const k = B() && B().kullanici();
     const heroFirst = homeHeroFirst();
     app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
-      <main class="${homeLayout().gizli.includes('gunluk') ? '' : 'has-hero'}">
-        <p class="selam"><b>${AKTIF().ad ? t('Selâmün aleyküm, {0}', esc(AKTIF().ad)) : t('Selâmün aleyküm')}</b><small>${greetingByTime()} · ${new Date().toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></p>
+      <div class="home-arch ${heroFirst ? 'under-hero' : ''}"><p class="selam"><b>${AKTIF().ad ? t('Selâmün aleyküm, {0}', esc(AKTIF().ad)) : t('Selâmün aleyküm')}</b><small>${greetingByTime()} · ${new Date().toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></p><div class="home-ornament" aria-hidden="true">◆◇◆</div></div>
+      <main class="${homeLayout().gizli.includes('gunluk') ? '' : 'has-hero'} ${heroFirst ? 'hero-top' : ''}">
         ${heroFirst ? homeCardHTML('gunluk') : ''}
-        ${introCard()}${installCard()}${reminderCard()}${weeklySummaryCard()}
+        ${installCard()}${reminderCard()}${weeklySummaryCard()}
         <div id="odevYer"></div>
         ${homeStreakCard()}${homeSpecialDayCard()}
         ${homeCards({ gecilen, toplam, siradaki, vade }, heroFirst ? 'gunluk' : '')}
         ${iosInstallCard()}
-        <p class="surum-satir"><button class="link" data-git="yenilikler">${esc(versionText())} · ${t('Yenilikler')} ›</button></p>
       </main>`;
     fillHomeworkCard(); bindUnfinished(); bindDailyQuestion(); bindHomeCards();
     app.querySelectorAll('[data-gunluk-basla]').forEach(x => x.onclick = ev => { ev.stopPropagation(); startDailyStep(+x.dataset.gunlukBasla); });
     const hk_ = $('#haftaKapat'); if (hk_) hk_.onclick = () => { S.ayar.haftaKartKapali = Date.now(); saveState(); renderScreen(); };
-    const tk = $('#tanitimKapat'); if (tk) tk.onclick = () => { S.ayar.tanitim = 1; saveState(); renderScreen(); };
-    const tur = $('#turAc'); if (tur) tur.onclick = () => openAppTour();
     if (typeof maybeOpenAppTour === 'function') maybeOpenAppTour();
     const he = $('#hatirEvet'); if (he) he.onclick = async () => { S.ayar.hatirSoruldu = true; S.ayar.hatirlat = { acik: true, saat: '20:00' }; saveState();
       const ok = await scheduleReminder(true); if (!ok) { S.ayar.hatirlat.acik = false; saveState(); toast(t('Bildirim izni verilmedi. Telefon ayarlarından Kur\'an Yolum için bildirimlere izin ver.')); } else toast(t('Hatırlatma kuruldu: her gün {0}', '20:00')); renderScreen(); };

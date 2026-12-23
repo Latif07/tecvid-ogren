@@ -7,7 +7,7 @@ const HOME_TYPES = [['sifirdan', '🌱', 'Sıfırdan başlıyorum'], ['harf', '�
 const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', 'Kaldığım yer (Kur\'an)'], ['hizli', '⚡', 'Hızlı erişim'], ['hadis', '🕌', 'Günün hadisi'], ['gunluk', '📅', 'Bugünkü dersim'], ['ezberKart', '🌱', 'Bugünkü ezber'],
   ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Tecvid, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
 const HOME_DEFAULTS = {
-  sifirdan: { sira: ['gunluk', 'elifba', 'hizli', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
+  sifirdan: { sira: ['gunluk', 'elifba', 'hizli', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['kaldim', 'kuranDinle', 'ebAlistirma', 'kartlar'] },
   harf: { sira: ['gunluk', 'hizli', 'ezberKart', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
   kuran: { sira: ['gunluk', 'kuran', 'ezberKart', 'hizli', 'tekrar', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar', 'hadis', 'soru', 'satirlar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
 };
@@ -64,7 +64,7 @@ function homeCardHTML(id, c) {
     case 'kuran': return `<section class="kart ana-ozel ana-kuran"><div><h2><span class="ana-ik-satir">${IKON.kuran}</span>${t('Kur\'an')}</h2><p class="soluk">${s.n ? t('Kaldığın yer: {0} {1}. ayet · Sayfa {2}', esc(surahNumberName(s.n)), s.a, s.p || S.sonSayfa || 1) : t('Okumaya başla: Fâtiha')}</p>
       <small class="soluk">${t('Bugün {0}/{1} sayfa', readerToday(), k.hedef || 0)}</small></div>
       <button class="btn" data-git="${s.n ? homeQuickTargets('kaldim') : 'sayfa|1'}">${s.n ? t('▶ Kaldığım yerden oku') : t('▶ Oku')}</button></section>`;
-    case 'hizli': return `<div class="ana-hizli" role="navigation" aria-label="${t('Hızlı erişim')}">${c.hizli.map(h => `<button class="ana-hizli-oge" data-git="${esc(homeQuickTargets(h))}"><span class="ana-ik" aria-hidden="true">${HOME_QUICK[h][0]}</span><small>${esc(t(HOME_QUICK[h][1]))}</small></button>`).join('')}</div>`;
+    case 'hizli': return `<div class="ana-hizli" role="navigation" aria-label="${t('Hızlı erişim')}">${c.hizli.map(h => `<button class="ana-hizli-oge" data-git="${esc(homeQuickTargets(h))}"><span class="ana-ik" aria-hidden="true">${HOME_QUICK[h][0]}</span><small>${esc(t(homeQuickName(h)))}</small></button>`).join('')}</div>`;
     case 'hizliAyar': {
       const hd = S.ayar.hedefDk || 10, ar = S.ayar.arYazi || 1, chip = (a, v, cur, ad) => `<button class="cip ${cur === v ? 'aktif' : ''}" data-ha="${a}" data-v="${v}">${ad}</button>`;
       return `<section class="kart ana-hizli-ayar"><h2>⚙️ ${t('Hızlı ayarlar')}</h2>
@@ -76,11 +76,13 @@ function homeCardHTML(id, c) {
   }
   return '';
 }
+// A reader with no saved position is invited to start reading instead of "where I left off"
+const homeQuickName = id => id === 'kaldim' && !S.sonSayfa && !(quranState().son || {}).n ? 'Kur\'an okumaya başla' : HOME_QUICK[id][1];
 // Today's lesson is drawn above the system notices when it is the first visible card (a user's own order is respected)
 function homeHeroFirst() { const d = homeLayout(); return d.sira.find(id => !d.gizli.includes(id)) === 'gunluk'; }
 function homeCards(c, skip) {
   const d = homeLayout(); c.hizli = d.hizli;
-  return d.sira.filter(id => !d.gizli.includes(id) && id !== skip).map(id => homeCardHTML(id, c)).join('') + `<p class="ana-duzenle-satir"><button class="link" data-git="anaDuzenle">⚙️ ${t('Ana sayfayı düzenle')}</button></p>`;
+  return d.sira.filter(id => !d.gizli.includes(id) && id !== skip).map(id => homeCardHTML(id, c)).join('');
 }
 function bindHomeCards() {
   homeStreakBind(); homeSpecialDayBind();

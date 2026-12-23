@@ -112,17 +112,16 @@
     S.ayar.seviye = seviye === 'okur' ? 'okur' : 'harf'; saveState(); toast(t('Tecvid derslerine geçtin. Bârekallah!')); homePage();
   }
 
-  // İlk kez açan yetişkine kısa tanıtım (kapatılabilir kart)
+  // "What is in the app" list and tour button, shown on the Ben tab (adults)
   function introCard() {
-    if (S.ayar.tanitim) return '';
     const k = [['📅', t('Bugünkü dersim'), t('Her gün buradan başla: tekrar, yeni ders, alıştırma.'), 'gunluk'],
       ['📖', t('Tecvid'), t('Bölümler sırayla açılır; biliyorsan doğrudan teste gir.'), 'tecvid'],
       ['🕌', t('Kur\'an'), t('Renkli tecvid, kâri sesi ve yapay zekâ okuma kontrolü.'), 'sureler'],
       ['🧭', t('Sûre sûre tecvid'), t('Ayet ayet: önce sen bul, sonra öğren.'), 'sureTecvidSec']];
-    return `<details class="kart tanitim tanitim-ozet"><summary><b>${t('👋 Hoş geldin! Uygulamada neler var?')}</b></summary>
+    return `<details class="kart tanitim tanitim-ozet"><summary><b>${t('Uygulamada neler var?')}</b></summary>
       <div class="tanitim-izgara">${k.map(([ik, ad, ac, g]) => `<button data-git="${g}"><span>${ik}</span><b>${ad}</b><small>${ac}</small></button>`).join('')}</div>
       <p class="soluk kucukyazi">${t('Ezber Kur\'an sekmesinde; testler Tecvid sekmesinde; ayarlar ve sınıf Ben sekmesinde.')}</p>
-      <button class="btn kucuk ikincil" id="turAc">${t('🧭 Uygulama turu')}</button> <button class="btn kucuk" id="tanitimKapat">${t('Anladım')}</button></details>`;   // collapsed by default so the first screen shows the main Elif-Ba card
+      <button class="btn kucuk ikincil" id="turAc">${t('🧭 Uygulama turu')}</button></details>`;
   }
 
   function startApp() {

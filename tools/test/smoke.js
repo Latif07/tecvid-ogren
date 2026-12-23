@@ -965,7 +965,7 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); for (const k of ['anaTur', 'anaSira', 'anaGizli', 'hizli']) delete S.ayar[k]; S.kuran = { hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik', gun: {}, ay: {}, imler: [] }; S.okunan = {}; S.ilerleme = {}; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-hizli');
       const a1 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), kuran: !!document.querySelector('.ana-kuran'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git), hadis: !!document.querySelector('.hadis-kart') }));
-      kontrol('ana sayfa: sıfırdan (otomatik) profil — Elif-Ba kartı bugünkü ders kartıyla çift olmaz, hızlı erişimde Elif-Ba tekrarı yok (alıştırma var)', !a1.elifba && !a1.kuran && a1.hizli.length === 4 && a1.hizli[0] === 'ebAlistirma' && !a1.hizli.includes('elifba') && !a1.hadis, JSON.stringify(a1));
+      kontrol('ana sayfa: sıfırdan (otomatik) profil — Elif-Ba kartı bugünkü ders kartıyla çift olmaz, hızlı erişimde Elif-Ba tekrarı yok (alıştırma var)', !a1.elifba && !a1.kuran && a1.hizli.map(x => x.split('|')[0]).join() === 'sayfa,kuranDinle,ebAlistirma,kartlar' && !a1.hizli.includes('elifba') && !a1.hadis, JSON.stringify(a1));
       await sayfa.evaluate(() => { window.__TECVID.S().ayar.anaTur = 'kuran'; window.__TECVID.git('ana'); });
       await sayfa.waitForSelector('.ana-kuran');
       const a2 = await sayfa.evaluate(() => ({ elifba: !!document.querySelector('.ana-elifba'), hizli: [...document.querySelectorAll('.ana-hizli-oge')].map(x => x.dataset.git.split('|')[0]), ilk: document.querySelector('#app main').children[3] && document.querySelector('.ana-kuran') ? true : false }));

@@ -648,11 +648,23 @@
     $('#gunlukTamam').onclick = () => { finishDailyStep(DAILY_STEPS.i); donus(); };
   }
   // Main card of the home page: progress ring, next step and one action
+  // Short title and label of a step for the big lesson card
+  function lessonCardText(a) {
+    const unit = (unitById(a.id) || {}).ad || '';
+    if (a.tur === 'ders') return [esc(unit), t('Yeni ders')];
+    if (a.tur === 'sinav') return [esc(unit), t('Sınav')];
+    if (a.tur === 'tekrar') return [t('Tekrar soruları'), t('{0} soru', a.n)];
+    if (a.tur === 'alistirma') return [t('Alıştırma'), t('{0} soru', a.n)];
+    return [a.tur === 'ezber' ? t('Ezber tekrarı') : t('Bir sayfa Kur\'an oku'), ''];
+  }
   function dailyCard() {
     const g = dailyPlan(), b = g.adimlar.filter(a => a.bitti).length, n = g.adimlar.length, tamam = n && b === n, si = g.adimlar.findIndex(a => !a.bitti);
-    return `<section class="gunluk-kart ${tamam ? 'tamam' : ''}" data-git="gunluk" role="button"><div class="today-head"><h2>${t('Bugünkü dersim')}</h2><span class="gunluk-ok" aria-hidden="true">›</span></div>
-      <div class="today-body"><div class="today-ring" style="--p:${n ? Math.round(b / n * 100) : 0}">${tamam ? IKON.onay : `<b>${b}/${n}</b><small>${t('adım')}</small>`}</div>
-      <div class="today-next">${tamam ? `<b>${t('Bugünkü dersin tamam. Bârekallah!')}</b>` : si >= 0 ? `<small>${t('Sıradaki adım')}</small><b>${dailyStepName(g.adimlar[si])}</b><small>${t('≈{0} dk', g.dk)}</small>` : ''}</div></div>
+    const [title, label] = tamam ? [t('Bugünkü dersin tamam. Bârekallah!'), ''] : si >= 0 ? lessonCardText(g.adimlar[si]) : ['', ''];
+    return `<section class="gunluk-kart ${tamam ? 'tamam' : ''}" data-git="gunluk" role="button">
+      <p class="lesson-kicker">${t('Bugünkü dersim')} · ${t('{0}/{1} adım', b, n)} <span class="gunluk-ok" aria-hidden="true">›</span></p>
+      <h2 class="lesson-title">${title}</h2>
+      ${!tamam && si >= 0 ? `<p class="lesson-meta">${label ? label + ' · ' : ''}${t('≈{0} dk', g.dk)}</p>` : ''}
+      <div class="lesson-steps" aria-hidden="true">${g.adimlar.map(a => `<i class="${a.bitti ? 'done' : ''}"></i>`).join('')}</div>
       ${tamam ? `<button class="btn gunluk-basla" data-git="gunluk">${t('Dersi gör')}</button>` : si >= 0 ? `<button class="btn gunluk-basla" data-gunluk-basla="${si}">${b ? t('Devam et') : t('Başla')}</button>` : ''}</section>`;
   }
   // ------------------------------------------------------------ durak ışıkları + hap bilgi kartları + Elif-Ba odak modu
