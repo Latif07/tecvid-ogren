@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.126';
+  const SURUM = '1.0.127';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.127', t: '2026-12-23', sa: '15:00', l: [
+      'Sınıf güvenliği: öğrenciler birbirinin kaydını göremez; yeni katılanı hoca onaylar',
+      'Sınıf sıralaması artık yalnız hocada görünür',
+      'Yeni: Gizlilik bilgisi ekranı ve hesap açarken / ses gönderirken onay adımı',
+    ] },
     { s: '1.0.126', t: '2026-12-23', sa: '13:00', l: [
       'Mahreç videoları artık yalnız Diyanet Dijital (Hafız Davut Kaya) kaynağından',
     ] },
