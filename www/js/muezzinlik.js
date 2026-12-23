@@ -252,16 +252,15 @@
     const d = $('#dinletDur'); if (d) d.onclick = () => DINLET.kayitci && DINLET.kayitci.state !== 'inactive' && DINLET.kayitci.stop();
     const sl = $('#dinletSil'); if (sl) sl.onclick = () => { if (DINLET.url) URL.revokeObjectURL(DINLET.url); DINLET.url = null; DINLET.blob = null; yenile(); };
     const g = $('#dinletGonder'); if (g) g.onclick = async () => {
-      // Çocuk profilinde ses kaydı ancak ebeveyn onayıyla gönderilir (bir kez sorulur)
-      if (isChildProfile() && !S.ayar.dinletmeOnay) {
-        if (!(await window.ebeveynKilidi())) return;
-        if (!confirm(t('Çocuğunuzun ses kaydı sınıfın hocasına gönderilecek ve yalnızca hocası dinleyebilecek. Onaylıyor musunuz?'))) return;
-        S.ayar.dinletmeOnay = nowMs(); saveState();
-      }
+      const sec_ = $('#dinletSinif'); const c = studentClasses().find(x => x.kod === (sec_ ? sec_.value : '')) || studentClasses()[0];
+      // Every send is confirmed; a child profile additionally needs the parent lock the first time
+      const firstChildSend = isChildProfile() && !S.ayar.dinletmeOnay;
+      if (firstChildSend && !(await window.ebeveynKilidi())) return;
+      if (!(await confirmRecordingSend(c.sinifAd || c.kod, isChildProfile()))) return;
+      if (firstChildSend) { S.ayar.dinletmeOnay = nowMs(); saveState(); }
       g.disabled = true; g.textContent = t('Gönderiliyor…');
       const veri = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.readAsDataURL(DINLET.blob); });
       if (veri.length > 880000) { toast(t('Kayıt çok uzun. Daha kısa bir bölüm oku (yaklaşık 2 dakikadan az).')); g.disabled = false; g.textContent = t('📤 Hocama gönder'); return; }
-      const sec_ = $('#dinletSinif'); const c = studentClasses().find(x => x.kod === (sec_ ? sec_.value : '')) || studentClasses()[0];
       try { await B().dinletGonder(c.kod, { ad: c.ad, n, a1: 1, a2: son, ses: veri, mime: DINLET.blob.type || 'audio/webm', sure: DINLET.sure || 0 }); toast(t('Kaydın hocana gönderildi ✓')); if (DINLET.url) URL.revokeObjectURL(DINLET.url); DINLET.url = null; DINLET.blob = null; yenile(); }
       catch (x) { toast(x.message); g.disabled = false; g.textContent = t('📤 Hocama gönder'); }
     };

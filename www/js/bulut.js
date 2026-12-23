@@ -128,7 +128,9 @@ window.Bulut = {
 function profileDoc(pid) { return !pid || pid === 'p1' ? doc(db, 'users', currentUser.uid) : doc(db, 'users', currentUser.uid, 'profiller', pid); }
 
 // ---------------------------------------------------------------- sınıflar (hoca–öğrenci)
-// classes/{kod}: { hocaUid, ad, odev?, okuma?: { sayfa, verildi }, olusturma }   classes/{kod}/ogrenciler/{uid}: { ad, ozet, guncelleme }
+// classes/{kod}: { hocaUid, ad, odev?, okuma?: { sayfa, verildi }, yildiz?, olusturma }
+// classes/{kod}/ogrenciler/{uid}: { ad, ozet, guncelleme, onay? }  onay false = waiting for the teacher; no field = member
+// Only the teacher may list the students; a student reads and writes their own entry only (firestore.rules)
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 function loginRequired() { isReady(); if (!currentUser) throw new Error(normalizeText('Önce giriş yapmalısın.', 'You need to sign in first.')); }
@@ -142,6 +144,7 @@ async function eraseQuery(source, step = 10) {
     await withTimeout(Promise.all(docs.map(d => deleteDoc(d.ref))));
   }
 }
+const entryDoc = (kod, uid) => doc(db, 'classes', kod, 'ogrenciler', uid);
 // Teacher: students' entries and recordings first (the rules look at the class document), then the class itself
 async function eraseClass(kod) {
   await eraseQuery(collection(db, 'classes', kod, 'dinletme'), 1);
@@ -212,13 +215,27 @@ Object.assign(window.Bulut, {
   async sinifaKatil(kod, ad, ozet) {
     loginRequired();
     const s = await this.sinifGetir(kod); if (!s) throw new Error(normalizeText('Bu kodla bir sınıf bulunamadı.', 'No class found with this code.'));
-    try { await setDoc(doc(db, 'classes', kod, 'ogrenciler', currentUser.uid), { ad: String(ad).slice(0, 60), ozet: ozet || {}, guncelleme: serverTimestamp() }); } catch (e) { throw networkError(e); }
-    return s;
+    const own = { ad: String(ad).slice(0, 60), ozet: ozet || {}, guncelleme: serverTimestamp() };
+    try {
+      const mine = await this.uyelik(kod);   // another profile of this account may already be in the class
+      if (mine) await updateDoc(entryDoc(kod, currentUser.uid), own);
+      else await setDoc(entryDoc(kod, currentUser.uid), Object.assign(own, { onay: false }));
+      return Object.assign(s, { bekliyor: mine ? mine.onay === false : true });
+    } catch (e) { throw networkError(e); }
   },
+  // Own entry in a class, or null (never joined, or removed by the teacher)
+  async uyelik(kod) {
+    loginRequired();
+    try { const s = await getDoc(entryDoc(kod, currentUser.uid)); return s.exists() ? s.data() : null; } catch (e) { throw networkError(e); }
+  },
+  // Update only: a sync must never re-create an entry the teacher removed
   async ozetGonder(kod, ad, ozet) {
     if (!currentUser || !kod) return;
-    try { await setDoc(doc(db, 'classes', kod, 'ogrenciler', currentUser.uid), { ad: String(ad).slice(0, 60), ozet, guncelleme: serverTimestamp() }); } catch (e) { /* sonra tekrar denenir */ }
+    try { await updateDoc(entryDoc(kod, currentUser.uid), { ad: String(ad).slice(0, 60), ozet, guncelleme: serverTimestamp() }); } catch (e) { /* sonra tekrar denenir */ }
   },
+  async ogrenciOnayla(kod, uid) { loginRequired(); try { await updateDoc(entryDoc(kod, uid), { onay: true }); } catch (e) { throw networkError(e); } },
+  // Class star total (no names): the teacher publishes it, child profiles see it
+  async sinifYildiz(kod, yildiz) { loginRequired(); try { await updateDoc(doc(db, 'classes', kod), { yildiz }); } catch (e) { throw networkError(e); } },
   async siniftanAyril(kod) { loginRequired(); try { await eraseMembership(kod); } catch (e) { throw networkError(e); } },
   async ogrenciler(kod) {
     loginRequired();
@@ -231,7 +248,10 @@ Object.assign(window.Bulut, {
   // Ezber dinletme: classes/{kod}/dinletme/{id} = { ogrUid, ad, n, a1, a2, ses (base64), mime, tarih, puan?, not? }
   async dinletGonder(kod, v) {
     loginRequired();
-    try { await addDoc(collection(db, 'classes', kod, 'dinletme'), Object.assign({}, v, { ogrUid: currentUser.uid, tarih: Date.now() })); } catch (e) { throw networkError(e); }
+    try { await addDoc(collection(db, 'classes', kod, 'dinletme'), Object.assign({}, v, { ogrUid: currentUser.uid, tarih: Date.now() })); } catch (e) {
+      if (/permission/i.test(String(e && e.code))) throw new Error(normalizeText('Gönderilemedi: hocan henüz onaylamamış ya da seni sınıftan çıkarmış olabilir.', 'Not sent: your teacher may not have approved you yet, or has removed you from the class.'));
+      throw networkError(e);
+    }
   },
   async dinletmelerim(kod) {
     loginRequired();

@@ -1,6 +1,16 @@
 /* Kur'an Yolum — Sınıf (hoca–öğrenci), ezber/hıfz, Tekrarla */
 /* app.js bölündü: bu dosyalar sırayla yüklenir, aynı genel kapsamı paylaşır (bkz. TODO.md). */
 'use strict';
+// Student-written data ends up in the teacher's innerHTML: keep nothing that can form markup
+function safeClassData(v) {
+  if (typeof v === 'string') return v.replace(/[<>"'`&]/g, '');
+  if (Array.isArray(v)) return v.map(safeClassData);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [safeClassData(k), safeClassData(x)]));
+  return v;
+}
+const safeStudent = x => ({ ...x, ozet: safeClassData(x.ozet) });
+// The name and the teacher's note are escaped where shown; audio data must stay base64
+const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses: String(d.ses || '').replace(/[^A-Za-z0-9+/=]/g, ''), mime: String(d.mime || 'audio/webm').replace(/[^\w/;=.+ -]/g, ''), n: Number(d.n) || 0, sure: Number(d.sure) || 0, tarih: Number(d.tarih) || 0 });
   // ------------------------------------------------------------ sınıf (hoca–öğrenci)
   // Öğrenci birden çok sınıfa katılabilir: S.siniflar = [{ kod, ad, sinifAd }]. Özet, eşitlemede her sınıfa gönderilir.
   const studentClasses = () => { if (!S.siniflar) { S.siniflar = S.sinif ? [S.sinif] : []; delete S.sinif; } return S.siniflar; };
@@ -13,7 +23,8 @@
     const puanli = S.gecmis.filter(h => h.tur !== 'alistirma').slice(-20);
     const ok = S.okuma || [];
     const dk = {}; if (isChildProfile() && S.cocuk && S.cocuk.d) Object.entries(S.cocuk.d).forEach(([id, v]) => { if (v && v.y) dk[id] = v.y; });
-    return { dk, gizli: !!S.ayar.siralamaGizli, cocuk: isChildProfile(), yildiz: isChildProfile() && CHILD_MODE ? CHILD_MODE.toplamYildiz() : 0, ez, gecilen: U.filter(u => isPassed(u.id)).length, toplam: U.length, b, son, seri: S.seri.gun || 0, seriSon: S.seri.son || '', test: S.gecmis.length, tekrar: dueItems().length,
+    // gizli: older app versions showed classmates to each other; they keep the name hidden with this
+    return { dk, gizli: true, cocuk: isChildProfile(), yildiz: isChildProfile() && CHILD_MODE ? CHILD_MODE.toplamYildiz() : 0, ez, gecilen: U.filter(u => isPassed(u.id)).length, toplam: U.length, b, son, seri: S.seri.gun || 0, seriSon: S.seri.son || '', test: S.gecmis.length, tekrar: dueItems().length,
       ort: puanli.length ? Math.round(puanli.reduce((s, h) => s + h.yuzde, 0) / puanli.length) : null, ezAyet: Object.values(S.ezber || {}).reduce((s, e) => s + (e.a || 0), 0),
       ok: [ok.length, ok.filter(x => !x.j && !x.k).length], ko: recentReadingDays(7), zaman: Date.now() };
   }
@@ -69,23 +80,24 @@
       <p>${tamam ? `<span class="yesil">${t('✓ Bugünkü okuman tamam ({0} sayfa)', bu)}</span>` : t('Bugün {0}/{1} sayfa', bu, n)}</p></div>
       ${tamam ? '' : `<button class="btn" data-git="sayfa|${son ? son.p : S.sonSayfa || 1}|${son && son.n ? son.n + ':' + son.a : ''}">${t('Oku')}</button>`}</section>`;
   }
-  // Sınıf içi karşılaştırma tablosu (sınıftaki herkes görür)
+  // Sınıf karşılaştırma tablosu (yalnız hoca görür: öğrenci başkasının kaydını okuyamaz)
   const SIRALA = [['ad', 'Ad'], ['gecilen', 'Bölüm'], ['ort', 'Ort.'], ['ezAyet', 'Ezber'], ['ok', 'Okuma'], ['seri', 'Seri']];
-  function rankingHTML(ogrenciler, olcut, benim, hoca) {
-    const adGoster = x => x.ozet && x.ozet.gizli && !hoca && x.uid !== benim ? t('Bir öğrenci') : (x.ad || '?');
+  function rankingHTML(ogrenciler, olcut) {
     const deger = (x, k) => { const z = x.ozet || {}; return k === 'ad' ? String(x.ad || '').toLocaleLowerCase('tr') : k === 'ok' ? (z.ok && z.ok[0] ? z.ok[1] / z.ok[0] : -1) : (z[k] == null ? -1 : z[k]); };
     const l = ogrenciler.slice().sort((a, b) => olcut === 'ad' ? (deger(a, 'ad') < deger(b, 'ad') ? -1 : 1) : (deger(b, olcut) - deger(a, olcut)) || (deger(b, 'gecilen') - deger(a, 'gecilen')));
     const madalya = i => olcut === 'ad' ? '' : ['🥇', '🥈', '🥉'][i] || (i + 1);
     return `<div class="sirala-kap"><table class="sirala"><thead><tr><th></th>${SIRALA.map(([k, ad]) => `<th class="${k === olcut ? 'aktif' : ''}" data-sirala="${k}">${t(ad)}${k === olcut && k !== 'ad' ? ' ▼' : ''}</th>`).join('')}</tr></thead><tbody>
-      ${l.map((x, i) => { const z = x.ozet || {}; return `<tr class="${x.uid === benim ? 'ben' : ''}"><td>${madalya(i)}</td><td>${esc(adGoster(x))}</td><td>${z.gecilen || 0}/${z.toplam || U.length}</td><td>${z.ort == null ? '—' : percentString(z.ort)}</td><td>${z.ezAyet || 0}</td><td>${z.ok && z.ok[0] ? percentString(Math.round(z.ok[1] / z.ok[0] * 100)) : '—'}</td><td>🔥${z.seri || 0}</td></tr>`; }).join('')}</tbody></table></div>
+      ${l.map((x, i) => { const z = x.ozet || {}; return `<tr><td>${madalya(i)}</td><td>${esc(x.ad || '?')}</td><td>${z.gecilen || 0}/${z.toplam || U.length}</td><td>${z.ort == null ? '—' : percentString(z.ort)}</td><td>${z.ezAyet || 0}</td><td>${z.ok && z.ok[0] ? percentString(Math.round(z.ok[1] / z.ok[0] * 100)) : '—'}</td><td>🔥${z.seri || 0}</td></tr>`; }).join('')}</tbody></table></div>
       <p class="soluk kucukyazi">${t('Bölüm: geçilen bölüm · Ort.: son testlerin ortalaması · Ezber: ezberlenen ayet · Okuma: hatasız okunan ayet oranı. Başlığa dokunarak sırala.')}</p>`;
   }
-  function bindRanking(kap, ogrenciler, benim, hoca) {
-    // Çocuk profilinde sıralama yerine sınıfça ortak hedef gösterilir
-    if (isChildProfile() && !hoca) { const top = ogrenciler.reduce((a, x) => a + ((x.ozet || {}).yildiz || 0), 0), ben = (ogrenciler.find(x => x.uid === benim) || {}).ozet || {};
-      kap.innerHTML = `<div class="sinif-hedef"><b>⭐ ${top}</b><span>${t('yıldızı sınıfça birlikte topladık!')}</span><small>${t('Senin katkın: {0} yıldız', ben.yildiz || 0)}</small></div>`; return; }
-    const yaz = k => { kap.innerHTML = rankingHTML(ogrenciler, k, benim, hoca); kap.querySelectorAll('[data-sirala]').forEach(th => th.onclick = () => yaz(th.dataset.sirala)); };
+  function bindRanking(kap, ogrenciler) {
+    const yaz = k => { kap.innerHTML = rankingHTML(ogrenciler, k); kap.querySelectorAll('[data-sirala]').forEach(th => th.onclick = () => yaz(th.dataset.sirala)); };
     yaz('gecilen');
+  }
+  // Çocuk profili: sınıfça ortak yıldız hedefi (toplamı hocanın uygulaması yazar)
+  function classGoalHTML(toplam) {
+    const benim = CHILD_MODE ? CHILD_MODE.toplamYildiz() : 0;
+    return `<div class="sinif-hedef"><b>⭐ ${Math.max(toplam || 0, benim)}</b><span>${t('yıldızı sınıfça birlikte topladık!')}</span><small>${t('Senin katkın: {0} yıldız', benim)}</small></div>`;
   }
 
   function requireSignIn(baslik) {
@@ -120,7 +132,7 @@
       if (!ad) return h(t('Adını yaz.'));
       if (studentClasses().some(c => c.kod === kod)) return h(t('Bu sınıftasın zaten.'));
       const btn = e.currentTarget; busyFlag(btn, true);
-      try { const s = await B().sinifaKatil(kod, ad, prepareSummary()); studentClasses().push({ kod, ad, sinifAd: s.ad || '' }); SB[kod] = { s, z: Date.now() }; saveState(); toast(t('Sınıfa katıldın ✓')); navigateTo('ogrSinif', kod); }
+      try { const s = await B().sinifaKatil(kod, ad, prepareSummary()); studentClasses().push({ kod, ad, sinifAd: s.ad || '' }); SB[kod] = { s, z: Date.now() }; saveState(); toast(s.bekliyor ? t('İstek gönderildi; hocan onaylayınca tamamlanır') : t('Sınıfa katıldın ✓')); navigateTo('ogrSinif', kod); }
       catch (x) { h(x.message); busyFlag(btn, false); }
     };
     $('#olustur').onclick = async e => {
@@ -151,16 +163,21 @@
     app.innerHTML = `${pageHeader(esc(c.sinifAd || kod))}<main>
       <article class="kart"><h2>${esc(c.sinifAd || '')} <span class="rozet ok">${esc(kod)}</span></h2>
         <p>${t('Sınıfta görünen adın: ')}<b>${esc(c.ad)}</b></p>
+        <div id="ogrDurum"></div>
         <div id="ogrOdev"><p class="soluk">${t('Yükleniyor…')}</p></div>
-        <div class="satir sola"><button class="btn" id="ozetGonder">${t('🔄 İlerlememi şimdi gönder')}</button></div>
-        ${isChildProfile() ? '' : `<label class="secim-satir"><input type="checkbox" id="gizliSira" ${S.ayar.siralamaGizli ? 'checked' : ''}> ${t('Sıralamada adım diğer öğrencilere görünmesin (hocam görür)')}</label>`}</article>
-      <h2 class="baslik">${isChildProfile() ? t('⭐ Sınıfça hedef') : t('🏆 Sınıf sıralaması')}</h2><article class="kart" id="sirala"><p class="soluk">${t('Yükleniyor…')}</p></article>
+        <div class="satir sola"><button class="btn" id="ozetGonder">${t('🔄 İlerlememi şimdi gönder')}</button></div></article>
+      ${isChildProfile() ? `<h2 class="baslik">${t('⭐ Sınıfça hedef')}</h2><article class="kart" id="sinifHedef"><p class="soluk">${t('Yükleniyor…')}</p></article>` : ''}
       <div id="dinletmelerim"></div>
-      <p class="soluk kucukyazi">${t('Sınıftakiler; geçtiğin bölümleri, puanlarını, ezberini, okuma oranını ve serini görür. Ezber kaydını yalnızca sen gönderirsen hocan dinler.')}</p>
+      <p class="soluk kucukyazi">${t('Hocan; geçtiğin bölümleri, puanlarını, ezberini, okuma oranını ve serini görür. Diğer öğrenciler görmez. Ezber kaydını yalnızca sen gönderirsen hocan dinler.')}</p>
       <button class="btn ikincil tehlike-yazi genis" id="ayril">${t('Sınıftan ayrıl')}</button>
     </main>`;
-    const gs = $('#gizliSira'); if (gs) gs.onchange = () => { S.ayar.siralamaGizli = gs.checked; saveState(); sendSummary().then(() => toast(t('Kaydedildi ✓'))).catch(() => { }); };
+    B().uyelik(kod).then(m => {
+      const yer = $('#ogrDurum'); if (!yer) return;
+      yer.innerHTML = !m ? `<p class="hata">${t('Bu sınıfta kaydın yok; hocan çıkarmış olabilir. Yeniden katılmak için önce sınıftan ayrıl.')}</p>`
+        : m.onay === false ? `<p><b>${t('⏳ Hocanın onayı bekleniyor.')}</b> <span class="soluk">${t('Onaylanınca ses kaydı gönderebilirsin.')}</span></p>` : '';
+    }).catch(() => { });
     fetchClassInfo(kod, true).then(s => {
+      const hedef = $('#sinifHedef'); if (hedef) hedef.innerHTML = classGoalHTML(s && s.yildiz);
       const yer = $('#ogrOdev'); if (!yer) return;
       if (!s) { yer.innerHTML = `<p class="soluk">${t('Sınıf bilgisi alınamadı (internet yok olabilir).')}</p>`; return; }
       const o = s.odev, u = o && unitById(o.birim);
@@ -170,8 +187,6 @@
       if (dOdev) { const id = o.birim.slice(2), ok = !!(S.cocuk && S.cocuk.d && S.cocuk.d[id] && S.cocuk.d[id].y); yer.innerHTML = okY + `<p>${t('📌 Ödev: ')}<b>${esc(homeworkName(o.birim))}</b>${o.son ? ' · ' + t('son gün: {0}', homeworkDueString(o.son)) : ''} ${ok ? '<span class="yesil">✓</span>' : ''}</p>${o.not ? `<p class="soluk">“${esc(o.not)}”</p>` : ''}`; return; }
       yer.innerHTML = okY + (u ? `<p>${t('📌 Ödev: ')}<b>${u.ikon} ${esc(u.ad)}</b>${o.son ? ' · ' + t('son gün: {0}', homeworkDueString(o.son)) : ''} ${isPassed(u.id) ? '<span class="yesil">✓</span>' : ''}</p>${o.not ? `<p class="soluk">“${esc(o.not)}”</p>` : ''}` : okY ? '' : `<p class="soluk">${t('Şu an verilmiş bir ödev yok.')}</p>`);
     });
-    B().ogrenciler(kod).then(l => { const k = $('#sirala'); if (k) bindRanking(k, l, B().kullanici().uid); })
-      .catch(e => { const k = $('#sirala'); if (k) k.innerHTML = `<p class="soluk">${esc(e.message)}</p>`; });
     quranIndex().then(() => B().dinletmelerim(kod)).then(l => { const y = $('#dinletmelerim'); if (!y || !l.length) return;
       y.innerHTML = `<h2 class="baslik">${t('🎧 Ezber dinletmelerim')}</h2>` + l.slice(0, 10).map(d => `<div class="kayit"><div>${esc(surahNumberName(d.n))} <small>${dateString(d.tarih)}</small>${d.not ? `<small>“${esc(d.not)}”</small>` : ''}</div><div class="sag">${listeningStatus(d)}</div></div>`).join('');
     }).catch(() => { });
@@ -195,8 +210,9 @@
     if (!B() || !B().hazir || !signedIn()) return requireSignIn(t('Sınıf'));
     app.innerHTML = `${pageHeader(t('Sınıf raporu'))}<main id="sr"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
     const yer = $('#sr');
-    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod)]).then(([s, l]) => {
+    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod).then(l => l.map(safeStudent))]).then(([s, l]) => {
       if (!document.body.contains(yer) || !s) return;
+      l = l.filter(x => x.onay !== false);
       const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = isoToday(); l.sort((a, b) => String(a.ad).localeCompare(String(b.ad), 'tr'));
       const satirlar = l.map(x => { const z = x.ozet || {}; return { kb: readingDayCount(z, bg), kh: readingWeek(z), ad: x.ad || '?', cocuk: !!z.cocuk, bolum: `${z.gecilen || 0}/${z.toplam || U.length}`, yildiz: z.cocuk ? z.yildiz || 0 : null, durak: Object.keys(z.dk || {}).length, seri: z.seri || 0, ort: z.ort, ez: z.ezAyet || 0, odev: o.birim ? homeworkDone(o.birim, z) : null, son: x.guncelleme ? new Date(x.guncelleme).toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: '2-digit', month: '2-digit' }) : '—' }; });
       const cocukVar = satirlar.some(x => x.cocuk), buyukVar = satirlar.some(x => !x.cocuk);
@@ -218,10 +234,13 @@
     if (!B() || !B().hazir || !signedIn()) return requireSignIn(t('Sınıf'));
     app.innerHTML = `${pageHeader(t('Sınıf'))}<main id="sd"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
     const yer = $('#sd');
-    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod)]).then(([s, ogrenciler]) => {
+    Promise.all([B().sinifGetir(kod), B().ogrenciler(kod).then(l => l.map(safeStudent))]).then(([s, hepsi]) => {
       if (!document.body.contains(yer)) return;
       if (!s) { yer.innerHTML = `<p class="hata">${t('Bu kodla bir sınıf bulunamadı.')}</p>`; return; }
       const o = s.odev || {}, okS = s.okuma && s.okuma.sayfa, bg = isoToday();
+      const bekleyen = hepsi.filter(x => x.onay === false), ogrenciler = hepsi.filter(x => x.onay !== false);
+      const yildiz = ogrenciler.reduce((n, x) => n + ((x.ozet || {}).yildiz || 0), 0);
+      if (yildiz !== (s.yildiz || 0)) B().sinifYildiz(kod, yildiz).catch(() => { });
       ogrenciler.sort((a, b) => ((b.ozet || {}).gecilen || 0) - ((a.ozet || {}).gecilen || 0) || String(a.ad).localeCompare(String(b.ad)));
       const satir = x => {
         const z = x.ozet || {}, top = z.toplam || U.length;
@@ -244,6 +263,9 @@
           <p class="soluk">${t('Öğrencilerin bu kodu girerek katılır:')}</p>
           <p class="sinif-kod">${esc(kod)}</p>
           <div class="satir"><button class="btn" id="paylas">${t('📤 Kodu paylaş')}</button><button class="btn ikincil" id="yenile">${t('🔄 Yenile')}</button></div></article>
+        ${bekleyen.length ? `<article class="kart vurgulu" id="bekleyenler"><h2>${t('⏳ Onay bekleyenler ({0})', bekleyen.length)}</h2>
+          <p class="soluk kucukyazi">${t('Yalnız tanıdığın öğrencileri onayla.')}</p>
+          ${bekleyen.map(x => `<p><b>${esc(x.ad || '?')}</b></p><div class="satir sola"><button class="btn" data-onayla="${esc(x.uid)}">${t('Onayla')}</button><button class="btn ikincil tehlike-yazi" data-reddet="${esc(x.uid)}">${t('Reddet')}</button></div>`).join('')}</article>` : ''}
         <article class="kart form"><h2>${t('📌 Ödev ver')}</h2>
           <label>${t('Bölüm')}<select id="odevBirim" style="display:block;width:100%;margin-top:6px;padding:10px"><option value="">${t('— ödev yok —')}</option>
             <optgroup label="${t('📘 Tecvid bölümleri')}">${U.map(u => `<option value="${u.id}" ${o.birim === u.id ? 'selected' : ''}>${u.ikon} ${u.ara ? '' : lessonList.indexOf(u) + '. '}${esc(u.ad)}</option>`).join('')}</optgroup>
@@ -269,8 +291,13 @@
         try { await navigator.clipboard.writeText(yazi); toast(t('Kopyalandı')); } catch (e) { toast(kod); }
       };
       $('#yenile').onclick = () => renderScreen();
-      bindRanking($('#sirala'), ogrenciler, null, true);
-      quranIndex().then(() => B().dinletmeler(kod)).then(l => {
+      bindRanking($('#sirala'), ogrenciler);
+      yer.querySelectorAll('[data-onayla]').forEach(b => b.onclick = async () => { b.disabled = true; try { await B().ogrenciOnayla(kod, b.dataset.onayla); toast(t('Öğrenci onaylandı ✓')); renderScreen(); } catch (x) { toast(x.message); b.disabled = false; } });
+      yer.querySelectorAll('[data-reddet]').forEach(b => b.onclick = async () => {
+        if (!confirm(t('Bu istek reddedilsin mi?'))) return;
+        try { await B().ogrenciCikar(kod, b.dataset.reddet); renderScreen(); } catch (x) { toast(x.message); }
+      });
+      quranIndex().then(() => B().dinletmeler(kod).then(l => l.map(safeRecording))).then(l => {
         const y = $('#dinletmeler'); if (!y) return;
         if (!l.length) { y.innerHTML = `<p class="soluk">${t('Henüz gelen ezber kaydı yok. Öğrenciler Ezber modunda "Hocama ezber dinlet" ile gönderir.')}</p>`; return; }
         y.innerHTML = l.slice(0, 30).map(d => `<article class="kart kucuk"><div class="satir" style="justify-content:space-between"><b>${esc(d.ad || '?')}</b>${listeningStatus(d)}</div>

@@ -9,36 +9,53 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
     }
-    // Sınıflar: kodu bilen giriş yapmış kullanıcı sınıfı görebilir (katılmak ve ödevi görmek için)
+    // Sınıflar. Hoca = sınıfı açan hesap (hocaUid); sonradan değişmez, başka bir hoca rolü yoktur.
+    // Sınıf belgesinde kişisel bilgi tutulmaz (ad, ödev, yıldız toplamı): kodu bilen giriş yapmış kullanıcı görebilir.
     match /classes/{kod} {
+      function isTeacher() {
+        return request.auth != null && get(/databases/$(database)/documents/classes/$(kod)).data.hocaUid == request.auth.uid;
+      }
+      function isSelf(uid) { return request.auth != null && request.auth.uid == uid; }
+      // Onayı bekleyen öğrenci: onay == false. Alanı olmayan kayıt (eski üyeler) onaylı sayılır.
+      function isApprovedMember() {
+        return exists(/databases/$(database)/documents/classes/$(kod)/ogrenciler/$(request.auth.uid))
+          && get(/databases/$(database)/documents/classes/$(kod)/ogrenciler/$(request.auth.uid)).data.get('onay', true) == true;
+      }
       allow get: if request.auth != null;
       allow list: if request.auth != null && resource.data.hocaUid == request.auth.uid;
       allow create: if request.auth != null && request.resource.data.hocaUid == request.auth.uid;
       allow update: if request.auth != null && resource.data.hocaUid == request.auth.uid
                     && request.resource.data.hocaUid == resource.data.hocaUid;
       allow delete: if request.auth != null && resource.data.hocaUid == request.auth.uid;
-      // Öğrenci kendi kaydını yazar; hoca sınıfındaki öğrencileri görür ve çıkarabilir
-      // Sınıftaki herkes sıralamayı görebilsin: öğrenci kayıtlarını hoca ve sınıfın öğrencileri okur
+
+      // Öğrenci kaydı: yalnız kendisi ve hoca görür (öğrenciler birbirini göremez)
       match /ogrenciler/{uid} {
-        allow read: if request.auth != null && (request.auth.uid == uid
-                    || get(/databases/$(database)/documents/classes/$(kod)).data.hocaUid == request.auth.uid
-                    || exists(/databases/$(database)/documents/classes/$(kod)/ogrenciler/$(request.auth.uid)));
-        allow create, update: if request.auth != null && request.auth.uid == uid
-                    && exists(/databases/$(database)/documents/classes/$(kod));
-        allow delete: if request.auth != null && (request.auth.uid == uid
-                    || get(/databases/$(database)/documents/classes/$(kod)).data.hocaUid == request.auth.uid);
+        function validEntry() {
+          return request.resource.data.keys().hasOnly(['ad', 'ozet', 'guncelleme', 'onay'])
+            && request.resource.data.ad is string && request.resource.data.ad.size() <= 60;
+        }
+        // Yeni katılan onay bekler. GEÇİŞ DÖNEMİ (eski uygulama sürümleri de katılabilsin): == false yerine
+        // request.resource.data.get('onay', false) == false yaz; o zaman eski sürümden katılan onaysız girer.
+        function startsPending() { return request.resource.data.get('onay', true) == false; }
+        allow read: if isSelf(uid) || isTeacher();
+        allow create: if isSelf(uid) && validEntry() && startsPending()
+                      && exists(/databases/$(database)/documents/classes/$(kod));
+        // Öğrenci kendi onayını değiştiremez (alanı silerek de false → onaylı yapamaz)
+        allow update: if isSelf(uid) && validEntry()
+                      && request.resource.data.get('onay', true) == resource.data.get('onay', true);
+        allow update: if isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['onay'])
+                      && request.resource.data.onay == true;
+        allow delete: if isSelf(uid) || isTeacher();
       }
-      // Ezber dinletme: öğrenci kendi kaydını gönderir (en fazla ~900 KB), hoca dinler ve değerlendirir
+      // Ezber dinletme: onaylı öğrenci kendi kaydını gönderir (en fazla ~900 KB), hoca dinler ve değerlendirir
       match /dinletme/{id} {
         allow create: if request.auth != null && request.resource.data.ogrUid == request.auth.uid
-                      && exists(/databases/$(database)/documents/classes/$(kod)/ogrenciler/$(request.auth.uid))
+                      && isApprovedMember()
+                      && !request.resource.data.keys().hasAny(['puan', 'not'])
                       && request.resource.data.ses is string && request.resource.data.ses.size() < 900000;
-        allow read: if request.auth != null && (resource.data.ogrUid == request.auth.uid
-                    || get(/databases/$(database)/documents/classes/$(kod)).data.hocaUid == request.auth.uid);
-        allow update: if request.auth != null && get(/databases/$(database)/documents/classes/$(kod)).data.hocaUid == request.auth.uid
-                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puan', 'not']);
-        allow delete: if request.auth != null && (resource.data.ogrUid == request.auth.uid
-                      || get(/databases/$(database)/documents/classes/$(kod)).data.hocaUid == request.auth.uid);
+        allow read: if request.auth != null && (resource.data.ogrUid == request.auth.uid || isTeacher());
+        allow update: if isTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puan', 'not']);
+        allow delete: if request.auth != null && (resource.data.ogrUid == request.auth.uid || isTeacher());
       }
     }
   }

@@ -843,6 +843,7 @@
     app.innerHTML = `${pageHeader(kayit ? t('Hesap aç') : t('Giriş yap'))}<main>
       <div class="sekmeler ic"><button class="${kayit ? '' : 'aktif'}" data-mod="giris">${t('Giriş yap')}</button><button class="${kayit ? 'aktif' : ''}" data-mod="kayit">${t('Hesap aç')}</button></div>
       <article class="kart form">
+        ${kayit ? signUpConsentHTML() : ''}
         <button class="btn genis google" id="google"><span class="g">G</span> ${kayit ? t('Google ile hesap aç') : t('Google ile giriş yap')}</button>
         <div class="ayrac"><span>${t('veya e-posta ile')}</span></div>
         <label>${t('E-posta')}<input id="eposta" type="email" autocomplete="email" inputmode="email" placeholder="${t('ornek@mail.com')}"></label>
@@ -852,16 +853,18 @@
         <button class="btn genis" id="gonder">${kayit ? t('Hesap aç') : t('Giriş yap')}</button>
         ${kayit ? '' : `<button class="link" id="unuttum">${t('Şifremi unuttum')}</button>`}
         <p class="soluk kucukyazi">${t('Giriş yapınca bu telefondaki ilerlemen hesabına eklenir; hiçbir şey kaybolmaz.')}</p>
+        ${kayit ? '' : privacyLink()}
       </article></main>`;
     app.querySelectorAll('[data-mod]').forEach(x => x.onclick = () => { screenStack[screenStack.length - 1] = ['hesap', [x.dataset.mod]]; renderScreen(); });
     const hata = m => { $('#hata').textContent = m || ''; };
     const mesgul = (btn, v) => { btn.disabled = v; btn.dataset.yazi = btn.dataset.yazi || btn.textContent; btn.textContent = v ? t('Bekle…') : btn.dataset.yazi; };
     const tamam = () => { toast(t('Giriş yapıldı ✓ Verilerin eşitleniyor')); homePage(); };
-    $('#google').onclick = async e => { hata(); mesgul(e.currentTarget, true); try { await b.googleIle(); tamam(); } catch (x) { hata(x.message); mesgul($('#google'), false); } };
+    $('#google').onclick = async e => { const g = e.currentTarget; hata(); if (kayit ? !signUpConsentGiven(hata) : !(await confirmGoogleSignIn())) return; mesgul(g, true); try { await b.googleIle(); tamam(); } catch (x) { hata(x.message); mesgul($('#google'), false); } };
     $('#gonder').onclick = async e => {
       hata(); const ep = $('#eposta').value, sf = $('#sifre').value;
       if (!ep || !sf) return hata(t('E-posta ve şifreyi gir.'));
       if (kayit && sf !== $('#sifre2').value) return hata(t('Şifreler aynı değil.'));
+      if (kayit && !signUpConsentGiven(hata)) return;
       const btn = e.currentTarget; mesgul(btn, true);
       try { await (kayit ? b.kayit(ep, sf) : b.giris(ep, sf)); tamam(); } catch (x) { hata(x.message); mesgul(btn, false); }
     };
