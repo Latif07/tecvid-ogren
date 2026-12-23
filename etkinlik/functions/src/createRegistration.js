@@ -1,11 +1,15 @@
 import { HttpsError } from 'firebase-functions/v2/https';
+import * as defaultLogger from 'firebase-functions/logger';
 import { validateRegistration, calcAmount } from './registration.js';
 
-const CHECKOUT_TTL_SECONDS = 1800; // keep in sync with the stale-registration cleanup
+// Stripe requires expires_at to be 30 min-24 h after ITS creation time; 35 min leaves
+// headroom for the transaction and network latency. Cleanup must use the same value.
+export const CHECKOUT_TTL_SECONDS = 2100;
+const MIN_CARD_AMOUNT = 30; // Stripe minimum charge in GBP pence
 
 // All dependencies are injected so the logic is unit-testable.
 // now: () => epoch milliseconds.
-export async function handleCreateRegistration({ db, stripe, now }, payload, baseUrl) {
+export async function handleCreateRegistration({ db, stripe, now, logger = defaultLogger }, payload, baseUrl) {
   const eventId = payload && payload.eventId;
   if (typeof eventId !== 'string' || !eventId.trim()) {
     throw new HttpsError('invalid-argument', 'Etkinlik belirtilmedi.');
@@ -36,7 +40,13 @@ export async function handleCreateRegistration({ db, stripe, now }, payload, bas
       }
     }
     const price = ev.pricePerStudent;
+    if (!Number.isInteger(price) || price < 0 || typeof ev.title !== 'string' || !ev.title.trim()) {
+      throw new HttpsError('failed-precondition', 'Etkinlik ücreti hatalı, lütfen camiyle iletişime geçin.');
+    }
     const amount = calcAmount(students.length, price);
+    if (amount > 0 && amount < MIN_CARD_AMOUNT) {
+      throw new HttpsError('failed-precondition', 'Etkinlik ücreti hatalı, lütfen camiyle iletişime geçin.');
+    }
     tx.set(regRef, {
       eventId, guardian, students,
       studentCount: students.length,
@@ -65,9 +75,19 @@ export async function handleCreateRegistration({ db, stripe, now }, payload, bas
       expires_at: Math.floor(nowMs / 1000) + CHECKOUT_TTL_SECONDS,
     });
   } catch (err) {
-    await regRef.update({ status: 'cancelled', updatedAt: new Date(now()) });
+    logger.error('Stripe checkout session creation failed', { registrationId: regRef.id, error: String(err) });
+    try {
+      await regRef.update({ status: 'cancelled', updatedAt: new Date(now()) });
+    } catch (cancelErr) {
+      logger.error('Failed to cancel registration after Stripe error', { registrationId: regRef.id, error: String(cancelErr) });
+    }
     throw new HttpsError('internal', 'Ödeme sayfası oluşturulamadı, lütfen tekrar deneyin.');
   }
-  await regRef.update({ stripeSessionId: session.id, updatedAt: new Date(now()) });
+  try {
+    await regRef.update({ stripeSessionId: session.id, updatedAt: new Date(now()) });
+  } catch (err) {
+    // Best-effort: metadata.registrationId already links the session to the registration.
+    logger.error('Failed to store stripeSessionId', { registrationId: regRef.id, sessionId: session.id, error: String(err) });
+  }
   return { registrationId: regRef.id, checkoutUrl: session.url };
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handleCreateRegistration } from '../src/createRegistration.js';
+import { handleCreateRegistration, CHECKOUT_TTL_SECONDS } from '../src/createRegistration.js';
 
 // Minimal in-memory Firestore fake: collection().doc(), where() chains,
 // runTransaction (serialised through a promise queue, like a contended lock).
@@ -103,7 +103,7 @@ test('card registration creates one Stripe Checkout session', async () => {
   assert.equal(a.client_reference_id, r.registrationId);
   assert.equal(a.success_url, `${BASE}/sonuc.html?ok=1`);
   assert.equal(a.cancel_url, `${BASE}/sonuc.html?cancelled=1`);
-  assert.equal(a.expires_at, NOW / 1000 + 1800);
+  assert.equal(a.expires_at, NOW / 1000 + CHECKOUT_TTL_SECONDS);
   const doc = db.data.get(`registrations/${r.registrationId}`);
   assert.equal(doc.stripeSessionId, 'cs_test_1');
   assert.equal(doc.paymentStatus, 'unpaid');
@@ -184,3 +184,45 @@ test('Stripe failure cancels the registration and throws internal', async () => 
   const [[, doc]] = regs(db);
   assert.equal(doc.status, 'cancelled');
 });
+
+const quiet = () => { const logs = []; return { logs, error: (...a) => logs.push(a) }; };
+
+test('checkout TTL is 35 minutes', () => assert.equal(CHECKOUT_TTL_SECONDS, 2100));
+
+test('failed cancel update still throws internal and logs the Stripe error', async () => {
+  const db = makeDb({ 'events/ev1': openEvent() });
+  const orig = db.collection;
+  db.collection = (c) => { const x = orig(c); if (c !== 'registrations') return x;
+    const d = x.doc; x.doc = (...a) => { const r = d(...a); r.update = async () => { throw new Error('fs down'); }; return r; }; return x; };
+  const logger = quiet();
+  await rejects(handleCreateRegistration({ db, stripe: makeStripe({ fail: true }), now, logger }, input(), BASE), 'internal');
+  assert.ok(logger.logs.some((l) => String(l[1].error).includes('stripe down')));
+});
+
+test('stripeSessionId write failure is best-effort: URL still returned', async () => {
+  const db = makeDb({ 'events/ev1': openEvent() });
+  const orig = db.collection;
+  db.collection = (c) => { const x = orig(c); if (c !== 'registrations') return x;
+    const d = x.doc; x.doc = (...a) => { const r = d(...a); r.update = async () => { throw new Error('fs down'); }; return r; }; return x; };
+  const logger = quiet();
+  const r = await handleCreateRegistration({ db, stripe: makeStripe(), now, logger }, input(), BASE);
+  assert.equal(r.checkoutUrl, 'https://checkout.stripe.com/c/cs_test_1');
+  assert.equal(logger.logs.length, 1);
+});
+
+for (const [name, over] of [
+  ['missing price', { pricePerStudent: undefined }],
+  ['negative price', { pricePerStudent: -5 }],
+  ['fractional price', { pricePerStudent: 10.5 }],
+  ['empty title', { title: '  ' }],
+  ['missing title', { title: undefined }],
+  ['total below 30p', { pricePerStudent: 25 }],
+]) {
+  test(`bad event data rejected: ${name}`, async () => {
+    const db = makeDb({ 'events/ev1': openEvent(over) });
+    const s = makeStripe();
+    await rejects(handleCreateRegistration({ db, stripe: s, now }, input({ method: 'cash', students: [{ name: 'A', age: 7 }] }), BASE), 'failed-precondition');
+    assert.equal(regs(db).length, 0);
+    assert.equal(s.calls.length, 0);
+  });
+}
