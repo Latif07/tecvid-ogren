@@ -71,3 +71,20 @@ test('never throws on garbage', () => {
     assert.equal(typeof r.error, 'string');
   }
 });
+
+test('length limits are inclusive at the boundary', () => {
+  const a = good(); a.guardian.name = 'a'.repeat(100);
+  assert.equal(validateRegistration(a).ok, true);
+  const b = good(); b.guardian.name = 'a'.repeat(101);
+  assert.equal(validateRegistration(b).ok, false);
+  const c = good(); c.students[0].name = 'a'.repeat(100);
+  assert.equal(validateRegistration(c).ok, true);
+  const d = good(); d.students[0].notes = 'a'.repeat(500);
+  assert.equal(validateRegistration(d).ok, true);
+  const e = good(); e.students[0].notes = 'a'.repeat(501);
+  assert.equal(validateRegistration(e).ok, false);
+  const f = good(); f.students[0].name = '  ' + 'a'.repeat(100) + '  ';
+  const r = validateRegistration(f);
+  assert.equal(r.ok, true);
+  assert.equal(r.value.students[0].name.length, 100);
+});
