@@ -28,7 +28,7 @@ const EKRANLAR = [
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
   ['mesk', '[1, 1]'], ['mesk'], ['tekrarla'], ['ezber'], ['ezberTest'], ['ezberTakildi'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],
-  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['kitapSayfa', "['p12']"], ['kitapSayfa', "['p19', true]"], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'], ['meetings'], ['meetingSetup'], ['meetingEdit', '[meetingNew().id]'],
+  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['kitapSayfa', "['p12']"], ['kitapSayfa', "['p19', true]"], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'], ['meetings'], ['meetingSetup'], ['meetingEdit', '[meetingNew().id]'], ['gizlilik'],
 ];
 
 (async () => {
@@ -44,7 +44,7 @@ const EKRANLAR = [
   const kontrol = (ad, ok, ek = '') => { console.log((ok ? 'OK   ' : 'HATA ') + ad + (ek ? ' — ' + ek : '')); if (!ok) basarisiz++; };
   // English dictionary lint: every t('…') key used by the engine files must exist in dil-en.js (a missing key shows Turkish text in English mode, silently)
   {
-    const JSDIR = path.resolve(__dirname, '../../www/js') + path.sep, motor = ['core', 'sorular-ekranlar', 'sinif-ezber', 'muezzinlik', 'ezber-canli', 'kuran', 'hesap-ekranlari', 'ders-ekranlari', 'arama', 'elifba-alistirma', 'elifba-kitap', 'ana-duzen', 'special-days', 'child-guard', 'app', 'cocuk'];
+    const JSDIR = path.resolve(__dirname, '../../www/js') + path.sep, motor = ['core', 'sorular-ekranlar', 'sinif-ezber', 'muezzinlik', 'ezber-canli', 'kuran', 'hesap-ekranlari', 'ders-ekranlari', 'arama', 'elifba-alistirma', 'elifba-kitap', 'ana-duzen', 'special-days', 'child-guard', 'app', 'cocuk', 'privacy'];
     const enSrc = fs.readFileSync(JSDIR + 'dil-en.js', 'utf8'), anahtarlar = new Set();
     for (const m of enSrc.matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:/gm)) { try { anahtarlar.add(JSON.parse(m[1])); } catch (e) { } }
     const eksik = new Set();

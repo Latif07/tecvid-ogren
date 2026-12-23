@@ -2223,3 +2223,8 @@ body.sekmeli:not(.cocuk-modu) .ust h1 { font-size: 1.3rem; }
 body:not(.cocuk-modu) .alt-menu { background: var(--kart); border-top: 1px solid var(--gold); border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 body:not(.cocuk-modu) .alt-menu button { border-radius: 18px; }
 body:not(.cocuk-modu) .alt-menu button.aktif { background: var(--ust-bg); color: var(--gold-light); }
+
+/* privacy screen and consent box */
+.privacy h2 { font-size: 1.05rem; } .privacy ul { padding-left: 18px; margin: 8px 0 0; } .privacy li { margin: 8px 0; font-size: .92rem; line-height: 1.45; }
+.priv-todo { background: #ffe08a; color: #3d2c00; font-weight: 700; padding: 1px 4px; border-radius: 4px; }
+.priv-consent { align-items: flex-start; min-height: 44px; } .priv-consent input { width: 24px; height: 24px; flex: none; }
