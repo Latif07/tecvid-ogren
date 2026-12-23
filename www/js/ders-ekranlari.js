@@ -181,10 +181,10 @@
     return '';
   }
   // ------------------------------------------------------------ Mahreç dersi: bölümlü video, Kur'an'dan dinle, kendin oku, hisset
-  const MV = { kaynak: 'tevhid', j: {} };
+  const MV = { kaynak: 'diyanet', j: {} };
   function articulationHTML(id, i) {
     const M = window.MAHREC; if (!M || !M.SAYFA[id]) return '';
-    const kaynaklar = ['tevhid', 'diyanet'].filter(k => (M.V[k][i] || []).length);
+    const kaynaklar = ['diyanet'].filter(k => (M.V[k][i] || []).length);
     const harfler = (M.HARF_SIRA[i] || '').split(' ').filter(h => M.kelime(i, h));
     const hisset = M.HISSET[i] || [];
     if (!kaynaklar.length && !harfler.length && !hisset.length) return '';
@@ -307,7 +307,6 @@
     const ara = (kaynak, f) => { for (const L of Object.values(M.V[kaynak])) for (const b of L) if (b[4] && f(b[4].split(' '))) return b; return null; };
     const l = [];
     const d = ara('diyanet', x => x.includes(h === 'ء' ? 'ا' : h)); if (d) l.push(['diyanet', d]);
-    const tv = ara('tevhid', x => x.includes(h)); if (tv) l.push(['tevhid', tv]);
     return l;
   }
   EKRAN.harfKarti = function (h) {

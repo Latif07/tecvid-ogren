@@ -4,24 +4,10 @@
 // onay: false → hoca izleyip onaylamadı (ekranda "Hoca onayı bekliyor").
 (function () {
   const KANAL = {
-    tevhid: { ad: 'Tevhid Medya — Tecvid Dersleri', url: 'https://www.youtube.com/@TevhidMedyaResmi' },
     diyanet: { ad: 'Diyanet Dijital — Hafız Davut Kaya, Kur\'an Dersleri', url: 'https://www.youtube.com/@DiyanetDijital' },
   };
   // [video, başlangıç sn, bitiş sn (yoksa video sonu), başlık, harf]
   const V = {
-    tevhid: {
-      0: [['mhg13Qx5YSk', 269, 320, 'Harflerin mahreçleri']],
-      2: [['mhg13Qx5YSk', 320, null, 'Cevf: med harfleri', 'ا و ي'], ['1DZINs1sOOM', 15, 45, 'Boğaz bölgesi; aksa\'l-halk'], ['1DZINs1sOOM', 45, 128, 'Hâ', 'ه'], ['1DZINs1sOOM', 128, 212, 'Hemze ve sakin hemze', 'ء'],
-        ['1DZINs1sOOM', 212, 251, 'Vasatu\'l-halk'], ['1DZINs1sOOM', 251, 405, 'Hâ (ح)', 'ح'], ['1DZINs1sOOM', 405, 555, 'Ayn', 'ع'], ['1DZINs1sOOM', 555, 588, 'Edne\'l-halk'], ['1DZINs1sOOM', 588, 666, 'Hı', 'خ'], ['1DZINs1sOOM', 666, 770, 'Ğayın', 'غ']],
-      3: [['hEMYIWvipbo', 42, 75, 'Dil bölgesi'], ['hEMYIWvipbo', 75, 174, 'Kâf ve örnekler', 'ق'], ['hEMYIWvipbo', 174, null, 'Kef ve örnekler', 'ك'],
-        ['gby842585tA', 22, 33, 'Dilin ortası'], ['gby842585tA', 33, 75, 'Cîm', 'ج'], ['gby842585tA', 75, 129, 'Şîn', 'ش'], ['gby842585tA', 129, null, 'Yâ', 'ي']],
-      4: [['6Gq5aTwgphE', 22, 145, 'Dâd: mahreç ve alıştırma', 'ض'], ['6Gq5aTwgphE', 145, null, 'Dâd okurken yapılan hatalar', 'ض'],
-        ['y2CGC83DTNU', 41, 182, 'Lâm', 'ل'], ['y2CGC83DTNU', 182, 280, 'Nûn', 'ن'], ['y2CGC83DTNU', 280, null, 'Râ', 'ر'],
-        ['84sUS6ByhZY', 45, 141, 'Tâ (ط) ve kalınlaşma', 'ط'], ['84sUS6ByhZY', 141, 210, 'Te (ت), Tâ\'dan farkı', 'ت'], ['84sUS6ByhZY', 210, null, 'Dâl', 'د'],
-        ['1ShD2hztOcY', 37, 153, 'Sâd', 'ص'], ['1ShD2hztOcY', 153, 299, 'Sîn', 'س'], ['1ShD2hztOcY', 299, null, 'Zây', 'ز'],
-        ['ttfEYTkXvFk', 43, 80, 'Peltek harfler: dilin yeri'], ['ttfEYTkXvFk', 80, 168, 'Zâ', 'ظ'], ['ttfEYTkXvFk', 168, 216, 'Sâ', 'ث'], ['ttfEYTkXvFk', 216, null, 'Zel', 'ذ']],
-      5: [['Y-caH_s3hQo', 24, 40, 'Dudak bölgesi'], ['Y-caH_s3hQo', 40, 81, 'Fâ', 'ف'], ['Y-caH_s3hQo', 81, 160, 'Vâv; Türkçe "v" ile karıştırma', 'و'], ['Y-caH_s3hQo', 160, 199, 'Bâ', 'ب'], ['Y-caH_s3hQo', 199, 250, 'Mîm ve ğunne', 'م']],
-    },
     diyanet: {   // harf harf, harekelerle okunuş
       2: [['dGiqhF5XziY', 49, 109, 'Elif', 'ا'], ['Byk2xrz_7ps', 139, 183, 'Hâ', 'ه'], ['Kw4nPEMYQyk', 109, 154, 'Ayn', 'ع'], ['JoSehOoZQ3o', 61, 107, 'Hâ (ح)', 'ح'], ['Kw4nPEMYQyk', 154, null, 'Ğayın', 'غ'], ['JoSehOoZQ3o', 107, null, 'Hı', 'خ']],
       3: [['kxNCMdeEjLY', 58, 99, 'Kâf', 'ق'], ['kxNCMdeEjLY', 99, 145, 'Kef', 'ك'], ['JoSehOoZQ3o', 16, 61, 'Cîm', 'ج'], ['XIiOvXo_4zg', 56, 99, 'Şîn', 'ش'], ['Byk2xrz_7ps', 183, null, 'Yâ', 'ي']],
@@ -38,8 +24,7 @@
     'ق': ['106:1', 2, 'قُرَيۡشٍ'], 'ك': ['105:1', 3, 'كَيۡفَ'], 'ل': ['1:2', 2, 'لِلَّهِ'], 'م': ['1:4', 1, 'مَٰلِكِ'], 'ن': ['1:5', 2, 'نَعۡبُدُ'], 'و': ['1:5', 3, 'وَإِيَّاكَ'], 'ه': ['106:3', 3, 'هَٰذَا'], 'ي': ['1:4', 2, 'يَوۡمِ'] };
   // Sayfaya özel örnek: cevf sayfasında ا و ي med harfi olarak
   const WORD_PAGE = { 2: { 'ا': ['106:3', 3, 'هَٰذَا'], 'و': ['1:7', 6, 'ٱلۡمَغۡضُوبِ'], 'ي': ['1:5', 4, 'نَسۡتَعِينُ'] } };
-  const VIDEO_NAMES = { mhg13Qx5YSk: 'Tecvid ilmine giriş', '1DZINs1sOOM': 'Boğaz bölgesi (halk)', hEMYIWvipbo: 'Kâf ve Kef', gby842585tA: 'Cîm, Şîn, Yâ', '6Gq5aTwgphE': 'Dâd', y2CGC83DTNU: 'Lâm, Nûn, Râ', '84sUS6ByhZY': 'Tâ, Dâl, Te', '1ShD2hztOcY': 'Sâd, Sîn, Zây', ttfEYTkXvFk: 'Zâ, Zel, Sâ', 'Y-caH_s3hQo': 'Fâ, Vâv, Bâ, Mîm',
-    dGiqhF5XziY: '3. Bölüm: ا ب ت ث', JoSehOoZQ3o: '4. Bölüm: ج ح خ', fo61Tg9MJOw: '5. Bölüm: د ذ ر ز', XIiOvXo_4zg: '6. Bölüm: س ش ص ض', Kw4nPEMYQyk: '7. Bölüm: ط ظ ع غ', kxNCMdeEjLY: '8. Bölüm: ف ق ك ل', Byk2xrz_7ps: '9. Bölüm: م ن و ه ى' };
+  const VIDEO_NAMES = {};
   // Hisset: bedenle kontrol ipuçları (sayfa başına)
   const FEEL = {
     0: ['Harfi sakin yap, önüne üstünlü hemze getir: <span class="ar">أَبۡ · أَتۡ · أَقۡ</span>. Sesin kesildiği yer, harfin mahrecidir.'],
