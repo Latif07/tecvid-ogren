@@ -351,6 +351,8 @@ img.acilis-logo { width: 132px; height: 132px; border-radius: 30px; box-shadow: 
 .yas-kart:hover { border-color: var(--ana2); }
 .yas-kart span { grid-row: span 2; font-size: 2rem; width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--altin-acik); }
 .yas-kart.y-kucuk span { background: #dff5e8; } .yas-kart.y-cocuk span { background: #fff1c7; } .yas-kart.y-buyuk span { background: #dde9f7; }
+.yas-kart[data-yas] span svg { width: 30px; height: 30px; }
+.yas-kart.y-kucuk span { color: #1b7a4b; } .yas-kart.y-cocuk span { color: #9a6700; } .yas-kart.y-buyuk span { color: #24568f; }
 .yas-kart b { font-size: 1.05rem; } .yas-kart small { color: var(--soluk); }
 .profil-sec { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin: 10px 0 16px; }
 .profil-kutu { display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 20px; padding: 18px 10px; box-shadow: var(--golge); }
