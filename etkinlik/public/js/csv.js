@@ -27,20 +27,20 @@ export const CSV_HEADER = [
 ];
 
 // Header row + one row per student; guardian and payment columns repeat per student.
-// The amount column is the whole registration's amount (repeated), not a per-student share.
+// The amount is written only on a registration's first student row so the column sums correctly.
 export function registrationsToRows(regs, eventTitle) {
   const rows = [CSV_HEADER];
   for (const r of regs) {
     const g = r.guardian || {};
-    for (const s of r.students || []) {
+    (r.students || []).forEach((s, i) => {
       rows.push([
         eventTitle, g.name, g.phone, g.email, s.name, s.age, s.notes || '',
         METHOD_LABELS[r.method] || r.method || '',
         PAYMENT_LABELS[r.paymentStatus] || r.paymentStatus || '',
         STATUS_LABELS[r.status] || r.status || '',
-        formatGbp(r.amount || 0),
+        i === 0 ? formatGbp(r.amount || 0) : '',
       ]);
-    }
+    });
   }
   return rows;
 }

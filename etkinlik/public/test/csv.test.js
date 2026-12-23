@@ -48,3 +48,14 @@ test('registrationsToRows: header + one row per student', () => {
 test('registrationsToRows: empty list still has header', () => {
   assert.equal(registrationsToRows([], 'X').length, 1);
 });
+
+test('registrationsToRows: amount only on first student row of each registration', () => {
+  const mk = (n, amount) => ({ ...reg, amount, students: Array.from({ length: n }, (_, i) => ({ name: `S${i}`, age: 5, notes: '' })) });
+  const rows = registrationsToRows([mk(3, 4500), mk(1, 1500)], 'X');
+  const col = rows[0].indexOf('Kayıt tutarı');
+  assert.ok(col >= 0);
+  const cells = rows.slice(1).map((r) => r[col]);
+  assert.deepEqual(cells, ['£45.00', '', '', '£15.00']);
+  const sum = cells.filter(Boolean).reduce((s, c) => s + Math.round(parseFloat(c.slice(1)) * 100), 0);
+  assert.equal(sum, 6000);
+});

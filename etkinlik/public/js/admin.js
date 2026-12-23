@@ -336,5 +336,6 @@ data.watchAdmin((user, reason) => {
   if (user) { showError(''); showPanel(user); } else {
     showLoggedOut();
     if (reason === 'not-admin') showError('Yetkiniz yok.');
+    if (reason === 'error') showError('Bağlantı hatası, lütfen tekrar deneyin.');
   }
 });

@@ -32,8 +32,15 @@ export const logout = () => signOut(auth);
 export function watchAdmin(cb) {
   return onAuthStateChanged(auth, async (user) => {
     if (!user) { cb(null); return; }
-    if (await isAdmin(user)) { cb(user); return; }
-    await signOut(auth);
+    try {
+      if (await isAdmin(user)) { cb(user); return; }
+    } catch (err) {
+      console.error(err);
+      try { await signOut(auth); } catch (e) { console.error(e); }
+      cb(null, 'error');
+      return;
+    }
+    try { await signOut(auth); } catch (e) { console.error(e); }
     cb(null, 'not-admin');
   });
 }
