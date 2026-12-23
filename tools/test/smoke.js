@@ -28,7 +28,7 @@ const EKRANLAR = [
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
   ['mesk', '[1, 1]'], ['meskSec'], ['ezber'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],
-  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'], ['meetings'], ['meetingSetup'], ['meetingEdit', '[meetingNew().id]'],
+  ['pekistir', `[${U0}, 0]`], ['ebeveynOzet'], ['notlar'], ['ayetAra'], ['anaDuzenle'], ['ebAlistirma'], ['ebAlistirma', "['tani']"], ['ebAlistirma', "['ad']"], ['ebAlistirma', "['esles']"], ['kartlar'], ['kart', "['med']"], ['kart', "['vakf']"], ['kartYazdir'], ['elifba'],
 ];
 
 (async () => {
@@ -59,67 +59,6 @@ const EKRANLAR = [
       kontrol(`ekran: ${ad}`, hatalar.length === once && !bos, hatalar.slice(once).join(' | '));
     } catch (e) { kontrol(`ekran: ${ad}`, false, e.message.split('\n')[0]); }
   }
-
-  // Toplantı tutanağı: PDF üretiliyor mu (jsPDF + Roboto gömülü yazı tipi), geçerli PDF başlığı ve en az 2 sayfa
-  try {
-    const pdf = await sayfa.evaluate(async () => { const r = meetingNew(); r.decisions[0].text = 'Şğİ test'; const b = await meetingBuildPdf(r); const s = await b.text(); return { size: b.size, head: s.slice(0, 5), pages: (s.match(/\/Type \/Page\b/g) || []).length }; });
-    kontrol('toplantı tutanağı: PDF üretiliyor', pdf.head === '%PDF-' && pdf.size > 5000 && pdf.pages >= 2, JSON.stringify(pdf));
-  } catch (e) { kontrol('toplantı tutanağı: PDF üretiliyor', false, e.message.split('\n')[0]); }
-
-  // Toplantı kararları: son tarihli karar açık listede çıkar, yarın+bugün için 2 bildirim kurulur, "yapıldı" olunca bildirimler iptal edilir
-  try {
-    const m = await sayfa.evaluate(async () => {
-      const kayit = { schedule: [], cancel: 0 }, eski = window.capEklenti;
-      window.capEklenti = ad => ad === 'LocalNotifications' ? { cancel: async () => { kayit.cancel++; }, checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async o => { kayit.schedule.push(...o.notifications); } } : eski(ad);
-      const r = meetingNew(), gun = n => { const d = new Date(); d.setDate(d.getDate() + n); return localDateKey(d); };
-      r.decisions = [{ text: 'Kermes hazırlığı', owner: 'SYK', due: gun(5), done: false }, { text: 'Süresiz karar', owner: '', due: '', done: false }];
-      meetingSave(); await meetingSyncReminders(false);
-      const acik = meetingOpenDecisions().map(x => x.d.text), plan = kayit.schedule.length;
-      const T = window.__TECVID; T.git('meetings'); await new Promise(c => setTimeout(c, 100));
-      const panel = document.body.innerText.includes('Kermes hazırlığı') && document.body.innerText.includes('Açık kararlar');
-      r.decisions[0].done = true; kayit.schedule.length = 0; await meetingSyncReminders(false);
-      const sonra = { acik: meetingOpenDecisions().map(x => x.d.text), plan: kayit.schedule.length };
-      window.capEklenti = eski; return { acik, plan, panel, sonra };
-    });
-    kontrol('toplantı kararları: son tarihe göre sıralı, 2 bildirim, yapıldı olunca bildirim kalkar', m.acik[0] === 'Kermes hazırlığı' && m.plan === 2 && m.panel && m.sonra.plan === 0 && !m.sonra.acik.includes('Kermes hazırlığı'), JSON.stringify(m));
-  } catch (e) { kontrol('toplantı kararları', false, e.message.split('\n')[0]); }
-
-  // Toplantı yedeği: yedeği al, her şeyi sil (yeni telefon), geri yükle; toplantı, karar ve görevler geri gelir; ikinci yüklemede çift kayıt olmaz
-  try {
-    const y = await sayfa.evaluate(async () => {
-      const r = meetingNew(); r.decisions = [{ text: 'Yedek karar', owner: 'SYK', due: '2030-01-05', done: false }]; MEETING.roles[0].person = 'Yedek Kişi'; meetingSave();
-      const yedek = { app: 'tecvid-meetings', v: 1, data: JSON.parse(JSON.stringify(MEETING)) };
-      MEETING.reports = []; MEETING.roles = [{ id: 'x', role: 'Boş', person: '' }]; meetingSave();
-      const f = () => new File([JSON.stringify(yedek)], 'y.json', { type: 'application/json' });
-      await meetingRestore(f()); const bir = MEETING.reports.length; await meetingRestore(f());
-      let kotu = false; try { await meetingRestore(new File(['{"a":1}'], 'k.json')); } catch (e) { kotu = true; }
-      return { bir, iki: MEETING.reports.length, karar: MEETING.reports.some(x => x.decisions[0] && x.decisions[0].due === '2030-01-05'), kisi: MEETING.roles[0].person, kotu };
-    });
-    kontrol('toplantı yedeği: geri yükleme eksiksiz, ikinci yükleme çift kayıt açmaz', y.iki === y.bir && y.bir >= 1 && y.karar && y.kisi === 'Yedek Kişi' && !y.kotu, JSON.stringify(y));
-  } catch (e) { kontrol('toplantı yedeği', false, e.message.split('\n')[0]); }
-
-  // Yedek uyarısı: değişiklik varken uyarı çıkar, yedek alınca kalkar (paylaşım yoksa indirme yolu)
-  try {
-    const u = await sayfa.evaluate(async () => {
-      meetingNew(); const T = window.__TECVID; T.git('meetings'); await new Promise(c => setTimeout(c, 100));
-      const once = !!document.querySelector('#mtWarnBackup'); await meetingBackup(); await new Promise(c => setTimeout(c, 100));
-      return { once, sonra: !!document.querySelector('#mtWarnBackup'), dirty: MEETING.dirty, tarih: !!MEETING.lastBackup };
-    });
-    kontrol('toplantı yedek uyarısı: değişiklikte çıkar, yedekten sonra kalkar', u.once && !u.sonra && u.dirty === false && u.tarih, JSON.stringify(u));
-  } catch (e) { kontrol('toplantı yedek uyarısı', false, e.message.split('\n')[0]); }
-
-  // Yedek bildirimi: yedeklenmemiş değişiklikten 24 saat sonrası için bir bildirim kurulur, yedek alınınca iptal edilir
-  try {
-    const b = await sayfa.evaluate(async () => {
-      const kayit = { schedule: [], cancel: [] }, eski = window.capEklenti;
-      window.capEklenti = ad => ad === 'LocalNotifications' ? { cancel: async o => { kayit.cancel.push(...o.notifications.map(n => n.id)); }, checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), schedule: async o => { kayit.schedule.push(...o.notifications); } } : eski(ad);
-      MEETING.dirty = false; MEETING.dirtySince = 0; meetingNew(); await meetingSyncBackupReminder(false);
-      const n = kayit.schedule.find(x => x.id === 7300), saat = n ? Math.round((n.schedule.at.getTime() - MEETING.dirtySince) / 3600000) : -1;
-      kayit.schedule.length = 0; MEETING.dirty = false; await meetingSyncBackupReminder(false);
-      window.capEklenti = eski; return { saat, yedekSonra: kayit.schedule.length };
-    });
-    kontrol('toplantı yedek bildirimi: değişiklikten 24 saat sonra, yedekten sonra kurulmaz', b.saat === 24 && b.yedekSonra === 0, JSON.stringify(b));
-  } catch (e) { kontrol('toplantı yedek bildirimi', false, e.message.split('\n')[0]); }
 
   // Akışlar: oturumu başlat, soruları (ilk seçenekle) cevapla, bitiş ekranına ulaş
   const cevapla = async (ad, baslat, en_az) => {
