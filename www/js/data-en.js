@@ -313,7 +313,6 @@
     "Rabbim! Kolaylaştır, zorlaştırma. Rabbim! Hayırla tamamla.": "My Lord, make it easy and do not make it hard. My Lord, complete it with good.",
     "İslam ve İhsan, Namazda okunan dua ve tesbihatların anlamları": "İslam ve İhsan, meanings of the duas and tasbīḥāt of the prayer (Turkish)",
     "Milliyet, Kunut duaları okunuşu ve anlamı": "Milliyet, reading and meaning of the qunūt duas (Turkish)",
-    "Tevhid Medya — Tecvid Dersleri": "Tevhid Medya — Tajweed lessons (Turkish)",
     "Diyanet Dijital — Hafız Davut Kaya, Kur'an Dersleri": "Diyanet Dijital — Hafız Davut Kaya, Qur'an lessons (Turkish)",
     "Harflerin mahreçleri": "The makhraj points of the letters",
     "Cevf: med harfleri": "Jawf: the madd letters",
