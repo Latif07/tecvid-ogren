@@ -95,6 +95,7 @@ test('card registration creates one Stripe Checkout session', async () => {
   assert.equal(stripe.calls.length, 1);
   const a = stripe.calls[0];
   assert.equal(a.mode, 'payment');
+  assert.deepEqual(a.payment_method_types, ['card']);
   assert.equal(a.line_items[0].quantity, 2);
   assert.equal(a.line_items[0].price_data.currency, 'gbp');
   assert.equal(a.line_items[0].price_data.unit_amount, 2500);
@@ -137,6 +138,14 @@ test('bad eventId and invalid input are rejected with invalid-argument', async (
   await rejects(handleCreateRegistration(ctx, input({ eventId: 5 }), BASE), 'invalid-argument');
   await rejects(handleCreateRegistration(ctx, input({ students: [] }), BASE), 'invalid-argument');
   await rejects(handleCreateRegistration(ctx, null, BASE), 'invalid-argument');
+});
+
+test('eventId containing a slash is rejected before any Firestore access', async () => {
+  const db = { collection() { throw new Error('Firestore touched'); }, runTransaction() { throw new Error('Firestore touched'); } };
+  const ctx = { db, stripe: makeStripe(), now };
+  for (const eventId of ['a/b', 'a/b/c', '/', 'ev1/']) {
+    await rejects(handleCreateRegistration(ctx, input({ eventId }), BASE), 'invalid-argument');
+  }
 });
 
 test('capacity counts only active registrations and rejects overflow', async () => {

@@ -1,7 +1,8 @@
 import * as defaultLogger from 'firebase-functions/logger';
 
 // Applies a verified Stripe event to the registration it refers to.
-// Idempotent: re-delivery leaves the document unchanged. Unknown ids/types are ignored.
+// Idempotent: only an unpaid registration is ever changed, so a re-delivered event cannot
+// undo a later refund or admin cancellation. Unknown ids/types are ignored.
 export async function handleStripeEvent({ db, now = Date.now, logger = defaultLogger }, event) {
   const type = event && event.type;
   if (type !== 'checkout.session.completed' && type !== 'checkout.session.expired') return;
@@ -19,14 +20,21 @@ export async function handleStripeEvent({ db, now = Date.now, logger = defaultLo
     const reg = snap.data();
     const stamp = new Date(now());
     if (type === 'checkout.session.completed') {
-      // Delayed payment methods are not enabled; anything but 'paid' is ignored.
+      // Checkout sessions are card only, so 'completed' always arrives paid; anything else is ignored.
       if (session.payment_status !== 'paid') return;
-      if (reg.paymentStatus === 'paid' && reg.status === 'active') return;
+      if (reg.paymentStatus !== 'unpaid') return;
       if (reg.status === 'cancelled') {
         logger.warn('Paid registration was cancelled by cleanup; reviving (capacity may be exceeded)',
           { registrationId: id });
       }
-      tx.update(ref, { paymentStatus: 'paid', status: 'active', updatedAt: stamp });
+      const received = session.amount_total; // pence
+      if (received !== reg.amount) {
+        logger.warn('Amount received differs from the registration amount',
+          { registrationId: id, amount: reg.amount, amountPaid: received });
+      }
+      const patch = { paymentStatus: 'paid', status: 'active', updatedAt: stamp };
+      if (Number.isInteger(received)) patch.amountPaid = received;
+      tx.update(ref, patch);
       return;
     }
     // checkout.session.expired

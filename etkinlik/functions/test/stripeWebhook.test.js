@@ -84,6 +84,47 @@ test('completed revives a registration cancelled by cleanup and warns', async ()
   assert.equal(log.w.length, 1);
 });
 
+for (const [name, over] of [
+  ['refunded, active', { paymentStatus: 'refunded' }],
+  ['refunded, cancelled', { paymentStatus: 'refunded', status: 'cancelled' }],
+  ['paid, then cancelled by the admin', { paymentStatus: 'paid', status: 'cancelled' }],
+  ['paid, active', { paymentStatus: 'paid' }],
+]) {
+  test(`redelivered completed event leaves registration unchanged: ${name}`, async () => {
+    const before = reg({ amount: 4500, amountPaid: 4500, ...over });
+    const db = makeDb({ 'registrations/r1': before });
+    const log = logger();
+    await handleStripeEvent({ db, now: () => NOW, logger: log },
+      evt('checkout.session.completed', 'r1', { amount_total: 4500 }));
+    assert.deepEqual(db.data.get('registrations/r1'), before);
+    assert.equal(log.w.length, 0);
+  });
+}
+
+test('completed stores the received amount', async () => {
+  const db = makeDb({ 'registrations/r1': reg({ amount: 4500 }) });
+  const log = logger();
+  await handleStripeEvent({ db, now: () => NOW, logger: log },
+    evt('checkout.session.completed', 'r1', { amount_total: 4500 }));
+  const d = db.data.get('registrations/r1');
+  assert.equal(d.amountPaid, 4500);
+  assert.equal(d.paymentStatus, 'paid');
+  assert.equal(log.w.length, 0);
+});
+
+test('completed with a different amount is still paid, stores what was received and warns', async () => {
+  const db = makeDb({ 'registrations/r1': reg({ amount: 4500 }) });
+  const log = logger();
+  await handleStripeEvent({ db, now: () => NOW, logger: log },
+    evt('checkout.session.completed', 'r1', { amount_total: 1500 }));
+  const d = db.data.get('registrations/r1');
+  assert.equal(d.paymentStatus, 'paid');
+  assert.equal(d.amount, 4500);
+  assert.equal(d.amountPaid, 1500);
+  assert.equal(log.w.length, 1);
+  assert.deepEqual(log.w[0][1], { registrationId: 'r1', amount: 4500, amountPaid: 1500 });
+});
+
 test('registrationId falls back to client_reference_id', async () => {
   const db = makeDb({ 'registrations/r1': reg() });
   await handleStripeEvent({ db, now: () => NOW, logger: logger() }, {

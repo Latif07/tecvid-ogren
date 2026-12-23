@@ -16,7 +16,9 @@ export const stripeWebhook = onRequest({ secrets: [stripeKey, webhookSecret] }, 
   try {
     const stripe = new Stripe(stripeKey.value());
     event = stripe.webhooks.constructEvent(req.rawBody, req.headers['stripe-signature'], webhookSecret.value());
-  } catch (err) {
+  } catch {
+    // Never log the body or the signature.
+    logger.warn('Stripe webhook signature verification failed');
     res.status(400).send('Bad Request');
     return;
   }

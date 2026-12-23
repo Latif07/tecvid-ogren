@@ -14,6 +14,8 @@ export async function handleCreateRegistration({ db, stripe, now, logger = defau
   if (typeof eventId !== 'string' || !eventId.trim()) {
     throw new HttpsError('invalid-argument', 'Etkinlik belirtilmedi.');
   }
+  // A slash would turn the id into a nested Firestore path.
+  if (eventId.includes('/')) throw new HttpsError('invalid-argument', 'Etkinlik adresi geçersiz.');
   const v = validateRegistration(payload);
   if (!v.ok) throw new HttpsError('invalid-argument', v.error);
   const { guardian, students, method } = v.value;
@@ -64,6 +66,7 @@ export async function handleCreateRegistration({ db, stripe, now, logger = defau
   try {
     session = await stripe.checkout.sessions.create({
       mode: 'payment',
+      payment_method_types: ['card'], // includes Apple Pay / Google Pay; excludes delayed methods
       line_items: [{
         quantity: students.length,
         price_data: { currency: 'gbp', unit_amount: event.price, product_data: { name: event.title } },
