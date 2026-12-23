@@ -1,4 +1,5 @@
 /* Bölüm sonu müjdeleri: âyet metinleri uygulamadaki mushaf verisinden; hadisler HadeethEnc ve sunnah.com künyeleriyle kontrol edildi. */
+/* Türkçe âyet meâlleri: © Diyanet İşleri Başkanlığı, Kur'an-ı Kerim Meâli (haz. H. Altuntaş, M. Şahin), 12. baskı 2011, webdosya.diyanet.gov.tr (kuran_meal.pdf). Hadis çevirileri bu kaynaktan değildir. */
 window.MUJDE = {
 "cocuk": [
 {
@@ -28,9 +29,9 @@ window.MUJDE = {
 {
 "tur": "ayet",
 "ar": "وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ",
-"tr": "Andolsun, biz Kur'an'ı öğüt almak için kolaylaştırdık. Öğüt alan yok mu?",
+"tr": "Andolsun biz, Kur’an’ı düşünüp öğüt almak için kolaylaştırdık. Var mı düşünüp öğüt alan?",
 "en": "And We have certainly made the Qur'an easy for remembrance, so is there any who will remember?",
-"ktr": "Kamer sûresi 54/17",
+"ktr": "Kamer sûresi 54/17 · Diyanet Meâli",
 "ken": "Qur'an, Al-Qamar 54:17"
 },
 {
@@ -38,15 +39,15 @@ window.MUJDE = {
 "ar": "ٱقۡرَأۡ بِٱسۡمِ رَبِّكَ ٱلَّذِي خَلَقَ",
 "tr": "Yaratan Rabbinin adıyla oku!",
 "en": "Recite in the name of your Lord who created.",
-"ktr": "Alak sûresi 96/1",
+"ktr": "Alak sûresi 96/1 · Diyanet Meâli",
 "ken": "Qur'an, Al-ʿAlaq 96:1"
 },
 {
 "tur": "ayet",
 "ar": "وَقُل رَّبِّ زِدۡنِي عِلۡمٗا",
-"tr": "…ve “Rabbim, ilmimi artır!” de.",
+"tr": "…“Rabbim! İlmimi arttır” de.",
 "en": "…and say, “My Lord, increase me in knowledge.”",
-"ktr": "Tâhâ sûresi 20/114 (âyetin bir kısmı)",
+"ktr": "Tâhâ sûresi 20/114 (âyetin bir kısmı) · Diyanet Meâli",
 "ken": "Qur'an, Ṭā-Hā 20:114 (part of the verse)"
 },
 {
@@ -70,9 +71,9 @@ window.MUJDE = {
 {
 "tur": "ayet",
 "ar": "وَرَتِّلِ ٱلۡقُرۡءَانَ تَرۡتِيلًا",
-"tr": "…ve Kur'an'ı tertîl ile (ağır ağır, hakkını vererek) oku.",
+"tr": "…Kur’an’ı ağır ağır, tane tane oku.",
 "en": "…and recite the Qur'an with measured recitation.",
-"ktr": "Müzzemmil sûresi 73/4 (âyetin bir kısmı)",
+"ktr": "Müzzemmil sûresi 73/4 (âyetin bir kısmı) · Diyanet Meâli",
 "ken": "Qur'an, Al-Muzzammil 73:4 (part of the verse)"
 },
 {
@@ -86,9 +87,9 @@ window.MUJDE = {
 {
 "tur": "ayet",
 "ar": "كِتَٰبٌ أَنزَلۡنَٰهُ إِلَيۡكَ مُبَٰرَكٞ لِّيَدَّبَّرُوٓاْ ءَايَٰتِهِۦ وَلِيَتَذَكَّرَ أُوْلُواْ ٱلۡأَلۡبَٰبِ",
-"tr": "Bu, âyetlerini düşünsünler ve akıl sahipleri öğüt alsınlar diye sana indirdiğimiz mübarek bir kitaptır.",
+"tr": "Bu Kur’an, âyetlerini düşünsünler ve akıl sahipleri öğüt alsınlar diye sana indirdiğimiz mübarek bir kitaptır.",
 "en": "This is a blessed Book which We have revealed to you, that they might reflect upon its verses and that those of understanding would be reminded.",
-"ktr": "Sâd sûresi 38/29",
+"ktr": "Sâd sûresi 38/29 · Diyanet Meâli",
 "ken": "Qur'an, Ṣād 38:29"
 },
 {
@@ -102,9 +103,9 @@ window.MUJDE = {
 {
 "tur": "ayet",
 "ar": "إِنَّ ٱلَّذِينَ يَتۡلُونَ كِتَٰبَ ٱللَّهِ وَأَقَامُواْ ٱلصَّلَوٰةَ وَأَنفَقُواْ مِمَّا رَزَقۡنَٰهُمۡ سِرّٗا وَعَلَانِيَةٗ يَرۡجُونَ تِجَٰرَةٗ لَّن تَبُورَ",
-"tr": "Allah'ın Kitabı'nı okuyanlar, namazı kılanlar ve kendilerine verdiğimiz rızıktan gizli ve açık infak edenler, asla zarar etmeyecek bir kazanç umarlar.",
+"tr": "Şüphesiz, Allah’ın kitabını okuyanlar, namazı kılanlar ve kendilerine rızık olarak verdiğimiz şeylerden, gizlice ve açıktan Allah yolunda harcayanlar, asla zarar etmeyecek bir ticaret umabilirler.",
 "en": "Indeed, those who recite the Book of Allah and establish prayer and spend out of what We have provided them, secretly and publicly, expect a profit that will never perish.",
-"ktr": "Fâtır sûresi 35/29",
+"ktr": "Fâtır sûresi 35/29 · Diyanet Meâli",
 "ken": "Qur'an, Fāṭir 35:29"
 },
 {
@@ -118,9 +119,9 @@ window.MUJDE = {
 {
 "tur": "ayet",
 "ar": "إِنَّ هَٰذَا ٱلۡقُرۡءَانَ يَهۡدِي لِلَّتِي هِيَ أَقۡوَمُ",
-"tr": "Şüphesiz bu Kur'an, en doğru olana iletir…",
+"tr": "Gerçekten bu Kur’an en doğru olan yola götürür…",
 "en": "Indeed, this Qur'an guides to that which is most upright…",
-"ktr": "İsrâ sûresi 17/9 (âyetin bir kısmı)",
+"ktr": "İsrâ sûresi 17/9 (âyetin bir kısmı) · Diyanet Meâli",
 "ken": "Qur'an, Al-Isrāʾ 17:9 (part of the verse)"
 },
 {
@@ -136,7 +137,7 @@ window.MUJDE = {
 "ar": "قُلۡ هَلۡ يَسۡتَوِي ٱلَّذِينَ يَعۡلَمُونَ وَٱلَّذِينَ لَا يَعۡلَمُونَۗ",
 "tr": "…De ki: “Hiç bilenlerle bilmeyenler bir olur mu?”…",
 "en": "…Say, “Are those who know equal to those who do not know?”…",
-"ktr": "Zümer sûresi 39/9 (âyetin bir kısmı)",
+"ktr": "Zümer sûresi 39/9 (âyetin bir kısmı) · Diyanet Meâli",
 "ken": "Qur'an, Az-Zumar 39:9 (part of the verse)"
 },
 {
@@ -158,9 +159,9 @@ window.MUJDE = {
 {
 "tur": "ayet",
 "ar": "وَلَقَدۡ يَسَّرۡنَا ٱلۡقُرۡءَانَ لِلذِّكۡرِ فَهَلۡ مِن مُّدَّكِرٖ",
-"tr": "Andolsun, biz Kur'an'ı öğüt almak için kolaylaştırdık. Öğüt alan yok mu?",
+"tr": "Andolsun biz, Kur’an’ı düşünüp öğüt almak için kolaylaştırdık. Var mı düşünüp öğüt alan?",
 "en": "And We have certainly made the Qur'an easy for remembrance, so is there any who will remember?",
-"ktr": "Kamer sûresi 54/17",
+"ktr": "Kamer sûresi 54/17 · Diyanet Meâli",
 "ken": "Qur'an, Al-Qamar 54:17"
 },
 {
