@@ -51,7 +51,7 @@ window.KARTLAR = [
     medine: [
       { isaret: 'مـ', ad: 'Lâzım', ac: 'Durmak gerekir. Geçilirse mana bozulabilir.', isik: 'lz' },
       { isaret: 'قلى', ad: 'Durmak daha iyi', ac: 'Geçilebilir ama durmak daha iyi.', isik: 'de' },
-      { isaret: 'ج', ad: 'Câiz', ac: 'Durmak da geçmek de eşit derecede caiz.', isik: 'cz' },
+      { isaret: 'ج', ad: 'Câiz', ac: 'Durmak da geçmek de caiz. Türkiye’de basılan mushaflarda durmak daha evla sayılır.', isik: 'cz' },
       { isaret: 'صلى', ad: 'Geçmek daha iyi', ac: 'Durulabilir ama geçmek daha iyi.', isik: 'ge' },
       { isaret: 'لا', ad: 'Durma', ac: 'Orada durma. Zorunda kalırsan bir önceki kelimeden tekrar başla.', isik: 'la' },
       { isaret: '∴ ∴', ad: 'Muânaka', ac: 'İkisinden birinde dur, ikisinde birden değil.', isik: 'mu' },
@@ -63,7 +63,7 @@ window.KARTLAR = [
       { isaret: 'ج', ad: 'Câiz', ac: 'Durmak da geçmek de caiz (durmak daha faziletli).', isik: 'cz' },
       { isaret: 'ز', ad: 'Mücevvez', ac: 'Geçmek daha faziletli.', isik: 'ge' },
       { isaret: 'ص', ad: 'Murahhas', ac: 'Nefes yetmezse durulabilir.', isik: 'ge' },
-      { isaret: 'لا', ad: 'Durulmaz', ac: 'Orada durulmaz.', isik: 'la' },
+      { isaret: 'لا', ad: 'Durulmaz', ac: 'Orada durulmaz (âyet sonları hariç).', isik: 'la' },
     ] },
   { id: 'harekeler', ad: 'Harekeler ve işaretler', ik: 'بَ', grup: 'temel', unit: ['u0'],
     ust: { ad: 'Harflerin sesini harekeler verir', harf: '', not: 'Üstün e/a, esre i, ötre u gibi okunur (örnek: بَ be, بِ bi, بُ bu)' },

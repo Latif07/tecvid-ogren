@@ -55,7 +55,7 @@ window.TC = (function () {
   // ---- Vakf / sekte / işaretler
   rule('sekte', "Sekte", 'vakf', "Nefes almadan sesi kısaca kesip devam etmek (Hafs'ta 4 yer).");
   rule('vakfLazim', "Vakf-ı lâzım (مـ)", 'vakf', "Durmak gerekir; geçilirse mana bozulabilir.");
-  rule('vakfCaiz', "Vakf-ı câiz (ج)", 'vakf', "Durmak da geçmek de eşit derecede caiz.");
+  rule('vakfCaiz', "Vakf-ı câiz (ج)", 'vakf', "Durmak da geçmek de caiz. Türkiye’de basılan mushaflarda durmak daha evla sayılır.");
   rule('vaslEvla', "Geçmek daha iyi (صلى)", 'vakf', "Durulabilir ama geçmek daha iyidir.");
   rule('vakfEvla', "Durmak daha iyi (قلى)", 'vakf', "Geçilebilir ama durmak daha iyidir.");
   rule('muanaka', "Muânaka (∴ ∴)", 'vakf', "İki üç noktadan birinde durulur, ikisinde birden değil.");
@@ -714,7 +714,7 @@ window.TC = (function () {
     sayfalar: [
       { t: "Nasıl durulur?", h: `<p>Bir kelimenin sonunda durunca:</p><ul><li>Son harekeyi <b>sakin</b> yap: <span class="ar">ٱلۡعَٰلَمِينَ</span> → "el-âlemîn"</li><li><b>Üstün tenvin</b> → tenvin düşer, <b>1 elif</b> uzatılır (med-i ıvaz): <span class="ar">ضَبۡحٗا</span> → "dabhâ"</li><li><b>Yuvarlak te</b> (<span class="ar">ة</span>) → <b>"h"</b> olur: <span class="ar">ٱلۡقَارِعَةُ</span> → "el-kâri'ah"</li><li>Esre ve ötre tenvinlerde tenvin düşer, harf sakin okunur: <span class="ar">أَحَدٌ</span> → "ehad"</li></ul>` },
       { t: "Medine mushafının durak işaretleri", h: `<ul><li><span class="ar">مـ</span> <b>Lâzım</b>: Durmak gerekir. Geçilirse mana bozulabilir.</li><li><span class="ar">ج</span> <b>Câiz</b>: Durmak da geçmek de eşit derecede caiz.</li><li><span class="ar">صلى</span> Durulabilir ama <b>geçmek daha iyi</b>.</li><li><span class="ar">قلى</span> Geçilebilir ama <b>durmak daha iyi</b>.</li><li><span class="ar">∴ ∴</span> <b>Muânaka</b>: İkisinden birinde dur, ikisinde birden değil.</li><li><span class="ar">لا</span> Orada durma. Durmak zorunda kalırsan bir önceki kelimeden tekrar başla.</li></ul>` },
-      { t: "Türk mushaflarındaki secavendler", h: `<p>Türkiye'de basılan mushaflarda bazı işaretler farklıdır:</p><ul><li><span class="ar">م</span> lâzım: mutlaka durulur</li><li><span class="ar">ط</span> mutlak: durmak iyidir</li><li><span class="ar">ج</span> câiz: durmak da geçmek de caiz (durmak daha faziletli)</li><li><span class="ar">ز</span> mücevvez: geçmek daha faziletli</li><li><span class="ar">ص</span> murahhas: nefes yetmezse durulabilir</li><li><span class="ar">لا</span> durulmaz</li></ul>` },
+      { t: "Türk mushaflarındaki secavendler", h: `<p>Türkiye'de basılan mushaflarda bazı işaretler farklıdır:</p><ul><li><span class="ar">م</span> lâzım: mutlaka durulur</li><li><span class="ar">ط</span> mutlak: durmak iyidir</li><li><span class="ar">ج</span> câiz: durmak da geçmek de caiz (durmak daha faziletli)</li><li><span class="ar">ز</span> mücevvez: geçmek daha faziletli</li><li><span class="ar">ص</span> murahhas: nefes yetmezse durulabilir</li><li><span class="ar">لا</span> durulmaz (âyet sonları hariç)</li></ul>` },
       { t: "Sekte", h: `<p><b>Sekte</b>: Nefes <b>almadan</b> sesi çok kısa kesip devam etmek. Hafs rivayetinde <b>4 yerde</b> yapılır (küçük <span class="ar">ـۜ</span> işareti):</p><ol><li><span class="ar">عِوَجَاۜ</span> (Kehf 1)</li><li><span class="ar">مَّرۡقَدِنَاۜ</span> (Yâsîn 52)</li><li><span class="ar">مَنۡۜ رَاقٖ</span> (Kıyâme 27)</li><li><span class="ar">بَلۡۜ رَانَ</span> (Mutaffifîn 14)</li></ol><p class="not">Son ikisinde sekte, nûn ve lâmın sonraki râya katılmasını (idğâmı) engeller.</p>` }
     ],
     ornek: [
