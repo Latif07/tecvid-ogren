@@ -7,9 +7,9 @@ const HOME_TYPES = [['sifirdan', '🌱', 'Sıfırdan başlıyorum'], ['harf', '�
 const HOME_CARDS = [['elifba', '🌱', 'Elif-Ba odak modu'], ['kuran', '📖', 'Kaldığım yer (Kur\'an)'], ['hizli', '⚡', 'Hızlı erişim'], ['hadis', '🕌', 'Günün hadisi'], ['gunluk', '📅', 'Bugünkü dersim'], ['ezberKart', '🌱', 'Bugünkü ezber'],
   ['tekrar', '🔁', 'Günlük tekrar'], ['satirlar', '📚', 'Tecvid, notlar, ilerleme'], ['soru', '❓', 'Günün sorusu'], ['hizliAyar', '⚙️', 'Hızlı ayarlar']];
 const HOME_DEFAULTS = {
-  sifirdan: { sira: ['elifba', 'hizli', 'gunluk', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
+  sifirdan: { sira: ['gunluk', 'elifba', 'hizli', 'ezberKart', 'hadis', 'tekrar', 'satirlar', 'soru', 'kuran', 'hizliAyar'], gizli: ['kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['ebAlistirma', 'gunluk', 'kartlar', 'kuranDinle'] },
   harf: { sira: ['gunluk', 'hizli', 'ezberKart', 'tekrar', 'satirlar', 'soru', 'hadis', 'elifba', 'kuran', 'hizliAyar'], gizli: ['elifba', 'kuran', 'hizliAyar', 'ezberKart', 'hadis', 'soru', 'satirlar'], hizli: ['gunluk', 'kartlar', 'testler', 'dua'] },
-  kuran: { sira: ['kuran', 'ezberKart', 'hizli', 'tekrar', 'gunluk', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar', 'hadis', 'soru', 'satirlar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
+  kuran: { sira: ['gunluk', 'kuran', 'ezberKart', 'hizli', 'tekrar', 'hadis', 'satirlar', 'soru', 'elifba', 'hizliAyar'], gizli: ['elifba', 'hizliAyar', 'hadis', 'soru', 'satirlar'], hizli: ['kaldim', 'tekrarla', 'ezber', 'dua'] },
 };
 const HOME_QUICK = {
   kaldim: [IKON.kuran, 'Kaldığım yer'], tekrarla: [IKON.tekrar, 'Tekrarla'], ezber: [IKON.ezber, 'Ezber'], notlar: [IKON.not, 'Notlarım'], elifba: [IKON.filiz, 'Elif-Ba'], gunluk: [IKON.takvim, 'Bugünkü ders'],
@@ -76,9 +76,11 @@ function homeCardHTML(id, c) {
   }
   return '';
 }
-function homeCards(c) {
+// Today's lesson is drawn above the system notices when it is the first visible card (a user's own order is respected)
+function homeHeroFirst() { const d = homeLayout(); return d.sira.find(id => !d.gizli.includes(id)) === 'gunluk'; }
+function homeCards(c, skip) {
   const d = homeLayout(); c.hizli = d.hizli;
-  return d.sira.filter(id => !d.gizli.includes(id)).map(id => homeCardHTML(id, c)).join('') + `<p class="ana-duzenle-satir"><button class="link" data-git="anaDuzenle">⚙️ ${t('Ana sayfayı düzenle')}</button></p>`;
+  return d.sira.filter(id => !d.gizli.includes(id) && id !== skip).map(id => homeCardHTML(id, c)).join('') + `<p class="ana-duzenle-satir"><button class="link" data-git="anaDuzenle">⚙️ ${t('Ana sayfayı düzenle')}</button></p>`;
 }
 function bindHomeCards() {
   homeStreakBind(); homeSpecialDayBind();

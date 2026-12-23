@@ -527,12 +527,18 @@ body.cocuk-modu .alt-menu button { font-size: .8rem; } body.cocuk-modu .alt-menu
 .ses-dugmeler .ses-kaydet { color: var(--kotu); font-size: 1rem; }
 
 /* ---------------------------------------------------------------- bugünkü dersim */
-.gunluk-kart { display: block; background: linear-gradient(135deg, var(--ust-bg), var(--ana2)); color: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--golge); cursor: pointer; }
-.gunluk-kart.tamam { background: linear-gradient(135deg, #1f8a4c, #2fae88); }
-.gunluk-ust { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-.gunluk-ikon { font-size: 1.8rem; } .gunluk-ust b { display: block; font-size: 1.1rem; } .gunluk-ust small { opacity: .85; }
-.gunluk-ust > div { flex: 1; } .gunluk-ok { font-size: 1.8rem; opacity: .8; }
-.gunluk-kart .pano-cubuk { background: rgba(255, 255, 255, .22); } .gunluk-kart .pano-cubuk div { background: #ffd24a; }
+.gunluk-kart { display: block; background: linear-gradient(135deg, var(--ust-bg), color-mix(in srgb, var(--ana2) 55%, var(--ust-bg))); color: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--golge); cursor: pointer; }
+.gunluk-kart.tamam { background: linear-gradient(135deg, #17693a, #23856a); }
+.gunluk-ok { font-size: 1.8rem; opacity: .8; line-height: 1; }
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.today-head h2 { margin: 0; color: inherit; font-size: 1.3rem; }
+.today-body { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.today-ring { flex: none; width: 104px; height: 104px; border-radius: 50%; display: grid; place-content: center; justify-items: center; line-height: 1.1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .18) 78%, transparent 80% 100%), conic-gradient(#ffd24a calc(var(--p) * 1%), rgba(255, 255, 255, .24) 0); }
+.today-ring b { font-size: 1.7rem; } .today-ring small { font-size: .8rem; opacity: .85; }
+.today-ring svg.ik { width: 46px; height: 46px; }
+.today-next { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.today-next b { font-size: 1.1rem; line-height: 1.35; } .today-next small { font-size: .85rem; opacity: .85; }
 .gunluk-adimlar { display: grid; gap: 8px; margin: 12px 0; }
 .gunluk-adim { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 16px; padding: 12px; font-weight: 600; }
 .gunluk-adim.simdi { border-color: var(--altin); box-shadow: 0 0 0 3px color-mix(in srgb, var(--altin) 25%, transparent); }
@@ -1037,9 +1043,9 @@ body:has(.ko-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 @media (max-width: 390px) { .sure-cubuk { gap: 6px; } .sure-cubuk .btn:not(.sure-ayar-btn) { font-size: .9rem; padding-left: 10px; padding-right: 10px; } .sure-ayar-btn { flex-basis: 44px; min-width: 44px; } }
 
 /* ---------- Ana sayfa: tek ana yol ---------- */
-.gunluk-siradaki { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-.gunluk-siradaki > span { flex: 1; font-weight: 600; font-size: .95rem; }
-.gunluk-kart .gunluk-basla { margin: 0; background: #fff; color: var(--ust-bg); border-color: #fff; min-height: 46px; padding: 0 18px; white-space: nowrap; }
+.gunluk-kart .gunluk-basla { display: block; width: 100%; margin: 0; background: #fff; color: #14322a; border-color: #fff; min-height: 54px; font-size: 1.1rem; }
+/* with the main card on the home page, the other cards' actions are secondary */
+.has-hero .ana-ozel .btn, .has-hero .tekrar .btn, .has-hero .yarim-kart .btn { background: transparent; color: var(--ana); border: 1.5px solid var(--ana); box-shadow: none; }
 .ana-satirlar { margin-top: 14px; }
 .halka.kucuk { width: 44px; height: 44px; }
 .halka.kucuk b { font-size: .72rem; }
@@ -1664,8 +1670,6 @@ select#adet { min-height: 44px; }
 
 /* Satır içi çizgi ikonlar (emoji yerine) */
 .ders-ince svg.ik, .ko-imler svg.ik, .btn svg.ik, .lejant-ac svg.ik, .ez-tekrarla svg.ik, .ez-rapor svg.ik, .not-baslik svg.ik, .cevap-sende svg.ik { width: 20px; height: 20px; vertical-align: -4px; margin-inline-end: 6px; }
-.gunluk-ikon svg.ik { width: 28px; height: 28px; }
-.gunluk-kart.tamam .gunluk-ikon { color: #fff; }
 .not-git small svg.ik, .ko-menu-dugmeler svg.ik { width: 14px; height: 14px; vertical-align: -2px; margin-inline-end: 4px; }
 
 .kk-kisa, .kk-ne, .kk-miktar { overflow-wrap: anywhere; }
@@ -2077,7 +2081,7 @@ body.cocuk-modu .ust .logo { display: none; }
 /* Ana sayfa ve üst çubuk görsel cilası: renk jetonları ve yapı aynı; yalnız gradyan, gölge ve köşe yumuşatma */
 .ust { background: linear-gradient(135deg, #0f5a47 0%, #0b4637 100%); box-shadow: 0 6px 18px rgba(15, 90, 71, .18); }
 .kart.kucuk { border-radius: 16px; }
-.gunluk-kart { position: relative; overflow: hidden; border-radius: 22px; box-shadow: 0 10px 28px rgba(15, 90, 71, .28); }
+.gunluk-kart { position: relative; overflow: hidden; border-radius: 22px; padding: 18px; box-shadow: 0 10px 28px rgba(15, 90, 71, .28); }
 .gunluk-kart::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(closest-side, rgba(244, 230, 196, .35), transparent); pointer-events: none; }
 .hizli button { border-radius: 18px; padding: 14px 4px; border: 0; background: linear-gradient(180deg, #fffdf8, #f7f1e3); box-shadow: 0 2px 8px rgba(31, 42, 38, .07); }
 .hizli span { color: var(--metin); }

@@ -647,12 +647,13 @@
     m.insertAdjacentHTML('afterbegin', `<section class="gunluk-serit"><span>📅 ${t('Bugünkü dersim · adım {0}/{1}', DAILY_STEPS.i + 1, g.adimlar.length)}</span><button class="btn kucuk" id="gunlukTamam">${t('✓ Adımı tamamla')}</button></section>`);
     $('#gunlukTamam').onclick = () => { finishDailyStep(DAILY_STEPS.i); donus(); };
   }
+  // Main card of the home page: progress ring, next step and one action
   function dailyCard() {
     const g = dailyPlan(), b = g.adimlar.filter(a => a.bitti).length, n = g.adimlar.length, tamam = n && b === n, si = g.adimlar.findIndex(a => !a.bitti);
-    return `<section class="gunluk-kart ${tamam ? 'tamam' : ''}" data-git="gunluk" role="button"><div class="gunluk-ust"><span class="gunluk-ikon">${tamam ? IKON.onay : IKON.takvim}</span>
-      <div><b>${t('Bugünkü dersim')}</b><small>${tamam ? t('Bugünkü dersin tamam. Bârekallah!') : t('≈{0} dk · {1}/{2} adım', g.dk, b, n)}</small></div><span class="gunluk-ok">›</span></div>
-      <div class="pano-cubuk"><div style="width:${n ? Math.round(b / n * 100) : 0}%"></div></div>
-      ${!tamam && si >= 0 ? `<div class="gunluk-siradaki"><span>${dailyStepName(g.adimlar[si])}</span><button class="btn gunluk-basla" data-gunluk-basla="${si}">${b ? t('Devam et') : t('Başla')}</button></div>` : ''}</section>`;
+    return `<section class="gunluk-kart ${tamam ? 'tamam' : ''}" data-git="gunluk" role="button"><div class="today-head"><h2>${t('Bugünkü dersim')}</h2><span class="gunluk-ok" aria-hidden="true">›</span></div>
+      <div class="today-body"><div class="today-ring" style="--p:${n ? Math.round(b / n * 100) : 0}">${tamam ? IKON.onay : `<b>${b}/${n}</b><small>${t('adım')}</small>`}</div>
+      <div class="today-next">${tamam ? `<b>${t('Bugünkü dersin tamam. Bârekallah!')}</b>` : si >= 0 ? `<small>${t('Sıradaki adım')}</small><b>${dailyStepName(g.adimlar[si])}</b><small>${t('≈{0} dk', g.dk)}</small>` : ''}</div></div>
+      ${tamam ? `<button class="btn gunluk-basla" data-git="gunluk">${t('Dersi gör')}</button>` : si >= 0 ? `<button class="btn gunluk-basla" data-gunluk-basla="${si}">${b ? t('Devam et') : t('Başla')}</button>` : ''}</section>`;
   }
   // ------------------------------------------------------------ durak ışıkları + hap bilgi kartları + Elif-Ba odak modu
   const PAUSE_LIGHTS = { 'ۖ': 'ge', 'ۗ': 'de', 'ۘ': 'lz', 'ۚ': 'cz', 'ۛ': 'mu', 'ۜ': 'sk' };
