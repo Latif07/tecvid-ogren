@@ -2066,6 +2066,7 @@ body.cocuk-modu .ust .logo { display: none; }
 /* Ezber visual polish */
 .ez-bugun .ez-kalan { color: rgba(255,255,255,.85); }
 .ez-halka .tik { stroke: var(--iyi); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ez-halka circle.dolu[stroke-dasharray^="0.0 "] { display: none; }   /* a round cap would leave a dot at 0% */
 .ez-halka .yuzde { font-size: 12px; font-weight: 700; fill: currentColor; }
 .ez-kutu-ik { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--ana) 12%, transparent); margin-bottom: 4px; }
 .ez-araclar .ez-kutu { justify-content: flex-start; }

@@ -464,7 +464,7 @@
     app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); renderScreen(); });
     app.querySelectorAll('[data-ez-giz]').forEach(b => b.onclick = () => { if (LIVE) return; Z.gizKademe = +b.dataset.ezGiz; renderScreen(); });
     const ezSet = app.querySelector('.ez-ayarlar'); if (ezSet) ezSet.ontoggle = () => { ezSettingsOpen = ezSet.open; };
-    app.querySelectorAll('[data-ez-yontem]').forEach(b => b.onclick = () => { if (LIVE) return; stopAudio(); S.ayar.tk = Object.assign({}, S.ayar.tk || {}, b.dataset.ezYontem === 'geri' ? { yon: 'geri' } : { basamak: true }); saveState(); navigateTo('tekrarla', n, Z.bas, Z.bit); });
+    app.querySelectorAll('[data-ez-yontem]').forEach(b => b.onclick = () => { if (LIVE) return; stopAudio(); S.ayar.tk = Object.assign({}, S.ayar.tk || {}, b.dataset.ezYontem === 'geri' ? { yon: 'geri', basamak: false } : { yon: 'ileri', basamak: true }); saveState(); navigateTo('tekrarla', n, Z.bas, Z.bit); });
     $('#ezMeal').onclick = () => { if (LIVE) return; S.ayar.ezMeal = !S.ayar.ezMeal; saveState(); renderScreen(); };
     const en = $('#ezNereden'); if (en) en.onclick = () => { const pn = $('#ezNerePanel'); pn.hidden = !pn.hidden; };
     const nereyeGit = a => { a = Math.min(top, Math.max(1, +a || 1)); if (LIVE) return; stopAudio(); EZ = null; switchScreen('ezberCalis', n, 'yeni', a); };
