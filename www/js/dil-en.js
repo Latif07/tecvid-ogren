@@ -2623,5 +2623,9 @@ window.__EN_SOZLUK = {
 "Onayla": "Approve",
 "Reddet": "Reject",
 "Öğrenci onaylandı ✓": "Student approved ✓",
-"Bu istek reddedilsin mi?": "Reject this request?"
+"Bu istek reddedilsin mi?": "Reject this request?",
+"Uyarı seviyesi": "Feedback level",
+"Hafız": "Ḥāfiẓ",
+"Hafız uyarıları": "Ḥāfiẓ feedback",
+"Normal: okurken yalnız açık hatalar gösterilir. Hafız: med süresi, ğunne gibi incelikler de gösterilir.": "Normal: only clear mistakes are shown while you recite. Ḥāfiẓ: fine points such as madd length and ghunnah are shown too."
 };

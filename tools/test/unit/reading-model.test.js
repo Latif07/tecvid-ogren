@@ -1,7 +1,7 @@
 // Reading report engine (okuma.js): model loading, audio decoding, decoding of model output, mistake rules and scoring.
 // The neural network is replaced by a fake runtime that "hears" the phonetic text in window.__hear.
 const fs = require('fs'), path = require('path');
-const { run, openPage, profile, check, knownBug, assert, ROOT } = require('./harness');
+const { run, openPage, profile, check, assert, ROOT } = require('./harness');
 
 const PHON = JSON.parse(fs.readFileSync(path.join(ROOT, 'js/okuma.js'), 'utf8').match(/const PHON = (\[.*?\]);/)[1]);
 const fakeRuntime = `window.ort = { env: { wasm: {} }, Tensor: class { constructor(t, data, dims) { this.data = data; this.dims = dims; } },
@@ -21,7 +21,7 @@ const reference = `(words, units = []) => { let p = ''; const sp = words.map(w =
   return { p, sp, words: words.length, u: units.map(([w, o, len, kind, golden, allowed, rule, ch]) => [sp[w][0] + o, sp[w][0] + o + len, kind, w, golden, allowed, rule, ch]) }; }`;
 
 const open = async () => {
-  const p = await openPage({ storage: Object.assign({ 'tecvid-ogren.v1': { ayar: { tur: 1 } } }, profile('buyuk')), routes });
+  const p = await openPage({ storage: Object.assign({ 'tecvid-ogren.v1': { ayar: { tur: 1, readingLevel: 'hafiz' } } }, profile('buyuk')), routes });
   await p.page.evaluate(() => prepareReading().then(() => { }));   // the engine is loaded on first use
   // returns the rule names noted per word when "heard" is heard instead of the reference
   p.listen = (words, units, heard, opt) => p.page.evaluate(`(${reference}, window.Okuma.listen((${reference})(${JSON.stringify(words)}, ${JSON.stringify(units)}), ${JSON.stringify(heard)}, [], null, ${JSON.stringify(opt || {})}).map(w => w.notes.map(n => n.rule + ':' + n.severity)))`);
@@ -87,12 +87,11 @@ run(async () => {
     await context.close();
   });
 
-  // the engine has a message for this (madd_added), but the length-only difference is filtered out before it can be reported
-  await knownBug('rules: a vowel drawn out where there is no madd is reported', async () => {
+  await check('rules: a vowel drawn out where there is no madd is noted', async () => {
     const { context, listen } = await open();
     const got = await listen(['قَلَمَ', 'كَتَبَ'], [], 'قَلَمَكَتَااابَ');
     await context.close();
-    assert.deepStrictEqual(got, [[], ['madd_added:khafi']]);
+    assert.deepStrictEqual(got, [[], ['madd_added:info']]);
   });
 
   await check('rules: madd length, qalqalah, ikhfa, iqlab, ghunnah, idgham and shadda', async () => {

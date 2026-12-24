@@ -267,6 +267,7 @@
         <div class="ayar-govde"><p>${esc(currentReciter().ad)} · <span class="soluk">${esc(currentReciter().tur)}</span></p>
         <div class="satir sola"><button class="btn" data-git="kariSec">${t('Kâri seç')}</button>${FS() ? `<button class="btn ikincil" data-git="indir">${t('📥 İnternetsiz ses')}</button>` : ''}</div><p style="margin-top:16px"><b>${t('Ses hızı')}</b></p>
         <div class="satir sola">${[0.75, 1, 1.25].map(h => `<button class="btn ${S.ayar.hiz === h ? '' : 'ikincil'}" data-hiz="${h}">${h}×</button>`).join('')}</div>
+        ${readingLevelHTML() ? `${readingLevelHTML()}<p class="soluk">${t('Normal: okurken yalnız açık hatalar gösterilir. Hafız: med süresi, ğunne gibi incelikler de gösterilir.')}</p>` : ''}
         <p style="margin-top:16px"><b>${t('Kelimeye dokununca')}</b></p>
         <div class="satir sola"><button class="btn ${S.ayar.kelimeSes === 'kelime' ? 'ikincil' : ''}" data-kelimeses="ayet">${t('Ayeti kârinin sesiyle çal')}</button><button class="btn ${S.ayar.kelimeSes === 'kelime' ? '' : 'ikincil'}" data-kelimeses="kelime">${t('Yalnız o kelimeyi çal')}</button></div><p style="margin-top:16px"><b>${t('Meşk modu')}</b></p>
         <p class="soluk">${t('Geleneksel meşk usulü: kâri ayeti parça parça okur, sen tekrar edersin, okuyuşun incelenir. Açınca Kur\'an sekmesindeki ayetlerde ve Profil\'de görünür.')}</p>

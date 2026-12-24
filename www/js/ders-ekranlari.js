@@ -517,6 +517,7 @@
             <li><button class="sesbtn ${MESHK_STATE.kayit ? 'kirmizi-btn kaydediyor' : 'ikincil'}" id="meskOku">${MESHK_STATE.kayit ? t('⏹ Bitir') : t('🎤 Şimdi sen oku')}</button></li></ol>
           <div class="mesk-sayac">${[...Array(hedef)].map((_, q) => `<span class="${q < MESHK_STATE.dogru ? 'dolu' : ''}">✓</span>`).join('')}<small>${t('{0}/{1} doğru okuyuş', MESHK_STATE.dogru, hedef)}</small></div>
           <div id="meskSonuc">${MESHK_STATE.bekliyor ? `<p class="soluk">${t('⏳ Okuyuşun inceleniyor…')} <span id="modelYuzde"></span></p>` : MESHK_STATE.sonuc || ''}</div></article>`}
+      ${bitti ? '' : readingLevelHTML()}
       <p class="soluk kucukyazi">${t('Meşk: hoca okur, sen tekrar edersin. Her parçayı {0} kez doğru okuyunca sonrakine geçilir. Yapay zekâ yanılabilir; son söz hocanındır.', hedef)}</p>
     </main>`;
     const d = $('#meskDinle'); if (d) d.onclick = () => { MESHK_STATE.dinlendi = true; d.closest('li').classList.add('tamam'); tam ? cal(ayahUrl(r), d, ayahUrl(r, RECITERS[0].klasor)) : playSequence(w.slice(i, j + 1).map((_, q) => wordUrl(r, i + q + 1)), d); };

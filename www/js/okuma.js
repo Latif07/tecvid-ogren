@@ -228,6 +228,7 @@
 
   // ref: { p: fonetik yazı, sp: kelime aralıkları, u: birimler, words: kelime sayısı } — heard: modelin yazısı
   function listen(ref, heard, probs, times, opt = {}) {
+    const onlyClear = opt.onlyClear != null ? opt.onlyClear : typeof readingOnlyClear === 'function' && readingOnlyClear();
     const minProb = opt.minProb != null ? opt.minProb : 0.3, minJali = opt.minProbJali != null ? opt.minProbJali : 0.7;
     const P = Array.from(ref.p); heard = Array.from(heard.replace(/ /g, '')); const p = P.join(''), h = heard.join('');
     const b = boundaries(P, heard); const W = ref.sp.length;
@@ -281,6 +282,12 @@
       let w = ref.sp.findIndex(([a, z]) => a <= i1 && i1 < z); if (w < 0) w = W - 1;
       pos = i1; span = [j1, j2];
       if (i1 < ONSET) continue;
+      // A lengthening where there is no madd changes no consonant or vowel, so it must be caught before the comparison below.
+      // Not yet tried on real recordings: severity 'info' is shown but never costs points.
+      if (tag === 'insert' && i1 < P.length && Array.from(got).length >= 2 && subCluster(clusterOf(got), new Set(Object.keys(LONG)))) {
+        if (!unsure(j1, j2, minJali)) add(w, 'madd_added', 'info', '', got, 'madd_added');
+        continue;
+      }
       const ec = stripLen(exp), gc = stripLen(got);
       if (ec === gc) continue;
       if (unsure(j1, j2, minJali)) continue;
@@ -290,7 +297,7 @@
       else if (tag === 'delete') { if (subCluster(clusterOf(exp), new Set([...Object.keys(LONG), ...HARAKAT])) && Array.from(exp).length === 1) continue; add(w, 'dropped', 'jali', exp, '', 'dropped', { want: exp }); }
       else if (tag === 'insert') {
         if (i1 === 0 || i1 === P.length) continue;
-        if (subCluster(clusterOf(got), new Set(Object.keys(LONG)))) { if (Array.from(got).length >= 2) add(w, 'madd_added', 'khafi', '', got, 'madd_added'); continue; }
+        if (subCluster(clusterOf(got), new Set(Object.keys(LONG)))) continue;
         if (Array.from(got).length === 1 && HARAKAT.has(got)) continue;
         add(w, 'added', 'jali', '', got, 'added', { heard: got });
       }
@@ -306,7 +313,9 @@
         }
       }
     }
-    return notes.map((n, k) => ({ index: k, ok: !n.some(x => x.severity === 'jali') && !n.length, notes: n, madd: maddHeard[k] }));
+    // Normal level keeps clear mistakes only; opt.keep lets a lesson keep the notes of the rule being practised
+    const shownNotes = onlyClear ? notes.map(n => n.filter(z => z.severity === 'jali' || (opt.keep && opt.keep(z.rule)))) : notes;
+    return shownNotes.map((n, k) => ({ index: k, ok: !n.length, notes: n, madd: maddHeard[k] }));
   }
 
   // ------------------------------------------------------------------ dışa açık
@@ -361,7 +370,7 @@
     kaz.harf = Math.max(0, kaz.harf - fazla * 2);
     const A = { med: 3, diger: 3 }, toplam = { med: 0, diger: 0 }, kayip = { med: 0, diger: 0 };
     ref.u.forEach(x => { toplam[x[2] === 'madd' ? 'med' : 'diger'] += 3; });
-    kelimeler.forEach(w => w.notes.forEach(z => { const k = noteCategory(z.rule); if (k === 'med' || k === 'diger') kayip[k] += A[k] * (z.severity === 'jali' ? 1 : 0.5); }));
+    kelimeler.forEach(w => w.notes.forEach(z => { if (z.severity === 'info') return; const k = noteCategory(z.rule); if (k === 'med' || k === 'diger') kayip[k] += A[k] * (z.severity === 'jali' ? 1 : 0.5); }));
     const kat = {}; let t = 0, e = 0;
     const ekle = (k, kz, tp) => { if (!tp) { kat[k] = null; return; } kz = Math.max(0, Math.min(tp, kz)); kat[k] = [Math.round(kz * 10) / 10, tp]; t += tp; e += kz; };
     ekle('harf', kaz.harf, top.harf); ekle('hareke', kaz.hareke, top.hareke);
