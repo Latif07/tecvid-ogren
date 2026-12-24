@@ -1393,8 +1393,11 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .ak-okudum { min-height: 52px; font-size: 1.05rem; } .ak-alt .btn.ikincil { min-height: 52px; font-size: 1.4rem; }
 
 /* Ders: defter kartları, tek bakışta, uzatma çubuğu, konu çipleri */
-.konu-cipleri { margin: 0; padding: 10px 16px 2px; } .konu-cipleri small { display: block; color: var(--soluk); font-weight: 700; font-size: .72rem; text-transform: uppercase; margin: 0 0 4px; }
-.konu-cipleri > div { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; } .konu-cipleri > div::-webkit-scrollbar { display: none; }
+.konu-cipleri { margin: 0; padding: 0 16px; } .konu-cipleri small { display: block; color: var(--soluk); font-weight: 700; font-size: .72rem; text-transform: uppercase; margin: 0 0 4px; }
+.konu-cipleri summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; color: var(--soluk); font-size: .82rem; font-weight: 650; } .konu-cipleri summary::-webkit-details-marker { display: none; }
+.konu-cipleri summary small { margin: 0; } .konu-cipleri summary::after { content: '›'; margin-inline-start: auto; font-size: 1.3rem; color: var(--ana); } .konu-cipleri details[open] summary::after { transform: rotate(90deg); }
+.konu-cipleri details > div { display: flex; gap: 6px; padding-bottom: 8px; }
+.ders-diger { margin-top: 14px; } .ders-diger > .ders-inceler { margin: 0; padding: 0 10px 10px; }
 .konu-cip { flex: none; border: 1.5px solid var(--cizgi); background: var(--kart); color: var(--soluk); border-radius: 12px; padding: 6px 12px; font: inherit; font-size: .82rem; font-weight: 650; cursor: pointer; white-space: nowrap; }
 .konu-cip.tamam { border-color: var(--iyi); color: var(--iyi); } .konu-cip.aktif { background: var(--ana-btn, var(--ana)); border-color: var(--ana); color: #fff; }
 .tek-bakista { display: grid; gap: 10px; margin: 0 0 12px; }
@@ -1615,7 +1618,7 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
 /* Erişilebilirlik ve dokunma hedefi düzeltmeleri (26 Kasım değerlendirmesi) */
 .konu-cip, .cipler button, .gunluk-adim { min-height: 44px; }
-.konu-cipleri > div { flex-wrap: wrap; overflow-x: visible; }
+.konu-cipleri details > div { flex-wrap: wrap; }
 .ko-dinle { min-height: 44px; }
 .tk-yuv { width: 44px; height: 44px; }
 .tk-onay { min-height: 44px; }
