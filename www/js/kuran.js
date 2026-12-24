@@ -299,7 +299,7 @@
         <div class="canli-bar" id="canliBar" hidden>${liveBarHTML(true)}</div>
       </main>
       ${S.ayar.otoKaydir ? `<button class="ko-oto" id="koOto">▶ ${t('Kaydır')}</button>` : ''}
-      <div class="ko-alt"><div class="ko-modlar" role="group" aria-label="${t('Okuma biçimi')}"><button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div><div class="ko-gez"><button class="btn ikincil ko-ok-btn" data-ko-git="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="${t('Önceki sayfa')}">‹</button>
+      <div class="ko-alt"><div class="ko-modlar" role="group" aria-label="${t('Okuma biçimi')}"><button class="ko-dinle" id="koTakip">🎙️ ${t('Sen oku')}</button><button class="ko-dinle ko-eko" id="koEko" aria-label="${t('Hocadan sonra tekrar')}" title="${t('Hocadan sonra tekrar')}">🗣️ ${t('Hocadan tekrar')}</button><button class="ko-dinle" id="koDinle">▶ ${t('Dinle')}</button></div><div class="ko-gez"><button class="btn ikincil reader-nav-btn" id="readerNavBtn" aria-expanded="false" aria-label="${t('Menü')}"><span aria-hidden="true">☰</span><small>${t('Menü')}</small></button><button class="btn ikincil ko-ok-btn" data-ko-git="${p - 1}" ${p <= 1 ? 'disabled' : ''} aria-label="${t('Önceki sayfa')}">‹</button>
         <button class="btn ko-ileri ${okundu ? 'okundu' : ''}" id="koOkudum">${okundu ? `✓ ${t('Okundu')} · ${t('Sonraki')}` : `✓ ${t('Okudum')}`} ›</button>
         <button class="btn ikincil ko-ok-btn" id="koIleri" ${p >= 604 ? 'disabled' : ''} aria-label="${t('Sonraki sayfa')}">›</button></div></div>`;
     const git_ = (q, hd_) => { if (q < 1 || q > 604) return; if (LIVE) stopLive(true); screenStack[screenStack.length - 1] = ['sayfa', [q, hd_ || '']]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; };
@@ -405,6 +405,7 @@
       if (hatimSirasi) { S.hatim.sayfa = p; saveState(); if (p >= 604) { toast(t('Hatmi bitirdin. Allah kabul etsin! 🤲')); renderScreen(); return; } }
       if (p < 604) git_(p + 1); else renderScreen();
     };
+    $('#readerNavBtn').onclick = () => setReaderNav(!app.querySelector('.alt-menu'));
     $('#koGitBtn').onclick = () => goToDialog((q, h) => git_(q, h));
     { const sb = $('#koSureler'); if (sb) sb.onclick = () => { screenStack = [['sureler', []]]; renderScreen(); window.scrollTo(0, 0); }; }
     // Otomatik kaydırma (Aa menüsünden hız seçilince ▶ Kaydır düğmesi çıkar)
@@ -447,6 +448,11 @@
     if (p < 604) ekran.insertAdjacentHTML('beforeend', `<p class="ko-devam-ipucu soluk kucukyazi" aria-hidden="true">${t('Sonraki sayfa için yukarı çek ↑')}</p>`);
     ekran.addEventListener('touchstart', e => { const t_ = e.touches[0]; dx0 = t_.clientX; dy0 = t_.clientY; pullEnd = atBottom(); pullTop = window.scrollY <= 0; }, { passive: true });
     ekran.addEventListener('touchend', e => { if (dx0 === null) return; const t_ = e.changedTouches[0], dx = t_.clientX - dx0, dy = t_.clientY - dy0; dx0 = null; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) git_(dx > 0 ? p + 1 : p - 1); else if (Math.abs(dy) > 110 && Math.abs(dx) < 60) { if (dy < 0 && pullEnd && atBottom()) git_(p + 1); else if (dy > 0 && pullTop && window.scrollY <= 0 && p > 1) git_(p - 1); } }, { passive: true });
+    // Tab bar: swiping back up the text (finger moves down) shows it, reading on hides it; mouse wheel does the same
+    let navY = null;
+    ekran.addEventListener('touchstart', e => { navY = e.touches[0].clientY; }, { passive: true });
+    ekran.addEventListener('touchmove', e => { if (navY === null) return; const d = e.touches[0].clientY - navY; if (Math.abs(d) > 40) { setReaderNav(d > 0); navY = e.touches[0].clientY; } }, { passive: true });
+    ekran.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > 10) setReaderNav(e.deltaY < 0); }, { passive: true });
     // Continue listening: the previous page finished and moved here
     if (EKRAN.sayfa._dinleDevam) { EKRAN.sayfa._dinleDevam = false; setTimeout(() => { const d_ = $('#koDinle'); if (d_ && !koSure) d_.click(); else { EKRAN.sayfa._eko = false; EKRAN.sayfa._repeat = null; } }, 500); }   // left meanwhile: the next listen starts with its own settings
     // Sayfayı dinle: sayfadaki ayetler sırayla

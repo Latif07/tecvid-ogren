@@ -387,6 +387,22 @@ const EKRANLAR = [
       await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('.ko-sayfa');
       const kf = await sayfa.evaluate(() => { const r = document.querySelector('.ko-alt .ko-gez').getBoundingClientRect(); return { s28: /Sayfa 28/.test((document.querySelector('.ust h1') || {}).textContent || ''), alt: !!document.querySelector('.alt-menu'), geri: !!document.querySelector('.ust .geri'), kontrol: r.bottom <= innerHeight && r.height > 40 }; });
       kontrol('Kur\'an sekmesi: son sayfa varken sayfa açılıyor (Sayfa 28), sekme çubuğu yok, ileri/geri satırı görünür, geri oku var', kf.s28 && !kf.alt && kf.geri && kf.kontrol, JSON.stringify(kf));
+      // Reading page: the tab bar opens on demand (Menü button, swipe back / wheel up) without covering the page controls, and its tabs work
+      const navState = () => sayfa.evaluate(() => { const n = document.querySelector('.alt-menu'), c = document.querySelector('.ko-alt').getBoundingClientRect(), b = document.querySelector('#readerNavBtn'); return { open: !!n, expanded: b.getAttribute('aria-expanded'), stacked: !n || c.bottom <= n.getBoundingClientRect().top + 1, small: [...document.querySelectorAll('.ko-gez button, .alt-menu button')].filter(x => x.getBoundingClientRect().height < 44 || x.getBoundingClientRect().width < 44).length }; });
+      await sayfa.click('#readerNavBtn'); const nOpen = await navState(); await sayfa.click('#readerNavBtn'); const nClosed = await navState();
+      const wheel = d => sayfa.evaluate(dy => document.querySelector('#okuEkran').dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true })), d);
+      await wheel(-100); const nUp = await navState(); await wheel(100); const nDown = await navState();
+      const drag = d => sayfa.evaluate(dy => { const el = document.querySelector('#okuEkran'), ev = (type, y) => { const e = new Event(type, { bubbles: true }); e.touches = e.changedTouches = [{ clientX: 100, clientY: y }]; el.dispatchEvent(e); }; ev('touchstart', 300); ev('touchmove', 300 + dy); ev('touchend', 300 + dy); }, d);
+      await drag(60); const nBack = await navState(); await drag(-60); const nOn = await navState();
+      kontrol('okuyucu: Menü düğmesi ve geri kaydırma alt sekme çubuğunu açıp kapatıyor, sayfa düğmeleri örtülmüyor, hedefler ≥44px', nOpen.open && nOpen.expanded === 'true' && nOpen.stacked && !nOpen.small && !nClosed.open && nClosed.expanded === 'false' && nUp.open && !nDown.open && nBack.open && !nOn.open, JSON.stringify({ nOpen, nClosed, nUp, nDown, nBack, nOn }));
+      await sayfa.click('#readerNavBtn');
+      const liveNav = await sayfa.evaluate(() => { const bar = document.querySelector('#canliBar'), pad = () => getComputedStyle(document.querySelector('#okuEkran')).paddingBottom, open = pad(); bar.hidden = false; const r = { nav: getComputedStyle(document.querySelector('.alt-menu')).display, open, live: pad() }; bar.hidden = true; return r; });
+      kontrol('okuyucu menüsü: canlı okuma çubuğu açılınca menü ve boşluğu kalkıyor', liveNav.nav === 'none' && liveNav.live !== liveNav.open, JSON.stringify(liveNav));
+      await sayfa.click('#readerNavBtn');
+      await sayfa.click('#readerNavBtn'); await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('#sureAra');
+      kontrol('okuyucu menüsü: Kur\'an sekmesi içindekiler listesine götürüyor', !(await sayfa.$('.ko-sayfa')) && !(await sayfa.evaluate(() => document.body.classList.contains('reader-nav-open'))));
+      await sayfa.evaluate(() => window.__TECVID.ana()); await sayfa.waitForSelector('.alt-menu [data-sekme-git="sureler"]');
+      await sayfa.click('.alt-menu [data-sekme-git="sureler"]'); await sayfa.waitForSelector('.ko-sayfa');
       await sayfa.click('.ust .geri'); await sayfa.waitForSelector('#sureAra');
       kontrol('Kur\'an sekmesi: sayfadan geri basınca içindekiler listesi (sekme çubuğuyla) açılıyor', !(await sayfa.$('.ko-sayfa')) && !!(await sayfa.$('.alt-menu')));
       await sayfa.evaluate(() => window.__TECVID.ana()); await sayfa.waitForSelector('.alt-menu [data-sekme-git="sureler"]');
