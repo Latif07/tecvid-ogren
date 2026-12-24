@@ -4,7 +4,7 @@ const fakeMedia = require('./fake-media');
 
 // The worker runs in a plain page: its event listeners are captured and called with stand-in events; the cache storage is the real one.
 const loadWorker = async () => {
-  const p = await openPage({ routes: [['**/sw-host.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>sw</title>' })]], path: 'sw-host.html', bare: true });
+  const p = await openPage({ routes: [['**/sw-host.html', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><title>sw</title>' })]], path: 'sw-host.html', bare: true });
   await p.page.evaluate(() => new Promise((ok, no) => {
     const listeners = {}; window.addEventListener = (n, f) => { listeners[n] = f; };
     window.__skip = 0; window.__claim = 0; window.skipWaiting = async () => { window.__skip++; }; window.clients = { claim: async () => { window.__claim++; } };
