@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.127';
+  const SURUM = '1.0.128';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.128', t: '2026-12-24', sa: '12:00', l: [
+      'Sûrenin son ayetlerini bitirince artık tamamlama kartı görünür',
+      '“Bu telefonu da sil” seçilince renk teması ve açık/koyu tercihi korunur',
+    ] },
     { s: '1.0.127', t: '2026-12-23', sa: '15:00', l: [
       'Sınıf güvenliği: öğrenciler birbirinin kaydını göremez; yeni katılanı hoca onaylar',
       'Sınıf sıralaması artık yalnız hocada görünür',
