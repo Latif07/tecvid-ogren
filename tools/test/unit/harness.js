@@ -22,7 +22,7 @@ async function start() {
   browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 }
 
-// options: lang, storage (localStorage entries, objects are JSON-encoded), routes ([pattern, handler]), init (function), initArg, context
+// options: lang, storage (localStorage entries, objects are JSON-encoded), routes ([pattern, handler]), init (function), initArg, context, path, scripts, bare (do not wait for the app)
 async function openPage(options = {}) {
   const context = await browser.newContext(Object.assign({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }, options.context));
   await context.route(u => u.hostname !== 'localhost', r => r.abort());
@@ -39,7 +39,7 @@ async function openPage(options = {}) {
   for (const f of options.scripts || []) await page.addInitScript(f);
   if (options.init) await page.addInitScript(options.init, options.initArg);
   await page.goto(server.url + (options.path || ''), { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.__TECVID, null, { timeout: 20000 });
+  if (!options.bare) await page.waitForFunction(() => window.__TECVID, null, { timeout: 20000 });
   return { context, page, errors, url: server.url };
 }
 
