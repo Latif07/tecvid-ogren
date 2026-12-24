@@ -1,5 +1,5 @@
 // Sign-in, classes (teacher and student) and account deletion screens, driven by taps against the Firebase fake.
-const { run, openPage, profile, check, knownBug, assert } = require('./harness');
+const { run, openPage, profile, check, assert } = require('./harness');
 const fb = require('./fake-firebase');
 
 const SEEN = { 'tecvid-ogren.v1': { ayar: { tur: 1, seviye: 'okur' }, gecmis: [], ilerleme: {} } };
@@ -208,14 +208,14 @@ run(async () => {
     await context.close();
   });
 
-  await knownBug('hesap-ekranlari.js:173 — "also erase this phone" promises to keep the colour theme, but it is back to green after the reload', async () => {
-    const storage = Object.assign({}, profile('buyuk'), { 'tecvid-ogren.v1': { ayar: { tur: 1, seviye: 'okur', renk: 'mor' }, gecmis: [], ilerleme: {} } });
+  await check('delete account screen: also erasing this phone keeps the colour and the light/dark theme', async () => {
+    const storage = Object.assign({}, profile('buyuk'), { 'tecvid-ogren.v1': { ayar: { tur: 1, seviye: 'okur', renk: 'mor', tema: 'koyu' }, gecmis: [], ilerleme: {} } });
     const { page, context, go } = await open({ startUser: 'a@test.dev', accounts: { 'a@test.dev': 'secret1' } }, storage);
     await fillDelete(page, go, 'secret1', true);
     await page.click('#delOk'); await page.click('.modal >> text=Evet, sil');
-    await page.waitForFunction(() => window.__TECVID && !localStorage.getItem('tecvid-ogren.bulut') && !window.__TECVID.S().ayar.renk, null, { timeout: 30000 });
-    const colour = await page.evaluate(() => document.documentElement.dataset.renk);
+    await page.waitForFunction(() => window.__TECVID && !localStorage.getItem('tecvid-ogren.bulut') && !window.__TECVID.S().ayar.seviye, null, { timeout: 30000 });
+    const look = await page.evaluate(() => [document.documentElement.dataset.renk, document.documentElement.dataset.tema]);
     await context.close();
-    assert.strictEqual(colour, 'mor');
+    assert.deepStrictEqual(look, ['mor', 'koyu']);
   });
 });
