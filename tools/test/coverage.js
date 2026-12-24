@@ -5,7 +5,7 @@ const { spawn } = require('child_process');
 const { serve } = require('./unit/harness');
 const { report } = require('./coverage/report');
 
-const THRESHOLD = 64;
+const THRESHOLD = 90;
 const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'tecvid-coverage-'));
 // kelime-degerlendirme.js is not listed: it needs reciter recordings from another branch and ffmpeg
 const tests = ['smoke.js', 'offline-lock-merge.js', 'cocuk-sorulari.js', ...fs.readdirSync(path.join(__dirname, 'unit')).filter(f => f.endsWith('.test.js')).sort().map(f => 'unit/' + f)];
