@@ -36,6 +36,7 @@ async function openPage(options = {}) {
     sessionStorage.setItem('seeded', '1');
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   }, storage);
+  for (const f of options.scripts || []) await page.addInitScript(f);
   if (options.init) await page.addInitScript(options.init, options.initArg);
   await page.goto(server.url + (options.path || ''), { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.__TECVID, null, { timeout: 20000 });
