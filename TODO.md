@@ -5,10 +5,11 @@
 Amaç: Claude'un her işte okuduğu satır sayısını düşürmek (token tasarrufu) ve değişiklikleri izole etmek.
 Kural: her madde ayrı oturum + ayrı commit. Davranış değişmeyecek, sadece kod taşınacak. Kod taşıma dışında hiçbir şey düzeltme.
 
-### Mevcut durum
-- `app.js` tek bir `(function () { 'use strict'; ... })()` içinde; 181 fonksiyon aynı kapsamı paylaşıyor.
-- Ortak kapsam: `S` (durum), `PR`, `kaydet`, `toast`, `esc`, `metin`, `t`, `DIL`, `R`, `U`, `AYAH`, `ciz`, `git`, `ekranYigini` vb.
-- Scriptler `www/index.html` içinde sırayla yükleniyor; çevrimdışı önbellek listesi `www/sw.js` içindeki `KABUK`.
+### Mevcut durum (bölme tamamlandı)
+- `app.js` artık 138 satır, IIFE sarmalayıcısı yok; sadece başlatma ve `window.__TECVID` test kancası içeriyor.
+- Motor ~15 ek dosyaya bölündü (`www/js/`); hepsi aynı genel kapsamı paylaşıyor. Ortak kapsam: `S` (durum), `PR`, `kaydet`, `toast`, `esc`, `metin`, `t`, `DIL`, `R`, `U`, `AYAH`, `ciz`, `git`, `ekranYigini` vb.
+- Scriptler `www/index.html` içinde sırayla yükleniyor; çevrimdışı önbellek listesi `www/sw.js` içindeki `KABUK` (index'teki tüm scriptler orada).
+- Gerçek dosya ve ekran eşlemesi: `CLAUDE.md` ve `docs/kod-haritasi.md`.
 - Otomatik duman testi var: `npm run test:smoke` (açılış + ana ekranlar + konsol hatası). Ekranların içeriğini denemez, o kısım hâlâ elle.
 
 ### Teknik karar (26 Kasım 2026, denendi)
@@ -21,16 +22,7 @@ Kural: her madde ayrı oturum + ayrı commit. Davranış değişmeyecek, sadece 
   - Bir dosya bir üst düzey bloğu ortasından bölünemez (fonksiyon/`EKRAN.x = function` bütün kalır).
   - Üst düzey ad başka scriptin genel adıyla çakışırsa (`let` ile `function`/`var`) SyntaxError verir; testten yakalanır. Yeni genel `window.X` atamalarında aynı ada dikkat.
   - Üst düzeyde çalışan ifadeler (ör. `basla();`, `window.__TECVID = ...`) en son dosyada kalır.
-- Bölme sırası (satır aralıkları ~, `grep -n "// ----------"` ile güncelle):
-  1. Çekirdek: profiller, durum, bulut, yardımcılar, ses (satır 1–567) -> `core.js`
-  2. Soru bankası + oturum (567–716, 1072–1393) -> `oturum.js`
-  3. Sınıf, Hocamı bul -> `sinif.js`
-  4. Tekrarla, Ezber, Ezberden oku, Pekiştir -> `ezber.js`
-  5. Müezzinlik -> `muezzinlik.js`
-  6. Kur'an okuma, istatistik, okuma kartı, Notlar, ayet ekranı -> `kuran.js`
-  7. Seviye, profil yönetimi, ilerleme, günlük, ebeveyn -> `ana-ekranlar.js`
-  8. Mahreç, harf kartları, hikâye, kartlar, Elif-Ba -> `ders-ekranlari.js`
-  9. Son: `basla()`, `__TECVID` -> `app.js`
+- Bölme planındaki adımlar (çekirdek, soru/oturum, sınıf/ezber, müezzinlik, Kur'an, ana ekranlar, ders ekranları, son `app.js`) sırayla yapıldı. Gerçekleşen dosya adları planla birebir aynı değil; güncel liste `www/index.html` ve `CLAUDE.md`'de.
 - Her adım ayrı commit; her adım sonunda `npm run test:smoke` tam geçmeli.
 
 ### Adımlar
