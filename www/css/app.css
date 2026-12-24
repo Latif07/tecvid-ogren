@@ -2228,3 +2228,9 @@ body:not(.cocuk-modu) .alt-menu button.aktif { background: var(--ust-bg); color:
 .privacy h2 { font-size: 1.05rem; } .privacy ul { padding-left: 18px; margin: 8px 0 0; } .privacy li { margin: 8px 0; font-size: .92rem; line-height: 1.45; }
 .priv-todo { background: #ffe08a; color: #3d2c00; font-weight: 700; padding: 1px 4px; border-radius: 4px; }
 .priv-consent { align-items: flex-start; min-height: 44px; } .priv-consent input { width: 24px; height: 24px; flex: none; }
+
+.reading-level { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 4px; flex-wrap: wrap; }
+.reading-level span { width: 100%; text-align: center; font-size: .9rem; color: var(--soluk); }
+.ayar-govde .reading-level { justify-content: flex-start; }
+.ayar-govde .reading-level span { text-align: left; font-weight: 700; color: var(--metin); }
+.reading-level .btn { flex: none; min-height: 44px; min-width: 96px; }

@@ -228,10 +228,12 @@
 
   // ref: { p: fonetik yazı, sp: kelime aralıkları, u: birimler, words: kelime sayısı } — heard: modelin yazısı
   function listen(ref, heard, probs, times, opt = {}) {
+    const onlyClear = opt.onlyClear != null ? opt.onlyClear : typeof readingOnlyClear === 'function' && readingOnlyClear();
     const minProb = opt.minProb != null ? opt.minProb : 0.3, minJali = opt.minProbJali != null ? opt.minProbJali : 0.7;
     const P = Array.from(ref.p); heard = Array.from(heard.replace(/ /g, '')); const p = P.join(''), h = heard.join('');
     const b = boundaries(P, heard); const W = ref.sp.length;
     const notes = Array.from({ length: W }, () => []); const covered = new Array(P.length).fill(false);
+    const hints = Array.from({ length: W }, () => []);   // shown to the reader, but never a mistake: no points, nothing saved
     let pos = null, span = [0, 0];
     const unsure = (hs, he, thr) => { if (!probs || !probs.length) return false; const seg = probs.slice(Math.max(0, hs - 1), Math.min(probs.length, he + 1)); return seg.length > 0 && Math.min(...seg) < (thr != null ? thr : minProb); };
     const add = (w, rule, sev, exp, got, tur, k = {}) => { if (unsure(span[0], span[1])) return; notes[w].push({ rule, severity: sev, expected: exp, heard: got, pos, msg: messageOf(tur, k) }); };
@@ -265,6 +267,8 @@
       } else if (kind === 'ghunnah' || kind === 'idgham_ghunnah') {
         const [n] = run(heard, Math.max(0, hs - 1), Math.min(heard.length, he + 1), ch);
         if (kind === 'idgham_ghunnah' && ch !== 'ن' && moreNun(u, hs, he)) add(word, 'idgham', 'khafi', golden, n, 'idgham_missed', { letter: ch });
+        // a doubled nūn or mīm heard once (or not at all) has lost its shaddah, which is a clear mistake
+        else if (kind === 'ghunnah' && n <= 1 && ue - us > 1 && P.slice(us, ue).every(c => c === ch)) add(word, 'shadda', 'jali', golden, n, 'shadda_missing', { letter: ch });
         else if (n < golden) add(word, kind, 'khafi', golden, n, kind === 'ghunnah' ? 'ghunnah_short' : 'idgham_ghunnah_short');
       } else if (kind === 'shadda' || kind === 'idgham') {
         const [n] = run(heard, Math.max(0, hs - 1), Math.min(heard.length, he + 1), ch);
@@ -281,6 +285,12 @@
       let w = ref.sp.findIndex(([a, z]) => a <= i1 && i1 < z); if (w < 0) w = W - 1;
       pos = i1; span = [j1, j2];
       if (i1 < ONSET) continue;
+      // A lengthening where there is no madd changes no consonant or vowel, so it must be caught before the comparison below.
+      // Not yet tried on real recordings: it is only a hint, at the hafiz level.
+      if (tag === 'insert' && i1 < P.length && Array.from(got).length >= 2 && subCluster(clusterOf(got), new Set(Object.keys(LONG)))) {
+        if (!onlyClear && !unsure(j1, j2, minJali)) hints[w].push({ rule: 'madd_added', msg: messageOf('madd_added', {}) });
+        continue;
+      }
       const ec = stripLen(exp), gc = stripLen(got);
       if (ec === gc) continue;
       if (unsure(j1, j2, minJali)) continue;
@@ -290,7 +300,7 @@
       else if (tag === 'delete') { if (subCluster(clusterOf(exp), new Set([...Object.keys(LONG), ...HARAKAT])) && Array.from(exp).length === 1) continue; add(w, 'dropped', 'jali', exp, '', 'dropped', { want: exp }); }
       else if (tag === 'insert') {
         if (i1 === 0 || i1 === P.length) continue;
-        if (subCluster(clusterOf(got), new Set(Object.keys(LONG)))) { if (Array.from(got).length >= 2) add(w, 'madd_added', 'khafi', '', got, 'madd_added'); continue; }
+        if (subCluster(clusterOf(got), new Set(Object.keys(LONG)))) continue;
         if (Array.from(got).length === 1 && HARAKAT.has(got)) continue;
         add(w, 'added', 'jali', '', got, 'added', { heard: got });
       }
@@ -306,7 +316,9 @@
         }
       }
     }
-    return notes.map((n, k) => ({ index: k, ok: !n.some(x => x.severity === 'jali') && !n.length, notes: n, madd: maddHeard[k] }));
+    // The normal level keeps clear mistakes only
+    const shownNotes = onlyClear ? notes.map(n => n.filter(z => z.severity === 'jali')) : notes;
+    return shownNotes.map((n, k) => ({ index: k, ok: !n.length, notes: n, hints: hints[k], madd: maddHeard[k] }));
   }
 
   // ------------------------------------------------------------------ dışa açık
