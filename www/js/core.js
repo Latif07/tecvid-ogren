@@ -23,7 +23,15 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-reading-level]');
     if (!b) return;
-    S.ayar.readingLevel = b.dataset.readingLevel; saveState(); renderScreen();
+    S.ayar.readingLevel = b.dataset.readingLevel; saveState();
+    // Updated in place: redrawing the screen would drop a running recording or the result of the last one
+    const onlyClear = readingOnlyClear();
+    document.querySelectorAll('[data-reading-level]').forEach(x => {
+      const chip = x.classList.contains('cip');
+      if (chip) x.dataset.readingLevel = onlyClear ? 'hafiz' : 'normal';
+      const on = chip ? !onlyClear : (x.dataset.readingLevel === 'hafiz') !== onlyClear;
+      x.classList.toggle(chip ? 'aktif' : 'ikincil', chip ? on : !on); x.setAttribute('aria-pressed', on);
+    });
   });
   const YAS_AD = { kucuk: t('4–6 yaş'), cocuk: t('7–12 yaş'), buyuk: t('13 yaş ve üstü') };
   const KEY = PR.aktif === 'p1' ? 'tecvid-ogren.v1' : 'tecvid-ogren.v1.' + PR.aktif;

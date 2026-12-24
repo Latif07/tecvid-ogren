@@ -91,7 +91,7 @@ run(async () => {
     const { context, listen } = await open();
     const got = await listen(['قَلَمَ', 'كَتَبَ'], [], 'قَلَمَكَتَااابَ');
     await context.close();
-    assert.deepStrictEqual(got, [[], ['madd_added:info']]);
+    assert.deepStrictEqual(got, [[], []]); // a hint, not a mistake
   });
 
   await check('rules: madd length, qalqalah, ikhfa, iqlab, ghunnah, idgham and shadda', async () => {
@@ -106,7 +106,8 @@ run(async () => {
     assert.deepStrictEqual(await one('مِںںںتَ', [2, 3, 'ikhfa', 3, null, 'Ikhfa', 'ں'], 'مِنتَ'), ['ikhfa:khafi']);
     assert.deepStrictEqual(await one('مِںںںتَ', [2, 3, 'ikhfa', 3, null, 'Ikhfa', 'ں'], 'مِںتَ'), ['ikhfa:khafi']);
     assert.deepStrictEqual(await one('مِ۾۾بَ', [2, 2, 'iqlab', 2, null, 'Iqlab', '۾'], 'مِبَ'), ['iqlab:khafi']);
-    assert.deepStrictEqual(await one('ءِننننَ', [2, 4, 'ghunnah', 4, null, 'Ghunnah', 'ن'], 'ءِنَ'), ['ghunnah:khafi']);
+    assert.deepStrictEqual(await one('ءِننننَ', [2, 4, 'ghunnah', 4, null, 'Ghunnah', 'ن'], 'ءِنَ'), ['shadda:jali']); // the shaddah itself is gone
+    assert.deepStrictEqual(await one('ءِننننَ', [2, 4, 'ghunnah', 4, null, 'Ghunnah', 'ن'], 'ءِننَ'), ['ghunnah:khafi']);
     assert.deepStrictEqual(await one('مَييييَ', [2, 4, 'idgham_ghunnah', 4, null, 'Idgham', 'ي'], 'مَيَ'), ['idgham_ghunnah:khafi']);
     assert.ok((await one('مَييَ', [2, 2, 'idgham_ghunnah', 2, null, 'Idgham', 'ي'], 'مَنييَ')).includes('idgham:khafi'));
     assert.ok((await one('مِررَ', [2, 2, 'idgham', 2, null, 'Idgham', 'ر'], 'مِنررَ')).includes('idgham:khafi'));

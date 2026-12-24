@@ -543,7 +543,7 @@
           // Parçanın başında/sonunda durup başlamak okunuşu biraz değiştirir (hemze-i vasl, vakf): bu kenar notları sayılmaz
           if (!tam) K = K.map((k, q) => Object.assign({}, k, { notes: k.notes.filter(z => !((q === 0 && i > 0 && /^(added|letter|vowel)$/.test(z.rule)) || (q === K.length - 1 && j < w.length - 1 && /^(dropped|vowel)$/.test(z.rule)))) }));
           const jali = K.reduce((s, k) => s + k.notes.filter(z => z.severity === 'jali').length, 0), khafi = K.reduce((s, k) => s + k.notes.filter(z => z.severity !== 'jali').length, 0);
-          const satir = K.filter(k => k.notes.length).map(k => `<li><b class="ar">${shown[i + k.index] || ''}</b> <button class="sesbtn ikincil mini" data-ses="${wordUrl(r, i + k.index + 1)}">🔊</button> ${k.notes.map(z => `<span class="${z.severity === 'jali' ? 'kirmizi' : 'turuncu'}">${z.severity === 'jali' ? '' : t('kontrol et: ')}${metin(z.msg)}</span>`).join(' · ')}</li>`).join('');
+          const satir = K.filter(k => k.notes.length || (k.hints || []).length).map(k => `<li><b class="ar">${shown[i + k.index] || ''}</b> <button class="sesbtn ikincil mini" data-ses="${wordUrl(r, i + k.index + 1)}">🔊</button> ${k.notes.map(z => `<span class="${z.severity === 'jali' ? 'kirmizi' : 'turuncu'}">${z.severity === 'jali' ? '' : t('kontrol et: ')}${metin(z.msg)}</span>`).concat((k.hints || []).map(z => `<span class="soluk">${t('not (puan düşmez): ')}${metin(z.msg)}</span>`)).join(' · ')}</li>`).join('');
           MESHK_STATE.bekliyor = false;
           if (!jali) {
             MESHK_STATE.dogru++;
