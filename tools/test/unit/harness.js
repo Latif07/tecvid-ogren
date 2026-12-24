@@ -48,7 +48,7 @@ const profile = (yas, extra = {}) => ({ 'tecvid-ogren.profiller': { aktif: 'p1',
 async function check(name, fn) {
   if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try { await fn(); console.log('OK   ' + name); }
-  catch (e) { failed++; console.log('HATA ' + name + ' — ' + e.message.replace(/\s+/g, ' ').slice(0, 500)); }
+  catch (e) { if (process.env.STACK) console.log(e.stack); failed++; console.log('HATA ' + name + ' — ' + e.message.replace(/\s+/g, ' ').slice(0, 500)); }
 }
 
 // A real bug in the app: the assertion describes the CORRECT behaviour. It is expected to fail; if it starts passing, the run fails so the marker gets removed.
