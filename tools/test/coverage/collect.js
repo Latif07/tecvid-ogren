@@ -36,7 +36,9 @@ if (OUT) {
   fs.mkdirSync(OUT, { recursive: true });
   const launch = chromium.launch.bind(chromium);
   chromium.launch = async options => {
-    const browser = await launch(options);
+    // no test may reach a real service: nothing but localhost resolves (routes set by a test still answer first)
+    const offline = ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'];
+    const browser = await launch(Object.assign({}, options, { args: [...((options && options.args) || []), ...offline] }));
     const newContext = browser.newContext.bind(browser), close = browser.close.bind(browser), contexts = [];
     browser.newContext = async o => { const c = wrapContext(await newContext(o)); contexts.push(c); return c; };
     browser.newPage = async o => (await browser.newContext(o)).newPage();
