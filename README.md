@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.jpg" alt="Hüsn-i Kıraat" width="100%">
+  <img src="docs/banner.jpg" alt="Kur'an Yolum" width="100%">
 </p>
 
 <h1 align="center">Kur'an Yolum</h1>
