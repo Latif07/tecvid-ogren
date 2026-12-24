@@ -1,0 +1,29 @@
+name: Tests
+
+# Tests only: no secrets, no deploy, no release.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests with coverage gate
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.58.0
+          npx playwright install --with-deps chromium
+          node tools/check_kabuk.js
+          npm run test:coverage

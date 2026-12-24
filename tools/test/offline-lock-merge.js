@@ -40,7 +40,8 @@ async function offlineTests(browser) {
   const { context, page, errors } = await openPage(browser, server.url, { serviceWorkers: 'allow' });
   const source = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const shell = new Function('return ' + source.match(/const KABUK = (\[[\s\S]*?\]);/)[1])();
-  const fetchStatus = file => page.evaluate(f => fetch(f).then(r => r.status, () => 'offline'), file);
+  // the body is read too: a reload that cancels a half-downloaded answer would show up as a failed request
+  const fetchStatus = file => page.evaluate(f => fetch(f).then(async r => { await r.arrayBuffer(); return r.status; }, () => 'offline'), file);
 
   await check('sw: kurulum kabuktaki her dosyayı önbelleğe alır, eski sürüm önbelleği silinir, sûre verisi korunur', async () => {
     await page.evaluate(async () => {
