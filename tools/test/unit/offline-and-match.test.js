@@ -68,6 +68,47 @@ run(async () => {
     await context.close();
   });
 
+  await check('offline Quran: after the download unopened surahs read without a network; removing frees the files', async () => {
+    const { page, context, errors } = await openPage({ storage: profile('buyuk'), context: { serviceWorkers: 'allow' } });
+    // index.html registers the worker on https only, so the test does it on localhost
+    await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
+    await page.reload(); await page.waitForFunction(() => window.__TECVID && navigator.serviceWorker.controller);
+    const settings = () => page.evaluate(() => { window.__TECVID.git('ayarlar'); document.querySelector('[data-bol="i"]').open = true; });
+    await settings();
+    await page.click('#offlineStart');
+    await page.waitForFunction(() => !offlineJob && document.querySelector('#offlineQuran .yesil'), null, { timeout: 60000 });
+    await context.setOffline(true);
+    await page.reload(); await page.waitForFunction(() => window.__TECVID);
+    assert.strictEqual(await page.evaluate(() => fetch('manifest-not-cached.json').then(() => 'network', () => 'offline')), 'offline');
+    const read = await page.evaluate(async () => { const x = await loadSurah(2); await loadMeal(2); return x.ayet.length; });
+    assert.strictEqual(read, 286);
+    await page.evaluate(() => window.__TECVID.git('sayfa', 300));
+    await page.waitForFunction(() => !/Yükleniyor/.test(document.querySelector('main').textContent) && /[\u0621-\u064A]{3}/.test(document.querySelector('main').textContent));
+    await context.setOffline(false);
+    await settings();
+    await page.click('#offlineRemove'); await page.click('[data-c="0"]');   // cancel keeps everything
+    assert.strictEqual(await page.evaluate(async () => (await offlineMissing(await offlineCache())).length), 0);
+    await page.click('#offlineRemove'); await page.click('[data-c="1"]');
+    await page.waitForSelector('#offlineStart');
+    const after = await page.evaluate(async () => ({ saved: (await offlineSaved()).length, shell: !!(await (await offlineCache()).match('kuran/index.json')), wanted: offlineFlag(OFFLINE_WANTED), link: !!document.querySelector('#offlineRemove') }));
+    assert.deepStrictEqual(after, { saved: 0, shell: true, wanted: false, link: false });
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
+  await check('offline Quran: a full device stops the download with a message and keeps the button', async () => {
+    const { page, context, errors } = await openPage({ storage: profile('buyuk') });
+    await page.evaluate(async () => {
+      await caches.open('tecvid-kuran-test');
+      Cache.prototype.put = async () => { throw new DOMException('full', 'QuotaExceededError'); };
+      window.__TECVID.git('ayarlar'); document.querySelector('[data-bol="i"]').open = true; await showOfflineQuran();
+    });
+    await page.click('#offlineStart');
+    await page.waitForFunction(() => /yer kalmadı/.test(document.body.textContent) && !offlineJob && document.querySelector('#offlineStart'));
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
   await check('reciter match: pitch, range and speed are measured and compared independently of the octave', async () => {
     const { page, context } = await openPage({ storage: profile('buyuk') });
     const r = await page.evaluate(async () => {

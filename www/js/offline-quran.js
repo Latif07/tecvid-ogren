@@ -63,6 +63,19 @@ async function downloadQuran(quiet) {
   showOfflineQuran();
 }
 function stopQuranDownload() { if (offlineJob) { offlineJob.stop = offlineJob.byUser = true; offlineJob.running.forEach(ac => ac.abort()); } offlineFlag(OFFLINE_WANTED, false); }
+// Quran files on the device, downloaded or saved while reading. The two that the service worker installs with the app stay.
+async function offlineSaved() {
+  const shell = new Set(['kuran/index.json', 'kuran/benzer.json'].map(u => new URL(u, location.href).href)), out = [];
+  for (const name of (await caches.keys()).filter(x => x.startsWith('tecvid-kuran-'))) {
+    const c = await caches.open(name); (await c.keys()).forEach(r => { if (!shell.has(r.url)) out.push([c, r]); });
+  }
+  return out;
+}
+async function removeOfflineQuran() {
+  stopQuranDownload(); offlineFlag(OFFLINE_HIDDEN, true);   // removed on purpose: the Quran tab does not offer it again
+  while (offlineJob) await new Promise(r => setTimeout(r, 100));
+  await Promise.all((await offlineSaved()).map(([c, r]) => c.delete(r)));
+}
 const offlineProgressHTML = () => { const p = Math.floor(offlineJob.done / offlineJob.total * 100); return `<p role="status">${t('Kur\'an iniyor…')} ${percentString(p)}</p><div class="bar"><div class="iyi" style="width:${p}%"></div></div>`; };
 function showOfflineProgress() { const el = document.getElementById('offlineProgress'); if (el && offlineJob) el.innerHTML = offlineProgressHTML(); }
 // Fills the #offlineQuran box of the Quran tab or of the settings; on the Quran tab it disappears once everything is there
@@ -74,16 +87,23 @@ async function showOfflineQuran() {
   const left = await offlineMissing(cache).catch(() => offlineFiles());
   if (onTab && !left.length && !offlineJob) { box.hidden = true; return; }
   const part = offlineFlag(OFFLINE_WANTED);   // started before but not finished
+  const removable = !onTab && !offlineJob && (await offlineSaved().catch(() => [])).length > 0; if (!document.body.contains(box)) return;
   box.innerHTML = offlineJob
     ? `<div id="offlineProgress">${offlineProgressHTML()}</div><button class="btn ikincil" id="offlineStop">${t('Durdur')}</button>`
     : !left.length ? `<p class="yesil">${t('✓ Bütün Kur\'an bu cihazda; internetsiz okunur.')}</p><p class="soluk kucukyazi">${t('Kâri sesleri için internet gerekir.')}</p>`
       : `<p><b>${t('İnternetsiz oku')}</b>${onTab ? `<button class="offline-close" id="offlineHide" aria-label="${t('Gizle')}">✕</button>` : ''}</p>
         <p class="soluk kucukyazi">${t('Bütün sûreler ve meal bu cihaza iner (yaklaşık {0} MB internet kullanır). Kâri sesleri için internet gerekir.', OFFLINE_SIZE)}</p>
         <button class="btn" id="offlineStart">${part ? t('📥 Kalanları indir') : t('📥 İndir')}</button>`;
+  if (removable) box.innerHTML += `<button class="link tehlike-yazi" id="offlineRemove">${t('Cihazdaki Kur’an dosyalarını sil')}</button>`;
   box.hidden = false;
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
   on('offlineStart', () => { if (navigator.onLine === false) return toast(t('İnternet yok. Bağlanınca tekrar dene.')); downloadQuran(); showOfflineQuran(); });
   on('offlineStop', e => { e.currentTarget.disabled = true; stopQuranDownload(); });
+  on('offlineRemove', async () => {
+    if (!await confirmDialog(t('Kur’an dosyaları silinsin mi?'), t('İnternetsiz okumak için yeniden indirmen gerekir. İlerlemen ve notların silinmez.'), t('Sil'))) return;
+    try { await removeOfflineQuran(); toast(t('Kur’an dosyaları cihazdan silindi.')); } catch (e) { toast(t('Silinemedi. Tekrar dene.')); }
+    showOfflineQuran();
+  });
   on('offlineHide', () => { offlineFlag(OFFLINE_HIDDEN, true); box.hidden = true; toast(t('Ayarlar\'dan istediğin zaman indirebilirsin.')); });
 }
 // Downloaded before, but an app update brought new Quran files (or the language changed): fetch what is missing
