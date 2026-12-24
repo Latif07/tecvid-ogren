@@ -449,7 +449,17 @@
   const topicChips = id => {
     const g = SECTION_GROUPS.find(([, l]) => l.includes(id)); if (!g || g[1].length < 2) return '';
     const kisa = u => u.ad.split(/[:(]/)[0].trim();
-    return `<nav class="konu-cipleri" aria-label="${esc(g[0])}"><small>${esc(g[0])}</small><div>${g[1].map(k => { const x = unitById(k); return x ? `<button class="konu-cip ${k === id ? 'aktif' : ''} ${isPassed(k) ? 'tamam' : ''}" data-konu="${k}" ${k === id ? 'aria-current="true"' : ''}>${esc(kisa(x))}${isPassed(k) ? ' ✓' : ''}</button>` : ''; }).join('')}</div></nav>`;
+    // Collapsed by default: the current topic is already in the header, the chips are only for jumping
+    const ids = g[1].filter(k => unitById(k));
+    return `<nav class="konu-cipleri" aria-label="${esc(g[0])}"><details><summary><small>${esc(g[0])}</small><span>${ids.indexOf(id) + 1} / ${ids.length}</span></summary><div>${ids.map(k => { const x = unitById(k); return x ? `<button class="konu-cip ${k === id ? 'aktif' : ''} ${isPassed(k) ? 'tamam' : ''}" data-konu="${k}" ${k === id ? 'aria-current="true"' : ''}>${esc(kisa(x))}${isPassed(k) ? ' ✓' : ''}</button>` : ''; }).join('')}</div></details></nav>`;
+  };
+  // Secondary actions of a lesson page sit in one collapsed block, so Next stays the only prominent action.
+  // A note button on its own stays visible: a block around a single item would only add a tap.
+  const lessonExtras = (id, i, rows) => {
+    const noted = findNote('ders', id + ':' + i) ? ' •' : '';
+    const list = rows.filter(Boolean);
+    if (!list.length) return `<div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${noted}</button></div>`;
+    return `<details class="eb-detay kart ders-diger"><summary>${t('Diğer seçenekler')}${noted}</summary><div class="ders-inceler">${list.join('')}<button class="ders-ince" id="dersNot"><span>${IKON.not} ${t('Not')}${noted}</span><b>›</b></button></div></details>`;
   };
   EKRAN.ders = function (id, sekme = 'ders') {
     const u = unitById(id);
@@ -470,6 +480,7 @@
       const hk = i > 0 && i === u.sayfalar.length - 1 && (u.sorular || []).length ? quickCheckQuestion(u, i) : null;
       const hkSay = storyCards(u).length;
       const hikayeGir = `<button class="ders-ince hikaye-gir" data-git="hikaye|${id}|0"><span>${u.ikon} ${t('Kısa anlatım')} · ${t('{0} kart, ~{1} dk', hkSay, Math.max(1, Math.round(hkSay / 3)))}</span><b>›</b></button>`;
+      const cardEntry = cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : '';
       // HK-3: elif-ba first page — hero + short intro + prominent story cards + collapsible full text
       const isElifBa = ['e1', 'u0'].includes(id);
       if (isElifBa && i === 0) {
@@ -480,17 +491,16 @@
           `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${heroMap[id] || ''}${introHtml ? `<div class="eb-giris-metin">${introHtml}</div>` : ''}</article>` +
           `<div class="ders-inceler eb-one-cik">${hikayeGir}</div>` +
           `<details class="eb-detay kart"><summary>${t('📖 Daha fazla öğren')}</summary><div class="eb-detay-icerik">${pauseLight(s.h)}</div></details>` +
-          `<div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>` +
-          `${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}` +
-          `<div class="satir"><button class="btn ikincil" data-sayfa="${i - 1}" disabled>${t('‹ Önceki')}</button><button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button></div>` +
-          `<div class="ders-inceler">${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>`;
+          articulationHTML(id, i) +
+          `<div class="satir"><button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button></div>` +
+          lessonExtras(id, i, [['e1', 'm1', 'm2', 'm3'].includes(id) && letterCardsEntry(), cardEntry, secim]);
       } else {
-      icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${pauseLight(s.h)}</article><div class="satir sola"><button class="lejant-ac" id="dersNot">${IKON.not} ${t('Not')}${findNote('ders', id + ':' + i) ? ' •' : ''}</button></div>${id === 'u19' ? pauseLegend() : ''}${articulationHTML(id, i)}${['e1', 'm1', 'm2', 'm3'].includes(id) ? letterCardsEntry() : ''}
+      icerik = (i === 0 ? `<p class="besmele" lang="ar" dir="rtl">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</p>${atAGlance(u)}` : '') + `<article class="kart sayfa defter"><div class="sayac">${i + 1} / ${u.sayfalar.length}</div><h2>${esc(s.t)}</h2>${pauseLight(s.h)}</article>${id === 'u19' ? pauseLegend() : ''}${articulationHTML(id, i)}
         ${hk ? `<section class="kart hizli-kontrol"><p class="hk-baslik">${t('🎯 Kendini dene')} <small class="soluk">· ${t('Dersi bitirmeden')}</small></p><p><b>${hk.soru}</b></p><div class="secenekler">${hk.secenek.map((x, j) => `<button class="secenek" data-hk="${j}">${metin(x)}</button>`).join('')}</div><div id="hkSonuc"></div></section>` : ''}
         <div class="satir">
-          <button class="btn ikincil" data-sayfa="${i - 1}" ${i === 0 ? 'disabled' : ''}>${t('‹ Önceki')}</button>
+          ${i ? `<button class="btn ikincil" data-sayfa="${i - 1}">${t('‹ Önceki')}</button>` : ''}
           ${i < u.sayfalar.length - 1 ? `<button class="btn" data-sayfa="${i + 1}">${t('Sonraki ›')}</button>` : `<button class="btn" data-sekme="${u.ornek && u.ornek.length ? 'ornek' : 'alistirma'}">${u.ornek && u.ornek.length ? t('Örneklere geç ›') : t('Alıştırmaya geç ›')}</button>`}
-        </div>${i === 0 ? `<div class="ders-inceler">${hikayeGir}${cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}${secim}</div>` : ''}${i === u.sayfalar.length - 1 && cardUnit(id) ? `<button class="ders-ince" data-git="kart|${cardUnit(id).id}"><span>${IKON.kart} ${t('Bu konunun kartı')}</span><b>›</b></button>` : ''}`;
+        </div>${lessonExtras(id, i, [i === 0 && hikayeGir, ['e1', 'm1', 'm2', 'm3'].includes(id) && letterCardsEntry(), (i === 0 || i === u.sayfalar.length - 1) && cardEntry, i === 0 && secim])}`;
       }
     } else if (sekme === 'ornek') {
       icerik = `<div class="satir sola"><button class="lejant-ac" id="lejantAc">🎨 ${S.ayar.renkli ? t('Renklerin anlamı') : t('Renkli tecvid kapalı')}</button><button class="lejant-ac" data-git="kariSec">🎙️ ${esc(currentReciter().ad)}</button></div>

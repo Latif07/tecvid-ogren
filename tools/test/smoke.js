@@ -521,6 +521,9 @@ const EKRANLAR = [
       kontrol('ders: defter görünümlü ders kartı', tb.defter);
       const cip = await sayfa.evaluate(() => [...document.querySelectorAll('.konu-cip')].map(x => x.textContent + (x.classList.contains('aktif') ? '*' : '')));
       kontrol('ders: aynı konudaki derslerin çipleri, geçerli ders işaretli', cip.length >= 6 && cip.some(x => /muttasıl\*/.test(x)), cip.join(' | '));
+      const fold = await sayfa.evaluate(() => ({ open: document.querySelector('.konu-cipleri details').open, visible: [...document.querySelectorAll('.konu-cip')].filter(x => x.checkVisibility()).length, h: document.querySelector('.konu-cipleri summary').getBoundingClientRect().height }));
+      kontrol('ders: konu çipleri kapalı başlıyor, tek dokunma hedefi (≥44px)', !fold.open && fold.visible === 0 && fold.h >= 44, JSON.stringify(fold));
+      await sayfa.click('.konu-cipleri summary');
       await sayfa.click('[data-konu="u3"]'); await sayfa.waitForFunction(() => /munfasıl/i.test(document.querySelector('#app').innerText) && document.querySelector('.konu-cip.aktif').dataset.konu === 'u3');
       kontrol('ders: çipe dokununca o derse geçiyor', true);
       // ayet ekranı: Bu ayette tecvid
@@ -845,7 +848,8 @@ const EKRANLAR = [
       await sayfa.waitForSelector('.ko-no.ko-not');
       kontrol('not: ayet notu kaydoluyor, ayet numarasında 📝 işareti çıkıyor', await sayfa.evaluate(() => window.__TECVID.S().notlar.length === 1 && window.__TECVID.S().notlar[0].y === '2:185' && document.querySelector('.ko-no.ko-not').dataset.koAyet === '2:185'));
       await sayfa.evaluate(() => window.__TECVID.git('ders', 'e1'));
-      await sayfa.waitForSelector('#dersNot');
+      await sayfa.waitForSelector('#dersNot', { state: 'attached' });
+      const extras = await sayfa.$('.ders-diger:not([open]) summary'); if (extras) await extras.click();
       await sayfa.click('#dersNot'); await sayfa.fill('#notMetin', 'Harfler: ب ت ث karıştırıyorum'); await sayfa.click('#notKaydet');
       await sayfa.evaluate(() => window.__TECVID.git('notlar'));
       await sayfa.waitForSelector('.not-oge');

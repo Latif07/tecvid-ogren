@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.129';
+  const SURUM = '1.0.130';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.130', t: '2026-12-24', sa: '20:00', l: [
+      'Ders sayfası sadeleşti: konu çipleri tek satırda, ikincil düğmeler “Diğer seçenekler” altında',
+    ] },
     { s: '1.0.129', t: '2026-12-24', sa: '15:00', l: [
       'Yeni: okuma uyarılarında iki seviye. Normal yalnız açık hataları gösterir, Hafız bütün incelikleri de',
       'Şeddeli nûn ve mîmde şedde okunmazsa artık açık hata sayılır',
