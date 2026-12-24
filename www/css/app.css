@@ -2237,3 +2237,18 @@ body:not(.cocuk-modu) .alt-menu button.aktif { background: var(--ust-bg); color:
 .ayar-govde .reading-level { justify-content: flex-start; }
 .ayar-govde .reading-level span { text-align: left; font-weight: 700; color: var(--metin); }
 .reading-level .btn { flex: none; min-height: 44px; min-width: 96px; }
+
+/* Reading page: tab bar on demand (Menü button or swiping back up the text), stacked under the page controls */
+.ko-gez { gap: 8px; }
+.ko-gez .btn.ikincil { min-width: 44px; padding-left: 12px; padding-right: 12px; }
+.ko-gez .ko-ileri { min-width: 0; padding: 4px 6px; line-height: 1.2; }
+.ko-gez .btn.reader-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 48px; padding: 0 6px; line-height: 1.1; }
+.reader-nav-btn small { font-size: .68rem; font-weight: 650; }
+.reader-nav-btn[aria-expanded="true"] { background: var(--iyi-bg); }
+.alt-menu.reader-nav { z-index: 6; }
+body.reader-nav-open:not(:has(#canliBar:not([hidden]))) .ko-alt { bottom: var(--reader-nav-h); padding-bottom: 10px; box-shadow: none; }
+body.reader-nav-open:not(:has(#canliBar:not([hidden]))) .oku-ekran { padding-bottom: calc(150px + var(--reader-nav-h)); }
+body.reader-nav-open:not(:has(#canliBar:not([hidden]))) .ko-mini:not(.tam) { bottom: calc(140px + var(--reader-nav-h)); }
+body.reader-nav-open:not(:has(#canliBar:not([hidden]))) .ko-oto { bottom: calc(170px + var(--reader-nav-h)); }
+body.reader-nav-open:has(.ko-alt):not(:has(#canliBar:not([hidden]))) .toast { bottom: calc(160px + var(--reader-nav-h)); }
+body:has(#canliBar:not([hidden])) .alt-menu.reader-nav { display: none; }

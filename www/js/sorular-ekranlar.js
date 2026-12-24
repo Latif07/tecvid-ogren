@@ -247,9 +247,26 @@
     const sekmeMi = x => x[0] === ad || (x[3] || []).includes(ad);
     const kok = screenStack.length === 1 && SEKMELER.some(sekmeMi) && !practiceSession;
     document.body.classList.toggle('sekmeli', kok);
+    document.body.classList.remove('reader-nav-open');
     if (!kok) return;
     const g = app.querySelector('.ust .geri'); if (g) g.outerHTML = '<img class="logo" src="icons/icon-192.png" alt="">';
-    app.insertAdjacentHTML('beforeend', `<nav class="alt-menu n${SEKMELER.length}">${SEKMELER.map(x => `<button class="${sekmeMi(x) ? 'aktif' : ''}" data-sekme-git="${x[0]}" ${sekmeMi(x) ? 'aria-current="page"' : ''}><span>${x[1]}</span>${t(x[2])}</button>`).join('')}</nav>`);
+    mountTabs(ad);
+  }
+  // The reading page has no tab bar by default (more room for the text). It is opened on demand:
+  // the Menü button in the page controls, or swiping back up the text; reading on closes it.
+  function setReaderNav(open) {
+    const btn = $('#readerNavBtn'); if (!btn) return;
+    let nav = app.querySelector('.alt-menu');
+    if (open && !nav) { mountTabs('sayfa', 'reader-nav'); nav = app.querySelector('.alt-menu'); }
+    else if (!open && nav) nav.remove();
+    if (open) document.body.style.setProperty('--reader-nav-h', nav.offsetHeight + 'px');
+    document.body.classList.toggle('reader-nav-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+  function mountTabs(ad, extraClass = '') {
+    const SEKMELER = currentTabs();
+    const sekmeMi = x => x[0] === ad || (x[3] || []).includes(ad) || (ad === 'sayfa' && x[0] === 'sureler');
+    app.insertAdjacentHTML('beforeend', `<nav class="alt-menu n${SEKMELER.length} ${extraClass}">${SEKMELER.map(x => `<button class="${sekmeMi(x) ? 'aktif' : ''}" data-sekme-git="${x[0]}" ${sekmeMi(x) ? 'aria-current="page"' : ''}><span>${x[1]}</span>${t(x[2])}</button>`).join('')}</nav>`);
     app.querySelectorAll('[data-sekme-git]').forEach(b => b.onclick = async () => {
       const tab = b.dataset.sekmeGit;
       if (b.classList.contains('aktif') && tab === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }

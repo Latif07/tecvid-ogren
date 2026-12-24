@@ -2629,5 +2629,6 @@ window.__EN_SOZLUK = {
 "Hafız uyarıları": "Ḥāfiẓ feedback",
 "not (puan düşmez): ": "note (no points lost): ",
 "Normal: okurken yalnız açık hatalar gösterilir. Hafız: med süresi, ğunne gibi incelikler de gösterilir.": "Normal: only clear mistakes are shown while you recite. Ḥāfiẓ: fine points such as madd length and ghunnah are shown too.",
-"Diğer seçenekler": "More options"
+"Diğer seçenekler": "More options",
+"Menü": "Menu"
 };
