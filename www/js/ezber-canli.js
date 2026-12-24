@@ -370,7 +370,9 @@
       Promise.all(selectedMeals().map(z => loadMealSource(z, n))).catch(() => { ayahScreenNoMeal = n; }).then(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'ezberCalis' && +ek[1][0] === n) renderScreen(); });
     }
     addMemorization(n); normalizeMemo(); const e = memoState(n), top = x.ayet.length;
-    if (mod === 'yeni' && !+bas && e.tam) mod = 'tekrar';
+    // Finishing the last ayahs makes the surah complete: the redraw for the completion card must not turn into a review
+    const showingResult = EZ && EZ.bitti && EZ.n === n && EZ.yigin === screenStack.length;
+    if (mod === 'yeni' && !+bas && e.tam && !showingResult) mod = 'tekrar';
     if (mod === 'tekrar' && !e.tam && !e.a) mod = 'yeni';
     if (!EZ || EZ.n !== n || EZ.mod !== mod || EZ.yigin !== screenStack.length) {
       const [b1, b2] = mod === 'tekrar' ? [1, e.tam ? top : e.a] : +tek && +bas ? [+bas, +bas] : +endAyah > +bas ? [+bas, Math.min(top, +endAyah)] : memorizationRange(n, +bas || Math.min(top, Math.max(e.a + 1, e.pos || 0)));

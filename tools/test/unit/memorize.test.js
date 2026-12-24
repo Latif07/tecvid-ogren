@@ -1,5 +1,5 @@
 // Memorisation: overview screen, study screen (listen, read, connect), live recitation tracking, repeat player, quizzes and khatm.
-const { run, openPage, profile, check, knownBug, assert } = require('./harness');
+const { run, openPage, profile, check, assert } = require('./harness');
 const fakeMedia = require('./fake-media');
 const fakeRecitation = require('./fake-recitation');
 
@@ -151,7 +151,7 @@ run(async () => {
     await context.close();
   });
 
-  await knownBug('lesson: finishing the last ayahs of a surah opened without an ayah number shows the completion card', async () => {
+  await check('lesson: finishing the last ayahs of a surah opened without an ayah number shows the completion card', async () => {
     const { page, context, go } = await open({ ayar: Object.assign({}, STATE.ayar, { ezberHedef: 5 }) });
     await go('ezberCalis', 112, 'yeni'); await page.click('[data-ez-adim="1"]'); await page.click('#ezAtla');
     await page.waitForTimeout(500);

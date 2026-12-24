@@ -172,6 +172,8 @@
   async function eraseLocalData() {
     const keep = ['tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses', OFFLINE_WANTED, OFFLINE_HIDDEN];
     try { Object.keys(localStorage).filter(k => /^(tecvid-ogren|hk)\./.test(k) && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
+    // The app takes colour and theme from the profile state (the keys above only paint the first frame): carry them into the fresh one
+    try { localStorage.setItem('tecvid-ogren.v1', JSON.stringify({ ayar: { renk: S.ayar.renk, tema: S.ayar.tema } })); } catch (e) { }
     const ln = LN(); if (ln) { try { await ln.cancel({ notifications: [...REMINDER_ID, ...WEEK_ID].map(id => ({ id })) }); } catch (e) { } }
     await meetingCancelReminders();
     await Promise.all(['tecvid-notses', 'husn-harf-ses'].map(clearDatabase));

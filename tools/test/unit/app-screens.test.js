@@ -132,8 +132,10 @@ run(async () => {
     await page.waitForFunction(() => PR.liste.length === 3);
     await page.evaluate(() => [...document.querySelectorAll('button')].reverse().find(b => /Geri al/.test(b.textContent)).click());
     await page.waitForFunction(() => PR.liste.length === 4);
-    await go('kimCalisiyor'); await page.waitForSelector('[data-p="p2"]'); await click('[data-p="p2"]');
-    await page.waitForFunction(() => PR.aktif === 'p2');
+    await go('kimCalisiyor'); await page.waitForSelector('[data-p="p2"]');
+    // switching reloads the app: wait for the new page, the old one already says p2
+    const reloaded = page.waitForEvent('load'); await click('[data-p="p2"]'); await reloaded;
+    await page.waitForFunction(() => window.__TECVID && PR.aktif === 'p2');
     await go('kimCalisiyor'); await click('#yonet'); await page.waitForSelector('.modal.kilit'); // a child is in the list: grown-ups only
     assert.strictEqual(await screen(), 'kimCalisiyor');
     assert.deepStrictEqual(errors, []);
