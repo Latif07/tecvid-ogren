@@ -88,7 +88,10 @@
     } catch (e) { console.warn('haftalık özet', e); return false; }
   }
   (() => { const ln = LN(); if (!ln || !ln.addListener) return;
-    try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && !isChildProfile()) navigateTo(g); })).catch(() => { }); } catch (e) { } })();
+    // EKRAN[g]: a notification left in the tray by an older version may name a screen that no longer exists
+    try { Promise.resolve(ln.addListener('localNotificationActionPerformed', e => { const g = e && e.notification && e.notification.extra && e.notification.extra.git; if (g && EKRAN[g] && !isChildProfile()) navigateTo(g); })).catch(() => { }); } catch (e) { } })();
+  // Reminders still scheduled by the removed meeting feature (ids 7300–7399 and 7400) are cancelled; its stored data is left as it is
+  (async () => { const ln = LN(); if (!ln || !ln.cancel) return; try { await ln.cancel({ notifications: [...Array.from({ length: 100 }, (_, i) => 7300 + i), 7400].map(id => ({ id })) }); } catch (e) { } })();
   // Pazar ve pazartesi: çocuk profili olan büyüklere ana sayfada haftalık özet kartı
   function weeklySummaryCard() {
     const g = new Date().getDay(); if (g !== 0 && g !== 1) return '';

@@ -59,6 +59,40 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('repeat: 3 (default) or 5 times for one ayah and for all, with a counter and a stop, on the listen and repeat steps only', async () => {
+    const p = await open();
+    await p.go('reciteToElder', 108); await p.page.waitForSelector('.bo-ayah');
+    const files = () => p.page.evaluate(() => window.__media.played.map(u => u.split('/').pop()));
+    const playAll = async selector => {
+      await p.page.evaluate(() => { window.__media.played.length = 0; window.__media.autoEnd = true; });
+      await p.page.click(selector); await p.page.waitForSelector('#boNow', { state: 'visible' });
+      await p.page.waitForSelector('#boNow', { state: 'hidden', timeout: 30000 });
+      return files();
+    };
+    const times = (n, a) => Array(n).fill(`10800${a}.mp3`);
+    assert.strictEqual(await p.page.getAttribute('[data-bo-times="3"]', 'aria-pressed'), 'true');
+    assert.deepStrictEqual(await playAll('.bo-play >> nth=1'), times(3, 2));
+    assert.deepStrictEqual(await playAll('#boPlayAll'), ['001001.mp3', ...times(3, 1), ...times(3, 2), ...times(3, 3)]);
+    await p.page.click('[data-bo-times="5"]');
+    assert.deepStrictEqual(await playAll('#boPlayAll'), ['001001.mp3', ...times(5, 1), ...times(5, 2), ...times(5, 3)]);
+    await p.page.click('#boNext');   // repeat step
+    assert.deepStrictEqual(await playAll('.bo-play >> nth=0'), times(5, 1));
+    // counter and stop
+    await p.page.evaluate(() => { window.__media.autoEnd = false; window.__media.played.length = 0; });
+    await p.page.click('.bo-play >> nth=0');
+    assert.match(await p.page.textContent('#boCount'), /1\. ayet · 1\/5/);
+    await p.page.evaluate(() => window.__media.last.finish());
+    await p.page.waitForFunction(() => /2\/5/.test(document.querySelector('#boCount').textContent));
+    await p.page.click('#boStop');
+    assert.strictEqual(await p.page.isVisible('#boNow'), false);
+    await p.page.waitForTimeout(200);
+    assert.strictEqual((await files()).length, 2, 'nothing more plays after stop');
+    await p.page.click('#boNext');
+    assert.strictEqual(await p.page.$('[data-bo-times]'), null, 'no repeat choice while words are hidden');
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('approval: behind the parent lock every time; one pearl per ayah per day; the synced state is untouched', async () => {
     const p = await open();
     await p.toRecite();

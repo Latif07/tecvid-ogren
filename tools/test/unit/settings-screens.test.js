@@ -79,6 +79,35 @@ run(async () => {
     await context.close();
   });
 
+  await check('removed meeting feature: stored data stays untouched, an old backup with meetings restores without them, no entry on the Ben tab', async () => {
+    const stored = JSON.stringify({ title: 'x', roles: [], reports: [{ id: 'r9', date: '2026-01-01' }] });
+    const { page, context, go, S, errors } = await open({ storage: { 'tecvid-ogren.meetings.v1': stored } });
+    await go('profil');
+    assert.strictEqual(await page.$('[data-git="meetings"]'), null);
+    await go('ayarlar'); await page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
+    assert.strictEqual('meetings' in JSON.parse(await page.inputValue('#yedek')), false, 'new backups do not carry meetings');
+    await page.fill('#yukle', JSON.stringify({ ilerleme: {}, gecmis: [], meetings: { app: 'tecvid-meetings', v: 1, data: { reports: [{ id: 'r1' }], roles: [] } } }));
+    await page.click('#geriyukle'); await toast(page, /Yedek yüklendi/);
+    assert.strictEqual(await S("s => 'meetings' in s"), false);
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('tecvid-ogren.meetings.v1')), stored);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
+  await check('removed meeting feature: its scheduled reminders are cancelled at start and an old reminder tap is ignored', async () => {
+    const init = () => {
+      window.__ln = { cancelled: [], tap: null };
+      const plugin = { cancel: async o => window.__ln.cancelled.push(...o.notifications.map(x => x.id)), checkPermissions: async () => ({ display: 'denied' }), schedule: async () => { }, addListener: (_, fn) => { window.__ln.tap = fn; } };
+      // the app defines capEklenti itself: the fake must win over it
+      Object.defineProperty(window, 'capEklenti', { get: () => name => name === 'LocalNotifications' ? plugin : null, set: () => { } });
+    };
+    const { page, context, errors } = await open({ init });
+    await page.waitForFunction(() => window.__ln.cancelled.includes(7400) && window.__ln.cancelled.includes(7300) && window.__ln.cancelled.includes(7399));
+    await page.evaluate(() => window.__ln.tap({ notification: { extra: { git: 'meetings' } } }));
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
   await check('settings: switching the language reloads the app in English', async () => {
     const { page, context, go } = await open();
     await go('ayarlar'); await page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));

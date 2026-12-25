@@ -28,14 +28,14 @@
         <li>${t('Verilerin işlenmesinin hukuki dayanağı ve haklarınız:')} ${t('Verilerini rızana dayanarak işleriz. Verilerine erişme, düzeltme ve silme isteme, rızanı geri çekme hakkın vardır. Şikâyet: Birleşik Krallık’ta ICO, Türkiye’de Kişisel Verileri Koruma Kurumu.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Hesap açmadan')}</h2><ul>
-        <li>${t('İlerlemen, testlerin, notların (sesli notlar dahil), profiller (ad ve yaş grubu), toplantı tutanakları ve hata kaydı bu cihazda saklanır.')}</li>
+        <li>${t('İlerlemen, testlerin, notların (sesli notlar dahil), profiller (ad ve yaş grubu) ve hata kaydı bu cihazda saklanır.')}</li>
         <li>${t('Okuma kontrolü ve ses ölçümü için aldığın kayıtlar cihazda işlenir; sunucuya gönderilmez. Sunucuya giden tek ses kaydı, “Hocama gönder” ile yolladığındır.')}</li>
         <li>${t('Uygulamada reklam ya da kullanım istatistiği (analytics) kodu yok.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Hesap açarsan (Google Firebase)')}</h2><ul>
         <li>${t('Giriş için e-posta ve şifren ya da Google hesabın (ad, e-posta, profil resmi) Google Firebase ile kullanılır.')}</li>
         <li>${t('Hesabına e-postan, profil listesi (çocukların adı ve yaş grubu dahil) ve her profilin verisi kaydedilir: ilerleme, test ve okuma geçmişi, ezber, yazılı notlar, yer imleri, ayarlar, çocuğun çalışma süresi ve ses ölçüsü sonuçları (perde, süre).')}</li>
-        <li>${t('Sesli notlar ve toplantı tutanakları hesaba yüklenmez.')}</li>
+        <li>${t('Sesli notlar hesaba yüklenmez.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Sınıfa katılırsan')}</h2><ul>
         <li>${t('Sınıfı açan hoca; yazdığın adı, bölüm ve test sonuçlarını, ezberini, okuma sayılarını, serini ve çocuk profiliyse yıldızlarını görebilir. Diğer öğrenciler göremez. Bu özet her eşitlemede güncellenir.')}</li>

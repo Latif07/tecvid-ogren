@@ -199,12 +199,13 @@ run(async () => {
 
   await check('delete account screen: also erasing this phone leaves only language and theme', async () => {
     const { page, context, go } = await open({ startUser: 'a@test.dev', accounts: { 'a@test.dev': 'secret1' } });
-    await page.evaluate(() => { localStorage.setItem('tecvid-ogren.renk', 'mor'); window.__TECVID.S().ilerleme.u1 = { en: 90 };
+    await page.evaluate(() => { localStorage.setItem('tecvid-ogren.meetings.v1', 'old data'); localStorage.setItem('tecvid-ogren.renk', 'mor'); window.__TECVID.S().ilerleme.u1 = { en: 90 };
       return new Promise(done => { const r = indexedDB.open('tecvid-notses', 1); r.onupgradeneeded = () => r.result.createObjectStore('s'); r.onsuccess = () => { const x = r.result.transaction('s', 'readwrite'); x.objectStore('s').put('v', 'k'); x.oncomplete = () => { r.result.close(); done(); }; }; }); });
     await fillDelete(page, go, 'secret1', true);
     await page.click('#delOk'); await page.click('.modal >> text=Evet, sil');
     await page.waitForFunction(() => window.__TECVID && !window.__TECVID.S().ilerleme.u1 && !localStorage.getItem('tecvid-ogren.bulut'), null, { timeout: 30000 });
     assert.strictEqual(await page.evaluate(() => new Promise(done => { const r = indexedDB.open('tecvid-notses'); r.onsuccess = () => { const q = r.result.transaction('s').objectStore('s').count(); q.onsuccess = () => done(q.result); }; })), 0);
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('tecvid-ogren.meetings.v1')), 'old data', 'data of the removed meeting feature is never deleted');
     await context.close();
   });
 

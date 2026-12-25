@@ -116,7 +116,6 @@
         ${isChildProfile() ? satir('okumaRaporu', t('Okuma raporu'), t('Okuyuşundaki hatalar ve gelişimin')) : ''}
         ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
         ${S.ayar.mesk ? satir('mesk', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
-        ${isChildProfile() ? '' : satir('meetings', t('Toplantı tutanağı'), t('Yoklama, kararlar ve PDF tutanak'))}
         ${isChildProfile() ? '' : satir('anaDuzenle', t('Ana sayfayı düzenle'), t('Kartlar, sıra ve hızlı erişim'))}
         ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
       </section>
@@ -170,12 +169,12 @@
   });
   // Everything the user made on this phone; language, theme and downloaded reciter audio stay
   async function eraseLocalData() {
-    const keep = ['tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses', OFFLINE_WANTED, OFFLINE_HIDDEN];
+    // 'meetings.v1' (+ its '.broken' copy) belongs to the removed meeting feature: the app no longer reads or deletes it
+    const keep = ['tecvid-ogren.meetings.v1', 'tecvid-ogren.meetings.v1.broken', 'tecvid-ogren.dil', 'tecvid-ogren.tema', 'tecvid-ogren.renk', 'tecvid-ogren.ses', OFFLINE_WANTED, OFFLINE_HIDDEN];
     try { Object.keys(localStorage).filter(k => /^(tecvid-ogren|hk)\./.test(k) && !keep.includes(k)).forEach(k => localStorage.removeItem(k)); } catch (e) { }
     // The app takes colour and theme from the profile state (the keys above only paint the first frame): carry them into the fresh one
     try { localStorage.setItem('tecvid-ogren.v1', JSON.stringify({ ayar: { renk: S.ayar.renk, tema: S.ayar.tema } })); } catch (e) { }
     const ln = LN(); if (ln) { try { await ln.cancel({ notifications: [...REMINDER_ID, ...WEEK_ID].map(id => ({ id })) }); } catch (e) { } }
-    await meetingCancelReminders();
     await Promise.all(['tecvid-notses', 'husn-harf-ses'].map(clearDatabase));
   }
   EKRAN.hesapSil = function () {
@@ -187,7 +186,7 @@
         <ul><li>${PR.liste.length > 1 ? t('{0} profilin ilerlemesi ve notları (çocuk profilleri dahil)', PR.liste.length) : t('İlerlemen ve notların')}</li><li>${t('Katıldığın sınıflardaki kaydın ve gönderdiğin ses kayıtları')}</li><li id="delOwn" hidden></li></ul></article>
       <article class="kart form">
         ${withPassword ? `<label>${t('Onay için şifreni yaz')}<input id="delPassword" type="password" autocomplete="current-password"></label>` : `<p>${t('Onay için Google hesabını bir kez daha seçmen istenecek.')}</p>`}
-        <label class="secim-satir"><input type="checkbox" id="delLocal"> ${t('Bu telefondaki ilerlemeyi de sil')}${meetingHasData() ? ' ' + t('(toplantı tutanakları dahil)') : ''}</label>
+        <label class="secim-satir"><input type="checkbox" id="delLocal"> ${t('Bu telefondaki ilerlemeyi de sil')}</label>
         <p class="soluk kucukyazi">${t('İşaretlemezsen ilerlemen yalnızca bu telefonda kalır; uygulamayı hesapsız kullanmaya devam edersin.')}</p>
         <p class="hata" id="delError" role="alert"></p>
         <button class="btn genis ikincil" id="delRetry" hidden>${t('Tekrar dene')}</button>
@@ -237,7 +236,7 @@
 
   const SETTINGS_OPEN = new Set();   // Ayarlar'da açık bölümler (ekran yeniden çizilince kapanmasın)
   EKRAN.ayarlar = function () {
-    const yedek = JSON.stringify(meetingHasData() ? { ...S, meetings: meetingExport() } : S);
+    const yedek = JSON.stringify(S);
     const hk = B() && B().kullanici();
     const tema = S.ayar.tema || 'sistem';
     const hat = S.ayar.hatirlat || { acik: false, saat: '20:00' };
@@ -337,8 +336,8 @@
     app.querySelectorAll('[data-hiz]').forEach(b => b.onclick = () => { S.ayar.hiz = +b.dataset.hiz; saveState(); renderScreen(); });
     $('#kopyala').onclick = async () => { try { await navigator.clipboard.writeText(yedek); toast(t('Kopyalandı')); } catch (e) { const x = $('#yedek'); x.select(); document.execCommand('copy'); toast(t('Kopyalandı')); } };
     $('#geriyukle').onclick = () => {
-      try { const v = JSON.parse($('#yukle').value); if (!v.ilerleme || !v.gecmis) throw new Error(t('Geçersiz yedek')); const meetings = v.meetings; delete v.meetings;   // kept under their own key, never inside the synced state
-        S = birlestir(Object.assign(bos(), v), S); saveState(); if (meetings && meetings.data) { meetingMerge(meetings.data); meetingSave(); } toast(t('Yedek yüklendi')); homePage(); }
+      try { const v = JSON.parse($('#yukle').value); if (!v.ilerleme || !v.gecmis) throw new Error(t('Geçersiz yedek')); delete v.meetings;   // older backups may carry the removed meeting feature's data: never put it into the synced state
+        S = birlestir(Object.assign(bos(), v), S); saveState(); toast(t('Yedek yüklendi')); homePage(); }
       catch (e) { toast(t('Yedek okunamadı: ') + e.message); }
     };
     $('#sifirla').onclick = async () => {
@@ -607,7 +606,7 @@
       <div class="yas-kartlar">${AGE_CARDS.map(([k, ik, ad, alt]) => `<button class="yas-kart y-${k}" data-yas="${k}"><span>${ageIcon(k)}</span><b>${ad}</b><small>${alt}</small></button>`).join('')}</div>
       <p class="soluk kucukyazi">${t('Yaş grubu yalnızca uygulamayı yaşa göre ayarlamak için kullanılır ve bir daha sorulmaz. Ben → Profiller ve çocuk modu bölümünden değiştirilebilir.')}</p></main>`;
     app.querySelectorAll('[data-yas]').forEach(b => b.onclick = () => {
-      p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); meetingQueueSync(false); saveProfiles(); syncProfiles();
+      p.yas = b.dataset.yas; p.ad = $('#pAd').value.trim().slice(0, 20); p.d = Date.now(); saveProfiles(); syncProfiles();
       if (p.yas !== 'buyuk') S.ayar.seviye = 'cocuk';
       saveState();
       if (shouldAskLevel()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); }
@@ -665,7 +664,7 @@
       if (b.dataset.kaydet === 'yeni') {
         const id = 'p' + Date.now().toString(36);
         PR.liste.push({ id, ad, yas: yb.dataset.fy, d: Date.now() }); toast(t('Profil eklendi ✓'));
-      } else { const p = PR.liste.find(x => x.id === b.dataset.kaydet); p.ad = ad; p.yas = yb.dataset.fy; p.d = Date.now(); meetingQueueSync(false); toast(t('Kaydedildi ✓')); }
+      } else { const p = PR.liste.find(x => x.id === b.dataset.kaydet); p.ad = ad; p.yas = yb.dataset.fy; p.d = Date.now(); toast(t('Kaydedildi ✓')); }
       saveProfiles(); syncProfiles();
       if (oncekiCocuk !== isChildProfile()) { homePage(); return; }   // aktif profilin modu değişti
       yenile();
