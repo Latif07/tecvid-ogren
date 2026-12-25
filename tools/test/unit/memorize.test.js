@@ -66,7 +66,18 @@ run(async () => {
     const { page, context, go, S, errors } = await open({ ayar: Object.assign({}, STATE.ayar, { ezPay: false, ezTekrar: 1 }) });
     await go('ezberCalis', 112, 'yeni'); await page.waitForSelector('#ezKart .ez-ayet');
     assert.strictEqual(await page.locator('#ezKart .kelime.gizli').count(), 0, 'listening step shows everything');
+    assert.ok(await page.isVisible('#canliBar [data-ez-tekrar="10"]'), 'the repeat choice is next to the play button, without opening the settings');
+    await page.click('#canliBar [data-ez-tekrar="3"]');
+    await page.evaluate(() => window.__TECVID.canliTest.kur({}));   // while a reading is being followed the choice does nothing
+    await page.click('#canliBar [data-ez-tekrar="5"]');
+    assert.strictEqual(await S('s => s.ayar.ezTekrar'), 3);
+    await page.evaluate(() => window.__TECVID.canliTest.kur(null));
     await page.evaluate(() => { window.__media.autoEnd = true; });
+    await page.click('button.ez-mik');
+    await page.waitForFunction(() => window.__media.played.filter(u => /112001|112_1\./.test(u)).length === 3 && window.__media.played.filter(u => /112002|112_2\./.test(u)).length >= 1, null, { timeout: 30000 });
+    await page.click('#canliBar [data-ez-tekrar="1"]');   // changing the choice stops the playback
+    assert.strictEqual(await page.locator('button.ez-mik.caliyor').count(), 0);
+    await page.evaluate(() => { window.__media.played.length = 0; });
     await page.click('button.ez-mik');
     await page.waitForFunction(() => window.__media.played.filter(u => /11200[1-9]|112_\d/.test(u)).length >= 3 && /sonraki adıma/.test(document.querySelector('.canli-durum').textContent));
     await page.click('#ezIleriAlt'); await page.waitForSelector('[data-ez-giz="2"]');

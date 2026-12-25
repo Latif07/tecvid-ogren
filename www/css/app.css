@@ -1786,6 +1786,10 @@ details.ko-hata > summary { min-height: 44px; display: flex; align-items: center
 .ez-arac .cip, .ez-tekrar-sec .cip, .tk-hizli .cip { min-height: 40px; font-size: .9rem; }
 
 .ez-mik.ez-ileri.caliyor { background: var(--kotu); border-color: var(--kotu); }
+.ez-repeat { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 4px; font-size: .85rem; font-weight: 700; }
+.ez-repeat div { display: flex; flex-wrap: wrap; justify-content: center; }
+.ez-repeat .cip { min-width: 46px; min-height: 44px; padding: 0 6px; margin: 2px; }
+main.ez-ekran.ez-listening { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
 
 /* Child appearance panel and parent island switches */
 .c-gorunum-panel { max-width: 420px; width: calc(100% - 24px); }
@@ -2162,28 +2166,6 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 .eb-detay summary { justify-content: flex-start; gap: 8px; }
 .eb-detay summary::after { margin-inline-start: auto; }
 
-/* Meeting report (meeting.js) */
-.mt-list { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; margin-top: 10px; cursor: pointer; }
-.mt-att { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
-.mt-who { display: flex; flex-direction: column; min-width: 0; } .mt-who small { color: var(--soluk); }
-.mt-mark { flex: 0 0 48px; height: 44px; font-size: 1.3rem; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--kart); color: var(--metin); }
-.mt-item { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; } .mt-no { flex: 0 0 22px; padding-top: 10px; color: var(--soluk); }
-.mt-fields { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.mt-fields textarea, .mt-fields input, main > input[data-f] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); }
-.mt-logo { max-width: 220px; max-height: 90px; display: block; margin: 8px 0; }
-.mt-summary { display: block; font-size: .9rem; color: var(--soluk); margin-top: 2px; }
-.mt-due { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: .9rem; } .mt-due input[type=date] { width: auto; }
-.mt-chk { display: flex; align-items: center; gap: 6px; } .mt-chk input { width: auto; }
-.mt-open { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--cizgi); }
-.mt-open .mt-mark { flex: 0 0 44px; } .mt-open-text { flex: 1; text-align: left; background: none; border: 0; padding: 0; color: var(--metin); font: inherit; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
-.mt-open-text small { color: var(--soluk); } .mt-open.late .mt-open-text small, .mt-open.today .mt-open-text small { color: #c0392b; font-weight: 600; } .mt-open.soon .mt-open-text small { color: #d9822b; font-weight: 600; }
-.mt-warn { background: rgba(217,130,43,.15); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
-.mt-item .link { flex: 0 0 44px; min-height: 44px; margin: 0; padding: 0; text-decoration: none; }
-.mt-fields input, .mt-fields textarea, main > input[data-f], input[type=date][data-f] { min-height: 44px; }
-label.btn { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-input[type=date][data-f] { font: inherit; padding: 8px; border: 1px solid var(--cizgi); border-radius: 8px; background: var(--kart); color: var(--metin); }
-[data-add] { margin-top: 8px; }
-
 /* ---------------------------------------------------------------- "Tezhip" identity: emerald and gold, mihrab arch, serif headings */
 :root { --serif: "Bitstream Charter", Charter, Georgia, "Noto Serif", serif; --gold: #c9a04a; --gold-light: #e6c675; --gold-ink: #7a5c17; --on-deep: #f6ecd2; }
 :root[data-tema="koyu"] { --gold-ink: #e0b45a; }
@@ -2295,6 +2277,13 @@ body.cocuk-modu .alt-menu.n4 button { min-width: 0; font-size: min(.8rem, 3.5vw)
 .bo-reward > span:first-child { font-size: 1.6rem; } .bo-reward > span:last-child { min-width: 0; overflow-wrap: anywhere; } .bo-reward small { display: block; font-size: .75rem; color: #5a635e; }
 .bo-given { grid-column: 1 / -1; min-height: 52px; border: 0; border-radius: 16px; background: #ffd24a; color: #1f2a26; font: inherit; font-weight: 800; }
 .bo-reward-set .alan input { width: 100%; }
+.bo-repeat { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-weight: 800; }
+.bo-repeat button { min-width: 72px; min-height: 48px; padding: 0 12px; border: 2px solid var(--cizgi); border-radius: 99px; background: var(--bg); color: var(--metin); font: inherit; font-weight: 800; }
+.bo-repeat button[aria-pressed="true"] { border-color: var(--ana); background: var(--iyi-bg); }
+.bo-ayah.playing { background: var(--iyi-bg); border-radius: 12px; }
+.bo-now { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px 8px 16px; border-radius: 18px; background: #0c3b2e; color: #fff; box-shadow: var(--golge); }
+.bo-now[hidden] { display: none; }
+.bo-now button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 99px; background: #fffaf0; color: #0c3b2e; font: inherit; font-weight: 800; }
 .dv-game { overflow: hidden; border-radius: 22px; background: var(--kart); box-shadow: var(--golge); border: 2px solid var(--cizgi); }
 .dv-game > svg { display: block; width: 100%; height: 130px; }
 .dv-game > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 14px; }

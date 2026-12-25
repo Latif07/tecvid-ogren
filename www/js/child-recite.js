@@ -7,6 +7,7 @@
 'use strict';
 const PEARLS_PER_CHEST = 30;
 const RECITE_MAX_AYAHS = 20;          // "short surah": the children's memorisation list is all within this
+const RECITE_REPEATS = [3, 5];        // how often each ayah is played in the listen and repeat steps (first = default)
 const REWARD_MAX_LENGTH = 60;
 const pearlKey = id => 'tecvid-ogren.pearls.' + id;
 function loadPearls(id = PR.aktif) {
@@ -67,9 +68,11 @@ function bindChest() {
 // ------------------------------------------------------------ the short surahs the child already has
 const reciteList = () => Object.keys(S.ezber || {}).map(Number).filter(n => { const c = ayahCount(n); return c > 0 && c <= RECITE_MAX_AYAHS; }).sort((a, b) => b - a);
 let reciteState = null;   // { n, step: 0 listen | 1 repeat | 2 hide | 3 recite }
+let recitePlaying = false;   // a repeated playback owns the counter and the buttons of the drawn screen
 function openRecite(n) { reciteState = null; navigateTo('reciteToElder', n || ''); }
 
 EKRAN.reciteToElder = function (n) {
+  if (recitePlaying) stopAudio();   // a redraw (e.g. after a cloud sync) would replace the counter and Stop while the audio goes on
   if (!isChildProfile()) return homePage();
   n = +n;
   const ui = CHILD_MODE.ui;
@@ -90,7 +93,8 @@ EKRAN.reciteToElder = function (n) {
     return;
   }
   if (!reciteState || reciteState.n !== n) reciteState = { n, step: 0 };
-  const R = reciteState, v = loadPearls(), today = isoToday(), recite = R.step === 3;
+  const R = reciteState, v = loadPearls(), today = isoToday(), recite = R.step === 3, repeating = R.step < 2;
+  const times = RECITE_REPEATS.includes(S.ayar.reciteRepeat) ? S.ayar.reciteRepeat : RECITE_REPEATS[0];
   const steps = [t('Dinle'), t('Tekrar et'), t('Gizle'), t('Oku')];
   const guide = [t('Dinle ve parmağınla takip et.'), t('Bir ayeti dinle, sonra sen söyle.'), t('Kelimelerin yarısı saklandı. Takılırsan kelimeye dokun.'), t('Bakmadan oku, büyüğün dinlesin.')][R.step];
   const hidden = wi => recite || (R.step === 2 && wi % 2 === 1);
@@ -98,7 +102,7 @@ EKRAN.reciteToElder = function (n) {
     const a = i + 1, r = n + ':' + a; let o = 0;
     const words = ayah.split(' ').map((w, wi) => { const html = wordHTML(r, w, o); o += w.length + 1; return `<span class="kelime${hidden(wi) ? ' gizli' : ''}">${html}</span>`; }).join(' ');
     const number = recite ? `<span class="bo-no">${a}</span>`
-      : `<button class="bo-no bo-play" data-ses="${ayahUrl(r)}" data-yedek="${ayahUrl(r, RECITERS[0].klasor)}" aria-label="${t('{0}. ayeti dinle', a)}"><span aria-hidden="true">▶</span>${a}</button>`;
+      : `<button class="bo-no bo-play" ${repeating ? `data-bo-play="${a}"` : `data-ses="${ayahUrl(r)}" data-yedek="${ayahUrl(r, RECITERS[0].klasor)}"`} aria-label="${t('{0}. ayeti dinle', a)}"><span aria-hidden="true">▶</span>${a}</button>`;
     const got = v.days[r] === today;
     return `<div class="bo-ayah">${number}<div class="bo-words ayet" dir="rtl" lang="ar">${words}</div><span class="bo-dot" role="img" aria-label="${got ? t('Bugünün incisi alındı') : t('Bu ayetin incisi bekliyor')}">${pearlIcon(28, !got)}</span></div>`;
   }).join('');
@@ -106,14 +110,31 @@ EKRAN.reciteToElder = function (n) {
   app.innerHTML = `${pageHeader(title, true, pill())}<main class="cocuk-ekran bo">
     <ol class="bo-steps">${steps.map((label, i) => `<li><button class="${i < R.step ? 'done' : i === R.step ? 'on' : ''}" data-bo-step="${i}" ${i === R.step ? 'aria-current="step"' : ''}><span>${i < R.step ? '✓' : i + 1}</span>${label}</button></li>`).join('')}</ol>
     <section class="bo-card"><div class="bo-head">${window.MASKOT(48)}<div><h2>${esc(surahNumberName(n))}</h2><p>${guide}</p></div><span class="ar" lang="ar" dir="rtl">${esc(x.ar)}</span></div>
+      ${repeating ? `<div class="bo-repeat" role="group" aria-label="${t('Her ayet kaç kez okunsun?')}"><span>${t('Her ayet')}</span>${RECITE_REPEATS.map(k => `<button data-bo-times="${k}" aria-pressed="${k === times}">${t('{0} kez', k)}</button>`).join('')}</div>` : ''}
       ${R.step === 0 ? `<button class="btn genis c-btn" id="boPlayAll">▶ ${t('Hepsini dinle')}</button>` : ''}${besmele}${rows}
       ${recite ? `<p class="bo-peek">${t('Takılırsan:')} <button id="boHint">${t('ipucu göster')}</button></p>` : ''}</section>
+    ${repeating ? `<div class="bo-now" id="boNow" hidden><b id="boCount" role="status"></b><button id="boStop">⏹ ${t('Durdur')}</button></div>` : ''}
     ${recite ? `<section class="bo-parent"><p>🔒 ${t('Bu düğmeler anne-baba için')}</p><div><button class="bo-again" id="boAgain">${t('Bir daha çalışalım')}</button><button class="bo-yes" id="boApprove">${t('Okudu, maşallah!')}</button></div></section>${chestCard()}`
       : `<button class="btn genis ${R.step === 0 ? 'ikincil' : 'c-btn'}" id="boNext">${t('Sonraki ›')}</button>`}</main>`;
   const goStep = step => { stopAudio(); R.step = step; renderScreen(); window.scrollTo(0, 0); };
   app.querySelectorAll('[data-bo-step]').forEach(b => b.onclick = () => goStep(+b.dataset.boStep));
   const next = $('#boNext'); if (next) next.onclick = () => goStep(R.step + 1);
-  const all = $('#boPlayAll'); if (all) all.onclick = () => playSequence((n !== 1 && n !== 9 ? [ayahUrl('1:1')] : []).concat(x.ayet.map((_, i) => ayahUrl(n + ':' + (i + 1)))), all);
+  // Plays the given ayahs (0 = the basmala, once), each one `times` times, with a counter and a stop button
+  const playRepeated = (ayahs, button) => {
+    const items = ayahs.flatMap(a => a ? Array.from({ length: times }, (_, k) => ({ a, k: k + 1, r: n + ':' + a })) : [{ a: 0, r: '1:1' }]);
+    const bar = $('#boNow'), count = $('#boCount');
+    playSequence(items.map(it => ayahUrl(it.r)), button, items.map(it => ayahUrl(it.r, RECITERS[0].klasor)), i => {
+      app.querySelectorAll('.bo-ayah.playing').forEach(row => row.classList.remove('playing'));
+      recitePlaying = i >= 0; bar.hidden = i < 0; if (i < 0) return;
+      const it = items[i], row = it.a ? app.querySelectorAll('.bo-ayah')[it.a - 1] : null;
+      count.textContent = it.a ? t('{0}. ayet · {1}/{2}', it.a, it.k, times) : t('Besmele');
+      if (row) { row.classList.add('playing'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }   // centred: the sticky counter covers the bottom edge
+    });
+  };
+  const all = $('#boPlayAll'); if (all) all.onclick = () => playRepeated((n !== 1 && n !== 9 ? [0] : []).concat(x.ayet.map((_, i) => i + 1)), all);
+  app.querySelectorAll('[data-bo-play]').forEach(b => b.onclick = () => playRepeated([+b.dataset.boPlay], b));
+  const stop = $('#boStop'); if (stop) stop.onclick = () => stopAudio();
+  app.querySelectorAll('[data-bo-times]').forEach(b => b.onclick = () => { stopAudio(); S.ayar.reciteRepeat = +b.dataset.boTimes; saveState(); renderScreen(); });
   app.querySelectorAll('.bo-words .kelime.gizli').forEach(w => w.onclick = () => { if (!recite) w.classList.remove('gizli'); });
   const hint = $('#boHint'); if (hint) hint.onclick = () => { const w = app.querySelector('.bo-words .kelime.gizli'); if (w) w.classList.remove('gizli'); if (!app.querySelector('.bo-words .kelime.gizli')) hint.disabled = true; };
   if (!recite) return;

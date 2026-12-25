@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
 const OUT = process.env.COVERAGE_DIR;
-const VENDOR = /\/js\/(firebase\/|ort\/|capacitor\.js|jspdf\.umd\.min\.js)/;
+const VENDOR = /\/js\/(firebase\/|ort\/|capacitor\.js)/;
 let seq = 0;
 
 function dump(entries) {

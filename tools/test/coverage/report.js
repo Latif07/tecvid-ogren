@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 
 const WWW = path.resolve(__dirname, '../../../www');
-const VENDORED = new Set(['capacitor.js', 'jspdf.umd.min.js']);
+const VENDORED = new Set(['capacitor.js']);
 // Pure data / translation tables: reported, but also left out of the second ("logic only") figure
 const DATA = new Set(['ayahs.js', 'content.js', 'content-en.js', 'data-en.js', 'dil-en.js', 'mushaf.js', 'okunus.js', 'ruku.js', 'ses-harita.js', 'soru-seviye.js', 'sureler.js', 'tecvid-renk.js', 'tr-yazim-hazir.js', 'surumler.js', 'firebase-config.js']);
 
