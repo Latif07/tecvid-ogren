@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.133';
+  const SURUM = '1.0.134';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.134', t: '2026-12-25', sa: '14:00', l: [
+      'Çocuk modu: Büyüğüme Okuyorum (dinle, tekrar et, gizle, oku) ve anne-babanın ödül seçtiği inci sandığı',
+      'Çocuk modu: Oyunlar sekmesi ve İnci Dalgıcı oyunu',
+    ] },
     { s: '1.0.133', t: '2026-12-25', sa: '13:00', l: [
       'Yeni gün artık gece yarısında başlıyor (Türkiye’de 03:00 yerine 00:00)',
       'Hatimde günlük hedef gün içinde küçülmüyor',
