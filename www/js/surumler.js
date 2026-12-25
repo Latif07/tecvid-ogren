@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.135';
+  const SURUM = '1.0.136';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.136', t: '2026-12-25', sa: '17:00', l: [
+      'Çocuk oyunları: Ayet Treni (âyetleri dinleyip sıraya diz) ve Harf Gökyüzü (harfleri sırayla birleştir)',
+    ] },
     { s: '1.0.135', t: '2026-12-25', sa: '16:00', l: [
       'Ramazan Yolu: çocuk modunda her güne bir fener ve 3 güzel iş (Ramazan’a 30 gün kala açılır)',
       'Ramazan hatmi: bayramdan önce bitirmek için günlük sayfa hedefi',
