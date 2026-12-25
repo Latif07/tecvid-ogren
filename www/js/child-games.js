@@ -4,7 +4,7 @@
 'use strict';
 const DIVER_QUESTIONS = 5;
 // Letters that sound alike are never offered together
-const DIVER_SOUND_ALIKE = ['اع', 'سصث', 'زذظ', 'تط', 'كق', 'هحخ', 'دض'];
+const DIVER_SOUND_ALIKE = ['اع', 'سصث', 'زذظ', 'تط', 'كق', 'هحخ', 'دض', 'ضظ'];
 let diverState = null;   // { list: [{ target, options }], i, mistakes, missed, done, stars, sticker }
 function diverQuestions() {
   const letters = CHILD_MODE.ui.letters.filter(h => h !== 'لا');
