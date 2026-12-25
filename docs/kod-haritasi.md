@@ -22,11 +22,19 @@ Ekranlar: ayetAra:20
 ## bulut.js (269 satır)
 Üst düzey: authReady:14 auth:15 authListeners:16 emitAuthChange:17 app:20 AUTH_ERRORS:27 AUTH_ERRORS_EN:40 normalizeText:54 turkishError:55 isReady:56 googleAuth:59 Cap:61 idToken:83 credential:85 profileDoc:128 CODE_CHARS:134 newCode:135 loginRequired:136 networkError:137 withTimeout:139 eraseQuery:141 entryDoc:147 eraseClass:149 eraseMembership:155
 
+## child-games.js (77 satır)
+Ekranlar: cocukOyun:23 pearlDiver:32
+Üst düzey: DIVER_QUESTIONS:5 DIVER_SOUND_ALIKE:7 diverState:8 diverQuestions:9 letters:10 alike:11 newDive:18 SEA_ART:20 childTopBar:21 best:26 listen:50 sound:51 answered:54
+
 ## child-guard.js (60 satır)
 Ekranlar: parentGate:11
 Üst düzey: PARENT_GATE:4 CHILD_ISLANDS:5 CHILD_LIMITS:6 parentGateOpen:7 askParentLock:9 profileScreen:18 childUsedSeconds:26 childLimitSeconds:27 childLimitSection:28 main:29 cur:30 childTickCount:39 childGuardTick:40 childLimitCheck:47 limit:48 box:49
 
-## cocuk.js (1260 satır)
+## child-recite.js (155 satır)
+Ekranlar: reciteToElder:71
+Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 REWARD_MAX_LENGTH:10 pearlKey:11 loadPearls:12 savePearls:16 removePearls:19 awardPearls:24 chestPearls:30 parentConfirm:33 pearlIcon:41 chestIcon:44 chestCard:48 bindChest:56 reciteList:67 reciteState:68 openRecite:69 title:76 steps:93 guide:94 hidden:95 rows:96 besmele:104 goStep:112 next:114 all:115 hint:117 stillHere:120 surahScreen:133 profileScreen:144
+
+## cocuk.js (1272 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 HarfSes:138 MASCOT_COLORS:184 mascotColor:185 MASKOT:186 PIN_KEY:195 acikKadar:196 pinOzet:197 pinAl:198 pinYaz:199 sayiYazi:200 lockDialog:212 ebeveynKilidi:254 pinDegistir:259 LETTER_INFO:266 reducedMotion:276 NON_CONNECTING:277 SIMILAR_LETTERS:278 VOWEL_MARKS:279 VOWEL_NAMES:280 VOWEL_PLACES:282 THIN_LETTERS:283 readSyllable:284 bareLetterSound:289 longVowel:290 randomInt:293 pickOne:294 karistir:295 esc:296 arabicSpan:297 BASMALA:298 SPOKEN_READING:300 spokenInstruction:302 ICON_READ:303 WORD_EXAMPLES:305 PRAISE:309
 
 ## core.js (631 satır)
@@ -54,8 +62,8 @@ Ekranlar: ebAlistirma:30 kitapSayfa:120
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
 
-## hesap-ekranlari.js (834 satır)
-Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:146 readProfileData:147 writeProfileData:148 handOverCodes:150 downloadAllProfiles:156 clearDatabase:165 eraseLocalData:172 SETTINGS_OPEN:238 REMINDER_ID:356 reminderPhrases:359 reminderText:364 scheduleReminder:376 testNotification:401 fullWordHTML:412 HADITH_AR:418 hadithText:419 hadithSource:420 AGE_CARDS:422 ageIcon:424 avatar:425 LEVEL_TOPICS:435 LEVEL_READING:446 levelPick:447 SVO:457 svOkut:475 levelReadingStatus:500 startLevelTest:501 finishLevelTopic:509 levelNext:518 levelNeverSeen:534 finishLevelTest:535 placeByLevel:541 LEVEL_STATUS:560 shouldAskLevel:575 SECTION_GROUPS:707 badges:708 thisWeekCard:726 progressTabs:746 bindProgressTabs:747 showOpening:802 CHILD_MODE:816 MESHK_STATE:820 meshkParts:821 altRef:830
+## hesap-ekranlari.js (836 satır)
+Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:146 readProfileData:147 writeProfileData:148 handOverCodes:150 downloadAllProfiles:156 clearDatabase:165 eraseLocalData:172 SETTINGS_OPEN:238 REMINDER_ID:357 reminderPhrases:360 reminderText:365 scheduleReminder:377 testNotification:402 fullWordHTML:413 HADITH_AR:419 hadithText:420 hadithSource:421 AGE_CARDS:423 ageIcon:425 avatar:426 LEVEL_TOPICS:436 LEVEL_READING:447 levelPick:448 SVO:458 svOkut:476 levelReadingStatus:501 startLevelTest:502 finishLevelTopic:510 levelNext:519 levelNeverSeen:535 finishLevelTest:536 placeByLevel:542 LEVEL_STATUS:561 shouldAskLevel:576 SECTION_GROUPS:709 badges:710 thisWeekCard:728 progressTabs:748 bindProgressTabs:749 showOpening:804 CHILD_MODE:818 MESHK_STATE:822 meshkParts:823 altRef:832
 
 ## hocabul.js (60 satır)
 Üst düzey: FMIN:6 percentile:7 yarim:8 tMin:11 yin:12 extractFeatures:25 compareFeatures:48 nearestMatch:54 api:57

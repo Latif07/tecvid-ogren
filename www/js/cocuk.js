@@ -417,7 +417,17 @@
     // Yoklama yıldızları (c.yk[ada] = en iyi doğru sayısı) da toplamda sayılır: bildiğini gösteren çocuk da ödüllenir
     const quizStars = () => Object.values(C().yk || {}).reduce((a, v) => a + (+v || 0), 0);
     const legacyLetterStars = () => Object.keys(C().d).filter(k => /^(h|ht)\d+$/.test(k)).reduce((a, k) => a + ownStars(k), 0);   // stars earned in the old per-letter path stay counted
-    const toplamYildiz = () => DURAK.reduce((a, d) => a + ownStars(d.id), 0) + legacyLetterStars() + quizStars();
+    const GAMES = ['diver'];   // games outside the journey; their best stars are kept like a station's (c.d[id])
+    const toplamYildiz = () => DURAK.reduce((a, d) => a + ownStars(d.id), 0) + GAMES.reduce((a, id) => a + ownStars(id), 0) + legacyLetterStars() + quizStars();
+    // A finished game round: the best result is kept, so replaying cannot pile up stars. Returns a newly earned sticker, if any
+    function recordGame(id, y) {
+      const c = C(), before = c.d[id] || { y: 0, n: 0 }, oldTotal = toplamYildiz();
+      c.d[id] = { y: Math.max(before.y || 0, y), n: (before.n || 0) + 1, t: Date.now(), last: y };
+      c.gun[bugun()] = (c.gun[bugun()] || 0) + Math.max(1, c.d[id].y - (before.y || 0));
+      const total = Math.floor(toplamYildiz() / STICKER_STEP);
+      seriGuncelle(); kaydet();
+      return total > Math.floor(oldTotal / STICKER_STEP) ? STICKERS[Math.min(STICKERS.length - 1, total - 1)] : null;
+    }
     // Consecutive days with at least one finished station (today may still be empty)
     const streakDays = () => { let n = 0, g = new Date(); if (!(C().gun[bugun()] > 0)) g.setDate(g.getDate() - 1); for (; ; g.setDate(g.getDate() - 1)) { if (C().gun[localDateKey(g)] > 0) n++; else break; } return n; };
     let openIslands = null;   // islands opened on the map (default: only the current one)
@@ -1251,7 +1261,9 @@
     // Yalnız yerel testte: soru üreticileri doğrudan denensin (seçeneklerde "false/undefined" var mı, doğru cevap seçenekte mi)
     if (location.hostname === 'localhost') window.__cocukY = () => Y;
     if (location.hostname === 'localhost') window.__cocukTest = { sureYukle: api.sureYukle, SR: getSurah, yoklamaBaslat: startQuiz, sorularHazirla: prepareQuestions, yoklamaSorulari: quizQuestions, DURAK, harekeSorusu: vowelQuestion, okumaSorusu: readingQuestion, isaretSorusu: signQuestion, harfSorusu: letterQuestion };
-    return { Y: () => Y, adaKapali: islandClosed, gecildi: islandPassed, yoklamaBaslat: startQuiz, molaTest: dk => api.molaTest(dk), HarfSesSayi: () => HarfSes.sayi('h:'), DURAK, toplamYildiz, siradaki, ebeveynKilidi, MASKOT, yildiz: starsOf, D: () => D, okunus: readingOf };
+    const ui = { muteButton, parentButton, isMuted, isYoungChild, tick: tik, praise: PRAISE, letters: LETTERS, letterName,
+      applySoundSettings: () => { mascotColor = C().renk || 'altin'; applySoundSettings(); } };
+    return { ui, recordGame, Y: () => Y, adaKapali: islandClosed, gecildi: islandPassed, yoklamaBaslat: startQuiz, molaTest: dk => api.molaTest(dk), HarfSesSayi: () => HarfSes.sayi('h:'), DURAK, toplamYildiz, siradaki, ebeveynKilidi, MASKOT, yildiz: starsOf, D: () => D, okunus: readingOf };
   };
   window.ebeveynKilidi = ebeveynKilidi;
   window.ebeveynPin = { var: () => !!pinAl(), degistir: pinDegistir, kilitle: () => { acikKadar = 0; } };
