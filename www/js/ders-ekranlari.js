@@ -162,13 +162,17 @@
       sp.onclick = cal_; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cal_(); } };
     });
   }
-  // Harf sesi: hocanın kaydı ('h:<harf>', HarfSes) varsa o çalar; yoksa yedek olarak harfin adı yapay sesle okunur (yedek: true)
+  // Letter sound order: teacher recording (HarfSes), shipped recording, device Arabic voice, then the Turkish name in the synthetic voice (yedek: true)
   const findLetterName = h => ((window.TC.HARFLER || []).find(x => x[0] === h) || [])[1] || '';
   // Spoken Arabic names of the letters, for the device's Arabic voice (used when no recorded letter sound exists)
   const ARABIC_LETTER_NAMES = { 'ا': 'أَلِف', 'ب': 'بَاء', 'ت': 'تَاء', 'ث': 'ثَاء', 'ج': 'جِيم', 'ح': 'حَاء', 'خ': 'خَاء', 'د': 'دَال', 'ذ': 'ذَال', 'ر': 'رَاء', 'ز': 'زَاي', 'س': 'سِين', 'ش': 'شِين', 'ص': 'صَاد', 'ض': 'ضَاد', 'ط': 'طَاء', 'ظ': 'ظَاء', 'ع': 'عَيْن', 'غ': 'غَيْن', 'ف': 'فَاء', 'ق': 'قَاف', 'ك': 'كَاف', 'ل': 'لَام', 'م': 'مِيم', 'ن': 'نُون', 'ه': 'هَاء', 'و': 'وَاو', 'ي': 'يَاء' };
-  // Play a letter (key 'h:<letter>') or syllable (key 'hr:<letter>:<0|1|2>') with the device's Arabic voice; false when no Arabic voice or unknown key
+  // Human recording of each letter name, shipped with the app (www/harf, MIT licence)
+  const letterClip = h => 'harf/h-' + h.codePointAt(0).toString(16).padStart(4, '0') + '.mp3';
+  // Play a letter (key 'h:<letter>'): the shipped recording, else the device's Arabic voice. Syllables ('hr:<letter>:<0|1|2>') always use the device voice. False when nothing can play
   async function speakArabicLetter(key, btn) {
-    const [tur, h, i] = String(key).split(':'); if (!h || !ARABIC_LETTER_NAMES[h] || typeof muezzinTtsAvailable !== 'function' || !muezzinTtsAvailable()) return false;
+    const [tur, h, i] = String(key).split(':'); if (!h || !ARABIC_LETTER_NAMES[h]) return false;
+    if (tur === 'h' && window.HarfSes && await HarfSes.playClip(letterClip(h), btn)) return true;
+    if (typeof muezzinTtsAvailable !== 'function' || !muezzinTtsAvailable()) return false;
     const metin = tur === 'hr' ? h + ['\u064E', '\u0650', '\u064F'][+i || 0] : ARABIC_LETTER_NAMES[h];
     try { Sesli.sus(); if (window.stopAudio) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); const D = window.SesDugme; if (btn && D) D.caliyor(btn); const ok = await muezzinTtsSpeak(metin).then(() => true, e => !!e && /^(canceled|interrupted)$/.test(e.error || ''));   // a cut-off by another sound is fine; a real failure (no Arabic voice) falls back to the Turkish name
       if (btn && D) D.birak(btn); return ok; } catch (e) { return false; }
@@ -226,7 +230,7 @@
     bagla();
     // Harfe dokununca: kelime çalar (genel data-ses tıklaması) ve "Sen oku" kutusu o harfe göre açılır
     app.querySelectorAll('[data-mh]').forEach(b => b.addEventListener('click', ev => {
-      ev.stopPropagation(); playLetterSound(b.dataset.mh, b, true).then(r => { if (!r) cal(b.dataset.ses, b); });   // letter itself first (hoca → Arabic voice → Turkish name); Qur'an word only as a last resort
+      ev.stopPropagation(); playLetterSound(b.dataset.mh, b, true).then(r => { if (!r) cal(b.dataset.ses, b); });   // letter itself first (teacher → shipped recording → Arabic voice → Turkish name); Qur'an word only as a last resort
       app.querySelectorAll('.mh-harf.secili').forEach(x => x.classList.remove('secili')); b.classList.add('secili');
       const h = b.dataset.mh, [r, w, k] = M.kelime(i, h), kutu = $('#mhOku'); kutu.hidden = false;
       kutu.innerHTML = `<p><b class="ar mh-kelime">${k}</b></p><div class="satir sola"><button class="sesbtn" data-ses="${wordUrl(r, w)}">▶ ${t('Tekrar dinle')}</button><button class="sesbtn" id="mhSenOku">🎤 ${t('Sen oku')}</button></div><div id="mhSonuc"></div>`;

@@ -20,7 +20,7 @@ function alphabetWrong(hedef, adet, anahtar) {   // anahtar: 0 harf, 1 ad
   const rnd = a => a.slice().sort(() => Math.random() - 0.5);
   return [...rnd(once), ...rnd(diger)].slice(0, adet);
 }
-const listenAvailable = () => !!window.speakArabicLetter && typeof muezzinTtsAvailable === 'function' && muezzinTtsAvailable();   // listening drill needs the device's Arabic voice
+const listenAvailable = () => !!window.speakArabicLetter;   // the listening drill only asks single letters, which ship as recordings
 function makeAlphabetQuestion(mod) {
   return alphabetPool(10).map(h => {
     const yan = alphabetWrong(h, 3), sec = [h, ...yan].sort(() => Math.random() - 0.5);
@@ -63,7 +63,7 @@ EKRAN.ebAlistirma = function (mod) {
   app.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => {
     if (EBA.cevap != null) return; EBA.cevap = b.dataset.eb; const d = EBA.cevap === q.dogru; if (d) EBA.dogru++; alphabetProcess(q.h, d); renderScreen();
   });
-  const dn = $('#ebDinle'); if (dn) { dn.onclick = () => window.speakArabicLetter('h:' + q.h, dn); if (cevap == null) setTimeout(() => { if ($('#ebDinle') === dn) window.speakArabicLetter('h:' + q.h, dn); }, 350); }
+  const dn = $('#ebDinle'); if (dn) { dn.onclick = async () => { if (!(await window.speakArabicLetter('h:' + q.h, dn))) toast(t('Ses çalınamadı.')); }; if (cevap == null) setTimeout(() => { if ($('#ebDinle') === dn) window.speakArabicLetter('h:' + q.h, dn); }, 350); }
   const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; EBA.cevap = null; renderScreen(); };
 };
 // Eşleştir: her turda 5 harf ↔ 5 ad

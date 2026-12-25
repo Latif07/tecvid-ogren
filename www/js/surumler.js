@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.137';
+  const SURUM = '1.0.138';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.138', t: '2026-12-25', sa: '20:00', l: [
+      'Harf sesleri artık telefonun yapay sesi yerine insan kaydından',
+    ] },
     { s: '1.0.137', t: '2026-12-25', sa: '19:00', l: [
       'Ezber: her âyetin kaç kez okunacağı Dinle düğmesinin üstünde seçiliyor',
       'Büyüğüme Okuyorum: her âyeti 3 ya da 5 kez dinleme',

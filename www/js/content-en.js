@@ -541,6 +541,7 @@
     'Audio: everyayah.com āyah recordings (al-Husary, al-Minshawi, Abdul Basit, Alafasy, as-Sudais, al-Muaiqly, al-Ghamdi); word audio — Quran.com (audio.qurancdn.com).',
     'Coloured tajwīd: labels generated with the cpfair/quran-tajweed decision trees (CC BY 4.0).',
     'Tajwīd rules: sorularlaislamiyet.com tajwīd summary; papers of the Diyanet Muṣḥaf Review Board; SeekersGuidance on stop signs.',
+    'Letter sounds: arabic-alphabet-audio (github.com/razunatmohammed88-cyber), © 2025, MIT licence (harf/LICENSE.txt).',
     'Font: Scheherazade New — SIL International (OFL 1.1).',
     'Accounts and sync: Firebase (Google) — Apache 2.0 licensed SDK.',
     'Translation: Saheeh International (English) and Diyanet İşleri Başkanlığı (Turkish) — via tanzil.net/trans; non-commercial use, unchanged.',
