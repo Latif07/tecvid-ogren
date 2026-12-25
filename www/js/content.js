@@ -822,6 +822,7 @@ window.TC = (function () {
     "Sesler: everyayah.com ayet kayıtları (Husarî, Minşâvî, Abdülbâsıt, Afâsî, Sudeys, Muaykılî, Gâmidî); kelime sesleri — Quran.com (audio.qurancdn.com).",
     "Renkli tecvid: cpfair/quran-tajweed karar ağaçlarıyla üretilen etiketler (CC BY 4.0).",
     "Tecvid kuralları: sorularlaislamiyet.com tecvid özeti; Diyanet Mushafları İnceleme Kurulu tebliğleri; SeekersGuidance vakf işaretleri.",
+    "Harf sesleri: arabic-alphabet-audio (github.com/razunatmohammed88-cyber), © 2025, MIT lisansı (harf/LICENSE.txt).",
     "Yazı tipi: Scheherazade New — SIL International (OFL 1.1).",
     "Hesap ve eşitleme: Firebase (Google) — Apache 2.0 lisanslı SDK.",
     "Meal: Diyanet İşleri Başkanlığı (Türkçe) ve Saheeh International (İngilizce) — tanzil.net/trans üzerinden; ticari olmayan kullanım, değiştirilmeden.",

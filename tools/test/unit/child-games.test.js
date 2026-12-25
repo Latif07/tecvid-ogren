@@ -166,10 +166,10 @@ run(async () => {
     assert.strictEqual(await p.page.getAttribute('#trnPlayAll', 'aria-pressed'), 'true', 'still playing');
     await p.page.evaluate(() => window.__media.last.finish());
     await p.page.waitForFunction(() => window.__media.played.at(-1).includes('Husary_Muallim_128kbps/108002'));
-    // Sky without a recorded or Arabic voice: the Turkish name is spoken and must not swallow the next one
+    // Sky without a recording that can play or an Arabic voice: the Turkish name is spoken and must not swallow the next one
     await p.page.click('.ust .geri'); await p.page.click('#skyStart');
     await p.page.evaluate(() => {
-      window.HarfSes.var = () => false; window.muezzinTtsAvailable = () => false;
+      window.HarfSes.var = () => false; window.HarfSes.playClip = async () => false; window.muezzinTtsAvailable = () => false;
       window.speechSynthesis.speak = u => window.__media.spoken.push(u.text);   // never ends
       window.__media.spoken.length = 0;
     });

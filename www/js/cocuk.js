@@ -159,6 +159,17 @@
       sil: k => islem('readwrite', st => st.delete(k)).then(() => anahtarlar.delete(k)),
       al: k => islem('readonly', st => st.get(k)),
       dur() { if (calan) { calan.pause(); if (calan.src.startsWith('blob:')) URL.revokeObjectURL(calan.src); calan = null; } if (this._btn && window.SesDugme) window.SesDugme.birak(this._btn); this._btn = null; },
+      // Plays a letter clip shipped with the app (not a teacher recording); false when it cannot play
+      async playClip(url, btn) {
+        try {
+          Sesli.sus(); if (window.stopAudio) window.stopAudio(); this.dur();
+          const a = calan = new Audio(url);
+          const release = () => { if (calan === a && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } };
+          if (btn && window.SesDugme) { window.SesDugme.caliyor(btn); this._btn = btn; }
+          a.onended = release;
+          await a.play(); return true;
+        } catch (e) { const cut = e && e.name === 'AbortError'; if (!cut && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } return cut; }   // cut off by another sound is fine
+      },
       async cal(k, btn) {
         // Aynı düğmeye tekrar dokunulursa durur
         if (btn && this._btn === btn && calan && !calan.ended) { this.dur(); return false; }
@@ -646,7 +657,7 @@
       }
       if (d.tur === 'aile') {
         const kart = h => { const b = LETTER_INFO[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
-          return `<div class="c-aile-kart">${arabicSpan(h, 'dev')}<b>${esc(letterName(h))}</b><small>${nokta}</small>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(letterName(h))}">🗣️ ${t('Adını duy')}</button>`}</div>`; };
+          return `<div class="c-aile-kart">${arabicSpan(h, 'dev')}<b>${esc(letterName(h))}</b><small>${nokta}</small>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(letterName(h))}" data-letter="${h}">🗣️ ${t('Adını duy')}</button>`}</div>`; };
         return `<div class="c-tanis"><h2>${d.harfler.map(h => arabicSpan(h)).join(' ')}</h2><p>${t('Bu harfleri birlikte tanıyalım. Her harfe bak, adını dinle; şekillerine ve noktalarına dikkat et!')}</p><div class="c-aile">${d.harfler.map(kart).join('')}</div></div>`;
       }
       if (d.tur === 'harf') {
@@ -654,7 +665,7 @@
         // (besmele satırı EKRAN.cocukDurak içinde eklenir)
         const nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
         const sekiller = h === 'لا' || h === 'ا' ? '' : `<div class="c-sekiller"><div>${arabicSpan(h)}<small>${t('Tek')}</small></div><div>${arabicSpan(h + (NON_CONNECTING.has(h) ? '' : 'ـ'))}<small>${t('Başta')}</small></div><div>${arabicSpan((NON_CONNECTING.has(h) ? 'ـ' + h : 'ـ' + h + 'ـ'))}<small>${t('Ortada')}</small></div><div>${arabicSpan('ـ' + h)}<small>${t('Sonda')}</small></div></div>`;
-        return `<div class="c-tanis"><div class="c-dev-harf">${arabicSpan(h)}</div><h2>${esc(letterName(h))}</h2>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(letterName(h))}">🗣️ ${t('Adını duy')}</button>`}${WORD_EXAMPLES[h] && api.kelimeCal ? `<button class="c-dinle c-kelime-dinle" data-kelime="${WORD_EXAMPLES[h][0]}|${WORD_EXAMPLES[h][1]}">🎧 ${t('Kur\'an\'dan dinle')} <span class="ar" lang="ar">${WORD_EXAMPLES[h][2]}</span></button>` : ''}<p>${nokta}</p>${isYoungChild() ? '' : sekiller}</div>`;
+        return `<div class="c-tanis"><div class="c-dev-harf">${arabicSpan(h)}</div><h2>${esc(letterName(h))}</h2>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(letterName(h))}" data-letter="${h}">🗣️ ${t('Adını duy')}</button>`}${WORD_EXAMPLES[h] && api.kelimeCal ? `<button class="c-dinle c-kelime-dinle" data-kelime="${WORD_EXAMPLES[h][0]}|${WORD_EXAMPLES[h][1]}">🎧 ${t('Kur\'an\'dan dinle')} <span class="ar" lang="ar">${WORD_EXAMPLES[h][2]}</span></button>` : ''}<p>${nokta}</p>${isYoungChild() ? '' : sekiller}</div>`;
       }
       if (d.tur === 'hareke') {
         const i = d.h, ornek = ['ب', 'ت', 'ق'];
@@ -875,7 +886,7 @@
       const co = document.getElementById('cOyuna'); if (co) co.onclick = () => { D.adim = 'oyun'; api.ciz(); window.scrollTo(0, 0); };
       if (isMuted()) { /* kendiliğinden ses yok */ } else if (sq && sq.ses) setTimeout(() => HarfSes.cal(sq.ses, app.querySelector('.c-goster [data-hses]') || hop), 250); else if (sq && sq.ayetSes) setTimeout(() => api.ayetCal(sq.ayetSes, app.querySelector('[data-ayet]')), 250); else if (D.sonSoylenen !== suan + D.adim && !(sq && sq.yk && spokenInstruction.has(sq.yk))) { D.sonSoylenen = suan + D.adim; if (sq && sq.yk) spokenInstruction.add(sq.yk); setTimeout(() => { if (Sesli.acik && document.body.contains(hop)) balloonSpeak(hop, sesliMetin); }, 200); }
       app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (!(await HarfSes.cal(b.dataset.hses, b)) && window.speakArabicLetter) window.speakArabicLetter(b.dataset.hses, b); });
-      app.querySelectorAll('[data-hadi]').forEach(b => b.onclick = () => Sesli.dugmeyle(b, b.dataset.hadi));
+      app.querySelectorAll('[data-hadi]').forEach(b => b.onclick = async () => { if (!(window.speakArabicLetter && await window.speakArabicLetter('h:' + b.dataset.letter, b))) Sesli.dugmeyle(b, b.dataset.hadi); });   // shipped recording first; the Turkish name only when nothing else can play
       app.querySelectorAll('[data-kelime]').forEach(b => b.onclick = () => { const [r, w] = b.dataset.kelime.split('|'); Sesli.sus(); HarfSes.dur(); api.kelimeCal(r, +w, b); });
       saveStation();
       const gec = document.getElementById('cBuyuge'); if (gec) gec.onclick = () => api.buyugeGec();

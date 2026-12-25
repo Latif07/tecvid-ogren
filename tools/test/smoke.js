@@ -661,12 +661,12 @@ const EKRANLAR = [
       await sayfa.waitForSelector('.geri'); await sayfa.click('.geri');
       await sayfa.waitForSelector('details.bolum-grup');
       kontrol('Tecvid sekmesi: derse girip geri dönünce "İleri konular" açık kalıyor', await sayfa.evaluate(() => document.querySelector('details.bolum-grup[data-grup-ad="İleri konular"]').open));
-      // Letter sounds: with no recorded sound the device's Arabic voice speaks the letter name / syllable
-      const arSes = await sayfa.evaluate(async () => { const got = []; const ss = window.speechSynthesis; const orig = ss.speak.bind(ss); ss.speak = u => { got.push([u.text, u.lang]); setTimeout(() => u.onend && u.onend(), 5); }; const r = [await window.speakArabicLetter('h:ب'), await window.speakArabicLetter('hr:ب:1'), await window.speakArabicLetter('h:x')]; ss.speak = orig; return { r, got }; });
-      kontrol('harf sesi: kayıt yoksa Arapça ses harf adını (بَاء) ve hece (بِ) okuyor', arSes.r[0] === true && arSes.r[1] === true && arSes.r[2] === false && arSes.got[0][0] === 'بَاء' && arSes.got[0][1] === 'ar-SA' && arSes.got[1][0] === 'بِ', JSON.stringify(arSes));
-      // Listening drill: 'Sesi tanı' plays the Arabic letter name and offers letters as options
-      const sesAl = await sayfa.evaluate(async () => { const got = []; const ss = window.speechSynthesis; const orig = ss.speak.bind(ss); ss.speak = u => { got.push([u.text, u.lang]); setTimeout(() => u.onend && u.onend(), 5); }; window.__TECVID.git('ebAlistirma', 'ses'); await new Promise(r => setTimeout(r, 900)); const dn = document.querySelector('#ebDinle'); const secenek = [...document.querySelectorAll('.eb-secenek .ar')].map(x => x.textContent); if (dn) dn.click(); await new Promise(r => setTimeout(r, 200)); ss.speak = orig; return { var: !!dn, secenek: secenek.length, got: got.length && got[got.length - 1] }; });
-      kontrol('Elif-Ba alıştırma: "Sesi tanı" Dinle düğmesi Arapça sesle harf adını okuyor, şıklar harf', sesAl.var && sesAl.secenek === 4 && sesAl.got && sesAl.got[1] === 'ar-SA', JSON.stringify(sesAl));
+      // Letter sounds: single letters play the shipped recording; syllables (and a letter whose file cannot play) use the device's Arabic voice
+      const arSes = await sayfa.evaluate(async () => { const got = [], clips = []; const ss = window.speechSynthesis; const orig = ss.speak.bind(ss); ss.speak = u => { got.push([u.text, u.lang]); setTimeout(() => u.onend && u.onend(), 5); }; const real = HarfSes.playClip; HarfSes.playClip = async url => { clips.push(url); return true; }; const r = [await window.speakArabicLetter('h:ب'), await window.speakArabicLetter('hr:ب:1'), await window.speakArabicLetter('h:x')]; const clipSpoke = got.length; HarfSes.playClip = async () => false; r.push(await window.speakArabicLetter('h:ب')); HarfSes.playClip = real; ss.speak = orig; const file = await fetch(clips[0]); return { r, got, clips, clipSpoke, file: file.ok }; });
+      kontrol('harf sesi: harf uygulamadaki insan kaydından, hece Arapça sesle; kayıt çalmazsa harf adı Arapça sesle', arSes.r.join() === 'true,true,false,true' && arSes.clips.join() === 'harf/h-0628.mp3' && arSes.file && arSes.clipSpoke === 1 && arSes.got[0][0] === 'بِ' && arSes.got[0][1] === 'ar-SA' && arSes.got[1][0] === 'بَاء', JSON.stringify(arSes));
+      // Listening drill: 'Sesi tanı' plays the letter recording and offers letters as options
+      const sesAl = await sayfa.evaluate(async () => { const clips = []; const real = HarfSes.playClip; HarfSes.playClip = async url => { clips.push(url); return true; }; window.__TECVID.git('ebAlistirma', 'ses'); await new Promise(r => setTimeout(r, 900)); const dn = document.querySelector('#ebDinle'); const secenek = [...document.querySelectorAll('.eb-secenek .ar')].map(x => x.textContent); if (dn) dn.click(); await new Promise(r => setTimeout(r, 200)); HarfSes.playClip = real; return { var: !!dn, secenek: secenek.length, got: clips.length && clips[clips.length - 1] }; });
+      kontrol('Elif-Ba alıştırma: "Sesi tanı" Dinle düğmesi harfin kaydını çalıyor, şıklar harf', sesAl.var && sesAl.secenek === 4 && /^harf\/h-[0-9a-f]{4}\.mp3$/.test(sesAl.got), JSON.stringify(sesAl));
       // Ezber: due surahs are tappable chips
       await sayfa.evaluate(() => { const S = window.__TECVID.S(); const old = Date.now() - 40 * 864e5; S.ezber = { 114: { a: 6, tam: true, eklendi: old, bitti: old, son: old, kutu: 1, vade: 0 } }; window.__TECVID.git('ezber'); });
       await sayfa.waitForSelector('[data-ez-gun="114"]'); await sayfa.click('[data-ez-gun="114"]');
@@ -746,10 +746,10 @@ const EKRANLAR = [
       await sayfa.evaluate(() => { const E = window.__TECVID; });
       for (let g = 0; g < 8 && !(await sayfa.$('.harf-tablo')); g++) { const b = await sayfa.$('[data-sayfa]:not([disabled]):last-of-type'); if (!b) break; await b.click(); }
       await sayfa.waitForSelector('.harf-tablo .ar-ses', { state: 'attached' });
-      await sayfa.evaluate(() => { window.__tts.length = 0; document.querySelector('.harf-tablo .ar-ses').click(); });
-      await sayfa.waitForFunction(() => window.__tts.length >= 1);
-      const ha = await sayfa.evaluate(() => window.__tts[0]);
-      kontrol('Elif-Ba: harfe dokununca harfin adı okunuyor (Elif), Kur\'an kelimesi (İyyâke) değil', /\|(Elif|أَلِف)/.test(ha), ha);
+      await sayfa.evaluate(() => { window.__clips = []; window.__playClip = HarfSes.playClip; HarfSes.playClip = async url => { window.__clips.push(url); return true; }; document.querySelector('.harf-tablo .ar-ses').click(); });
+      await sayfa.waitForFunction(() => window.__clips.length >= 1);
+      const ha = await sayfa.evaluate(() => { HarfSes.playClip = window.__playClip; return window.__clips[0]; });
+      kontrol('Elif-Ba: harfe dokununca harfin kaydı (Elif) çalıyor, Kur\'an kelimesi (İyyâke) değil', ha === 'harf/h-0627.mp3', ha);
       // Çocuk modu sesi: â/î/û düzeltmesi, "Selâmün aleyküm" doğal okunur
       const ok_ = await sayfa.evaluate(() => [window.Sesli.okunus('Selâmün aleyküm! Bârekallah, Fâtiha'), window.Sesli.okunus('Ayn ve Ğayn')]);
       kontrol('çocuk sesi: okunuş düzeltmesi (â→a, Selamün aleyküm)', ok_[0] === 'Selamün aleyküm! Barekallah, Fatiha' && ok_[1] === 'Ayın ve Gayın', JSON.stringify(ok_));
@@ -1052,10 +1052,11 @@ const EKRANLAR = [
       const nSes = await sayfa.evaluate(() => document.querySelectorAll('#kkKart .kk-ses').length);
       kontrol('hap kart: nûn kartında harfler ve örnek kelimeler dokunulur (≥ 30 öğe)', nSes >= 30, String(nSes));
       await sayfa.evaluate(() => { [...document.querySelectorAll('#kkKart .kk-ses')].find(x => x.textContent.trim() === 'ب').click(); });
-      await sayfa.waitForFunction(() => window.__tts.length >= 1);
-      kontrol('hap kart: harfe (ب) dokununca harf adı okunuyor', await sayfa.evaluate(() => /\|(Be|بَاء)/.test(window.__tts[0])), await sayfa.evaluate(() => window.__tts[0]));
+      await sayfa.waitForFunction(() => window.__sesCalan.length >= 1);
+      kontrol('hap kart: harfe (ب) dokununca harfin kaydı çalıyor', await sayfa.evaluate(() => window.__sesCalan[0] === 'harf/h-0628.mp3'), await sayfa.evaluate(() => window.__sesCalan[0]));
+      await sayfa.evaluate(() => { window.__sesCalan = []; });
       await sayfa.evaluate(() => { const e = [...document.querySelectorAll('#kkKart .kk-ses')].find(x => x.textContent.trim().length > 5 && !/\s/.test(x.textContent.trim()) === false); (e || [...document.querySelectorAll('#kkKart .kk-ornek .kk-ses')][0]).click(); });
-      await sayfa.waitForFunction(() => window.__sesCalan.length >= 1 || window.__tts.length >= 2, null, { timeout: 5000 }).catch(() => { });
+      await sayfa.waitForFunction(() => window.__sesCalan.length >= 1 || window.__tts.length >= 1, null, { timeout: 5000 }).catch(() => { });
       kontrol('hap kart: örnek kelime/ifadeye dokununca Kur\'an sesi çalıyor (ya da sesi yoksa uyarı)', await sayfa.evaluate(() => window.__sesCalan.length >= 1 || !!document.querySelector('.toast')), await sayfa.evaluate(() => JSON.stringify(window.__sesCalan)));
       await sayfa.evaluate(() => { window.Audio = window.__AudioAsil3; });
       // Regression: reading-mode thumbnail CSS must not draw stripes on the page container; single-verse "read" gives a check mark, not a toast
