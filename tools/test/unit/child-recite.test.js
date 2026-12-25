@@ -87,6 +87,16 @@ run(async () => {
     assert.strictEqual(await p.page.isVisible('#boNow'), false);
     await p.page.waitForTimeout(200);
     assert.strictEqual((await files()).length, 2, 'nothing more plays after stop');
+    // a redraw while playing (cloud sync) stops the audio instead of leaving it without a counter and Stop
+    await p.page.evaluate(() => { window.__media.played.length = 0; });
+    await p.page.click('.bo-play >> nth=0'); await p.page.evaluate(() => renderScreen());
+    assert.strictEqual(await p.page.evaluate(() => window.__media.last.paused), true);
+    assert.strictEqual(await p.page.isVisible('#boNow'), false);
+    // the playing ayah is never behind the sticky counter, also on a small phone
+    await p.page.setViewportSize({ width: 320, height: 480 });
+    await p.page.click('.bo-play >> nth=2');
+    await p.page.waitForFunction(() => { const row = document.querySelector('.bo-ayah.playing'), bar = document.querySelector('#boNow'); return row.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 1; });
+    await p.page.click('#boStop');
     await p.page.click('#boNext');
     assert.strictEqual(await p.page.$('[data-bo-times]'), null, 'no repeat choice while words are hidden');
     assert.deepStrictEqual(p.errors, []);

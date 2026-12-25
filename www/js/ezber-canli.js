@@ -467,7 +467,7 @@
     };
     app.querySelectorAll('[data-ez-adim]').forEach(b => b.onclick = () => { if (LIVE) return; stopListening(); Z.adim = +b.dataset.ezAdim; renderScreen(); });
     const stopListening = () => { if (!Z.calma) return; Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; stopAudio(); };
-    app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { stopListening(); S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); renderScreen(); });
+    app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { if (LIVE) return; stopListening(); S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); renderScreen(); });
     app.querySelectorAll('[data-ez-giz]').forEach(b => b.onclick = () => { if (LIVE) return; Z.gizKademe = +b.dataset.ezGiz; renderScreen(); });
     const ezSet = app.querySelector('.ez-ayarlar'); if (ezSet) ezSet.ontoggle = () => { ezSettingsOpen = ezSet.open; };
     app.querySelectorAll('[data-ez-yontem]').forEach(b => b.onclick = () => { if (LIVE) return; stopAudio(); S.ayar.tk = Object.assign({}, S.ayar.tk || {}, b.dataset.ezYontem === 'geri' ? { yon: 'geri', basamak: false } : { yon: 'ileri', basamak: true }); saveState(); navigateTo('tekrarla', n, Z.bas, Z.bit); });

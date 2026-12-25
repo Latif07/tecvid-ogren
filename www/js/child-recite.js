@@ -68,9 +68,11 @@ function bindChest() {
 // ------------------------------------------------------------ the short surahs the child already has
 const reciteList = () => Object.keys(S.ezber || {}).map(Number).filter(n => { const c = ayahCount(n); return c > 0 && c <= RECITE_MAX_AYAHS; }).sort((a, b) => b - a);
 let reciteState = null;   // { n, step: 0 listen | 1 repeat | 2 hide | 3 recite }
+let recitePlaying = false;   // a repeated playback owns the counter and the buttons of the drawn screen
 function openRecite(n) { reciteState = null; navigateTo('reciteToElder', n || ''); }
 
 EKRAN.reciteToElder = function (n) {
+  if (recitePlaying) stopAudio();   // a redraw (e.g. after a cloud sync) would replace the counter and Stop while the audio goes on
   if (!isChildProfile()) return homePage();
   n = +n;
   const ui = CHILD_MODE.ui;
@@ -123,10 +125,10 @@ EKRAN.reciteToElder = function (n) {
     const bar = $('#boNow'), count = $('#boCount');
     playSequence(items.map(it => ayahUrl(it.r)), button, items.map(it => ayahUrl(it.r, RECITERS[0].klasor)), i => {
       app.querySelectorAll('.bo-ayah.playing').forEach(row => row.classList.remove('playing'));
-      bar.hidden = i < 0; if (i < 0) return;
+      recitePlaying = i >= 0; bar.hidden = i < 0; if (i < 0) return;
       const it = items[i], row = it.a ? app.querySelectorAll('.bo-ayah')[it.a - 1] : null;
       count.textContent = it.a ? t('{0}. ayet · {1}/{2}', it.a, it.k, times) : t('Besmele');
-      if (row) { row.classList.add('playing'); row.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      if (row) { row.classList.add('playing'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }   // centred: the sticky counter covers the bottom edge
     });
   };
   const all = $('#boPlayAll'); if (all) all.onclick = () => playRepeated((n !== 1 && n !== 9 ? [0] : []).concat(x.ayet.map((_, i) => i + 1)), all);

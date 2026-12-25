@@ -30,9 +30,9 @@ Ekranlar: cocukOyun:45 pearlDiver:55 ayahTrain:120 letterSky:219
 Ekranlar: parentGate:11
 Üst düzey: PARENT_GATE:4 CHILD_ISLANDS:5 CHILD_LIMITS:6 parentGateOpen:7 askParentLock:9 profileScreen:18 childUsedSeconds:26 childLimitSeconds:27 childLimitSection:28 main:29 cur:30 childTickCount:39 childGuardTick:40 childLimitCheck:47 limit:48 box:49
 
-## child-recite.js (175 satır)
-Ekranlar: reciteToElder:73
-Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 RECITE_REPEATS:10 REWARD_MAX_LENGTH:11 pearlKey:12 loadPearls:13 savePearls:17 removePearls:21 awardPearls:26 chestPearls:32 parentConfirm:35 pearlIcon:43 chestIcon:46 chestCard:50 bindChest:58 reciteList:69 reciteState:70 openRecite:71 title:78 times:95 steps:96 guide:97 hidden:98 rows:99 besmele:107 goStep:117 next:119 playRepeated:121 all:132 stop:134 hint:137 stillHere:140 surahScreen:153 profileScreen:164
+## child-recite.js (177 satır)
+Ekranlar: reciteToElder:74
+Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 RECITE_REPEATS:10 REWARD_MAX_LENGTH:11 pearlKey:12 loadPearls:13 savePearls:17 removePearls:21 awardPearls:26 chestPearls:32 parentConfirm:35 pearlIcon:43 chestIcon:46 chestCard:50 bindChest:58 reciteList:69 reciteState:70 recitePlaying:71 openRecite:72 title:80 times:97 steps:98 guide:99 hidden:100 rows:101 besmele:109 goStep:119 next:121 playRepeated:123 all:134 stop:136 hint:139 stillHere:142 surahScreen:155 profileScreen:166
 
 ## cocuk.js (1272 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 HarfSes:138 MASCOT_COLORS:184 mascotColor:185 MASKOT:186 PIN_KEY:195 acikKadar:196 pinOzet:197 pinAl:198 pinYaz:199 sayiYazi:200 lockDialog:212 ebeveynKilidi:254 pinDegistir:259 LETTER_INFO:266 reducedMotion:276 NON_CONNECTING:277 SIMILAR_LETTERS:278 VOWEL_MARKS:279 VOWEL_NAMES:280 VOWEL_PLACES:282 THIN_LETTERS:283 readSyllable:284 bareLetterSound:289 longVowel:290 randomInt:293 pickOne:294 karistir:295 esc:296 arabicSpan:297 BASMALA:298 SPOKEN_READING:300 spokenInstruction:302 ICON_READ:303 WORD_EXAMPLES:305 PRAISE:309
