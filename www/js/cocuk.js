@@ -135,8 +135,15 @@
 
   // ------------------------------------------------------------ hocanın kaydettiği harf sesleri (bu telefonda, IndexedDB)
   // Anahtarlar: 'h:<harf>' (harfin okunuşu), 'hr:<harf>:<0|1|2>' (üstün/esre/ötreli hece)
+  // Arabic is only ever heard from a person: a teacher's recording on this phone or in the app, else the shipped recording of
+  // the letter's name (www/harf, MIT licence; single letters only, none for lam-alif or hamza). There is no synthetic fallback
+  const CLIP_LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+  const letterClipUrl = k => { const [kind, h] = String(k).split(':'); return kind === 'h' && h && h.length === 1 && CLIP_LETTERS.includes(h) ? 'harf/h-' + h.codePointAt(0).toString(16).padStart(4, '0') + '.mp3' : ''; };
   const HarfSes = (function () {
     const anahtarlar = new Set(), paket = new Set(); let db = null, hazir = null, calan = null;
+    const APPROVALS = 'hk.letterApprovals';   // keys the teacher marked as correct in the review
+    const approvals = () => { try { return new Set(JSON.parse(localStorage.getItem(APPROVALS) || '[]')); } catch (e) { return new Set(); } };
+    const setApproval = (k, on) => { const s = approvals(); if (on) s.add(k); else if (!s.delete(k)) return; try { localStorage.setItem(APPROVALS, JSON.stringify([...s])); } catch (e) { } };
     // Anahtar → dosya adı: 'h:ب' → h-0628.mp3, 'hr:ب:0' → hr-0628-0.mp3, 'h:لا' → h-0644-0627.mp3
     const dosya = k => { const [tur, h, i] = k.split(':'); return 'sesler/harf/' + tur + '-' + [...h].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).join('-') + (i != null ? '-' + i : '') + '.mp3'; };
     fetch('sesler/harf/liste.json').then(r => r.ok ? r.json() : []).then(l => (l || []).forEach(k => paket.add(k))).catch(() => { });
@@ -155,8 +162,9 @@
     const islem = (mod, f) => ac().then(() => new Promise((ok, no) => { if (!db) return no(new Error('db')); const st = db.transaction('ses', mod).objectStore('ses'); const r = f(st); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
     return {
       ac, var: k => anahtarlar.has(k) || paket.has(k), kendi: k => anahtarlar.has(k), paket: k => paket.has(k), sayi: on => [...anahtarlar].filter(k => k.startsWith(on)).length,
-      kaydet: (k, blob) => islem('readwrite', st => st.put(blob, k)).then(() => anahtarlar.add(k)),
-      sil: k => islem('readwrite', st => st.delete(k)).then(() => anahtarlar.delete(k)),
+      approved: k => approvals().has(k), approve: k => setApproval(k, true), fileBase: k => dosya(k).slice('sesler/harf/'.length, -'.mp3'.length),
+      kaydet: (k, blob) => islem('readwrite', st => st.put(blob, k)).then(() => { setApproval(k, false); anahtarlar.add(k); }),
+      sil: k => islem('readwrite', st => st.delete(k)).then(() => { setApproval(k, false); anahtarlar.delete(k); }),
       al: k => islem('readonly', st => st.get(k)),
       dur() { if (calan) { calan.pause(); if (calan.src.startsWith('blob:')) URL.revokeObjectURL(calan.src); calan = null; } if (this._btn && window.SesDugme) window.SesDugme.birak(this._btn); this._btn = null; },
       // Plays a letter clip shipped with the app (not a teacher recording); false when it cannot play
@@ -169,6 +177,15 @@
           a.onended = release;
           await a.play(); return true;
         } catch (e) { const cut = e && e.name === 'AbortError'; if (!cut && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } return cut; }   // cut off by another sound is fine
+      },
+      // A listen button is shown only when this is true
+      hasSound(k) { return this.var(k) || !!letterClipUrl(k); },
+      // 'hoca' (teacher recording), 'kayit' (shipped letter recording) or '' when nothing can play
+      async playKey(k, btn) {
+        if (btn && this._btn === btn && calan && !calan.ended) { this.dur(); return 'kayit'; }   // a second tap only stops
+        if (this.var(k) && await this.cal(k, btn)) return 'hoca';
+        const clip = letterClipUrl(k);
+        return clip && await this.playClip(clip, btn) ? 'kayit' : '';
       },
       async cal(k, btn) {
         // Aynı düğmeye tekrar dokunulursa durur
@@ -369,6 +386,7 @@
     const letterName = h => LETTER_NAMES[LETTERS.indexOf(h)];
     const VOWELABLE = LETTERS.filter(h => h !== 'لا');                 // hareke alan harfler
     const VOWEL_LETTERS = VOWELABLE.filter(h => h !== 'ا');            // elif harekeyle hemze olur; ayrı anlatılmaz
+    window.LetterSet = { letters: LETTERS, vowelLetters: VOWEL_LETTERS, marks: VOWEL_MARKS, letterName, readSyllable };   // for letter-recording.js
 
     // ---------------------------------------------------------- duraklar
     const ISLANDS = [
@@ -657,7 +675,7 @@
       }
       if (d.tur === 'aile') {
         const kart = h => { const b = LETTER_INFO[h], nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
-          return `<div class="c-aile-kart">${arabicSpan(h, 'dev')}<b>${esc(letterName(h))}</b><small>${nokta}</small>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(letterName(h))}" data-letter="${h}">🗣️ ${t('Adını duy')}</button>`}</div>`; };
+          return `<div class="c-aile-kart">${arabicSpan(h, 'dev')}<b>${esc(letterName(h))}</b><small>${nokta}</small>${HarfSes.hasSound('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : ''}</div>`; };
         return `<div class="c-tanis"><h2>${d.harfler.map(h => arabicSpan(h)).join(' ')}</h2><p>${t('Bu harfleri birlikte tanıyalım. Her harfe bak, adını dinle; şekillerine ve noktalarına dikkat et!')}</p><div class="c-aile">${d.harfler.map(kart).join('')}</div></div>`;
       }
       if (d.tur === 'harf') {
@@ -665,7 +683,7 @@
         // (besmele satırı EKRAN.cocukDurak içinde eklenir)
         const nokta = h === 'لا' ? t('Lam ile elif birleşince lamelif olur.') : b[0] === 0 ? t('Hiç noktası yok.') : t('{0} noktası var, harfin {1}.', b[0], b[1] === 'alt' ? t('altında') : t('üstünde'));
         const sekiller = h === 'لا' || h === 'ا' ? '' : `<div class="c-sekiller"><div>${arabicSpan(h)}<small>${t('Tek')}</small></div><div>${arabicSpan(h + (NON_CONNECTING.has(h) ? '' : 'ـ'))}<small>${t('Başta')}</small></div><div>${arabicSpan((NON_CONNECTING.has(h) ? 'ـ' + h : 'ـ' + h + 'ـ'))}<small>${t('Ortada')}</small></div><div>${arabicSpan('ـ' + h)}<small>${t('Sonda')}</small></div></div>`;
-        return `<div class="c-tanis"><div class="c-dev-harf">${arabicSpan(h)}</div><h2>${esc(letterName(h))}</h2>${HarfSes.var('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : `<button class="c-dinle ikincil" data-hadi="${esc(letterName(h))}" data-letter="${h}">🗣️ ${t('Adını duy')}</button>`}${WORD_EXAMPLES[h] && api.kelimeCal ? `<button class="c-dinle c-kelime-dinle" data-kelime="${WORD_EXAMPLES[h][0]}|${WORD_EXAMPLES[h][1]}">🎧 ${t('Kur\'an\'dan dinle')} <span class="ar" lang="ar">${WORD_EXAMPLES[h][2]}</span></button>` : ''}<p>${nokta}</p>${isYoungChild() ? '' : sekiller}</div>`;
+        return `<div class="c-tanis"><div class="c-dev-harf">${arabicSpan(h)}</div><h2>${esc(letterName(h))}</h2>${HarfSes.hasSound('h:' + h) ? `<button class="c-dinle" data-hses="h:${h}">🔊 ${t('Dinle')}</button>` : ''}${WORD_EXAMPLES[h] && api.kelimeCal ? `<button class="c-dinle c-kelime-dinle" data-kelime="${WORD_EXAMPLES[h][0]}|${WORD_EXAMPLES[h][1]}">🎧 ${t('Kur\'an\'dan dinle')} <span class="ar" lang="ar">${WORD_EXAMPLES[h][2]}</span></button>` : ''}<p>${nokta}</p>${isYoungChild() ? '' : sekiller}</div>`;
       }
       if (d.tur === 'hareke') {
         const i = d.h, ornek = ['ب', 'ت', 'ق'];
@@ -780,10 +798,13 @@
     function balloonSpeak(btn, metin) {
       if (Sesli.konusuyor && Sesli._btn === btn) { Sesli.sus(); return; }
       const m = /^(Bismill[^.!]*[.!])\s*/i.exec(metin || '');
-      if (!m || !api.ayetCal) return Sesli.dugmeyle(btn, metin);
-      const kalan = metin.slice(m[0].length);
+      if (!m) return Sesli.dugmeyle(btn, metin);
+      const kalan = metin.slice(m[0].length);   // the speech engine never reads the basmala itself
+      if (!api.ayetCal) return Sesli.dugmeyle(btn, kalan);
       Sesli.sus(); api.ayetCal('1:1', btn, () => { if (document.body.contains(btn)) Sesli.dugmeyle(btn, kalan); });
     }
+
+    const playRecorded = async (key, btn) => { if (!(await HarfSes.playKey(key, btn))) toast(t('Ses çalınamadı.')); };
 
     let READ_TO_ME = null;
     async function readToMe(d, i, btn) {
@@ -875,7 +896,7 @@
       const mj = D.adim === 'bitti' ? app.querySelector('[data-mujde]') : null;
       const sesliMetin = sq ? (sq.sesli || sq.soru) : (D.adim === 'tanis' ? t('Bismillâhir-rahmânir-rahîm.') + ' ' : '') + balon + (mj && isYoungChild() ? ' ' + mj.dataset.mujde : '');
       if (mj) mj.onclick = () => Sesli.dugmeyle(mj, mj.dataset.mujde);
-      const hop = app.querySelector('.c-hoparlor'); hop.onclick = () => { if (sq && sq.ses) { HarfSes.cal(sq.ses, hop).then(ok => { if (!ok && window.speakArabicLetter) window.speakArabicLetter(sq.ses, hop); }); } else if (sq && sq.ayetSes) api.ayetCal(sq.ayetSes, hop); else balloonSpeak(hop, sesliMetin); };
+      const hop = app.querySelector('.c-hoparlor'); hop.onclick = () => { if (sq && sq.ses) playRecorded(sq.ses, hop); else if (sq && sq.ayetSes) api.ayetCal(sq.ayetSes, hop); else balloonSpeak(hop, sesliMetin); };
       app.querySelectorAll('[data-ayet]').forEach(b => b.onclick = () => api.ayetCal(b.dataset.ayet, b));
       app.querySelectorAll('[data-oku]').forEach(b => b.onclick = () => { b.outerHTML = `<b class="oku-acik">${b.dataset.oku}</b>`; });
       app.querySelectorAll('[data-tekrar]').forEach(b => b.onclick = () => { const i = +b.dataset.tekrar; D.tekrar[i] = !D.tekrar[i]; if (D.tekrar[i]) { tik(true); Konfeti.patlat(b, 14); } saveStation(); b.classList.toggle('tamam', !!D.tekrar[i]); b.textContent = D.tekrar[i] ? '✓' : t('Tekrar ettim'); b.closest('.c-ayet').classList.toggle('tamam', !!D.tekrar[i]); });
@@ -884,9 +905,8 @@
       app.querySelectorAll('[data-bana]').forEach(b => b.onclick = () => readToMe(d, +b.dataset.bana, b));
       const si = document.getElementById('sureIndir'); if (si) si.onclick = () => { api.sureSes(d.n).indir(); si.disabled = true; si.textContent = t('İndiriliyor…'); };
       const co = document.getElementById('cOyuna'); if (co) co.onclick = () => { D.adim = 'oyun'; api.ciz(); window.scrollTo(0, 0); };
-      if (isMuted()) { /* kendiliğinden ses yok */ } else if (sq && sq.ses) setTimeout(() => HarfSes.cal(sq.ses, app.querySelector('.c-goster [data-hses]') || hop), 250); else if (sq && sq.ayetSes) setTimeout(() => api.ayetCal(sq.ayetSes, app.querySelector('[data-ayet]')), 250); else if (D.sonSoylenen !== suan + D.adim && !(sq && sq.yk && spokenInstruction.has(sq.yk))) { D.sonSoylenen = suan + D.adim; if (sq && sq.yk) spokenInstruction.add(sq.yk); setTimeout(() => { if (Sesli.acik && document.body.contains(hop)) balloonSpeak(hop, sesliMetin); }, 200); }
-      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (!(await HarfSes.cal(b.dataset.hses, b)) && window.speakArabicLetter) window.speakArabicLetter(b.dataset.hses, b); });
-      app.querySelectorAll('[data-hadi]').forEach(b => b.onclick = async () => { if (!(window.speakArabicLetter && await window.speakArabicLetter('h:' + b.dataset.letter, b))) Sesli.dugmeyle(b, b.dataset.hadi); });   // shipped recording first; the Turkish name only when nothing else can play
+      if (isMuted()) { /* kendiliğinden ses yok */ } else if (sq && sq.ses) setTimeout(() => HarfSes.playKey(sq.ses, app.querySelector('.c-goster [data-hses]') || hop), 250); else if (sq && sq.ayetSes) setTimeout(() => api.ayetCal(sq.ayetSes, app.querySelector('[data-ayet]')), 250); else if (D.sonSoylenen !== suan + D.adim && !(sq && sq.yk && spokenInstruction.has(sq.yk))) { D.sonSoylenen = suan + D.adim; if (sq && sq.yk) spokenInstruction.add(sq.yk); setTimeout(() => { if (Sesli.acik && document.body.contains(hop)) balloonSpeak(hop, sesliMetin); }, 200); }
+      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = () => playRecorded(b.dataset.hses, b));
       app.querySelectorAll('[data-kelime]').forEach(b => b.onclick = () => { const [r, w] = b.dataset.kelime.split('|'); Sesli.sus(); HarfSes.dur(); api.kelimeCal(r, +w, b); });
       saveStation();
       const gec = document.getElementById('cBuyuge'); if (gec) gec.onclick = () => api.buyugeGec();
@@ -1230,42 +1250,6 @@
       app.querySelectorAll('[data-cik]').forEach(b => b.onclick = () => {
         const d = document.createElement('div'); d.className = 'modal-arka'; d.innerHTML = `<div class="c-cik-buyuk" role="dialog">${b.dataset.cik}</div>`;
         document.body.appendChild(d); tik(true); Konfeti.patlat(d.firstChild, 30); d.onclick = () => d.remove(); setTimeout(() => d.remove(), 2200);
-      });
-    };
-
-    // ---------------------------------------------------------- hoca için: harf seslerini kaydetme
-    let KAYIT = null;   // { k, r }
-    EKRAN.harfSesleri = function (sekme = 'harf') {
-      const app = document.getElementById('app');
-      const hucre = (k, arMetin, etiket) => {
-        const var_ = HarfSes.var(k), kayit = KAYIT && KAYIT.k === k;
-        return `<div class="ses-hucre ${var_ ? 'var' : ''} ${kayit ? 'kayitta' : ''}">${arabicSpan(arMetin)}<small>${esc(etiket)}</small>
-          <div class="ses-dugmeler"><button class="ses-kaydet" data-skayit="${k}" aria-label="${t('Kaydet')}">${kayit ? '⏹' : '●'}</button>${var_ ? `<button data-hses="${k}" aria-label="${t('Dinle')}">▶</button><button data-ssil="${k}" aria-label="${t('Sil')}">🗑</button>` : ''}</div></div>`;
-      };
-      const izgara = sekme === 'harf' ? LETTERS.map(h => hucre('h:' + h, h, letterName(h))).join('')
-        : VOWEL_LETTERS.map(h => [0, 1, 2].map(i => hucre('hr:' + h + ':' + i, h + VOWEL_MARKS[i], readSyllable(h, i))).join('')).join('');
-      app.innerHTML = `${ust(t('Harf seslerini kaydet'))}<main>
-        <article class="kart"><p>${t('Bir hoca ya da büyük, harflerin okunuşunu kendi sesiyle kaydeder. Çocuk modundaki “Dinle” düğmeleri ve “dinle ve bul” oyunları bu seslerle çalışır.')}</p>
-          <p class="soluk kucukyazi">${t('● ile kaydı başlat, harfi bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye). Kayıtlar yalnızca bu telefonda saklanır.')}</p></article>
-        <div class="sekmeler"><button class="${sekme === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${HarfSes.sayi('h:')}/${LETTERS.length})</button><button class="${sekme === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${HarfSes.sayi('hr:')}/${VOWEL_LETTERS.length * 3})</button></div>
-        <div class="ses-izgara ${sekme}">${izgara}</div></main>`;
-      app.querySelectorAll('[data-ssekme]').forEach(b => b.onclick = () => api.ekranDegistir('harfSesleri', b.dataset.ssekme));
-      app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (!(await HarfSes.cal(b.dataset.hses, b)) && window.speakArabicLetter) window.speakArabicLetter(b.dataset.hses, b); });
-      app.querySelectorAll('[data-ssil]').forEach(b => b.onclick = async () => { await HarfSes.sil(b.dataset.ssil).catch(() => { }); api.ciz(); });
-      app.querySelectorAll('[data-skayit]').forEach(b => b.onclick = async () => {
-        const k = b.dataset.skayit;
-        if (KAYIT) { const ayni = KAYIT.k === k; KAYIT.r.state !== 'inactive' && KAYIT.r.stop(); if (ayni) return; }
-        if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-        let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
-        const parca = []; const r = new MediaRecorder(akis); KAYIT = { k, r };
-        r.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
-        r.onstop = async () => {
-          akis.getTracks().forEach(x => x.stop()); clearTimeout(KAYIT && KAYIT.z); KAYIT = null;
-          if (parca.length) { try { await HarfSes.kaydet(k, new Blob(parca, { type: r.mimeType || 'audio/webm' })); toast(t('Kaydedildi ✓')); } catch (e) { toast(t('Kaydedilemedi: ') + (e.message || e)); } }
-          const ek = document.querySelector('.ses-izgara'); if (ek) api.ciz();
-        };
-        r.start(); KAYIT.z = setTimeout(() => r.state !== 'inactive' && r.stop(), 3000);
-        api.ciz();
       });
     };
 

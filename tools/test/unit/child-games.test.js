@@ -435,15 +435,16 @@ run(async () => {
     assert.strictEqual(await p.page.getAttribute('#trnPlayAll', 'aria-pressed'), 'true', 'still playing');
     await p.page.evaluate(() => window.__media.last.finish());
     await p.page.waitForFunction(() => window.__media.played.at(-1).includes('Husary_Muallim_128kbps/108002'));
-    // Sky without a recording that can play or an Arabic voice: the Turkish name is spoken and must not swallow the next one
+    // Sky: a letter is its recording; when that cannot play nothing is spoken and the next letter still plays
     await p.page.click('.ust .geri'); await p.page.click('#skyStart');
     await p.page.evaluate(() => {
-      window.HarfSes.var = () => false; window.HarfSes.playClip = async () => false; window.muezzinTtsAvailable = () => false;
-      window.speechSynthesis.speak = u => window.__media.spoken.push(u.text);   // never ends
+      window.__clips = []; window.HarfSes.var = () => false; window.HarfSes.playClip = async url => { window.__clips.push(url); return false; };
       window.__media.spoken.length = 0;
     });
     await p.page.click('[data-sky="ا"]'); await p.page.click('[data-sky="ب"]');
-    await p.page.waitForFunction(() => window.__media.spoken.length === 2);
+    await p.page.waitForFunction(() => window.__clips.length === 2);
+    await p.page.waitForTimeout(300);
+    assert.deepStrictEqual(await p.page.evaluate(() => [window.__clips, window.__media.spoken]), [['harf/h-0627.mp3', 'harf/h-0628.mp3'], []]);
     assert.deepStrictEqual(p.errors, []);
     await p.context.close();
   });

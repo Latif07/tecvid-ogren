@@ -129,6 +129,7 @@
 
   function startApp() {
     let secildi = false; try { secildi = sessionStorage.getItem('hk.secildi') === '1'; } catch (e) { }
+    if (window.LetterRecording && LetterRecording.openLink()) return;
     if (PR.liste.length > 1 && !secildi) { screenStack = [['kimCalisiyor', []]]; renderScreen(); return; }
     if (!AKTIF().yas) { screenStack = [['hosgeldin', []]]; renderScreen(); return; }
     if (shouldAskLevel()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); return; }

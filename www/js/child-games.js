@@ -86,7 +86,7 @@ EKRAN.pearlDiver = function () {
     <div class="dv-sea">${q.options.map((h, k) => `<button class="dv-bubble" style="--d:${k * .6}s" data-dv="${h}" aria-label="${esc(ui.letterName(h))}"><span class="ar" lang="ar">${h}</span></button>`).join('')}</div>
     <p class="dv-note" role="status"></p></main>`;
   const listen = $('#dvListen'), note = app.querySelector('.dv-note');
-  const sound = () => playLetterSound(q.target, listen, true);
+  const sound = () => playLetterSound(q.target, listen);
   listen.onclick = sound;
   if (!ui.isMuted()) setTimeout(() => { if (diverState === G && G.list[G.i] === q && document.body.contains(listen)) sound(); }, 250);
   let answered = false;
@@ -250,7 +250,7 @@ EKRAN.letterSky = function () {
     <button class="btn genis c-btn" id="skyNext" hidden>${last ? t('Yıldızlarımı gör') : t('Sonraki gökyüzü ›')}</button></main>`;
   const listen = $('#skyListen'), note = app.querySelector('.dv-note'), next = $('#skyNext');
   const finishRound = () => { listen.hidden = true; next.hidden = false; app.querySelector('.sky-pool').hidden = true; };
-  listen.onclick = () => { if (!complete()) playLetterSound(letters[G.next], listen, true); };
+  listen.onclick = () => { if (!complete()) playLetterSound(letters[G.next], listen); };
   if (complete()) finishRound();
   next.onclick = () => {
     if (last) { G.shown = true; renderScreen(); window.scrollTo(0, 0); window.Konfeti.kutla(); return; }
@@ -271,7 +271,7 @@ EKRAN.letterSky = function () {
     app.querySelector('.sky-board svg').outerHTML = skySVG(G);
     // Cuts what is playing or being said: a name still spoken would otherwise swallow this one (its button toggles off)
     stopAudio(); Sesli.sus();
-    if (!ui.isMuted()) playLetterSound(h, null, true);
+    if (!ui.isMuted()) playLetterSound(h, null);
     if (!complete()) { note.textContent = ui.praise(); return; }
     note.textContent = last ? ui.praise() : t('{0} tamam!', SKY_SHAPES[G.round % SKY_SHAPES.length].name());
     if (last) { G.done = true; G.stars = gameStars(G.mistakes, [3, 8], [1, 5]); G.sticker = CHILD_MODE.recordGame('sky', G.stars); }
@@ -323,7 +323,7 @@ EKRAN.letterGarden = function () {
     b.innerHTML = up ? `<span class="ar" lang="ar">${gardenGlyph(c)}</span>` : gardenBack;
     b.setAttribute('aria-label', !up ? t('{0}. kart kapalı', i + 1) : [ui.letterName(c.h), gardenFormName(c)].filter(Boolean).join(', '));
   });
-  const say = h => { stopAudio(); Sesli.sus(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); if (!ui.isMuted()) playLetterSound(h, null, true); };
+  const say = h => { stopAudio(); Sesli.sus(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); if (!ui.isMuted()) playLetterSound(h, null); };
   paint();
   buttons.forEach((b, i) => b.onclick = () => {
     const c = G.cards[i];
@@ -379,7 +379,7 @@ EKRAN.twinLetters = function () {
     <p class="dv-note" role="status"></p></main>`;
   const listen = $('#twinListen'), note = app.querySelector('.dv-note');
   const here = () => twinState === G && G.list[G.i] === q && topScreen() === 'twinLetters';
-  const sound = () => playLetterSound(q.target, listen, true);
+  const sound = () => playLetterSound(q.target, listen);
   listen.onclick = sound;
   if (!ui.isMuted()) setTimeout(() => { if (here() && document.body.contains(listen)) sound(); }, 250);
   let answered = false;
@@ -521,7 +521,7 @@ EKRAN.wordBridge = function () {
     if (!complete()) {
       app.querySelectorAll('.br-plank')[G.next].classList.add('next');
       note.textContent = ui.praise();
-      if (!ui.isMuted()) playLetterSound(h, null, true);
+      if (!ui.isMuted()) playLetterSound(h, null);
       return;
     }
     finish(); window.Konfeti.patlat(plank, 16);

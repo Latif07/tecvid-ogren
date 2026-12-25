@@ -518,7 +518,17 @@ body.cocuk-modu .alt-menu button { font-size: .8rem; } body.cocuk-modu .alt-menu
 .c-ornekler div.sesli { cursor: pointer; outline: 2px solid var(--ana2); }
 .c-ornekler small { font-size: .7rem; }
 .c-yon { text-align: center; font-weight: 800; color: #f2a516; margin: 8px 0 0; font-size: 1.05rem; }
-.ses-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 12px; }
+.ses-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.ses-hucre.rec-target { outline: 3px solid var(--ana); outline-offset: 2px; scroll-margin: 80px; }
+.rec-warning { display: block; color: var(--kotu); font-weight: 700; margin: 6px 0 0; }
+.rec-summary .btn.genis { margin-top: 12px; min-height: 48px; }
+.rec-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.rec-actions .btn { min-height: 48px; }
+.rec-actions.big .btn { min-height: 64px; font-size: 1.15rem; }
+.review-card { text-align: center; }
+.review-card .review-glyph { font-size: 7rem; line-height: 1.7; }
+.review-card .review-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 8px; }
+.review-card .btn.genis { min-height: 52px; margin-top: 8px; }
 .ses-hucre { background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 16px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .ses-hucre .ar { font-size: 2rem; line-height: 1.5; } .ses-hucre small { color: var(--soluk); font-size: .75rem; }
 .ses-hucre.var { border-color: var(--iyi); background: var(--iyi-bg); }
@@ -1149,9 +1159,9 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .hkt-buyuk { font-size: 4.2rem !important; line-height: 1.4; margin: 0; }
 .hkt-buyuk.kalin { color: var(--kotu); }
 .hkt-haller { display: flex; justify-content: center; gap: 10px; flex-direction: row-reverse; margin: 6px 0 2px; }
-.hkt-haller button { min-width: 64px; min-height: 64px; border: 1.5px solid var(--cizgi); border-radius: 14px; background: var(--bg); padding: 0 6px; }
-.hkt-haller button .ar { font-size: 2.1rem; line-height: 1.6; }
-.hkt-haller button.yok { opacity: .85; border-style: dashed; }
+.hkt-haller > * { min-width: 64px; min-height: 64px; border: 1.5px solid var(--cizgi); border-radius: 14px; background: var(--bg); padding: 0 6px; }
+.hkt-haller .ar { font-size: 2.1rem; line-height: 1.6; }
+.hkt-haller > .yok { display: grid; place-items: center; opacity: .85; border-style: dashed; }
 .hkt-rozetler { display: flex; flex-wrap: wrap; gap: 6px; }
 .hkt-rozet { font-size: .82rem; padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--cizgi); }
 .hkt-rozet.kalin { background: var(--kotu-bg); color: var(--kotu); border-color: transparent; font-weight: 650; }
