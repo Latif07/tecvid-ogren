@@ -98,16 +98,14 @@ EKRAN.pearlDiver = function () {
       return;
     }
     answered = true; ui.tick(true); b.classList.add('right'); note.textContent = ui.praise(); window.Konfeti.patlat(b, 16);
+    // The last result is kept at once; only the redraw waits, so leaving the screen loses nothing
+    const last = G.i + 1 >= G.list.length;
+    if (last) { G.done = true; G.stars = gameStars(G.mistakes); G.sticker = CHILD_MODE.recordGame('diver', G.stars); }
     setTimeout(() => {
       if (diverState !== G || G.list[G.i] !== q || topScreen() !== 'pearlDiver') return;
-      G.missed = false;
-      if (G.i + 1 < G.list.length) G.i++;
-      else {
-        G.stars = gameStars(G.mistakes);
-        G.sticker = CHILD_MODE.recordGame('diver', G.stars); G.done = true;
-        setTimeout(() => window.Konfeti.kutla(), 200);
-      }
+      if (!last) { G.missed = false; G.i++; }
       renderScreen();
+      if (last) setTimeout(() => window.Konfeti.kutla(), 200);
     }, 1100);
   });
 };
@@ -393,16 +391,14 @@ EKRAN.twinLetters = function () {
       return;
     }
     answered = true; ui.tick(true); b.classList.add('right'); note.textContent = ui.praise(); window.Konfeti.patlat(b, 16);
+    // The last result is kept at once; only the redraw waits, so leaving the screen loses nothing
+    const last = G.i + 1 >= G.list.length;
+    if (last) { G.done = true; G.stars = gameStars(G.mistakes); G.sticker = CHILD_MODE.recordGame('twins', G.stars); }
     setTimeout(() => {
       if (!here()) return;
-      G.missed = false;
-      if (G.i + 1 < G.list.length) G.i++;
-      else {
-        G.stars = gameStars(G.mistakes);
-        G.sticker = CHILD_MODE.recordGame('twins', G.stars); G.done = true;
-        setTimeout(() => window.Konfeti.kutla(), 200);
-      }
+      if (!last) { G.missed = false; G.i++; }
       renderScreen();
+      if (last) setTimeout(() => window.Konfeti.kutla(), 200);
     }, 1100);
   });
 };
@@ -539,8 +535,16 @@ const HUNT_YOUNG_ROUNDS = 3, HUNT_ROUNDS = 5;
 const HUNT_MAX_HINTLESS = 2;
 let huntState = null;   // { n, list: [{ ai, wi, key }], i, mistakes, missed, tries, done, shown, stars, sticker }
 const newHunt = previous => ({ n: shortSurah(previous), list: null, i: 0, mistakes: 0, missed: false, tries: 0, done: false });
-// Words that differ only by a pause sign count as the same; a token without a letter (a sign on its own) is not a word
-const huntKey = word => /[\u0621-\u064A\u0671]/.test(word) ? word.replace(/[\u06D6-\u06DC]/g, '') : '';
+// Forms of the tanween marks: idgham/ikhfa writing, and a vowel with a small meem (iqlab)
+const HUNT_TANWEEN = { '\u0656': '\u064D', '\u0657': '\u064B', '\u065E': '\u064C', '\u08F0': '\u064B', '\u08F1': '\u064C', '\u08F2': '\u064D', '\u064E': '\u064B', '\u064F': '\u064C', '\u0650': '\u064D' };
+// Compared, never shown: the same word written differently because of its neighbours gets one key (pause signs, sukun, madda,
+// tanween forms, the small meem and the shadda an idgham puts on the first letter). A sign on its own is not a word: ''
+const huntKey = word => !/[\u0621-\u064A\u0671]/.test(word) ? '' : word.normalize('NFD')
+  .replace(/[\u06D6-\u06DC]/g, '')
+  .replace(/([\u064E-\u0650])[\u06E2\u06ED]/g, (m, v) => HUNT_TANWEEN[v])
+  .replace(/[\u0656\u0657\u065E\u08F0-\u08F2]/g, m => HUNT_TANWEEN[m])
+  .replace(/[\u0652\u0653\u06E1\u06E2\u06ED]/g, '')
+  .replace(/^(\P{M}[\u064B-\u0650]*)\u0651/u, '$1');
 function huntRounds(n) {
   const seen = new Map();
   SURAH(n).ayet.forEach((a, ai) => a.split(' ').forEach((w, wi) => { const key = huntKey(w); if (key && !seen.has(key)) seen.set(key, { ai, wi, key }); }));

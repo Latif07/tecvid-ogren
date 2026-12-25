@@ -184,7 +184,7 @@
           if (btn && window.SesDugme) { window.SesDugme.caliyor(btn); this._btn = btn; }
           a.onended = () => { if (calan === a && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } };
           await a.play(); return true;
-        } catch (e) { if (this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } return false; }
+        } catch (e) { const cut = e && e.name === 'AbortError'; if (!cut && this._btn && window.SesDugme) { window.SesDugme.birak(this._btn); this._btn = null; } return cut; }   // cut off by another sound is fine
       }
     };
   })();

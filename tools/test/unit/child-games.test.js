@@ -342,6 +342,69 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('hunt: a word written differently next to its neighbours is one word, and is asked once', async () => {
+    const p = await open({ ezber: { 112: surah() } });
+    const keys = await p.page.evaluate(async () => {
+      for (const n of [106, 109, 112, 114]) await loadSurah(n);
+      const word = (n, a, w) => { const l = SURAH(n).ayet[a - 1].split(' '); return l[w < 0 ? l.length + w : w]; };
+      const bare = s => s.replace(/\p{M}/gu, '');
+      const all = (n, like) => [...new Set(SURAH(n).ayet.join(' ').split(' ').filter(w => bare(w) === bare(like)))];
+      return {
+        ahad: [word(112, 1, -1), word(112, 4, -1)], min: all(106, word(106, 4, 2)),
+        ma: all(109, word(109, 2, 2)), mina: all(114, word(114, 6, 0))
+      };
+    });
+    const same = l => p.page.evaluate(x => [new Set(x).size, new Set(x.map(huntKey)).size], l);
+    assert.deepStrictEqual(await same(keys.ahad), [2, 1]);
+    assert.deepStrictEqual(await same(keys.min), [2, 1]);
+    assert.deepStrictEqual(await same(keys.ma), [3, 1]);
+    assert.deepStrictEqual(await same(keys.mina), [2, 2], 'a vowel the word is read with keeps it apart');
+    await p.tab(); await p.page.click('#huntStart');
+    assert.ok(await p.page.evaluate(() => { for (let k = 0; k < 40; k++) { const l = huntRounds(112).map(q => q.key); if (new Set(l).size !== l.length) return false; } return true; }));
+    // Ask for the word of the first ayah and tap its other spelling in the last one
+    const [a, b] = await p.page.evaluate(() => [0, 3].map(ai => ai + ':' + (SURAH(112).ayet[ai].split(' ').length - 1)));
+    await p.page.evaluate(x => { const [ai, wi] = x.split(':').map(Number); huntState.list[0] = { ai, wi, key: huntKey(SURAH(112).ayet[ai].split(' ')[wi]) }; renderScreen(); }, a);
+    assert.strictEqual(await p.page.textContent(`[data-hunt="${b}"]`), await p.page.evaluate(x => { const [ai, wi] = x.split(':').map(Number), d = document.createElement('p'); d.innerHTML = ayahWordHTML(112, ai, wi); return d.textContent; }, b), 'shown unchanged');
+    await p.page.click(`[data-hunt="${b}"]`);
+    assert.strictEqual(await p.page.$$eval('.ah-word.right', l => l.length), 1);
+    assert.strictEqual(await p.page.evaluate(() => huntState.mistakes), 0);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
+  await check('diver and twins: the last right tap keeps the stars even when the child leaves at once', async () => {
+    const p = await open();
+    await p.tab();
+    for (const [start, state, attr, id] of [['#dvStart', 'diverState', 'dv', 'diver'], ['#twinStart', 'twinState', 'twin', 'twins']]) {
+      await p.page.click(start);
+      await p.page.evaluate(s => { eval(s).i = eval(s).list.length - 1; renderScreen(); }, state);
+      await p.page.click(`[data-${attr}="${await p.page.evaluate(s => eval(s).list.at(-1).target, state)}"]`, { force: true });   // the bubbles float
+      assert.strictEqual(await p.page.evaluate(s => eval(s).done, state), true);
+      assert.strictEqual(await p.stars(id), 3);
+      await p.page.click('.ust .geri');
+      await p.page.waitForTimeout(1500);
+      assert.ok(await p.page.$(start));
+      assert.strictEqual(await p.stars(id), 3);
+    }
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
+  await check('sound: a letter recording cut off by another sound counts as played and is not started again', async () => {
+    const p = await open();
+    const result = await p.page.evaluate(async () => {
+      await HarfSes.kaydet('h:ب', new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' }));
+      const play = window.Audio.prototype.play;
+      window.Audio.prototype.play = function () { play.call(this); return Promise.reject(new DOMException('cut', 'AbortError')); };
+      const cal = await HarfSes.cal('h:ب');
+      const before = window.__media.played.length, how = await playLetterSound('ب', null, true);
+      return { cal, how, plays: window.__media.played.length - before, spoken: window.__media.spoken.length };
+    });
+    assert.deepStrictEqual(result, { cal: true, how: 'hoca', plays: 1, spoken: 0 });
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('sky: muted, a tapped letter is silent', async () => {
     const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } });
     await p.tab(); await p.page.click('#skyStart');
