@@ -419,7 +419,7 @@
     const legacyLetterStars = () => Object.keys(C().d).filter(k => /^(h|ht)\d+$/.test(k)).reduce((a, k) => a + ownStars(k), 0);   // stars earned in the old per-letter path stay counted
     const toplamYildiz = () => DURAK.reduce((a, d) => a + ownStars(d.id), 0) + legacyLetterStars() + quizStars();
     // Consecutive days with at least one finished station (today may still be empty)
-    const streakDays = () => { let n = 0, g = new Date(); if (!(C().gun[bugun()] > 0)) g.setDate(g.getDate() - 1); for (; ; g.setDate(g.getDate() - 1)) { if (C().gun[g.toISOString().slice(0, 10)] > 0) n++; else break; } return n; };
+    const streakDays = () => { let n = 0, g = new Date(); if (!(C().gun[bugun()] > 0)) g.setDate(g.getDate() - 1); for (; ; g.setDate(g.getDate() - 1)) { if (C().gun[localDateKey(g)] > 0) n++; else break; } return n; };
     let openIslands = null;   // islands opened on the map (default: only the current one)
     const siradaki = () => DURAK.find(d => !starsOf(d.id) && !islandPassed(d.ada)) || null;
     const STICKERS = ['⭐', '🌙', '🌸', '🌷', '🌻', '🍀', '🌈', '☀️', '🕌', '📖', '🏮', '💎', '🌴', '🍎', '🍇', '🍊', '⛰️', '🌊', '❄️', '🔭', '🎈', '🧭', '🪁', '🏆'];
@@ -1187,7 +1187,7 @@
       mascotColor = C().renk || 'altin';
       const top = toplamYildiz(), c = C(), cikSay = Math.floor(top / STICKER_STEP);
       const sonraki = STICKER_STEP - top % STICKER_STEP;
-      const gunler = [...Array(7)].map((_, i) => { const g = new Date(Date.now() - (6 - i) * 86400000); const k = g.toISOString().slice(0, 10); return { k, ad: g.toLocaleDateString(EN ? 'en-GB' : 'tr-TR', { weekday: 'short' }), y: c.gun[k] || 0 }; });
+      const gunler = [...Array(7)].map((_, i) => { const k = daysAgoKey(6 - i), g = new Date(k + 'T12:00:00'); return { k, ad: g.toLocaleDateString(EN ? 'en-GB' : 'tr-TR', { weekday: 'short' }), y: c.gun[k] || 0 }; });
       const adalar = ISLANDS.filter(a => !islandClosed(a.id)).map(a => { const l = DURAK.filter(d => d.ada === a.id); const b = l.filter(d => starsOf(d.id)).length; const y = l.reduce((x, d) => x + starsOf(d.id), 0); return { a, b, n: l.length, y, max: l.length * 3 }; });
       const ogrenilen = islandPassed('harf') ? LETTERS.length : LETTERS.filter((h, i) => starsOf('h' + i)).length;
       const app = document.getElementById('app');

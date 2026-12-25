@@ -29,9 +29,9 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       ok: [ok.length, ok.filter(x => !x.j && !x.k).length], ko: recentReadingDays(7), zaman: Date.now() };
   }
   // Kur'an okuma: son n günün okunan sayfa sayısı { 'YYYY-MM-DD': adet } (hoca raporu için)
-  function recentReadingDays(n) { const g = (S.kuran && S.kuran.gun) || {}, o = {}; for (let i = 0; i < n; i++) { const d = new Date(nowMs() - i * GUN).toISOString().slice(0, 10); if (g[d] && g[d].length) o[d] = g[d].length; } return o; }
+  function recentReadingDays(n) { const g = (S.kuran && S.kuran.gun) || {}, o = {}; for (let i = 0; i < n; i++) { const d = daysAgoKey(i); if (g[d] && g[d].length) o[d] = g[d].length; } return o; }
   const readingDayCount = (z, gun) => ((z && z.ko) || {})[gun] || 0;
-  const readingWeek = z => Object.entries((z && z.ko) || {}).filter(([d]) => d > new Date(nowMs() - 7 * GUN).toISOString().slice(0, 10)).reduce((a, [, v]) => a + v, 0);
+  const readingWeek = z => Object.entries((z && z.ko) || {}).filter(([d]) => d > daysAgoKey(7)).reduce((a, [, v]) => a + v, 0);
   async function sendSummary() {
     if (!signedIn() || accountDeleting || !B().ozetGonder) return;
     for (const c of studentClasses()) await B().ozetGonder(c.kod, c.ad, prepareSummary());
@@ -544,12 +544,18 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
     if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);
   }
 
-  // ---- hatim takvimi: S.hatim = { bas, gun, sayfa }
+  // ---- hatim takvimi: S.hatim = { bas, gun, sayfa, day, dayStart }; dayStart is the page count at the start of `day`
   function khatmStatus() {
     const h = S.hatim; if (!h) return null;
-    const gecen = Math.floor((startOfToday() - new Date(h.bas + 'T00:00:00').getTime()) / GUN);
+    const gecen = Math.max(0, dayDiff(h.bas, isoToday()));
     const kalanGun = Math.max(1, h.gun - gecen), kalanSayfa = 604 - h.sayfa;
-    return { h, kalanGun, kalanSayfa, gunluk: Math.ceil(kalanSayfa / kalanGun), bitti: h.sayfa >= 604 };
+    const atDayStart = h.day === isoToday() ? h.dayStart : h.sayfa;   // today's share does not shrink as pages are read
+    return { h, kalanGun, kalanSayfa, gunluk: Math.ceil((604 - atDayStart) / kalanGun), bitti: h.sayfa >= 604 };
+  }
+  function advanceKhatm(p) {
+    const h = S.hatim, today = isoToday();
+    if (h.day !== today) { h.day = today; h.dayStart = h.sayfa; }
+    h.sayfa = p;
   }
 
   // ---- sayfa / cüz (Medine mushafı)

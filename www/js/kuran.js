@@ -71,7 +71,7 @@
     sekme = ['bugun', 'hafta', 'tumu'].includes(sekme) ? sekme : 'bugun';
     const k = quranState(), g = isoToday();
     const pzt = new Date(); pzt.setHours(12, 0, 0, 0); pzt.setDate(pzt.getDate() - ((pzt.getDay() + 6) % 7));
-    const hafta = [...Array(7)].map((_, i) => { const d = new Date(pzt.getTime() + i * GUN), kk = d.toISOString().slice(0, 10); return { kk, ad: d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'short' }), ay: (k.ay[kk] || []).length, bugun: kk === g }; });
+    const hafta = [...Array(7)].map((_, i) => { const d = new Date(pzt.getTime() + i * GUN), kk = localDateKey(d); return { kk, ad: d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'short' }), ay: (k.ay[kk] || []).length, bugun: kk === g }; });
     const gunler = sekme === 'bugun' ? [g] : sekme === 'hafta' ? hafta.map(x => x.kk) : unique([...Object.keys(k.ay), ...Object.keys(k.gun)]);
     const topla = f => gunler.reduce((x, d) => x + f(d), 0);
     const ayet = topla(d => (k.ay[d] || []).length), sayfa = topla(d => (k.gun[d] || []).length);
@@ -365,7 +365,7 @@
           const sayfaBitti = tamam && sonParca;
           if (sayfaBitti) {
             markPageRead(p, true);
-            if (hatimSirasi) { S.hatim.sayfa = p; saveState(); }
+            if (hatimSirasi) { advanceKhatm(p); saveState(); }
             if (!elle) {   // the page finished by itself: continue on the next page; a manual stop stays here so the user can review mistakes
               if (p < 604) { toast(t('Sayfa bitti. Sonraki sayfa…')); setTimeout(() => { const ek = screenStack[screenStack.length - 1]; if (ek[0] === 'sayfa' && +ek[1][0] === p) git_(p + 1, 'takip'); }, 1200); }
               else toast(t('Hatmi bitirdin. Allah kabul etsin! 🤲'));
@@ -402,7 +402,7 @@
     $('#koIleri').onclick = () => { if (p < 604) git_(p + 1); };
     $('#koOkudum').onclick = () => {
       markPageRead(p, true);
-      if (hatimSirasi) { S.hatim.sayfa = p; saveState(); if (p >= 604) { toast(t('Hatmi bitirdin. Allah kabul etsin! 🤲')); renderScreen(); return; } }
+      if (hatimSirasi) { advanceKhatm(p); saveState(); if (p >= 604) { toast(t('Hatmi bitirdin. Allah kabul etsin! 🤲')); renderScreen(); return; } }
       if (p < 604) git_(p + 1); else renderScreen();
     };
     $('#readerNavBtn').onclick = () => setReaderNav(!app.querySelector('.alt-menu'));
