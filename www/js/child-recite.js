@@ -16,7 +16,8 @@ function loadPearls(id = PR.aktif) {
 function savePearls(v) {
   try { localStorage.setItem(pearlKey(PR.aktif), JSON.stringify(v)); return true; } catch (e) { toast(t('Kaydedilemedi: ') + e.message); return false; }
 }
-const removePearls = id => { try { localStorage.removeItem(pearlKey(id)); } catch (e) { } };
+// Also removes the profile's Ramadan path (ramadan.js): the same device-only child data, removed at the same moments
+const removePearls = id => { try { [pearlKey(id), 'tecvid-ogren.ramadan.' + id].forEach(k => localStorage.removeItem(k)); } catch (e) { } };
 // Profiles deleted on another phone (or closed before the undo window ended) leave their pearls behind
 (PR.silinen || []).forEach(p => removePearls(p.id));
 
