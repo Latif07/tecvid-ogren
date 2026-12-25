@@ -94,11 +94,16 @@ run(async () => {
     const r = await page.evaluate(async () => {
       const spoken = []; window.capEklenti = n => n === 'TextToSpeech' ? { speak: async o => { spoken.push(o.text); }, stop: async () => { }, isLanguageSupported: async () => ({ supported: true }) } : null;
       const b = document.createElement('button'); document.body.appendChild(b);
+      const clips = [], real = HarfSes.playClip; HarfSes.playClip = async url => { clips.push(url); return true; };
+      const shipped = await playLetterSound('ب', b, true), spokenForClip = spoken.length;
+      HarfSes.playClip = async () => false;   // the shipped recording cannot play: the device voices take over
       const a = await playLetterSound('ب', b, true); const s = await window.speakArabicLetter('hr:ب:1', b); const bad = await window.speakArabicLetter('zz', b);
       window.capEklenti = n => n === 'TextToSpeech' ? { speak: async () => { throw { error: 'boom' }; }, stop: async () => { } } : null;
       const fallback = await playLetterSound('ب', b, true), none = await playLetterSound('ب', b, false);
-      return { a, s, bad, fallback, none, spoken };
+      HarfSes.playClip = real;
+      return { shipped, spokenForClip, clips, a, s, bad, fallback, none, spoken };
     });
+    assert.deepStrictEqual([r.shipped, r.spokenForClip, r.clips], ['arapca', 0, ['harf/h-0628.mp3']]);
     assert.ok(r.a === 'arapca' && r.s === true && r.bad === false, JSON.stringify(r));
     assert.strictEqual(r.fallback, 'yapay'); assert.strictEqual(r.none, '');
     await context.close();
