@@ -918,7 +918,6 @@ window.__EN_SOZLUK = {
  "Hangi kelimede {0} var?": "Which word has {0}?",
  "Hangi kelimede {0} harfi var?": "Which word has the letter {0}?",
  "Harf kelimenin içinde başka şekle girer; noktalarına bak.": "Inside a word the letter changes shape; look at its dots.",
- "Adını duy": "Hear its name",
  "Kart {0}": "Card {0}",
  "Bugünlük çok güzel çalıştın! Biraz dinlenelim mi?": "You worked so well today! Shall we take a little rest?",
  "Mola zamanı 🌿": "Break time 🌿",

@@ -40,30 +40,7 @@
       .catch(() => { const m = app.querySelector('main'); if (m) m.innerHTML = `<p class="hata">${t('Metin açılamadı. İnternet bağlantını kontrol et.')}</p>`; });
   }
   // seviye: 0 hiçbiri, 1 yarısı, 2 ilk kelime kalsın, 3 hepsi
-  // The device's Arabic voice is used only for single letters (ders-ekranlari.js); texts and duas are never read by a synthetic voice.
-  const MUEZZIN_TTS = { no: 0, btn: null };
-  function muezzinTtsStop() {
-    MUEZZIN_TTS.no++; const TTS = window.capEklenti && window.capEklenti('TextToSpeech'); if (TTS) TTS.stop().catch(() => { });
-    try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { }
-    document.querySelectorAll('.mz-kart.calan').forEach(k => k.classList.remove('calan'));
-    if (MUEZZIN_TTS.btn) { MUEZZIN_TTS.btn.textContent = MUEZZIN_TTS.btn.dataset.etiket; MUEZZIN_TTS.btn = null; }
-  }
-  function muezzinTtsSpeak(metin, lang) {
-    lang = lang || 'ar-SA';
-    const TTS = window.capEklenti && window.capEklenti('TextToSpeech');
-    if (TTS) return TTS.speak({ text: metin, lang, rate: lang === 'ar-SA' ? 0.7 : 0.8, queueStrategy: 0 });
-    return new Promise((ok, no) => {
-      const ss = window.speechSynthesis; if (!ss) return no(new Error('yok'));
-      const u = new SpeechSynthesisUtterance(metin); u.lang = lang; u.rate = lang === 'ar-SA' ? 0.7 : 0.8;
-      const v = lang !== 'ar-SA' ? null : (ss.getVoices() || []).find(z => /^ar/i.test(z.lang)); if (v) u.voice = v;
-      u.onend = ok; u.onerror = e => no(e); ss.speak(u);
-    });
-  }
-  function muezzinTtsAvailable() {
-    if (window.capEklenti && window.capEklenti('TextToSpeech')) return true;
-    const ss = window.speechSynthesis; if (!ss) return false;
-    const l = ss.getVoices ? ss.getVoices() : []; return !l.length || l.some(z => /^ar/i.test(z.lang));
-  }
+  // Texts and duas are never read by a synthetic voice: only human recordings play
   function muezzinLineHTML(s, i, sev, oku) {
     const gizli = wi => sev === 3 || (sev === 2 && wi > 0) || (sev === 1 && wi % 2 === 1);
     const kel = s.ar.split(' ').map((w, wi) => `<span class="kelime${gizli(wi) ? ' gizli' : ''}">${esc(w)}</span>`).join(' ');
@@ -109,7 +86,6 @@
   const MZT = { id: '', adim: -1, tamam: {}, html: {} };
   const MUEZZIN_PASS = 80;
   EKRAN.muezzinMetin = function (id) {
-    muezzinTtsStop();
     const x = findMuezzinItem(id); if (!x) { screenStack.pop(); return renderScreen(); }
     const satirlar = muezzinLines(x);
     if (!satirlar) { app.innerHTML = `${pageHeader(esc(x.ad))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadMuezzin(x, 'muezzinMetin'); return; }

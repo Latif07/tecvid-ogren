@@ -157,33 +157,13 @@
       const l = arabicSounds(sp.textContent, uid); if (!l) return;
       sp.classList.add('ar-ses'); sp.setAttribute('role', 'button'); sp.tabIndex = 0; sp.title = t('Dinle');
       // Elif-Ba dersinde tek harfe dokununca harfin ADI söylenir (Elif, Be, Te…); Kur'an kelimesi o harfi içeren örnek olarak yalnız not düşülür
-      const harfAdi = uid === 'e1' && window.Sesli && l.kelime ? ((window.TC.HARFLER || []).find(h => h[0] === sp.textContent.trim()) || [])[1] : '';
-      const cal_ = async () => { if (harfAdi) { const k = await playLetterSound(sp.textContent.trim(), sp, true); toast(k === 'hoca' ? t('Hoca sesi: {0}', harfAdi) : t('Harf: {0}', harfAdi)); return; } playSequence(l, sp); if (l.kelime) toast(t('Kur\'an\'dan: {0}', l.kelime)); };
+      const harfAdi = uid === 'e1' && l.kelime && window.HarfSes && HarfSes.hasSound('h:' + sp.textContent.trim()) ? ((window.TC.HARFLER || []).find(h => h[0] === sp.textContent.trim()) || [])[1] : '';
+      const cal_ = async () => { if (harfAdi) { const k = await playLetterSound(sp.textContent.trim(), sp); toast(!k ? t('Ses çalınamadı.') : k === 'hoca' ? t('Hoca sesi: {0}', harfAdi) : t('Harf: {0}', harfAdi)); return; } playSequence(l, sp); if (l.kelime) toast(t('Kur\'an\'dan: {0}', l.kelime)); };
       sp.onclick = cal_; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cal_(); } };
     });
   }
-  // Letter sound order: teacher recording (HarfSes), shipped recording, device Arabic voice, then the Turkish name in the synthetic voice (yedek: true)
-  const findLetterName = h => ((window.TC.HARFLER || []).find(x => x[0] === h) || [])[1] || '';
-  // Spoken Arabic names of the letters, for the device's Arabic voice (used when no recorded letter sound exists)
-  const ARABIC_LETTER_NAMES = { 'ا': 'أَلِف', 'ب': 'بَاء', 'ت': 'تَاء', 'ث': 'ثَاء', 'ج': 'جِيم', 'ح': 'حَاء', 'خ': 'خَاء', 'د': 'دَال', 'ذ': 'ذَال', 'ر': 'رَاء', 'ز': 'زَاي', 'س': 'سِين', 'ش': 'شِين', 'ص': 'صَاد', 'ض': 'ضَاد', 'ط': 'طَاء', 'ظ': 'ظَاء', 'ع': 'عَيْن', 'غ': 'غَيْن', 'ف': 'فَاء', 'ق': 'قَاف', 'ك': 'كَاف', 'ل': 'لَام', 'م': 'مِيم', 'ن': 'نُون', 'ه': 'هَاء', 'و': 'وَاو', 'ي': 'يَاء' };
-  // Human recording of each letter name, shipped with the app (www/harf, MIT licence)
-  const letterClip = h => 'harf/h-' + h.codePointAt(0).toString(16).padStart(4, '0') + '.mp3';
-  // Play a letter (key 'h:<letter>'): the shipped recording, else the device's Arabic voice. Syllables ('hr:<letter>:<0|1|2>') always use the device voice. False when nothing can play
-  async function speakArabicLetter(key, btn) {
-    const [tur, h, i] = String(key).split(':'); if (!h || !ARABIC_LETTER_NAMES[h]) return false;
-    if (tur === 'h' && window.HarfSes && await HarfSes.playClip(letterClip(h), btn)) return true;
-    if (typeof muezzinTtsAvailable !== 'function' || !muezzinTtsAvailable()) return false;
-    const metin = tur === 'hr' ? h + ['\u064E', '\u0650', '\u064F'][+i || 0] : ARABIC_LETTER_NAMES[h];
-    try { Sesli.sus(); if (window.stopAudio) window.stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); const D = window.SesDugme; if (btn && D) D.caliyor(btn); const ok = await muezzinTtsSpeak(metin).then(() => true, e => !!e && /^(canceled|interrupted)$/.test(e.error || ''));   // a cut-off by another sound is fine; a real failure (no Arabic voice) falls back to the Turkish name
-      if (btn && D) D.birak(btn); return ok; } catch (e) { return false; }
-  }
-  window.speakArabicLetter = speakArabicLetter;
-  async function playLetterSound(h, btn, yedek) {
-    if (window.HarfSes && HarfSes.var('h:' + h) && await HarfSes.cal('h:' + h, btn)) return 'hoca';
-    if (await speakArabicLetter('h:' + h, btn)) return 'arapca';
-    const ad = findLetterName(h); if (yedek && ad && window.Sesli) { Sesli.dugmeyle(btn, ad); return 'yapay'; }
-    return '';
-  }
+  // Sound of a single letter: recordings only (cocuk.js HarfSes); '' when there is none
+  async function playLetterSound(h, btn) { return window.HarfSes ? HarfSes.playKey('h:' + h, btn) : ''; }
   // ------------------------------------------------------------ Mahreç dersi: bölümlü video, Kur'an'dan dinle, kendin oku, hisset
   const MV = { kaynak: 'diyanet', j: {} };
   function articulationHTML(id, i) {
@@ -230,7 +210,7 @@
     bagla();
     // Harfe dokununca: kelime çalar (genel data-ses tıklaması) ve "Sen oku" kutusu o harfe göre açılır
     app.querySelectorAll('[data-mh]').forEach(b => b.addEventListener('click', ev => {
-      ev.stopPropagation(); playLetterSound(b.dataset.mh, b, true).then(r => { if (!r) cal(b.dataset.ses, b); });   // letter itself first (teacher → shipped recording → Arabic voice → Turkish name); Qur'an word only as a last resort
+      ev.stopPropagation(); playLetterSound(b.dataset.mh, b).then(r => { if (!r) cal(b.dataset.ses, b); });   // letter itself first (teacher → shipped recording); Qur'an word only as a last resort
       app.querySelectorAll('.mh-harf.secili').forEach(x => x.classList.remove('secili')); b.classList.add('secili');
       const h = b.dataset.mh, [r, w, k] = M.kelime(i, h), kutu = $('#mhOku'); kutu.hidden = false;
       kutu.innerHTML = `<p><b class="ar mh-kelime">${k}</b></p><div class="satir sola"><button class="sesbtn" data-ses="${wordUrl(r, w)}">▶ ${t('Tekrar dinle')}</button><button class="sesbtn" id="mhSenOku">🎤 ${t('Sen oku')}</button></div><div id="mhSonuc"></div>`;
@@ -277,7 +257,7 @@
   const letterCardOrder = () => { const H = HKV(); return H.MAHRECLER.flatMap(m => m.harfler.filter(h => H.anaMahrec(h).no === m.no)); };
   const articulationPointName = m => DIL === 'en' && HKV().EN ? HKV().EN.ad[m.no - 1] : m.ad;
   const articulationPointDesc = m => DIL === 'en' && HKV().EN ? HKV().EN.aciklama[m.no - 1] : m.aciklama;
-  const letterCardButton = h => `<button class="hkt-harf ${HKV().kalinMi(h) ? 'kalin' : ''}" data-git="harfKarti|${h}" aria-label="${esc(HKV().AD[h])}"><span class="ar">${h}</span><small>${esc(HKV().AD[h])}</small><i class="hkt-hop" data-hkses="${h}" role="button" aria-label="${t('Harfi dinle')}">🔊</i></button>`;
+  const letterCardButton = h => `<button class="hkt-harf ${HKV().kalinMi(h) ? 'kalin' : ''}" data-git="harfKarti|${h}" aria-label="${esc(HKV().AD[h])}"><span class="ar">${h}</span><small>${esc(HKV().AD[h])}</small>${window.HarfSes && HarfSes.hasSound('h:' + h) ? `<i class="hkt-hop" data-hkses="${h}" role="button" aria-label="${t('Harfi dinle')}">🔊</i>` : ''}</button>`;
   function bindLetterDiagram(kok, secince) {
     kok.querySelectorAll('[data-mno]').forEach(g => {
       const f = e => { e.stopPropagation(); secince(+g.dataset.mno); };
@@ -302,7 +282,7 @@
         ${m.harfler.length ? `<div class="hkt-harfler">${m.harfler.map(letterCardButton).join('')}</div>` : `<p class="soluk kucukyazi">${t('Harf yok: nûn ve mîmin ğunnesi buradan çıkar.')}</p>`}</section>`).join('')}
       ${TEST_SURUM ? `<p class="soluk kucukyazi"><span class="rozet uyari">${t('Hoca onayı bekliyor')}</span></p>` : ''}
     </main>`;
-    app.querySelectorAll('[data-hkses]').forEach(i => i.onclick = ev => { ev.stopPropagation(); playLetterSound(i.dataset.hkses, null, true); });
+    app.querySelectorAll('[data-hkses]').forEach(i => i.onclick = ev => { ev.stopPropagation(); playLetterSound(i.dataset.hkses, null); });
     bindLetterDiagram(app, n => { screenStack[screenStack.length - 1] = ['harfKartlari', [n === secili ? 0 : n]]; renderScreen(); const y = $('#hkSecili'); if (y) y.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   };
   const LETTER_CARD_TYPES = { hareke: 'Harekeli', sakin: 'Cezimli (sakin)', sedde: 'Şeddeli', med: 'Uzatma (med)' };
@@ -317,11 +297,11 @@
     const H = HKV(); if (!H || !H.AD[h]) return EKRAN.harfKartlari();
     const m = H.anaMahrec(h), ikinci = H.mahrecOf(h).filter(x => x.no !== m.no), kalin = H.kalinMi(h);
     const kel = (window.HARF_KELIME || {})[h] || [], vid = letterCardVideos(h), kar = H.karisan(h), sira = letterCardOrder(), j = sira.indexOf(h);
-    const halHtml = H.halleri(h).map((x, i) => { const k = 'hr:' + h + ':' + i, var_ = window.HarfSes && HarfSes.var(k); return `<button class="${var_ ? '' : 'yok'}" data-hhal="${i}" aria-label="${esc(x)}"><span class="ar">${x}</span></button>`; }).join('');
+    const halHtml = H.halleri(h).map((x, i) => { const k = 'hr:' + h + ':' + i; return window.HarfSes && HarfSes.var(k) ? `<button data-hhal="${i}" aria-label="${esc(x)}"><span class="ar">${x}</span></button>` : `<span class="yok"><span class="ar">${x}</span></span>`; }).join('');
     const ilkKelime = x => ((window.HARF_KELIME || {})[x] || [])[0];
     app.innerHTML = `${pageHeader(t('Harf kartı') + ' · ' + esc(H.AD[h]))}<main>
       <section class="kart hkt-bas">
-        <button class="ar hkt-buyuk hkt-buyuk-ses ${kalin ? 'kalin' : ''}" id="hkHarfSes" aria-label="${t('Harfi dinle')}">${h}<small>🔊</small></button>
+        ${window.HarfSes && HarfSes.hasSound('h:' + h) ? `<button class="ar hkt-buyuk hkt-buyuk-ses ${kalin ? 'kalin' : ''}" id="hkHarfSes" aria-label="${t('Harfi dinle')}">${h}<small>🔊</small></button>` : `<div class="ar hkt-buyuk ${kalin ? 'kalin' : ''}">${h}</div>`}
         <h2 style="margin:0">${esc(H.AD[h])}</h2>
         <p class="soluk" style="margin:.2em 0 .6em">${esc(t(H.KALINLIK[h] || (kalin ? 'Kalın okunur' : 'İnce okunur')))}</p>
         ${halHtml ? `<div class="hkt-haller">${halHtml}</div><p class="soluk kucukyazi">${t('Üstün, esre, ötre. Hoca sesi kaydedilmişse dokununca çalar; yoksa aşağıdaki video ve kelimelerden dinle.')}</p>` : ''}
@@ -356,10 +336,10 @@
     const ys = screenStack; if (ys.length >= 2 && ys[ys.length - 2][0] === 'harfKarti') ys.splice(ys.length - 2, 1);
     app.querySelectorAll('[data-hhal]').forEach(b => b.onclick = async () => {
       const k = 'hr:' + h + ':' + b.dataset.hhal;
-      if (!(window.HarfSes && await HarfSes.cal(k, b)) && !(await speakArabicLetter(k, b))) toast(t('Bu hecenin hoca sesi henüz yok. Videodan ya da aşağıdaki kelimelerden dinleyebilirsin.'));
+      if (!(await HarfSes.playKey(k, b))) toast(t('Bu hecenin hoca sesi henüz yok. Videodan ya da aşağıdaki kelimelerden dinleyebilirsin.'));
     });
     bindLetterDiagram($('#hkSema'), n => navigateTo('harfKartlari', n));
-    const hs_ = $('#hkHarfSes'); if (hs_) hs_.onclick = () => playLetterSound(h, hs_, true);
+    const hs_ = $('#hkHarfSes'); if (hs_) hs_.onclick = () => playLetterSound(h, hs_);
     app.querySelectorAll('[data-hkv]').forEach(b => b.onclick = () => {
       const [kaynak, x] = vid[+b.dataset.hkv];
       stopAudio();
@@ -716,7 +696,7 @@
   }
   const cardText = k => k.isik ? `${k.ad}\n` + k.medine.map(s => `${s.isaret} ${s.ad}: ${s.ac}`).join('\n') : `${k.ad}\n` + cardRowList(k).map(s => { const r = R[s.k] || {}; return `• ${s.ad || r.ad || s.k}${s.harf ? ' [' + s.harf + ']' : ''}: ${s.kisa || r.ozet || ''}${s.ornek ? ' (' + s.ornek + ')' : ''}`; }).join('\n');
   // Kartlardaki bütün Arapça harf, hece ve kelimeler dokununca okunur:
-  //  harf → hocanın kaydı (varsa), yoksa harfin adı (yapay ses, yedek) · harf+hareke → hocanın hece kaydı (varsa)
+  //  harf → hocanın kaydı (varsa), yoksa uygulamadaki insan kaydı; kaydı olmayan hiçbir şey okunmaz · harf+hareke → hocanın hece kaydı (varsa)
   //  kelime / ifade → Kur'an'dan gerçek kâri sesi (ders metinleriyle aynı eşleme) · sesi olmayana dokununca bilgi verilir
   function bindCardSound(kok) {
     const isk = w => w.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
@@ -734,10 +714,9 @@
         if (sp.closest('.kk-gizli')) return;   // kontrol modunda gizliyken yalnız açılır
         ev.stopPropagation();
         const h = hece(w);
-        if (isk(w) === w && w.length <= 2) { const k = await playLetterSound(w, sp, true); if (!k) toast(t('Bu harfin sesi henüz yok.')); return; }
+        if (isk(w) === w && w.length <= 2) { const k = await playLetterSound(w, sp); if (!k) toast(t('Bu harfin sesi henüz yok.')); return; }
         if (h && window.HarfSes && HarfSes.var('hr:' + h[0] + ':' + h[1])) { HarfSes.cal('hr:' + h[0] + ':' + h[1], sp); return; }
         const l = arabicSounds(w, 'kart'); if (l) { playSequence(l, sp); return; }
-        if (h && await speakArabicLetter('hr:' + h[0] + ':' + h[1], sp)) return;
         toast(h ? t('Bu hecenin hoca sesi henüz yok.') : t('Bu kelimenin sesi henüz yok.'));
       };
       sp.onclick = cal_; sp.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cal_(e); } };

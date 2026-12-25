@@ -126,6 +126,21 @@ run(async () => {
     await context.close();
   });
 
+  await check('letter lessons: a listen button only where there is a recording; no Arabic ever reaches the speech engine', async () => {
+    const { page, context, go, errors } = await open('cocuk');
+    await page.evaluate(() => window.__cocukTest.DURAK.push({ id: 'x2', ada: 'harf', tur: 'harf', harf: 'لا', ad: 'Lamelif', ikon: 'لا' }, { id: 'x3', ada: 'harf', tur: 'harf', harf: 'ب', ad: 'Be', ikon: 'ب' }));
+    await go('cocukDurak', 'x2'); await page.waitForSelector('#cIleri');
+    assert.strictEqual(await page.$('[data-hses], [data-hadi]'), null, 'no recording of lam-alif: no button');
+    await go('cocukDurak', 'x3'); await page.click('[data-hses="h:ب"]');
+    await page.waitForFunction(() => window.__media.played.includes('harf/h-0628.mp3'));
+    await page.click('.c-hoparlor');   // the spoken guidance stays, in Turkish, without the Arabic basmala
+    await page.waitForTimeout(600);
+    const spoken = await page.evaluate(() => window.__media.spoken);
+    assert.ok(spoken.every(s => !/[\u0600-\u06FF]|Bismill/.test(s)), spoken.join(' | '));
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
   await check('surah station: read-to-me praises a clean reading, lists missed words, reports silence and errors', async () => {
     const { page, context, go, errors } = await open('cocuk');
     await page.evaluate(() => { window.__answers = []; window.Okuma = { modelAc: async () => { }, ayetRaporu: async () => { const a = window.__answers.shift(); if (!a) throw new Error('offline'); return a; } }; });

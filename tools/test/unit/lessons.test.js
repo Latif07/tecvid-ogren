@@ -78,6 +78,7 @@ run(async () => {
     await page.waitForFunction(() => /3/.test(document.querySelector('#hkSecili .hkt-no').textContent));
     const n = await page.evaluate(() => { const l = letterCardOrder(); for (const h of l) { window.__TECVID.git('harfKarti', h); if (!document.querySelector('.hkt-bas')) throw new Error('no card for ' + h); } return l.length; });
     assert.ok(n >= 28);
+    await page.evaluate(() => HarfSes.kaydet('hr:ب:0', new Blob([new Uint8Array(8)], { type: 'audio/webm' })));
     await go('harfKarti', 'ب'); await page.waitForSelector('#hkHarfSes');
     await page.click('#hkHarfSes'); await page.click('[data-hhal="0"]');
     await page.click('.hkt-bas + section [data-git]'); await page.waitForSelector('#hkSecili');
@@ -89,23 +90,46 @@ run(async () => {
     await context.close();
   });
 
-  await check('device voice: recorded sound first, then the Arabic voice, then the Turkish letter name', async () => {
-    const { page, context } = await open();
+  await check('letter sounds are recordings only: nothing is read by the device voice, and no button without a recording', async () => {
+    const { page, context, go } = await open();
     const r = await page.evaluate(async () => {
       const spoken = []; window.capEklenti = n => n === 'TextToSpeech' ? { speak: async o => { spoken.push(o.text); }, stop: async () => { }, isLanguageSupported: async () => ({ supported: true }) } : null;
       const b = document.createElement('button'); document.body.appendChild(b);
       const clips = [], real = HarfSes.playClip; HarfSes.playClip = async url => { clips.push(url); return true; };
-      const shipped = await playLetterSound('ب', b, true), spokenForClip = spoken.length;
-      HarfSes.playClip = async () => false;   // the shipped recording cannot play: the device voices take over
-      const a = await playLetterSound('ب', b, true); const s = await window.speakArabicLetter('hr:ب:1', b); const bad = await window.speakArabicLetter('zz', b);
-      window.capEklenti = n => n === 'TextToSpeech' ? { speak: async () => { throw { error: 'boom' }; }, stop: async () => { } } : null;
-      const fallback = await playLetterSound('ب', b, true), none = await playLetterSound('ب', b, false);
+      const shipped = await playLetterSound('ب', b);
+      const none = [await playLetterSound('ء', b), await playLetterSound('لا', b), await playLetterSound('zz', b), await HarfSes.playKey('hr:ب:1', b)];
+      HarfSes.playClip = async () => false;   // the shipped recording cannot play: nothing else takes over
+      const failed = await playLetterSound('ب', b);
       HarfSes.playClip = real;
-      return { shipped, spokenForClip, clips, a, s, bad, fallback, none, spoken };
+      return { shipped, none, failed, clips, spoken: spoken.concat(window.__media.spoken), gone: [typeof window.speakArabicLetter, typeof window.muezzinTtsSpeak] };
     });
-    assert.deepStrictEqual([r.shipped, r.spokenForClip, r.clips], ['arapca', 0, ['harf/h-0628.mp3']]);
-    assert.ok(r.a === 'arapca' && r.s === true && r.bad === false, JSON.stringify(r));
-    assert.strictEqual(r.fallback, 'yapay'); assert.strictEqual(r.none, '');
+    assert.deepStrictEqual(r, { shipped: 'kayit', none: ['', '', '', ''], failed: '', clips: ['harf/h-0628.mp3'], spoken: [], gone: ['undefined', 'undefined'] });
+    // Letter cards: syllables are only buttons once a teacher has recorded them
+    await go('harfKarti', 'ب'); await page.waitForSelector('.hkt-haller');
+    assert.deepStrictEqual(await page.$$eval('.hkt-haller > *', l => l.map(e => e.tagName)), ['SPAN', 'SPAN', 'SPAN']);
+    await page.evaluate(() => HarfSes.kaydet('hr:ب:0', new Blob([new Uint8Array(8)], { type: 'audio/webm' })));
+    await go('harfKarti', 'ت'); await go('harfKarti', 'ب'); await page.click('button[data-hhal="0"]');
+    await page.waitForFunction(() => window.__media.played.some(u => u.startsWith('blob:')));
+    assert.strictEqual(await page.$$eval('.hkt-haller button', l => l.length), 1);
+    // A letter without a recording shows no speaker, on its card or in the grid
+    await page.evaluate(() => { const real = HarfSes.hasSound; HarfSes.hasSound = function (k) { return k !== 'h:ب' && real.call(this, k); }; });
+    await go('harfKarti', 'ت'); await go('harfKarti', 'ب'); await page.waitForSelector('.hkt-buyuk');
+    assert.strictEqual(await page.$('#hkHarfSes'), null);
+    await go('harfKartlari'); await page.waitForSelector('[data-hkses]');
+    assert.strictEqual(await page.$('[data-hkses="ب"]'), null);
+    await context.close();
+  });
+
+  await check('letter listening drill: asks only letters that have a recording, and is not offered without any', async () => {
+    const { page, context, go } = await open();
+    await page.evaluate(() => { HarfSes.hasSound = k => ['h:ب', 'h:ت'].includes(k); });
+    await go('ebAlistirma', 'ses'); await page.waitForSelector('#ebDinle');
+    assert.deepStrictEqual(await page.evaluate(() => EBA.sorular.map(q => q.h).sort()), ['ب', 'ت']);
+    await page.click('#ebDinle'); await page.waitForFunction(() => window.__media.played.length > 0);
+    assert.ok(await page.evaluate(() => window.__media.played.every(u => /harf\/h-062[8a]\.mp3$/.test(u)) && !window.__media.spoken.length));
+    await page.evaluate(() => { HarfSes.hasSound = () => false; });
+    await go('ebAlistirma'); await page.waitForSelector('.eb-harf-izgara');
+    assert.strictEqual(await page.$('[data-git="ebAlistirma|ses"]'), null);
     await context.close();
   });
 

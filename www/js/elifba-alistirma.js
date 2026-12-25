@@ -10,8 +10,8 @@ const alphabetRecord = h => { S.eb = S.eb || { k: {}, t: 0 }; return S.eb.k[h] =
 const alphabetLearned = h => { const k = (S.eb && S.eb.k[h]) || { d: 0, y: 0 }; return k.d >= 3 && k.d >= 2 * k.y; };
 function alphabetProcess(h, dogru) { const k = alphabetRecord(h); if (dogru) k.d++; else k.y++; S.eb.t = nowMs(); saveState(); }
 // Çalışılacak harfleri seç: yanlış yapılan ve az görülenler önce
-function alphabetPool(n) {
-  const L = alphabetLetters().map(h => { const k = (S.eb && S.eb.k[h[0]]) || { d: 0, y: 0 }; return { h, puan: k.y * 3 - Math.min(k.d, 4) + Math.random() * 2 }; });
+function alphabetPool(n, only) {
+  const L = alphabetLetters().filter(only || (() => true)).map(h => { const k = (S.eb && S.eb.k[h[0]]) || { d: 0, y: 0 }; return { h, puan: k.y * 3 - Math.min(k.d, 4) + Math.random() * 2 }; });
   return L.sort((a, b) => b.puan - a.puan).slice(0, n).map(x => x.h).sort(() => Math.random() - 0.5);
 }
 function alphabetWrong(hedef, adet, anahtar) {   // anahtar: 0 harf, 1 ad
@@ -20,9 +20,10 @@ function alphabetWrong(hedef, adet, anahtar) {   // anahtar: 0 harf, 1 ad
   const rnd = a => a.slice().sort(() => Math.random() - 0.5);
   return [...rnd(once), ...rnd(diger)].slice(0, adet);
 }
-const listenAvailable = () => !!window.speakArabicLetter;   // the listening drill only asks single letters, which ship as recordings
+const hasLetterRecording = h => !!window.HarfSes && HarfSes.hasSound('h:' + h[0]);
+const listenAvailable = () => alphabetLetters().some(hasLetterRecording);   // the listening drill only asks letters that have one
 function makeAlphabetQuestion(mod) {
-  return alphabetPool(10).map(h => {
+  return alphabetPool(10, mod === 'ses' ? hasLetterRecording : null).map(h => {
     const yan = alphabetWrong(h, 3), sec = [h, ...yan].sort(() => Math.random() - 0.5);
     return { h: h[0], ad: h[1], secenek: sec.map(x => x[mod === 'tani' ? 1 : 0]), dogru: h[mod === 'tani' ? 1 : 0] };
   });
@@ -63,7 +64,7 @@ EKRAN.ebAlistirma = function (mod) {
   app.querySelectorAll('[data-eb]').forEach(b => b.onclick = () => {
     if (EBA.cevap != null) return; EBA.cevap = b.dataset.eb; const d = EBA.cevap === q.dogru; if (d) EBA.dogru++; alphabetProcess(q.h, d); renderScreen();
   });
-  const dn = $('#ebDinle'); if (dn) { dn.onclick = async () => { if (!(await window.speakArabicLetter('h:' + q.h, dn))) toast(t('Ses çalınamadı.')); }; if (cevap == null) setTimeout(() => { if ($('#ebDinle') === dn) window.speakArabicLetter('h:' + q.h, dn); }, 350); }
+  const dn = $('#ebDinle'); if (dn) { dn.onclick = async () => { if (!(await playLetterSound(q.h, dn))) toast(t('Ses çalınamadı.')); }; if (cevap == null) setTimeout(() => { if ($('#ebDinle') === dn) playLetterSound(q.h, dn); }, 350); }
   const il = $('#ebIleri'); if (il) il.onclick = () => { EBA.i++; EBA.cevap = null; renderScreen(); };
 };
 // Eşleştir: her turda 5 harf ↔ 5 ad
