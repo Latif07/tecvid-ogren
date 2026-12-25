@@ -21,7 +21,7 @@ const sunucu = http.createServer((q, r) => {
 // Yeni ekran eklenince buraya ekle. Argümanlar ders/sûre gibi gerçek verilerden alınır.
 const U0 = 'TC.U.filter(u => !u.ara)[0].id';
 const EKRANLAR = [
-  ['ana'], ['cocukSure'], ['reciteToElder'], ['cocukOyun'], ['pearlDiver'], ['ayahTrain'], ['letterSky'], ['letterGarden'], ['ramadanPath'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['gecmis', "['zayifKonu']"], ['gecmis'],
+  ['ana'], ['cocukSure'], ['reciteToElder'], ['cocukOyun'], ['pearlDiver'], ['ayahTrain'], ['letterSky'], ['letterGarden'], ['twinLetters'], ['ramadanPath'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['gecmis', "['zayifKonu']"], ['gecmis'],
   ['ders', `[${U0}]`], ['ders', `[${U0}, 'ders']`], ['sinavGiris', '[TC.U.find(u => u.ara).id]'],
   ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['kimCalisiyor'], ['hosgeldin'],
   ['seviyeTespit'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],

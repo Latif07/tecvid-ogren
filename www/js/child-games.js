@@ -3,11 +3,14 @@
  * "Ayet Treni": hear the ayahs of a short surah and hitch the wagons in order. The Qur'an text is shown as it is; a wrong wagon only bounces back.
  * "Harf Gökyüzü": tap scattered letters in Elif-Ba order; they rise into the night sky and draw a lantern or a boat.
  * "Harf Bahçesi": memory matching; turning a card says the letter, each pair opens a flower. Older children pair the initial and medial form.
+ * "İkiz Harfler": hear a letter, pick it among its look-alikes that differ by their dots.
  * Respect for the letters: nothing is popped or broken; a right one rises, a wrong one only fades or shakes. */
 'use strict';
 const DIVER_QUESTIONS = 5;
 // Letters that sound alike are never offered together
 const DIVER_SOUND_ALIKE = ['اع', 'سصث', 'زذظ', 'تط', 'كق', 'هحخ', 'دض', 'ضظ'];
+// Letters that share a shape and differ by their dots
+const TWIN_FAMILIES = ['بتث', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق'];
 let diverState = null;   // { list: [{ target, options }], i, mistakes, missed, done, stars, sticker }
 function diverQuestions() {
   const letters = CHILD_MODE.ui.letters.filter(h => h !== 'لا');
@@ -41,11 +44,13 @@ const FLOWER_COLORS = ['#ff6f91', '#ffb020', '#8a63e8', '#2f9be8', '#f2554a', '#
 // A flower without a face, drawn around (0, 0)
 const flowerHead = (color, r) => `${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="${-r}" rx="${r * .62}" ry="${r}" fill="${color}" stroke="#fff" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<circle r="${r * .7}" fill="#ffe066" stroke="#d9890b" stroke-width="1.5"/>`;
 const GARDEN_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#bfe9ff"/><path d="M0 92q90-24 180 0t182-4v30H0z" fill="#58b368"/>${[[40, 56, 0], [318, 50, 2], [280, 76, 4]].map(([x, y, c]) => `<path d="M${x} ${y}V104" stroke="#2f7d46" stroke-width="4"/><g transform="translate(${x} ${y})">${flowerHead(FLOWER_COLORS[c], 12)}</g>`).join('')}${[[92, -6, 'ب'], [156, 5, 'ب']].map(([x, a, h]) => `<g transform="rotate(${a} ${x + 27} 58)"><rect x="${x}" y="22" width="54" height="72" rx="10" fill="#fffaf0" stroke="#d9890b" stroke-width="3"/><text x="${x + 27}" y="68" text-anchor="middle" font-family="Mushaf" font-size="38" fill="#0c3b2e">${h}</text></g>`).join('')}<rect x="220" y="22" width="54" height="72" rx="10" fill="#1f8f62" stroke="#fff" stroke-width="3"/><g transform="translate(247 58)">${flowerHead('#8fe0b4', 9)}</g></svg>`;
+const TWINS_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#ffd9e8"/><path d="M0 96q90-26 180 0t182-4v26H0z" fill="#7cc36a"/>${[[82, 58, 'ج', 3], [181, 46, 'ح', 1], [280, 58, 'خ', 2]].map(([x, y, h, c]) => `<path d="M${x} ${y}V108" stroke="#2f7d46" stroke-width="5"/><g transform="translate(${x} ${y})">${flowerHead(FLOWER_COLORS[c], 25)}<circle r="27" fill="#fffaf0" stroke="#d9890b" stroke-width="3"/><text y="8" text-anchor="middle" font-family="Mushaf" font-size="34" fill="#0c3b2e">${h}</text></g>`).join('')}</svg>`;
 const GAME_CARDS = [
   { id: 'diver', art: () => SEA_ART, title: () => t('İnci Dalgıcı'), text: () => t('Dinle, doğru harfe dokun'), button: 'dvStart', open: () => { diverState = newDive(); navigateTo('pearlDiver'); } },
   { id: 'train', art: () => TRAIN_ART, title: () => t('Ayet Treni'), text: () => t('Dinle, vagonları sıraya diz'), button: 'trainStart', open: () => { trainState = newTrain(trainState && trainState.n); navigateTo('ayahTrain'); } },
   { id: 'sky', art: () => SKY_ART, title: () => t('Harf Gökyüzü'), text: () => t('Harfleri sırayla birleştir'), button: 'skyStart', open: () => { skyState = newSky(); navigateTo('letterSky'); } },
-  { id: 'garden', art: () => GARDEN_ART, title: () => t('Harf Bahçesi'), text: () => t('Kartları çevir, eşini bul'), button: 'gardenStart', open: () => { gardenState = newGarden(); navigateTo('letterGarden'); } }
+  { id: 'garden', art: () => GARDEN_ART, title: () => t('Harf Bahçesi'), text: () => t('Kartları çevir, eşini bul'), button: 'gardenStart', open: () => { gardenState = newGarden(); navigateTo('letterGarden'); } },
+  { id: 'twins', art: () => TWINS_ART, title: () => t('İkiz Harfler'), text: () => t('Dinle, doğru noktalı harfi seç'), button: 'twinStart', open: () => { twinState = newTwins(); navigateTo('twinLetters'); } }
 ];
 
 EKRAN.cocukOyun = function () {
@@ -273,7 +278,7 @@ EKRAN.letterSky = function () {
 // ------------------------------------------------------------ Harf Bahçesi
 const GARDEN_YOUNG_PAIRS = 3, GARDEN_PAIRS = 6;
 const GARDEN_ONE_SIDED = 'اأدذرزولا';   // these do not join to the next letter, so they have no initial or medial shape
-const GARDEN_ALIKE = DIVER_SOUND_ALIKE.concat(['بتث', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق']);
+const GARDEN_ALIKE = DIVER_SOUND_ALIKE.concat(TWIN_FAMILIES);
 const TATWEEL = '\u0640';
 let gardenState = null;   // { young, cards: [{ h, form }], open, found, mistakes, done, shown, stars, sticker }
 function newGarden() {
@@ -341,4 +346,57 @@ EKRAN.letterGarden = function () {
     }, 1200);
   });
   if (G.done) { G.shown = true; renderScreen(); }   // came back before the celebration was drawn
+};
+
+// ------------------------------------------------------------ İkiz Harfler
+const TWIN_YOUNG_ROUNDS = 5;   // older children meet every family once
+let twinState = null;   // { list: [{ target, options }], i, mistakes, missed, done, stars, sticker }
+function newTwins() {
+  const families = shuffle(TWIN_FAMILIES).slice(0, CHILD_MODE.ui.isYoungChild() ? TWIN_YOUNG_ROUNDS : TWIN_FAMILIES.length);
+  // The options keep their alphabet order, so only the dots and the sound tell them apart
+  return { list: families.map(f => ({ target: shuffle([...f])[0], options: [...f] })), i: 0, mistakes: 0, missed: false, done: false };
+}
+
+EKRAN.twinLetters = function () {
+  if (!isChildProfile()) return homePage();
+  const ui = CHILD_MODE.ui;
+  ui.applySoundSettings();
+  if (!twinState) twinState = newTwins();
+  const G = twinState, header = pageHeader(t('İkiz Harfler'), true, ui.muteButton());
+  if (G.done) {
+    app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}${gameEndButtons()}</main>`;
+    $('#gameAgain').onclick = () => { twinState = newTwins(); renderScreen(); window.scrollTo(0, 0); };
+    return;
+  }
+  const q = G.list[G.i];
+  app.innerHTML = `${header}<main class="cocuk-ekran"><p class="dv-count">${t('Soru {0} / {1}', G.i + 1, G.list.length)}</p>
+    <button class="btn genis c-btn" id="twinListen">🔊 ${t('Harfi dinle')}</button>
+    <div class="tw-field">${q.options.map((h, k) => `<button class="tw-pick" data-twin="${h}" aria-label="${esc(ui.letterName(h))}"><svg viewBox="-50 -50 100 100" aria-hidden="true">${flowerHead(FLOWER_COLORS[(G.i + k) % FLOWER_COLORS.length], 25)}</svg><span class="ar" lang="ar">${h}</span></button>`).join('')}</div>
+    <p class="dv-note" role="status"></p></main>`;
+  const listen = $('#twinListen'), note = app.querySelector('.dv-note');
+  const here = () => twinState === G && G.list[G.i] === q && topScreen() === 'twinLetters';
+  const sound = () => playLetterSound(q.target, listen, true);
+  listen.onclick = sound;
+  if (!ui.isMuted()) setTimeout(() => { if (here() && document.body.contains(listen)) sound(); }, 250);
+  let answered = false;
+  app.querySelectorAll('[data-twin]').forEach(b => b.onclick = () => {
+    if (answered) return;
+    if (b.dataset.twin !== q.target) {
+      if (!G.missed) { G.missed = true; G.mistakes++; }
+      ui.tick(false); b.classList.add('wrong'); b.disabled = true; note.textContent = t('Bir daha dinle ve dene.');
+      return;
+    }
+    answered = true; ui.tick(true); b.classList.add('right'); note.textContent = ui.praise(); window.Konfeti.patlat(b, 16);
+    setTimeout(() => {
+      if (!here()) return;
+      G.missed = false;
+      if (G.i + 1 < G.list.length) G.i++;
+      else {
+        G.stars = gameStars(G.mistakes);
+        G.sticker = CHILD_MODE.recordGame('twins', G.stars); G.done = true;
+        setTimeout(() => window.Konfeti.kutla(), 200);
+      }
+      renderScreen();
+    }, 1100);
+  });
 };

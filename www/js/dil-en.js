@@ -2694,5 +2694,7 @@ window.__EN_SOZLUK = {
 "Aynı iki harfi bul.": "Find two letters that are the same.",
 "Aynı harfin baştaki ve ortadaki halini bul.": "Match a letter’s start form with its middle form.",
 "{0}. kart kapalı": "Card {0}, face down",
-"Bir daha dene.": "Try again."
+"Bir daha dene.": "Try again.",
+"İkiz Harfler": "Twin Letters",
+"Dinle, doğru noktalı harfi seç": "Listen and pick the letter with the right dots"
 };

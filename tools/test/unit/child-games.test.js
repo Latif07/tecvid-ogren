@@ -1,4 +1,4 @@
-// Child mode games "Ayet Treni", "Harf Gökyüzü" and "Harf Bahçesi": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
+// Child mode games "Ayet Treni", "Harf Gökyüzü", "Harf Bahçesi" and "İkiz Harfler": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
 const { run, openPage, profile, check, assert } = require('./harness');
 const fakeMedia = require('./fake-media');
 
@@ -190,6 +190,49 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('twins: every family once, a wrong twin only fades, the right one rises, stars are kept', async () => {
+    const p = await open();
+    await p.tab(); await p.page.click('#twinStart');
+    const list = await p.page.evaluate(() => twinState.list);
+    assert.strictEqual(list.length, 9);
+    assert.deepStrictEqual(list.map(q => q.options.join('')).sort(), ['بتث', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق'].sort());
+    assert.ok(list.every(q => q.options.includes(q.target)));
+    await p.page.waitForFunction(() => window.__media.played.length === 1);
+    assert.ok((await p.page.evaluate(() => window.__media.played[0])).endsWith('harf/h-' + list[0].target.codePointAt(0).toString(16).padStart(4, '0') + '.mp3'));
+    const wrong = list[0].options.find(h => h !== list[0].target);
+    await p.page.click(`[data-twin="${wrong}"]`);
+    assert.strictEqual(await p.page.$$eval('.tw-pick', l => l.length), list[0].options.length, 'the letter stays');
+    assert.ok(await p.page.isDisabled(`[data-twin="${wrong}"]`));
+    for (let k = 0; k < list.length; k++) {
+      await p.page.waitForFunction(n => twinState.done || (twinState.i === n && !document.querySelector('.tw-pick.right')), k);
+      await p.page.click(`[data-twin="${list[k].target}"]`);
+    }
+    await p.page.waitForSelector('#gameAgain');
+    assert.strictEqual(await p.stars('twins'), 2);
+    assert.strictEqual(await p.page.evaluate(() => localStorage.getItem('tecvid-ogren.pearls.p1')), null);
+    await p.page.click('#gameAgain');
+    assert.strictEqual(await p.page.textContent('.dv-count'), 'Soru 1 / 9');
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
+  await check('twins: a young child gets five rounds; muted is silent until asked; leaving does not move on', async () => {
+    const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } }, { storage: profile('kucuk') });
+    await p.tab(); await p.page.click('#twinStart');
+    assert.strictEqual(await p.page.evaluate(() => twinState.list.length), 5);
+    await p.page.waitForTimeout(500);
+    assert.strictEqual(await p.played(), 0);
+    await p.page.click('#twinListen');
+    await p.page.waitForFunction(() => window.__media.played.length === 1);
+    await p.page.click(`[data-twin="${await p.page.evaluate(() => twinState.list[0].target)}"]`);
+    await p.page.click('.ust .geri');
+    await p.page.waitForTimeout(1300);
+    assert.strictEqual(await p.page.evaluate(() => twinState.i), 0);
+    assert.ok(await p.page.$('#twinStart'));
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('sky: muted, a tapped letter is silent', async () => {
     const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } });
     await p.tab(); await p.page.click('#skyStart');
@@ -249,6 +292,8 @@ run(async () => {
     await p.page.click('.ust .geri'); await p.page.click('#skyStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     await p.page.click('.ust .geri'); await p.page.click('#gardenStart');
+    assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
+    await p.page.click('.ust .geri'); await p.page.click('#twinStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     assert.deepStrictEqual(p.errors, []);
     await p.context.close();

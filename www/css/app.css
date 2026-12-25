@@ -2321,6 +2321,19 @@ body.cocuk-modu .alt-menu.n4 button { min-width: 0; font-size: min(.8rem, 3.5vw)
 .gb-board.young .gb-card .ar { font-size: 4.4rem; }
 @keyframes gbTurn { from { transform: scaleX(.1); } }
 :root[data-hareket="azalt"] .gb-card, :root[data-hareket="azalt"] .gb-flower { animation: none !important; }
+.dv-game.twins .dv-play { background: #b4326a; box-shadow: 0 5px 0 #83214b; }
+/* İkiz Harfler: flower heads on stems; the right one rises and blooms */
+.tw-field { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 280px; padding: 16px 8px; border-radius: 22px; background: linear-gradient(180deg, #ffd9e8 0 66%, #7cc36a 66%); }
+.tw-pick { position: relative; flex: 1; min-width: 0; max-width: 140px; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #0c3b2e; transition: transform .7s ease, opacity .3s; }
+.tw-pick::before { content: ""; position: absolute; top: 80%; left: calc(50% - 4px); width: 8px; height: 62px; border-radius: 4px; background: #2f7d46; }
+.tw-pick::after { content: ""; position: absolute; top: calc(80% + 30px); left: calc(50% + 3px); width: 30px; height: 15px; border-radius: 0 100%; background: #3f9a54; }
+.tw-pick svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: scale(.94); transition: transform .7s ease; }
+.tw-pick .ar { position: relative; display: grid; place-items: center; width: 78%; aspect-ratio: 1; border: 4px solid #d9890b; border-radius: 50%; background: #fffaf0; box-shadow: 0 5px 12px rgba(0, 0, 0, .2); font-size: min(3.6rem, 15vw); line-height: 1; }
+.tw-pick.right { transform: translateY(-36px); }
+.tw-pick.right svg { transform: scale(1.22) rotate(30deg); }
+.tw-pick.right .ar { border-color: #2fae72; }
+.tw-pick.wrong { opacity: .4; animation: trnBounce .45s ease; }
+:root[data-hareket="azalt"] .tw-pick, :root[data-hareket="azalt"] .tw-pick svg { animation: none; transition: none; }
 /* Ayet Treni: the train stays in view while the wagons below are heard */
 .trn-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; margin: 0 0 10px; padding: 8px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
 .trn-name { margin: 0 0 4px; font-size: 1.05rem; text-align: center; color: var(--ana); }
