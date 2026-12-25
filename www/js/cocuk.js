@@ -428,7 +428,7 @@
     // Yoklama yıldızları (c.yk[ada] = en iyi doğru sayısı) da toplamda sayılır: bildiğini gösteren çocuk da ödüllenir
     const quizStars = () => Object.values(C().yk || {}).reduce((a, v) => a + (+v || 0), 0);
     const legacyLetterStars = () => Object.keys(C().d).filter(k => /^(h|ht)\d+$/.test(k)).reduce((a, k) => a + ownStars(k), 0);   // stars earned in the old per-letter path stay counted
-    const GAMES = ['diver', 'train', 'sky', 'garden', 'twins', 'bridge'];   // games outside the journey; their best stars are kept like a station's (c.d[id])
+    const GAMES = ['diver', 'train', 'sky', 'garden', 'twins', 'bridge', 'hunt'];   // games outside the journey; their best stars are kept like a station's (c.d[id])
     const toplamYildiz = () => DURAK.reduce((a, d) => a + ownStars(d.id), 0) + GAMES.reduce((a, id) => a + ownStars(id), 0) + legacyLetterStars() + quizStars();
     // A finished game round: the best result is kept, so replaying cannot pile up stars. Returns a newly earned sticker, if any
     function recordGame(id, y) {

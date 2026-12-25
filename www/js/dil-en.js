@@ -2702,5 +2702,8 @@ window.__EN_SOZLUK = {
 "Köprü {0} / {1}": "Bridge {0} / {1}",
 "Harflere sağdan sola sırayla dokun.": "Tap the letters in order, from right to left.",
 "Sonraki köprü ›": "Next bridge ›",
-"Köprü tamam!": "The bridge is complete!"
+"Köprü tamam!": "The bridge is complete!",
+"Âyet Avcısı": "Ayah Hunter",
+"Kelimeyi dinle, sûrede bul": "Hear the word, find it in the surah",
+"Dinlediğin kelimeye dokun.": "Tap the word you heard."
 };

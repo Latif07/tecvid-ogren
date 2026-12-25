@@ -1,4 +1,4 @@
-// Child mode games "Ayet Treni", "Harf Gökyüzü", "Harf Bahçesi", "İkiz Harfler" and "Kelime Köprüsü": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
+// Child mode games "Ayet Treni", "Harf Gökyüzü", "Harf Bahçesi", "İkiz Harfler", "Kelime Köprüsü" and "Âyet Avcısı": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
 const { run, openPage, profile, check, assert } = require('./harness');
 const fakeMedia = require('./fake-media');
 
@@ -289,6 +289,59 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('hunt: the reciter’s word is found in the child’s surah, the text is unchanged, a hint follows, stars are kept', async () => {
+    const p = await open({ ezber: { 109: surah() } });
+    await p.tab(); await p.page.click('#huntStart');
+    const list = await p.page.evaluate(() => huntState.list);
+    assert.strictEqual(list.length, 5);
+    assert.strictEqual(new Set(list.map(q => q.key)).size, 5);
+    const [shown, expected] = await p.page.evaluate(() => [
+      [...document.querySelectorAll('.ah-word')].map(b => b.textContent),
+      SURAH(109).ayet.flatMap((a, ai) => a.split(' ').map((w, wi) => { const d = document.createElement('p'); d.innerHTML = ayahWordHTML(109, ai, wi); return d.textContent; }))]);
+    assert.deepStrictEqual(shown, expected);
+    assert.ok(await p.page.$eval('.ah-word .trn-ar', e => getComputedStyle(e).fontFamily.includes('Mushaf')), 'the Qur’an font, so no sign is missing');
+    for (let k = 0; k < list.length; k++) {
+      const q = list[k], url = await p.page.evaluate(x => wordUrl('109:' + (x.ai + 1), x.wi + 1), q);
+      await p.page.waitForFunction(n => huntState.i === n && !document.querySelector('.ah-word.right'), k);
+      await p.page.waitForFunction(u => window.__media.played.at(-1) === u, url);
+      if (!k) {
+        const wrong = `.ah-word:not([data-key="${q.key}"]) >> nth=0`;
+        await p.page.click(wrong); await p.page.click(wrong);
+        assert.strictEqual(await p.page.getAttribute('.ah-word.hint', 'data-hunt'), q.ai + ':' + q.wi);
+        assert.strictEqual(await p.page.evaluate(() => huntState.mistakes), 1);
+      }
+      await p.page.click(`.ah-word[data-key="${q.key}"] >> nth=0`);
+    }
+    await p.page.click('.ust .geri');   // before the celebration is drawn
+    await p.page.waitForTimeout(1400);
+    assert.strictEqual(await p.page.$('#gameAgain'), null);
+    assert.strictEqual(await p.stars('hunt'), 2);
+    assert.strictEqual(await p.page.evaluate(() => localStorage.getItem('tecvid-ogren.pearls.p1')), null);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
+  await check('hunt: a young child gets three words; no sound offers a retry; a surah that cannot load is replaced', async () => {
+    const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' }, ezber: { 103: surah() } }, { storage: profile('kucuk'), routes: [['**/kuran/103.json', r => r.abort()]] });
+    await p.tab(); await p.page.click('#huntStart');
+    await p.page.waitForSelector('.ah-word');
+    assert.ok([108, 112, 110, 113].includes(await p.page.evaluate(() => huntState.n)));
+    assert.strictEqual(await p.page.evaluate(() => huntState.list.length), 3);
+    await p.page.waitForTimeout(500);
+    assert.strictEqual(await p.played(), 0, 'muted: nothing plays by itself');
+    await p.page.evaluate(() => { window.__media.fail = true; });
+    await p.page.click('#huntListen');
+    await p.page.waitForSelector('.trn-offline:not([hidden])');
+    await p.page.evaluate(() => { window.__media.fail = false; });
+    await p.page.click('#huntRetry');
+    assert.strictEqual(await p.played(), 2);
+    assert.strictEqual(await p.page.isVisible('.trn-offline'), false);
+    await p.page.click('.ust .geri');
+    assert.strictEqual(await p.page.evaluate(() => window.__media.last.paused), true);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('sky: muted, a tapped letter is silent', async () => {
     const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } });
     await p.tab(); await p.page.click('#skyStart');
@@ -352,6 +405,8 @@ run(async () => {
     await p.page.click('.ust .geri'); await p.page.click('#twinStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     await p.page.click('.ust .geri'); await p.page.click('#bridgeStart');
+    assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
+    await p.page.click('.ust .geri'); await p.page.click('#huntStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     assert.deepStrictEqual(p.errors, []);
     await p.context.close();

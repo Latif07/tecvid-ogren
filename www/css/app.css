@@ -2359,6 +2359,21 @@ body.cocuk-modu .alt-menu.n4 button { min-width: 0; font-size: min(.8rem, 3.5vw)
 .br-again.caliyor { border-color: #1f8f62; background: var(--iyi-bg); }
 .br-again .trn-ar { margin: 0; padding: 0; background: none; font-size: calc(1.6rem * var(--ar-olcek, 1)); line-height: 1.9; }
 :root[data-hareket="azalt"] .br-plank { animation: none; }
+.dv-game.hunt .dv-play { background: #1f7a74; box-shadow: 0 5px 0 #135450; }
+/* Âyet Avcısı: the listen button stays in view over the surah */
+.ah-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; padding: 8px 10px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
+.ah-top .c-btn { margin: 6px 0; } .ah-top .dv-note { margin: 4px 0 0; }
+.ah-surah { margin-top: 10px; padding: 12px 8px; border-radius: 22px; background: linear-gradient(180deg, #1f7a74, #135450); }
+.ah-surah .trn-name { color: #fff; }
+.ah-ayah { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 10px; }
+.ah-ayah > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffd24a; color: #3d2a00; font-size: .85rem; }
+.ah-ayah > .trn-ar { color: #fff; }
+.ah-word { min-width: 56px; min-height: 58px; padding: 0 12px; border: 3px solid transparent; border-radius: 14px; background: var(--kart); color: var(--metin); font: inherit; box-shadow: 0 4px 0 #0b3a37; transition: transform .4s; }
+.ah-word .trn-ar { margin: 0; padding: 0; background: none; font-size: calc(1.6rem * var(--ar-olcek, 1)); line-height: 2; }
+.ah-word.right { border-color: #2fae72; background: var(--iyi-bg); transform: translateY(-8px) scale(1.08); }
+.ah-word.wrong { opacity: .6; animation: trnBounce .45s ease; }
+.ah-word.hint { border-color: #e0a020; box-shadow: 0 0 0 5px #ffd24a; }
+:root[data-hareket="azalt"] .ah-word { transition: none; animation: none; }
 /* Ayet Treni: the train stays in view while the wagons below are heard */
 .trn-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; margin: 0 0 10px; padding: 8px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
 .trn-name { margin: 0 0 4px; font-size: 1.05rem; text-align: center; color: var(--ana); }
