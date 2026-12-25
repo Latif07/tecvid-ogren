@@ -134,6 +134,7 @@
     r.gecmis = [...g.values()].sort((m, n) => m.tarih - n.tarih).slice(-3000);
     const sa = a.seri || {}, sb = b.seri || {};
     r.seri = (sa.son || '') > (sb.son || '') ? sa : (sb.son || '') > (sa.son || '') ? sb : { son: sa.son || '', gun: Math.max(sa.gun || 0, sb.gun || 0) };
+    if (sa.son && sa.son === sb.son && (sa.localSon === sa.son || sb.localSon === sa.son)) r.seri.localSon = sa.son;
     r.seri = Object.assign({}, r.seri, { en: Math.max(sa.en || 0, sb.en || 0, r.seri.gun || 0) });
     r.degisti = Math.max(a.degisti || 0, b.degisti || 0);
     r.hesapUyariKapali = a.hesapUyariKapali || b.hesapUyariKapali;
@@ -228,14 +229,20 @@
   window.addEventListener('online', () => syncCloud(true));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { syncCloud(true); if (typeof scheduleReminder === 'function') scheduleReminder(false); } });
 
-  const isoToday = () => new Date().toISOString().slice(0, 10);
+  // Day keys ('YYYY-MM-DD') follow the device's local date
+  const localDateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const daysAgoKey = n => { const d = new Date(); d.setDate(d.getDate() - n); return localDateKey(d); };
+  const isoToday = () => daysAgoKey(0);
   const nowMs = () => Date.now();
   const GUN = 86400000;
   function updateStreak() {
     const b = isoToday(); S.gunler = S.gunler || {}; if (!S.gunler[b]) { S.gunler[b] = 1; const l = Object.keys(S.gunler).sort(); l.slice(0, Math.max(0, l.length - 90)).forEach(k => delete S.gunler[k]); }
+    // A key of tomorrow already counts. Written under the old UTC keys it was this evening's session, so it is filed under today
+    if (S.seri.son === daysAgoKey(-1)) { if (S.seri.localSon !== S.seri.son) S.seri.son = S.seri.localSon = b; return; }
     if (S.seri.son === b) return;
-    const dun = new Date(nowMs() - GUN).toISOString().slice(0, 10);
-    S.seri.gun = S.seri.son === dun ? S.seri.gun + 1 : 1; S.seri.son = b; S.seri.en = Math.max(S.seri.en || 0, S.seri.gun);
+    // localSon differs from son when son was written by a version with UTC day keys: the old rule still keeps that streak
+    const keeps = S.seri.son === daysAgoKey(1) || (S.seri.localSon !== S.seri.son && S.seri.son === new Date(nowMs() - GUN).toISOString().slice(0, 10));
+    S.seri.gun = keeps ? S.seri.gun + 1 : 1; S.seri.son = S.seri.localSon = b; S.seri.en = Math.max(S.seri.en || 0, S.seri.gun);
   }
 
   // ------------------------------------------------------------ yardımcılar

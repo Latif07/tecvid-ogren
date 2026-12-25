@@ -383,7 +383,7 @@
       if (izin.display !== 'granted' && izinIste) izin = await ln.requestPermissions();
       if (izin.display !== 'granted') return false;
       const [sa, dk] = (h.saat || '20:00').split(':').map(Number);
-      const calisti = S.seri.son === isoToday();
+      const calisti = S.seri.son >= isoToday();   // a key of tomorrow also means studied
       const bildirimler = [];
       for (let g = 0; g < 14; g++) {
         const at = new Date(); at.setDate(at.getDate() + g); at.setHours(sa, dk, 0, 0);
@@ -725,9 +725,9 @@
   // Bu hafta: gün hedefi (pazartesi–pazar) ve en çok zorlanılan 3 kural
   function thisWeekCard() {
     const gun = new Set(Object.keys(S.gunler || {}));
-    S.gecmis.forEach(h => gun.add(new Date(h.tarih).toISOString().slice(0, 10))); (S.okuma || []).forEach(o => gun.add(new Date(o.t).toISOString().slice(0, 10)));
+    S.gecmis.forEach(h => gun.add(localDateKey(new Date(h.tarih)))); (S.okuma || []).forEach(o => gun.add(localDateKey(new Date(o.t))));
     const pzt = new Date(); pzt.setHours(12, 0, 0, 0); pzt.setDate(pzt.getDate() - ((pzt.getDay() + 6) % 7));
-    const hafta = [...Array(7)].map((_, i) => { const d = new Date(pzt.getTime() + i * GUN); const k = d.toISOString().slice(0, 10); return { k, ad: d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'narrow' }), v: gun.has(k), bugun: k === isoToday() }; });
+    const hafta = [...Array(7)].map((_, i) => { const d = new Date(pzt.getTime() + i * GUN); const k = localDateKey(d); return { k, ad: d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'narrow' }), v: gun.has(k), bugun: k === isoToday() }; });
     const hedef = S.ayar.haftaHedef || 5, yapilan = hafta.filter(x => x.v).length;
     // kural bazında zayıflık (testlerdeki doğru oranı)
     const ist = {};
@@ -757,10 +757,10 @@
     const siradaki = U.find(u => !isPassed(u.id));
     const seviye = isPassed('x4') ? t('Tamamlandı') : !siradaki ? '—' : ['e1', 'u0'].includes(siradaki.id) ? t('Başlangıç') : U.indexOf(siradaki) <= U.findIndex(u => u.id === 'x1') ? t('Temel') : U.indexOf(siradaki) <= U.findIndex(u => u.id === 'x2') ? t('Orta') : t('İleri');
     // son 12 hafta etkinlik ızgarası
-    const countOf = {}; S.gecmis.forEach(h => { const k = new Date(h.tarih).toISOString().slice(0, 10); countOf[k] = (countOf[k] || 0) + 1; });
+    const countOf = {}; S.gecmis.forEach(h => { const k = localDateKey(new Date(h.tarih)); countOf[k] = (countOf[k] || 0) + 1; });
     const bugunD = new Date(); bugunD.setHours(12, 0, 0, 0); const haftaGunu = (bugunD.getDay() + 6) % 7;
     const bas = new Date(bugunD.getTime() - (77 + haftaGunu) * GUN);
-    let izgara = ''; for (let i = 0; i < 84; i++) { const d = new Date(bas.getTime() + i * GUN); const k = d.toISOString().slice(0, 10); const n = countOf[k] || 0; const ileri = d > bugunD; izgara += `<i class="s${ileri ? 'x' : n >= 6 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : n ? 1 : 0}" title="${k}: ${n}"></i>`; }
+    let izgara = ''; for (let i = 0; i < 84; i++) { const d = new Date(bas.getTime() + i * GUN); const k = localDateKey(d); const n = countOf[k] || 0; const ileri = d > bugunD; izgara += `<i class="s${ileri ? 'x' : n >= 6 ? 4 : n >= 3 ? 3 : n >= 2 ? 2 : n ? 1 : 0}" title="${k}: ${n}"></i>`; }
     const aktifGun = Object.keys(countOf).filter(k => (nowMs() - new Date(k).getTime()) < 84 * GUN).length;
     // bölüm hâkimiyeti (aralıklı tekrar kutularından)
     const hakim = {}; Object.entries(S.srs).forEach(([k, v]) => { const id = k.split(':')[1]; if (!unitById(id)) return; (hakim[id] = hakim[id] || []).push(v.kutu || 0); });

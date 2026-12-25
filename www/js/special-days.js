@@ -20,7 +20,6 @@ const SPECIAL_DAYS = [
   { from: '2027-12-24', name: 'Miraç Kandili', note: 'Peygamberimizin (s.a.v.) Miraç gecesi', kind: 'kandil' },
 ];
 const SPECIAL_LEAD_DAYS = 3;   // show the card this many days ahead
-const localDateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
 // Returns { day, daysLeft } for the first special day that is today (daysLeft 0) or within the lead window
 function specialDayNow(todayKey = localDateKey(new Date())) {

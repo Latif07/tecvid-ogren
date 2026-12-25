@@ -6,19 +6,19 @@
     if (p.id === PR.aktif) return S;
     try { return JSON.parse(localStorage.getItem(p.id === 'p1' ? 'tecvid-ogren.v1' : 'tecvid-ogren.v1.' + p.id) || '{}'); } catch (e) { return {}; }
   }
-  // A child's last seven days (today included), the seven before them, and what was worked on. Day keys are UTC, like everywhere in the child mode
+  // A child's last seven days (today included), the seven before them, and what was worked on. Day keys are local dates
   const topMixed = counts => Object.entries(counts || {}).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([k, n]) => { const [right, chosen] = k.split('|'); return { right, chosen, n }; });
   function childWeek(v) {
     const c = v.cocuk || {}, gun = c.gun || {}, sure = c.sure || {}, d = c.d || {}, stations = CHILD_MODE ? CHILD_MODE.DURAK : [];
-    const day = back => { const g = new Date(nowMs() - back * GUN), k = g.toISOString().slice(0, 10); return { k, date: g, stars: gun[k] || 0, minutes: sure[k] || 0, worked: gun[k] > 0 || sure[k] >= 1 }; };
+    const day = back => { const k = daysAgoKey(back), g = new Date(k + 'T12:00:00'); return { k, date: g, stars: gun[k] || 0, minutes: sure[k] || 0, worked: gun[k] > 0 || sure[k] >= 1 }; };
     const sum = l => ({ days: l.filter(x => x.worked).length, stars: l.reduce((a, x) => a + x.stars, 0), minutes: Math.round(l.reduce((a, x) => a + x.minutes, 0)) });
     const days = [6, 5, 4, 3, 2, 1, 0].map(day);
-    const worked = stations.filter(x => d[x.id] && d[x.id].t && new Date(d[x.id].t).toISOString().slice(0, 10) >= days[0].k).sort((x, y) => d[y.id].t - d[x.id].t).map(x => ({ name: x.ad, stars: d[x.id].last || d[x.id].y || 0, isNew: !!d[x.id].first && new Date(d[x.id].first).toISOString().slice(0, 10) >= days[0].k }));
+    const worked = stations.filter(x => d[x.id] && d[x.id].t && localDateKey(new Date(d[x.id].t)) >= days[0].k).sort((x, y) => d[y.id].t - d[x.id].t).map(x => ({ name: x.ad, stars: d[x.id].last || d[x.id].y || 0, isNew: !!d[x.id].first && localDateKey(new Date(d[x.id].first)) >= days[0].k }));
     const perPair = {}; days.forEach(g => Object.entries((c.hataGun || {})[g.k] || {}).forEach(([k, n]) => { perPair[k] = (perPair[k] || 0) + n; }));
     const mixed = topMixed(perPair);
     return { days, now: sum(days), before: sum([13, 12, 11, 10, 9, 8, 7].map(day)), worked, mixed };
   }
-  const weekDateText = d => d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const weekDateText = d => d.toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' });
   const weekSums = x => [t('{0} gün', x.days), t('{0} dakika', x.minutes), t('{0} yıldız', x.stars)].join(' · ');
   const childAdvice = w => !w.now.days ? t('Bu hafta hiç çalışılmamış. Her gün 5 dakikalık tek bir durak yeterli.')
     : w.mixed.length ? t('Karıştırılan harfleri birlikte tekrar edin. Harfin sesini sizden duyması çok faydalıdır.') : t('Güzel gidiyor! Her gün kısa ve düzenli çalışmaya devam.');
