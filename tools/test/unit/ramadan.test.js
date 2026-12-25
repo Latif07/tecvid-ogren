@@ -103,12 +103,61 @@ run(async () => {
     assert.strictEqual(await p.locked(), 29, 'starts tomorrow now');
     await p.page.click('[data-rm-shift="-1"]');
     assert.strictEqual(await p.locked(), 27);
+    await p.page.click('#rmClose'); await p.page.click('#rmParent'); await p.pin();   // the panel now shows the new day's deeds
     await p.page.fill('[data-rm-deed] >> nth=0', '  Dedeni <b>ara</b>  '); await p.page.click('#rmSave');
     await p.page.waitForSelector('[data-rm-task]');
     assert.strictEqual(await p.page.textContent('.rm-task >> nth=1 >> p'), 'Dedeni <b>ara</b>Anne-baba onaylar', 'shown as text');
     await p.page.click('#rmParent'); await p.pin(); await p.page.fill('[data-rm-deed] >> nth=0', ''); await p.page.click('#rmSave');
     assert.deepStrictEqual((await p.read(KEY)).custom, {});
     assert.strictEqual((await p.read(KEY)).years[2027].shift, -1);
+    await close(p);
+  });
+
+  await check('a shift never closes the path, and typed deed text survives it', async () => {
+    const p = await open('2027-01-09');
+    await p.go('ramadanPath');
+    await p.page.click('#rmParent'); await p.pin(); await p.page.click('[data-rm-shift="1"]');
+    assert.ok(await p.page.$('[data-rm-shift="1"][aria-pressed="true"]'), 'still on the path, panel open');
+    assert.match(await p.page.textContent('.rm-moon'), /Ramazan’a 31 gün/);
+    await close(p);
+    const q = await open('2027-02-08');
+    await q.go('ramadanPath');
+    await q.page.click('#rmParent'); await q.pin();
+    await q.page.fill('[data-rm-deed] >> nth=0', 'Halana yardım et');
+    await q.page.click('[data-rm-shift="-1"]');
+    assert.strictEqual(await q.page.inputValue('[data-rm-deed] >> nth=0'), 'Halana yardım et');
+    await q.page.click('#rmSave');
+    assert.deepStrictEqual(Object.values((await q.read(KEY)).custom), ['Halana yardım et']);
+    await close(q);
+  });
+
+  await check('late in Ramadan no new khatm is offered; one day before it, English says "1 day"', async () => {
+    let p = await open('2027-02-26', { yas: 'buyuk' });   // 11 days left: 55 pages a day
+    await p.go('home');
+    assert.match(await p.page.textContent('.rm-khatm'), /11 günde, günde 55 sayfa/);
+    await close(p);
+    p = await open('2027-02-27', { yas: 'buyuk' });       // 10 days left: 61 pages a day
+    await p.go('home');
+    assert.strictEqual(await p.page.$('.rm-khatm'), null);
+    await p.go('hatim');
+    assert.strictEqual(await p.page.$('#rmKhatmStart'), null);
+    await close(p);
+    p = await open('2027-02-07', { yas: 'buyuk', storage: { 'tecvid-ogren.dil': 'en' } });
+    await p.go('home');
+    assert.match(await p.page.textContent('.rm-khatm'), /1 day to Ramadan\. For one khatm in 29 days/);
+    await close(p);
+  });
+
+  await check('cloud merge: a khatm begun later the same day is not undone by the older one', async () => {
+    const p = await open('2027-02-08', { yas: 'buyuk' });
+    const merged = (a, b) => p.page.evaluate(([x, y]) => [birlestir(Object.assign(bos(), { hatim: x }), Object.assign(bos(), { hatim: y })).hatim, birlestir(Object.assign(bos(), { hatim: y }), Object.assign(bos(), { hatim: x })).hatim], [a, b]);
+    const old = { bas: '2027-02-08', gun: 30, sayfa: 200, t: 1000 }, fresh = { bas: '2027-02-08', gun: 29, sayfa: 0, ramadan: '2027', t: 2000 };
+    assert.deepStrictEqual(await merged(old, fresh), [fresh, fresh]);
+    assert.deepStrictEqual(await merged({ bas: '2027-02-08', gun: 30, sayfa: 200 }, fresh), [fresh, fresh], 'older data has no t');
+    const read = Object.assign({}, fresh, { sayfa: 21 });
+    assert.deepStrictEqual(await merged(fresh, read), [read, read], 'same khatm: the higher page');
+    const a = { bas: '2027-01-01', sayfa: 90 }, b = { bas: '2027-02-01', sayfa: 3 };
+    assert.deepStrictEqual(await merged(a, b), [b, b], 'without t: the later start');
     await close(p);
   });
 
@@ -131,7 +180,9 @@ run(async () => {
     await close(p);
     p = await open('2027-02-08', { yas: 'buyuk' });
     await p.go('home'); await p.page.click('#rmKhatmStart');
-    assert.deepStrictEqual(await p.page.evaluate(() => window.__TECVID.S().hatim), { bas: '2027-02-08', gun: 29, sayfa: 0, ramadan: '2027' });
+    const { t: made, ...first } = await p.page.evaluate(() => window.__TECVID.S().hatim);
+    assert.deepStrictEqual(first, { bas: '2027-02-08', gun: 29, sayfa: 0, ramadan: '2027' });
+    assert.strictEqual(made > 0, true, 'creation time');
     assert.match(await p.page.textContent('.rm-khatm'), /Bugün 0\/21 sayfa/);
     // reading the day's share every day finishes exactly on day 29
     const pages = [];
@@ -158,7 +209,9 @@ run(async () => {
     await p.page.click('#rmKhatmStart'); await p.page.click('.modal-arka [data-c="0"]');
     assert.deepStrictEqual(await p.page.evaluate(() => window.__TECVID.S().hatim), hatim);
     await p.page.click('#rmKhatmStart'); await p.page.click('.modal-arka [data-c="1"]');
-    assert.deepStrictEqual(await p.page.evaluate(() => window.__TECVID.S().hatim), { bas: '2027-02-18', gun: 19, sayfa: 0, ramadan: '2027' });
+    const { t: made, ...next } = await p.page.evaluate(() => window.__TECVID.S().hatim);
+    assert.deepStrictEqual(next, { bas: '2027-02-18', gun: 19, sayfa: 0, ramadan: '2027' });
+    assert.strictEqual(made > 0, true, 'creation time');
     assert.strictEqual(await p.page.$('.rm-khatm'), null, 'the khatm screen itself shows the running one');
     await close(p);
   });

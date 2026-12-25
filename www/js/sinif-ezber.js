@@ -544,7 +544,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
     if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);
   }
 
-  // ---- hatim takvimi: S.hatim = { bas, gun, sayfa, day, dayStart }; dayStart is the page count at the start of `day`
+  // ---- hatim takvimi: S.hatim = { bas, gun, sayfa, day, dayStart, t }; t is the creation time (absent in older data); dayStart is the page count at the start of `day`
   function khatmStatus() {
     const h = S.hatim; if (!h) return null;
     const gecen = Math.max(0, dayDiff(h.bas, isoToday()));
@@ -1043,7 +1043,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
         <button class="bolum" id="sayfaYoklama"><span class="ikon">🧩</span><span class="bad"><small>${t('Ezberlediğin sayfalardan')}</small>${t('Sayfa başı / sonu yoklaması')}</span><span class="rozet">›</span></button>
       </div></main>`;
     $('#sayfaYoklama').onclick = startPageQuiz;
-    app.querySelectorAll('[data-hatim]').forEach(b => b.onclick = () => { S.hatim = { bas: isoToday(), gun: +b.dataset.hatim, sayfa: 0 }; saveState(); renderScreen(); });
+    app.querySelectorAll('[data-hatim]').forEach(b => b.onclick = () => { S.hatim = { bas: isoToday(), gun: +b.dataset.hatim, sayfa: 0, t: nowMs() }; saveState(); renderScreen(); });
     const hy = $('#hatimYeni'); if (hy) hy.onclick = async () => { if (!(await confirmDialog(t('Yeni hatim başlatılsın mı?'), t('Şimdiki hatim sıfırlanır.'), t('Başlat')))) return; S.hatim = null; saveState(); renderScreen(); };
   };
 

@@ -10,6 +10,7 @@ const RAMADAN_TAIL_DAYS = 3;      // the child's path stays this many days after
 const RAMADAN_PEARLS = 3;
 const RAMADAN_MILESTONES = [10, 20];   // plus the last day; celebration only, no extra pearls
 const RAMADAN_DEED_LENGTH = 60;
+const RAMADAN_MAX_SHARE = 60;    // a khatm needing more pages a day than this is no longer offered
 const RAMADAN_SURAHS = [108, 112, 113, 114, 1, 110, 106, 105, 107, 109, 111];   // short surahs shipped with the app (sureler.js)
 const RAMADAN_DEEDS = [   // [id, icon, text]; no verse or hadith text, no rulings, no promised rewards, never fasting
   ['table', 'bowl', t('Sofrayı kurmaya yardım et')], ['greet', 'hand', t('Bir büyüğüne selam ver')],
@@ -22,16 +23,17 @@ const RAMADAN_DEEDS = [   // [id, icon, text]; no verse or hadith text, no rulin
 ];
 const ramadanKey = id => 'tecvid-ogren.ramadan.' + id;
 const addDays = (key, n) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + n); return localDateKey(d); };
+const ramadanCountdown = n => n === 1 ? t('Ramazan’a 1 gün') : t('Ramazan’a {0} gün', n);
 const ramadanDate = key => new Date(key + 'T12:00:00').toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { day: 'numeric', month: 'long' });
 
 // The Ramadan whose window (30 days before … a few days after Eid) holds today, from the app's special days; null otherwise.
-// shiftOf(year) is the parent's -1/0/+1 correction of the first day.
+// shiftOf(year) is the parent's -1/0/+1 correction of the first day; it moves the days, not the window.
 function ramadanSeason(today = isoToday(), shiftOf = () => 0) {
   for (const r of SPECIAL_DAYS.filter(d => d.name === 'Ramazan Başlangıcı')) {
     const eid = SPECIAL_DAYS.find(d => d.name === 'Ramazan Bayramı' && d.from > r.from); if (!eid) continue;
     const year = r.from.slice(0, 4), shift = shiftOf(year), start = addDays(r.from, shift), days = dayDiff(r.from, eid.from);
     const eidStart = addDays(eid.from, shift), eidEnd = addDays(eid.to || eid.from, shift);
-    if (dayDiff(today, start) > RAMADAN_LEAD_DAYS || dayDiff(eidEnd, today) > RAMADAN_TAIL_DAYS) continue;
+    if (dayDiff(today, r.from) > RAMADAN_LEAD_DAYS || dayDiff(eid.to || eid.from, today) > RAMADAN_TAIL_DAYS) continue;
     return { year, shift, start, days, eidStart, eidEnd, day: dayDiff(start, today) + 1 };   // day ≤ 0: not started yet
   }
   return null;
@@ -85,7 +87,7 @@ const RM_X = [22, 70, 34, 72, 28, 62];   // zig-zag of the path, in % of the sky
 const RM_STEP = 88;
 
 // ------------------------------------------------------------ the child's screen
-let ramadanView = { day: 0, open: false, parent: false };   // day 0: follow today
+let ramadanView = { day: 0, open: false, parent: false };   // day 0: follow today; parent panel: deedDay, draft
 function openRamadanPath() { ramadanView = { day: 0, open: false, parent: false }; navigateTo('ramadanPath'); }
 
 function ramadanSky(season, data, selected) {
@@ -98,10 +100,11 @@ function ramadanSky(season, data, selected) {
     const done = !!data.done[d], locked = d > season.day, state = done ? 'done' : locked ? 'locked' : 'open';
     const label = `${t('{0}. gün', d)}, ${done ? t('fener yandı') : locked ? t('henüz açılmadı') : t('yapılabilir')}`;
     nodes.push(`<button class="rm-node ${state}${d === today ? ' today' : ''}${d === selected ? ' on' : ''}" style="left:${x(d)}%;top:${y(d)}px" data-rm-day="${d}" aria-label="${label}"${d === selected ? ' aria-current="true"' : ''}${locked ? ' disabled' : ''}>${lanternSvg(state, d === today ? 58 : 46)}<i>${d}</i>${done ? '<s aria-hidden="true">✓</s>' : ''}</button>`);
-    if (RAMADAN_MILESTONES.includes(d) || d === days) nodes.push(`<span class="rm-gift" style="left:${x(d) > 50 ? x(d) - 32 : x(d) + 32}%;top:${y(d)}px">${rmChest}<small>${d === days ? t('Son gün sandığı') : t('{0}. gün sandığı', d)}</small></span>`);
+    // On today's milestone the chest and the mascot share the free side of the row
+    const gift = RAMADAN_MILESTONES.includes(d) || d === days, side = x(d) > 50 ? -1 : 1;
+    if (gift) nodes.push(`<span class="rm-gift" style="left:${x(d) + side * (d === today ? 26 : 32)}%;top:${y(d)}px">${rmChest}<small>${d === days ? t('Son gün sandığı') : t('{0}. gün sandığı', d)}</small></span>`);
     if (d === today) {
-      const mx = x(d) > 50 ? x(d) - 30 : x(d) + 30, gift = RAMADAN_MILESTONES.includes(d) || d === days;
-      nodes.push(`<span class="rm-here" style="left:${mx}%;top:${y(d) + (gift ? 52 : 0)}px">${window.MASKOT(46)}<small>${t('Buradasın!')}</small></span>`);
+      nodes.push(`<span class="rm-here" style="left:${x(d) + side * (gift ? 51 : 30)}%;top:${y(d)}px">${window.MASKOT(46)}<small>${t('Buradasın!')}</small></span>`);
     }
   }
   return `<div class="rm-scroll" id="rmSky"><div class="rm-path" style="height:${height}px"><svg viewBox="0 0 100 ${height}" preserveAspectRatio="none" width="100%" height="${height}" aria-hidden="true"><path d="${path}" fill="none" stroke="#ffe9a8" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 15" vector-effect="non-scaling-stroke"/></svg>${nodes.join('')}</div></div>`;
@@ -125,8 +128,8 @@ function ramadanTaskSheet(season, data, day) {
       : `<button class="btn genis c-btn" id="rmConfirm"${count < 3 ? ' disabled' : ''}>🔒 ${t('Anne-baba onaylasın')}</button><p class="rm-note">${t('Üçü bitince {0}. fener yanar · +3 inci', day)}</p>`}`;
 }
 
-function ramadanParentPanel(season, day) {
-  const custom = loadRamadan().custom;
+function ramadanParentPanel(season, day, draft) {
+  const custom = Object.assign({}, loadRamadan().custom, draft);
   return `<h2>${t('Anne-baba bölümü')}</h2>
     <p class="rm-label">${t('İlk oruç günü: {0}', ramadanDate(season.start))}</p>
     <div class="rm-shift">${[[-1, t('1 gün erken')], [0, t('Takvimdeki gün')], [1, t('1 gün geç')]].map(([v, label]) => `<button data-rm-shift="${v}" aria-pressed="${season.shift === v}">${label}</button>`).join('')}</div>
@@ -156,8 +159,8 @@ EKRAN.ramadanPath = function () {
   const oldSky = $('#rmSky'), keep = oldSky && oldSky.dataset.day === String(day) ? oldSky.scrollTop : null;
   const pearls = Math.min(PEARLS_PER_CHEST, chestPearls(loadPearls()));
   const eid = dayDiff(season.eidStart, isoToday()) >= 0;
-  const headline = season.day <= 0 ? t('Ramazan’a {0} gün', 1 - season.day) : eid ? t('İyi bayramlar!') : t('{0}. gün', today);
-  const sheet = view.parent ? ramadanParentPanel(season, day)
+  const headline = season.day <= 0 ? ramadanCountdown(1 - season.day) : eid ? t('İyi bayramlar!') : t('{0}. gün', today);
+  const sheet = view.parent ? ramadanParentPanel(season, view.deedDay, view.draft)
     : day ? ramadanTaskSheet(season, data, day)
       : `<h2>${t('Fenerlerin seni bekliyor')}</h2><p>${t('Ramazan başlayınca her gün 3 güzel iş burada olacak. İlk gün: {0}', ramadanDate(season.start))}</p>`;
   app.innerHTML = `${pageHeader(t('Ramazan Yolu'), true, `<span class="bo-pill" aria-label="${t('{0} inci', pearls)}">${pearlIcon(20)} ${pearls}</span><button class="rm-lockbtn" id="rmParent" aria-label="${t('Anne-baba bölümü')}">${rmLock(20)}</button>`)}
@@ -169,10 +172,11 @@ EKRAN.ramadanPath = function () {
   const redraw = () => { stopAudio(); renderScreen(); };
   app.querySelectorAll('[data-rm-day]').forEach(b => b.onclick = () => { ramadanView = { day: +b.dataset.rmDay, open: false, parent: false }; redraw(); });
   const stillHere = () => ramadanView === view && screenStack[screenStack.length - 1][0] === 'ramadanPath';
-  $('#rmParent').onclick = async () => { if (!(await parentConfirm()) || !stillHere()) return; view.parent = true; redraw(); $('.rm-sheet').scrollIntoView(); };
+  $('#rmParent').onclick = async () => { if (!(await parentConfirm()) || !stillHere()) return; view.parent = true; view.deedDay = day; view.draft = {}; redraw(); $('.rm-sheet').scrollIntoView(); };
 
   if (view.parent) {
     app.querySelectorAll('[data-rm-shift]').forEach(b => b.onclick = () => {
+      app.querySelectorAll('[data-rm-deed]').forEach(i => { view.draft[i.dataset.rmDeed] = i.value; });
       const v = loadRamadan(); ramadanYear(v, season.year).shift = +b.dataset.rmShift;
       if (saveRamadan(v)) redraw();
     });
@@ -216,7 +220,7 @@ EKRAN.ramadanPath = function () {
   EKRAN.cocuk = function () {
     const r = journey.apply(this, arguments), hero = app.querySelector('main .c-kahraman'), season = isChildProfile() && childSeason();
     if (!hero || !season) return r;
-    const line = season.day <= 0 ? t('Ramazan’a {0} gün', 1 - season.day) : dayDiff(season.eidStart, isoToday()) >= 0 ? t('İyi bayramlar!') : (ramadanYear(loadRamadan(), season.year).done[Math.min(season.day, season.days)] ? t('{0}. gün: fenerin yandı', season.day) : t('{0}. gün: fenerini yak', season.day));
+    const line = season.day <= 0 ? ramadanCountdown(1 - season.day) : dayDiff(season.eidStart, isoToday()) >= 0 ? t('İyi bayramlar!') : (ramadanYear(loadRamadan(), season.year).done[Math.min(season.day, season.days)] ? t('{0}. gün: fenerin yandı', season.day) : t('{0}. gün: fenerini yak', season.day));
     hero.insertAdjacentHTML('afterend', `<button class="bo-entry rm-entry" id="rmEntry">${lanternSvg('done', 34)}<span><b>${t('Ramazan Yolu')}</b><small>${line}</small></span><span aria-hidden="true">›</span></button>`);
     $('#rmEntry').onclick = openRamadanPath;
     return r;
@@ -240,11 +244,12 @@ function ramadanKhatmCard(dismissible = true) {
     const k = khatmStatus(), read = k.h.sayfa - (k.h.day === isoToday() ? k.h.dayStart : k.h.sayfa);
     body = k.bitti ? `<p>${t('Ramazan hatmini bitirdin. Allah kabul etsin! 🤲')}</p>`
       : `<p>${t('Bugün {0}/{1} sayfa · hatimde {2}/604', read, k.gunluk, k.h.sayfa)}</p>`;
-    if (!k.bitti) button = `<button class="btn kucuk" data-git="sayfa|${k.h.sayfa + 1}">${t('Oku')}</button>`;
+    if (!k.bitti) button = `<button class="btn kucuk" data-git="sayfa|${k.h.sayfa + 1}">${t('Sayfayı oku')}</button>`;
   } else if (s.day <= 0) {
-    body = `<p>${t('Ramazan’a {0} gün. {1} günde bir hatim için günde {2} sayfa okumak yeter. İlk Ramazan günü buradan başlatabilirsin.', 1 - s.day, s.days, Math.ceil(604 / s.days))}</p>`;
+    body = `<p>${ramadanCountdown(1 - s.day)}. ${t('{0} günde bir hatim için günde {1} sayfa okumak yeter. İlk Ramazan günü buradan başlatabilirsin.', s.days, Math.ceil(604 / s.days))}</p>`;
   } else {
     const left = s.days - s.day + 1;
+    if (Math.ceil(604 / left) > RAMADAN_MAX_SHARE) return '';
     body = `<p>${t('Bayramdan önce bitirmek için kalan {0} günde, günde {1} sayfa.', left, Math.ceil(604 / left))}</p>`;
     button = `<button class="btn kucuk" id="rmKhatmStart">${t('Ramazan hatmini başlat')}</button>`;
   }
@@ -256,7 +261,7 @@ function bindRamadanKhatm() {
     // A khatm the user already has is never replaced without asking
     if (S.hatim && !(await confirmDialog(t('Ramazan hatmi başlatılsın mı?'), t('Zaten bir hatmin var ({0}/604 sayfa). Ramazan hatmi başlarsa o hatmin ilerlemesi silinir.', S.hatim.sayfa), t('Başlat')))) return;
     const s = ramadanKhatmSeason(); if (!s || s.day < 1) return;
-    S.hatim = { bas: isoToday(), gun: s.days - s.day + 1, sayfa: 0, ramadan: s.year }; saveState(); renderScreen();
+    S.hatim = { bas: isoToday(), gun: s.days - s.day + 1, sayfa: 0, ramadan: s.year, t: nowMs() }; saveState(); renderScreen();
   };
 }
 {
