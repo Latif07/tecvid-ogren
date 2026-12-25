@@ -2630,5 +2630,10 @@ window.__EN_SOZLUK = {
 "not (puan düşmez): ": "note (no points lost): ",
 "Normal: okurken yalnız açık hatalar gösterilir. Hafız: med süresi, ğunne gibi incelikler de gösterilir.": "Normal: only clear mistakes are shown while you recite. Ḥāfiẓ: fine points such as madd length and ghunnah are shown too.",
 "Diğer seçenekler": "More options",
-"Menü": "Menu"
+"Menü": "Menu",
+"Cihazdaki Kur’an dosyalarını sil": "Delete the Quran files on this device",
+"Kur’an dosyaları silinsin mi?": "Delete the Quran files?",
+"İnternetsiz okumak için yeniden indirmen gerekir. İlerlemen ve notların silinmez.": "To read offline you will need to download them again. Your progress and notes are kept.",
+"Kur’an dosyaları cihazdan silindi.": "The Quran files were deleted from this device.",
+"Silinemedi. Tekrar dene.": "Could not delete them. Try again."
 };

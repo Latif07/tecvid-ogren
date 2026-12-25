@@ -81,8 +81,8 @@ Ekranlar: meetings:53 meetingSetup:76 meetingEdit:96
 ## muezzinlik.js (406 satır)
 Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 muezzinLines:20 MZF:35 muezzinPhonetic:36 loadMuezzin:37 MUEZZIN_TTS:44 muezzinTtsStop:45 muezzinTtsSpeak:51 muezzinTtsAvailable:62 muezzinLineHTML:67 bindMuezzinHidden:80 MZT:109 MUEZZIN_PASS:110 MUEZZIN_RECORDINGS:164 readMuezzinLine:165 DINLET:232 listeningHTML:233 bindListening:240 listeningStatus:268 readingLoading:272 prepareReading:273 RULE_NAMES:278 RULE_SECTIONS:285 ruleName:287 READING_RECORDS:288 reportHTML:289 PK_ADET:308 pkKelimeNo:309 pkOrnekler:310 pkVar:311 PK_KAT:313 saveReport:400
 
-## offline-quran.js (91 satır)
-Üst düzey: OFFLINE_WANTED:5 OFFLINE_SIZE:6 offlineFlag:7 offlineJob:8 offlineCache:10 offlineFiles:14 offlineMissing:23 appUpdating:26 appWorker:27 saveOfflineFile:28 downloadQuran:38 job:40 left:42 stopQuranDownload:65 offlineProgressHTML:66 showOfflineProgress:67 showOfflineQuran:69 box:70 onTab:71 left:74 part:76
+## offline-quran.js (111 satır)
+Üst düzey: OFFLINE_WANTED:5 OFFLINE_SIZE:6 offlineFlag:7 offlineJob:8 offlineCache:10 offlineFiles:14 offlineMissing:23 appUpdating:26 appWorker:27 saveOfflineFile:28 downloadQuran:38 job:40 left:42 stopQuranDownload:65 offlineSaved:67 shell:68 removeOfflineQuran:74 offlineProgressHTML:79 showOfflineProgress:80 showOfflineQuran:82 box:83 onTab:84 left:87 part:89 removable:90
 
 ## okuma.js (426 satır)
 Üst düzey: MODEL_URL:11 MEL:16 prepareAudio:17 logMel:38 session:64 loadScript:65 ortReady:66 downloadModel:75 acilis:83 modelAc:84 sesCoz:100 dinle:113 editops:135 opcodes:150 LONG:164 MADD:165 madName:172 sayi:174 VOWELS:175 messageOf:176 boundaries:199 pyRound:204 run:205 dur:211 tempo:212 stripLen:225 clusterOf:226 subCluster:227 listen:230 PHONETIC_MAP:325 fonetik:326 ayetRaporu:327 KALKALE:338 wordReference:340 CATEGORY_LETTER:357 noteCategory:358 simplifyText:361 puanla:362 kelimeRaporu:383 metinRaporu:408
@@ -105,5 +105,5 @@ Ekranlar: meetings:53 meetingSetup:76 meetingEdit:96
 ## special-days.js (43 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 localDateKey:23 dayDiff:24 specialDayNow:26 homeSpecialDayCard:33 hit:34 homeSpecialDayBind:39
 
-## surumler.js (521 satır)
+## surumler.js (524 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6
