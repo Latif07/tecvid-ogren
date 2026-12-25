@@ -4,6 +4,7 @@
  * "Harf Gökyüzü": tap scattered letters in Elif-Ba order; they rise into the night sky and draw a lantern or a boat.
  * "Harf Bahçesi": memory matching; turning a card says the letter, each pair opens a flower. Older children pair the initial and medial form.
  * "İkiz Harfler": hear a letter, pick it among its look-alikes that differ by their dots.
+ * "Kelime Köprüsü": put the shuffled letters of a short Qur'an word in order; then the word is shown as it is and the reciter says it.
  * Respect for the letters: nothing is popped or broken; a right one rises, a wrong one only fades or shakes. */
 'use strict';
 const DIVER_QUESTIONS = 5;
@@ -45,12 +46,14 @@ const FLOWER_COLORS = ['#ff6f91', '#ffb020', '#8a63e8', '#2f9be8', '#f2554a', '#
 const flowerHead = (color, r) => `${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="${-r}" rx="${r * .62}" ry="${r}" fill="${color}" stroke="#fff" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<circle r="${r * .7}" fill="#ffe066" stroke="#d9890b" stroke-width="1.5"/>`;
 const GARDEN_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#bfe9ff"/><path d="M0 92q90-24 180 0t182-4v30H0z" fill="#58b368"/>${[[40, 56, 0], [318, 50, 2], [280, 76, 4]].map(([x, y, c]) => `<path d="M${x} ${y}V104" stroke="#2f7d46" stroke-width="4"/><g transform="translate(${x} ${y})">${flowerHead(FLOWER_COLORS[c], 12)}</g>`).join('')}${[[92, -6, 'ب'], [156, 5, 'ب']].map(([x, a, h]) => `<g transform="rotate(${a} ${x + 27} 58)"><rect x="${x}" y="22" width="54" height="72" rx="10" fill="#fffaf0" stroke="#d9890b" stroke-width="3"/><text x="${x + 27}" y="68" text-anchor="middle" font-family="Mushaf" font-size="38" fill="#0c3b2e">${h}</text></g>`).join('')}<rect x="220" y="22" width="54" height="72" rx="10" fill="#1f8f62" stroke="#fff" stroke-width="3"/><g transform="translate(247 58)">${flowerHead('#8fe0b4', 9)}</g></svg>`;
 const TWINS_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#ffd9e8"/><path d="M0 96q90-26 180 0t182-4v26H0z" fill="#7cc36a"/>${[[82, 58, 'ج', 3], [181, 46, 'ح', 1], [280, 58, 'خ', 2]].map(([x, y, h, c]) => `<path d="M${x} ${y}V108" stroke="#2f7d46" stroke-width="5"/><g transform="translate(${x} ${y})">${flowerHead(FLOWER_COLORS[c], 25)}<circle r="27" fill="#fffaf0" stroke="#d9890b" stroke-width="3"/><text y="8" text-anchor="middle" font-family="Mushaf" font-size="34" fill="#0c3b2e">${h}</text></g>`).join('')}</svg>`;
+const BRIDGE_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#cdeeff"/><path d="M0 80h362v38H0z" fill="#2a8fc8"/><path d="M0 100q30-8 60 0t60 0 60 0 60 0 60 0 62 0" fill="none" stroke="#bfe6ff" stroke-width="3"/><path d="M0 66h52v52H0zM310 66h52v52h-52z" fill="#58b368"/><path d="M52 44q129-34 258 0" fill="none" stroke="#7a4a2a" stroke-width="4"/>${[[62, 62, 'ب'], [146, 55, 'ت'], [230, 62, null]].map(([x, y, h]) => h ? `<rect x="${x}" y="${y}" width="72" height="30" rx="7" fill="#c98a4b" stroke="#7a4a2a" stroke-width="3"/><circle cx="${x + 36}" cy="${y - 4}" r="21" fill="#fffaf0" stroke="#d9890b" stroke-width="3"/><text x="${x + 36}" y="${y + 3}" text-anchor="middle" font-family="Mushaf" font-size="28" fill="#0c3b2e">${h}</text>` : `<rect x="${x}" y="${y}" width="72" height="30" rx="7" fill="none" stroke="#7a4a2a" stroke-width="3" stroke-dasharray="6 6"/>`).join('')}</svg>`;
 const GAME_CARDS = [
   { id: 'diver', art: () => SEA_ART, title: () => t('İnci Dalgıcı'), text: () => t('Dinle, doğru harfe dokun'), button: 'dvStart', open: () => { diverState = newDive(); navigateTo('pearlDiver'); } },
   { id: 'train', art: () => TRAIN_ART, title: () => t('Ayet Treni'), text: () => t('Dinle, vagonları sıraya diz'), button: 'trainStart', open: () => { trainState = newTrain(trainState && trainState.n); navigateTo('ayahTrain'); } },
   { id: 'sky', art: () => SKY_ART, title: () => t('Harf Gökyüzü'), text: () => t('Harfleri sırayla birleştir'), button: 'skyStart', open: () => { skyState = newSky(); navigateTo('letterSky'); } },
   { id: 'garden', art: () => GARDEN_ART, title: () => t('Harf Bahçesi'), text: () => t('Kartları çevir, eşini bul'), button: 'gardenStart', open: () => { gardenState = newGarden(); navigateTo('letterGarden'); } },
-  { id: 'twins', art: () => TWINS_ART, title: () => t('İkiz Harfler'), text: () => t('Dinle, doğru noktalı harfi seç'), button: 'twinStart', open: () => { twinState = newTwins(); navigateTo('twinLetters'); } }
+  { id: 'twins', art: () => TWINS_ART, title: () => t('İkiz Harfler'), text: () => t('Dinle, doğru noktalı harfi seç'), button: 'twinStart', open: () => { twinState = newTwins(); navigateTo('twinLetters'); } },
+  { id: 'bridge', art: () => BRIDGE_ART, title: () => t('Kelime Köprüsü'), text: () => t('Harfleri diz, köprüyü kur'), button: 'bridgeStart', open: () => { bridgeState = newBridge(bridgeState && bridgeState.n); navigateTo('wordBridge'); } }
 ];
 
 EKRAN.cocukOyun = function () {
@@ -398,5 +401,132 @@ EKRAN.twinLetters = function () {
       }
       renderScreen();
     }, 1100);
+  });
+};
+
+// ------------------------------------------------------------ shared by the word games
+const shortSurah = previous => newTrain(previous).n;
+const gameOfflineHTML = retry => `<div class="trn-offline" role="alert" hidden><p>${t('Ses açılamadı. İnternete bağlanıp tekrar dene.')}</p><div><button id="${retry}">${t('Tekrar dene')}</button><button data-git="geri">${t('Oyunlara dön')}</button></div></div>`;
+// The word of an ayah exactly as the app writes it (the chosen Qur'an script); `wi` counts from 0
+function ayahWordHTML(n, ai, wi) {
+  const words = SURAH(n).ayet[ai].split(' ');
+  return wordHTML(n + ':' + (ai + 1), words[wi], words.slice(0, wi).reduce((o, w) => o + w.length + 1, 0));
+}
+// Plays the reciter's word; a failure shows the screen's own offline message with a retry
+function playWord(n, ai, wi, button, screen) {
+  const offline = screen.querySelector('.trn-offline');
+  offline.hidden = true;
+  screen.querySelector('.trn-offline button').onclick = () => playWord(n, ai, wi, button, screen);
+  cal(wordUrl(n + ':' + (ai + 1), wi + 1), button, null, null, () => { if (document.body.contains(offline)) offline.hidden = false; });
+}
+
+// ------------------------------------------------------------ Kelime Köprüsü
+const BRIDGE_YOUNG_WORDS = 3, BRIDGE_WORDS = 5;
+const BRIDGE_MAX_HINTLESS = 2;
+let bridgeState = null;   // { n, list: [{ n, ai, wi, letters, pool }], i, next, mistakes, missed, tries, done, shown, stars, sticker }
+const newBridge = previous => ({ n: shortSurah(previous), list: null, i: 0, next: 0, mistakes: 0, missed: false, tries: 0, done: false });
+// The letters of a word that can be spelled with plain alphabet letters, else ''. Marks are dropped; words with hamza, ta marbuta,
+// superscript letters and the like are left out, so the tiles never stand for a different spelling
+function bridgeLetters(word) {
+  const s = word.replace(/\u06CC/g, '\u064A').replace(/\u06A9/g, '\u0643');
+  if (/[\u0640\u0653-\u0655\u0670]/.test(s)) return '';
+  const letters = [...s.replace(/\p{M}/gu, '')];
+  if (letters.length < 3 || letters.length > 5 || letters.join('') === 'لله') return '';
+  return letters.every(c => c !== 'لا' && CHILD_MODE.ui.letters.includes(c)) ? letters.join('') : '';
+}
+// Words of the child's surah first, topped up from the built-in ones; the written form shown must spell the same as the plain text
+function bridgeWords(first) {
+  const young = CHILD_MODE.ui.isYoungChild(), count = young ? BRIDGE_YOUNG_WORDS : BRIDGE_WORDS, list = [], seen = new Set();
+  for (const n of [first, ...shuffle(TRAIN_FALLBACK.filter(x => x !== first))]) {
+    const found = [];
+    SURAH(n).ayet.forEach((a, ai) => {
+      let o = 0;
+      a.split(' ').forEach((w, wi) => {
+        const letters = bridgeLetters(w), written = chooseTr(trParca(n + ':' + (ai + 1), o, w)) || w;
+        o += w.length + 1;
+        if (letters && !seen.has(letters) && bridgeLetters(written) === letters) { seen.add(letters); found.push({ n, ai, wi, letters }); }
+      });
+    });
+    const mixed = shuffle(found);
+    if (young) mixed.sort((a, b) => a.letters.length - b.letters.length);
+    list.push(...mixed.slice(0, count - list.length));
+    if (list.length === count) break;
+  }
+  return list.map(w => {
+    let pool = [...w.letters];
+    for (let tries = 0; tries < 20 && pool.join('') === w.letters; tries++) pool = shuffle(pool);
+    return Object.assign(w, { pool });
+  });
+}
+
+EKRAN.wordBridge = function () {
+  if (!isChildProfile()) return homePage();
+  const ui = CHILD_MODE.ui;
+  ui.applySoundSettings();
+  if (!bridgeState) bridgeState = newBridge();
+  const G = bridgeState, header = pageHeader(t('Kelime Köprüsü'), true, ui.muteButton());
+  const here = () => bridgeState === G && topScreen() === 'wordBridge';
+  if (!G.list) {
+    if (!SURAH(G.n)) {
+      app.innerHTML = `${header}<main class="cocuk-ekran"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
+      loadSurah(G.n).then(() => { if (here()) renderScreen(); }).catch(() => { if (!here()) return; G.n = shuffle(TRAIN_FALLBACK)[0]; renderScreen(); });
+      return;
+    }
+    G.list = bridgeWords(G.n);
+  }
+  if (G.done && G.shown) {
+    app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}<section class="br-done">${gameOfflineHTML('brRetry')}
+      ${G.list.map((w, k) => `<button class="br-again" data-word="${k}"><span aria-hidden="true">🔊</span><span class="ayet trn-ar" dir="rtl" lang="ar">${ayahWordHTML(w.n, w.ai, w.wi)}</span></button>`).join('')}</section>${gameEndButtons()}</main>`;
+    app.querySelectorAll('[data-word]').forEach(b => b.onclick = () => { const w = G.list[+b.dataset.word]; playWord(w.n, w.ai, w.wi, b, app); });
+    $('#gameAgain').onclick = () => { stopAudio(); bridgeState = newBridge(G.n); renderScreen(); window.scrollTo(0, 0); };
+    return;
+  }
+  const word = G.list[G.i], letters = [...word.letters], last = G.i + 1 >= G.list.length, complete = () => G.next >= letters.length;
+  const used = new Set();   // pool tiles already on the bridge (a letter can occur twice)
+  letters.slice(0, G.next).forEach(h => used.add(word.pool.findIndex((x, k) => x === h && !used.has(k))));
+  app.innerHTML = `${header}<main class="cocuk-ekran"><p class="dv-count">${t('Köprü {0} / {1}', G.i + 1, G.list.length)}</p>
+    <div class="br-scene"><div class="br-bridge" dir="rtl">${letters.map((h, k) => `<span class="br-plank${k < G.next ? ' laid' : k === G.next ? ' next' : ''}">${k < G.next ? `<span class="ar" lang="ar">${h}</span>` : ''}</span>`).join('')}</div></div>
+    <p class="dv-note" role="status">${t('Harflere sağdan sola sırayla dokun.')}</p>
+    <div class="br-pool" dir="rtl">${word.pool.map((h, k) => `<button class="br-tile${used.has(k) ? ' gone' : ''}" data-tile="${k}" aria-label="${esc(ui.letterName(h))}"><span class="ar" lang="ar">${h}</span></button>`).join('')}</div>
+    <section class="br-word" hidden><p class="ayet trn-ar" dir="rtl" lang="ar">${ayahWordHTML(word.n, word.ai, word.wi)}</p><button class="btn genis c-btn" id="brListen">🔊 ${t('Kelimeyi dinle')}</button></section>
+    ${gameOfflineHTML('brRetry')}
+    <button class="btn genis c-btn" id="brNext" hidden>${last ? t('Yıldızlarımı gör') : t('Sonraki köprü ›')}</button></main>`;
+  const note = app.querySelector('.dv-note'), next = $('#brNext'), listen = $('#brListen');
+  const say = () => playWord(word.n, word.ai, word.wi, listen, app);
+  const finish = () => {
+    note.textContent = t('Köprü tamam!'); app.querySelector('.br-pool').hidden = true; app.querySelector('.br-word').hidden = false; next.hidden = false;
+    app.querySelector('.br-scene').classList.add('whole');
+  };
+  listen.onclick = say;
+  if (complete()) finish();
+  next.onclick = () => {
+    stopAudio();
+    if (last) { G.shown = true; renderScreen(); window.scrollTo(0, 0); window.Konfeti.kutla(); return; }
+    G.i++; G.next = 0; G.tries = 0; G.missed = false; renderScreen(); window.scrollTo(0, 0);
+  };
+  app.querySelectorAll('[data-tile]').forEach(b => b.onclick = () => {
+    const h = word.pool[+b.dataset.tile];
+    if (complete() || b.classList.contains('gone')) return;
+    if (h !== letters[G.next]) {
+      if (!G.missed) { G.missed = true; G.mistakes++; }
+      ui.tick(false); note.textContent = t('Bir daha dene.');
+      b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+      if (++G.tries >= BRIDGE_MAX_HINTLESS) app.querySelector(`[data-tile="${word.pool.findIndex((x, k) => x === letters[G.next] && !app.querySelector(`[data-tile="${k}"]`).classList.contains('gone'))}"]`).classList.add('hint');
+      return;
+    }
+    const plank = app.querySelectorAll('.br-plank')[G.next++];
+    G.tries = 0; G.missed = false; ui.tick(true); b.classList.add('gone');
+    app.querySelectorAll('.br-tile').forEach(o => o.classList.remove('wrong', 'hint'));
+    plank.className = 'br-plank laid'; plank.innerHTML = `<span class="ar" lang="ar">${h}</span>`;
+    stopAudio(); Sesli.sus(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
+    if (!complete()) {
+      app.querySelectorAll('.br-plank')[G.next].classList.add('next');
+      note.textContent = ui.praise();
+      if (!ui.isMuted()) playLetterSound(h, null, true);
+      return;
+    }
+    finish(); window.Konfeti.patlat(plank, 16);
+    if (last) { G.done = true; G.stars = gameStars(G.mistakes); G.sticker = CHILD_MODE.recordGame('bridge', G.stars); }
+    if (!ui.isMuted()) say();
   });
 };

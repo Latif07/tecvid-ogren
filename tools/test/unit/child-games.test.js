@@ -1,4 +1,4 @@
-// Child mode games "Ayet Treni", "Harf Gökyüzü", "Harf Bahçesi" and "İkiz Harfler": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
+// Child mode games "Ayet Treni", "Harf Gökyüzü", "Harf Bahçesi", "İkiz Harfler" and "Kelime Köprüsü": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
 const { run, openPage, profile, check, assert } = require('./harness');
 const fakeMedia = require('./fake-media');
 
@@ -233,6 +233,62 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('bridge: letters laid in order make the word, which is then shown unchanged and said by the reciter', async () => {
+    const p = await open({ ezber: { 105: surah() } });
+    await p.tab(); await p.page.click('#bridgeStart');
+    const list = await p.page.evaluate(() => bridgeState.list);
+    assert.strictEqual(list.length, 5);
+    assert.ok(list.every(w => w.n === 105 && w.pool.join('') !== w.letters && [...w.pool].sort().join('') === [...w.letters].sort().join('')), 'own surah first, never starts solved');
+    assert.strictEqual(await p.played(), 0);
+    const tile = async h => p.page.click(`.br-tile:not(.gone)[aria-label="${await p.page.evaluate(x => CHILD_MODE.ui.letterName(x), h)}"] >> nth=0`);
+    for (let k = 0; k < list.length; k++) {
+      const w = list[k], letters = [...w.letters];
+      if (!k) {
+        const wrong = letters.find(h => h !== letters[0]);
+        await tile(wrong); await tile(wrong);
+        assert.strictEqual(await p.page.$$eval('.br-plank.laid', l => l.length), 0);
+        assert.strictEqual(await p.page.$$eval('.br-tile.hint', l => l.length), 1);
+        assert.strictEqual(await p.page.evaluate(() => bridgeState.mistakes), 1);
+      }
+      assert.strictEqual(await p.page.isVisible('.br-word'), false);
+      for (const h of letters) await tile(h);
+      const expected = await p.page.evaluate(x => { const a = SURAH(x.n).ayet[x.ai].split(' '), o = a.slice(0, x.wi).join(' ').length + (x.wi ? 1 : 0), d = document.createElement('p'); d.innerHTML = wordHTML(x.n + ':' + (x.ai + 1), a[x.wi], o); return d.textContent; }, w);
+      assert.strictEqual(await p.page.textContent('.br-word p'), expected);
+      const url = await p.page.evaluate(x => wordUrl(x.n + ':' + (x.ai + 1), x.wi + 1), w);
+      await p.page.waitForFunction(u => window.__media.played.at(-1) === u, url);
+      await p.page.click('#brNext');
+    }
+    await p.page.waitForSelector('#gameAgain');
+    assert.strictEqual(await p.stars('bridge'), 2);
+    assert.strictEqual(await p.page.$$eval('.br-again', l => l.length), 5);
+    assert.strictEqual(await p.page.evaluate(() => localStorage.getItem('tecvid-ogren.pearls.p1')), null);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
+  await check('bridge: a young child gets three short words; no sound offers a retry; a surah that cannot load is replaced', async () => {
+    const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' }, ezber: { 103: surah() } }, { storage: profile('kucuk'), routes: [['**/kuran/103.json', r => r.abort()]] });
+    await p.tab(); await p.page.click('#bridgeStart');
+    await p.page.waitForSelector('.br-tile');
+    const list = await p.page.evaluate(() => bridgeState.list);
+    assert.ok([108, 112, 110, 113].includes(await p.page.evaluate(() => bridgeState.n)));
+    assert.strictEqual(list.length, 3);
+    assert.ok(list.every(w => w.letters.length <= 4));
+    for (let k = 0; k < [...list[0].letters].length; k++) await p.page.click(`[data-tile="${await p.page.evaluate(() => { const w = bridgeState.list[0]; return w.pool.findIndex((h, i) => h === [...w.letters][bridgeState.next] && !document.querySelector(`[data-tile="${i}"]`).classList.contains('gone')); })}"]`);
+    await p.page.waitForTimeout(300);
+    assert.strictEqual(await p.played(), 0, 'muted: nothing plays by itself');
+    await p.page.evaluate(() => { window.__media.fail = true; });
+    await p.page.click('#brListen');
+    await p.page.waitForSelector('.trn-offline:not([hidden])');
+    assert.ok(await p.page.isVisible('#brNext'), 'the game goes on without sound');
+    await p.page.evaluate(() => { window.__media.fail = false; });
+    await p.page.click('#brRetry');
+    assert.strictEqual(await p.played(), 2);
+    assert.strictEqual(await p.page.isVisible('.trn-offline'), false);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('sky: muted, a tapped letter is silent', async () => {
     const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } });
     await p.tab(); await p.page.click('#skyStart');
@@ -294,6 +350,8 @@ run(async () => {
     await p.page.click('.ust .geri'); await p.page.click('#gardenStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     await p.page.click('.ust .geri'); await p.page.click('#twinStart');
+    assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
+    await p.page.click('.ust .geri'); await p.page.click('#bridgeStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     assert.deepStrictEqual(p.errors, []);
     await p.context.close();

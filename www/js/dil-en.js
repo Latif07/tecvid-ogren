@@ -2696,5 +2696,11 @@ window.__EN_SOZLUK = {
 "{0}. kart kapalı": "Card {0}, face down",
 "Bir daha dene.": "Try again.",
 "İkiz Harfler": "Twin Letters",
-"Dinle, doğru noktalı harfi seç": "Listen and pick the letter with the right dots"
+"Dinle, doğru noktalı harfi seç": "Listen and pick the letter with the right dots",
+"Kelime Köprüsü": "Word Bridge",
+"Harfleri diz, köprüyü kur": "Order the letters, build the bridge",
+"Köprü {0} / {1}": "Bridge {0} / {1}",
+"Harflere sağdan sola sırayla dokun.": "Tap the letters in order, from right to left.",
+"Sonraki köprü ›": "Next bridge ›",
+"Köprü tamam!": "The bridge is complete!"
 };
