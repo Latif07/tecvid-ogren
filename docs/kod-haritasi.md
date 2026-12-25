@@ -114,5 +114,5 @@ Ekranlar: ramadanPath:149
 ## special-days.js (42 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 dayDiff:23 specialDayNow:25 homeSpecialDayCard:32 hit:33 homeSpecialDayBind:38
 
-## surumler.js (553 satır)
+## surumler.js (557 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

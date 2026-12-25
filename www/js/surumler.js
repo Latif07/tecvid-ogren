@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.139';
+  const SURUM = '1.0.140';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.140', t: '2026-12-25', sa: '23:00', l: [
+      'Hoca için ses kayıt ekranı: kaydet, dinleyip onayla, gönder',
+      'Arapça harf ve hecelerde telefonun yapay sesi kaldırıldı; yalnız insan sesi çalar',
+    ] },
     { s: '1.0.139', t: '2026-12-25', sa: '22:00', l: [
       'Çocuk oyunları: Harf Bahçesi, İkiz Harfler, Kelime Köprüsü ve Âyet Avcısı',
     ] },
