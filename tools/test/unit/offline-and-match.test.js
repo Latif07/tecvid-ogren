@@ -1,5 +1,5 @@
 // Service worker caching rules, the "find my reciter" measurement and screen, and the new-version banner of the web build.
-const { run, openPage, profile, check, assert } = require('./harness');
+const { run, serve, openPage, profile, check, assert } = require('./harness');
 const fakeMedia = require('./fake-media');
 
 // The worker runs in a plain page: its event listeners are captured and called with stand-in events; the cache storage is the real one.
@@ -70,6 +70,9 @@ run(async () => {
 
   await check('offline Quran: after the download unopened surahs read without a network; removing frees the files', async () => {
     const { page, context, errors } = await openPage({ storage: profile('buyuk'), context: { serviceWorkers: 'allow' } });
+    // Own server, so it can really be shut down: setOffline does not reach the worker's own requests in every Chromium.
+    let own = await serve(); const port = Number(new URL(own.url).port);
+    await page.goto(own.url); await page.waitForFunction(() => window.__TECVID);
     // index.html registers the worker on https only, so the test does it on localhost
     await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; });
     await page.reload(); await page.waitForFunction(() => window.__TECVID && navigator.serviceWorker.controller);
@@ -77,14 +80,14 @@ run(async () => {
     await settings();
     await page.click('#offlineStart');
     await page.waitForFunction(() => !offlineJob && document.querySelector('#offlineQuran .yesil'), null, { timeout: 60000 });
-    await context.setOffline(true);
+    await context.setOffline(true); await own.stop();
     await page.reload(); await page.waitForFunction(() => window.__TECVID);
     assert.strictEqual(await page.evaluate(() => fetch('manifest-not-cached.json').then(() => 'network', () => 'offline')), 'offline');
     const read = await page.evaluate(async () => { const x = await loadSurah(2); await loadMeal(2); return x.ayet.length; });
     assert.strictEqual(read, 286);
     await page.evaluate(() => window.__TECVID.git('sayfa', 300));
     await page.waitForFunction(() => !/Yükleniyor/.test(document.querySelector('main').textContent) && /[\u0621-\u064A]{3}/.test(document.querySelector('main').textContent));
-    await context.setOffline(false);
+    await context.setOffline(false); own = await serve(port);
     await settings();
     await page.click('#offlineRemove'); await page.click('[data-c="0"]');   // cancel keeps everything
     assert.strictEqual(await page.evaluate(async () => (await offlineMissing(await offlineCache())).length), 0);
@@ -93,7 +96,7 @@ run(async () => {
     const after = await page.evaluate(async () => ({ saved: (await offlineSaved()).length, shell: !!(await (await offlineCache()).match('kuran/index.json')), wanted: offlineFlag(OFFLINE_WANTED), link: !!document.querySelector('#offlineRemove') }));
     assert.deepStrictEqual(after, { saved: 0, shell: true, wanted: false, link: false });
     assert.deepStrictEqual(errors, []);
-    await context.close();
+    await context.close(); await own.stop();
   });
 
   await check('offline Quran: a full device stops the download with a message and keeps the button', async () => {
