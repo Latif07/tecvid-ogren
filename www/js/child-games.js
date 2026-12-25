@@ -1,6 +1,8 @@
-/* Kur'an Yolum — child mode "Oyunlar" tab and the "İnci Dalgıcı" game: hear a letter, tap the bubble that holds it.
- * Respect for the letters: a bubble is never popped or broken; the right one rises, a wrong one only fades.
- * Gives stars through the child star system (never pearls). */
+/* Kur'an Yolum — child mode "Oyunlar" tab and its games. Each gives stars through the child star system (never pearls), without a timer.
+ * "İnci Dalgıcı": hear a letter, tap the bubble that holds it.
+ * "Ayet Treni": hear the ayahs of a short surah and hitch the wagons in order. The Qur'an text is shown as it is; a wrong wagon only bounces back.
+ * "Harf Gökyüzü": tap scattered letters in Elif-Ba order; they rise into the night sky and draw a lantern or a boat.
+ * Respect for the letters: nothing is popped or broken; a right one rises, a wrong one only fades or shakes. */
 'use strict';
 const DIVER_QUESTIONS = 5;
 // Letters that sound alike are never offered together
@@ -17,16 +19,37 @@ function diverQuestions() {
 }
 const newDive = () => ({ list: diverQuestions(), i: 0, mistakes: 0, missed: false, done: false });
 
+// ------------------------------------------------------------ shared by the games
+// Same scale as the journey stations; `young` and `other` are [mistakes allowed for three stars, for two]
+function gameStars(mistakes, young = [1, 3], other = [0, 2]) {
+  const [three, two] = CHILD_MODE.ui.isYoungChild() ? young : other;
+  return mistakes <= three ? 3 : mistakes <= two ? 2 : 1;
+}
+const gameDoneHTML = G => `<article class="kart c-kart c-bitti">${window.MASKOT(80, 'zipla')}<div class="c-yildizlar buyuk">${[1, 2, 3].map(k => `<span class="${k <= G.stars ? 'dolu' : ''}" style="--g:${k * .18}s">★</span>`).join('')}</div>
+  <h2>${esc(CHILD_MODE.ui.praise())}</h2>${G.sticker ? `<p class="c-yeni-cikartma">${t('Yeni çıkartma kazandın:')} <span>${G.sticker}</span></p>` : ''}</article>`;
+const gameEndButtons = (again = 'gameAgain') => `<div class="satir"><button class="btn ikincil" data-git="geri">${t('Oyunlara dön')}</button><button class="btn" id="${again}">${t('Tekrar oyna')}</button></div>`;
+const topScreen = () => screenStack[screenStack.length - 1][0];
+
 const SEA_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#2a8fc8"/><path d="M0 100q50-18 100 0t100 0 100 0 62-4v22H0z" fill="#f2d596"/>${[[70, 62, 'ب'], [180, 46, 'ت'], [292, 66, 'ث']].map(([x, y, h]) => `<circle cx="${x}" cy="${y}" r="31" fill="#fff" stroke="#c9ecff" stroke-width="4"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-family="Mushaf" font-size="38" fill="#0c3b2e">${h}</text>`).join('')}</svg>`;
 const childTopBar = () => `${CHILD_MODE.ui.muteButton()}${CHILD_MODE.ui.parentButton()}<span class="c-ust-yildiz">★ ${CHILD_MODE.toplamYildiz()}</span>`;
+
+const TRAIN_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#ffc98a"/><circle cx="315" cy="30" r="17" fill="#fff3b0"/><path d="M0 90q90-45 180 0t182-6v34H0z" fill="#63b36b"/><path d="M0 100h362" stroke="#7a4a2a" stroke-width="5"/><g><rect x="14" y="54" width="68" height="38" rx="10" fill="#d6483b"/><rect x="50" y="34" width="32" height="28" rx="6" fill="#b93428"/><rect x="58" y="40" width="16" height="14" rx="3" fill="#fff1b8"/><rect x="22" y="40" width="12" height="18" fill="#7a2a22"/></g>${[[94, '#2f86e0', '1'], [182, '#8250e0', '2'], [270, '#a8976a', '?']].map(([x, c, n]) => `<rect x="${x}" y="52" width="78" height="40" rx="10" fill="${c}"/><text x="${x + 39}" y="81" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">${n}</text>`).join('')}${[30, 66, 112, 154, 200, 242, 290, 332].map(x => `<circle cx="${x}" cy="96" r="9" fill="#2b2b33" stroke="#ffd24a" stroke-width="3"/>`).join('')}</svg>`;
+const skyDots = (n, w, h) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 97) % w}" cy="${(i * 53) % h}" r="1.3" fill="#fff" opacity=".6"/>`).join('');
+const SKY_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#2d2a6e"/>${skyDots(40, 362, 118)}<path d="M60 92L92 52 140 28 196 44" fill="none" stroke="#ffd24a" stroke-width="3"/><path d="M196 44L232 86 300 70" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="4 6"/>${[[60, 92, 'ا'], [92, 52, 'ب'], [140, 28, 'ت'], [196, 44, 'ث'], [232, 86, 'ج'], [300, 70, 'ح']].map(([x, y, h], i) => `<circle cx="${x}" cy="${y}" r="19" fill="${i < 3 ? '#ffd24a' : '#fffaf0'}" stroke="#d9890b" stroke-width="2"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-family="Mushaf" font-size="24" fill="#0c3b2e">${h}</text>`).join('')}</svg>`;
+const GAME_CARDS = [
+  { id: 'diver', art: () => SEA_ART, title: () => t('İnci Dalgıcı'), text: () => t('Dinle, doğru harfe dokun'), button: 'dvStart', open: () => { diverState = newDive(); navigateTo('pearlDiver'); } },
+  { id: 'train', art: () => TRAIN_ART, title: () => t('Ayet Treni'), text: () => t('Dinle, vagonları sıraya diz'), button: 'trainStart', open: () => { trainState = newTrain(trainState && trainState.n); navigateTo('ayahTrain'); } },
+  { id: 'sky', art: () => SKY_ART, title: () => t('Harf Gökyüzü'), text: () => t('Harfleri sırayla birleştir'), button: 'skyStart', open: () => { skyState = newSky(); navigateTo('letterSky'); } }
+];
 
 EKRAN.cocukOyun = function () {
   if (!isChildProfile()) return homePage();
   CHILD_MODE.ui.applySoundSettings();
-  const best = CHILD_MODE.yildiz('diver');
-  app.innerHTML = `${pageHeader(t('Oyunlar'), false, childTopBar())}<main class="cocuk-ekran">
-    <article class="dv-game">${SEA_ART}<div><span><h2>${t('İnci Dalgıcı')}</h2><p>${t('Dinle, doğru harfe dokun')}</p>${best ? `<span class="dv-best" aria-label="${t('{0} yıldız', best)}">${'★'.repeat(best)}${'☆'.repeat(3 - best)}</span>` : ''}</span><button class="dv-play" id="dvStart">${t('Oyna')}</button></div></article></main>`;
-  $('#dvStart').onclick = () => { diverState = newDive(); navigateTo('pearlDiver'); };
+  app.innerHTML = `${pageHeader(t('Oyunlar'), false, childTopBar())}<main class="cocuk-ekran">${GAME_CARDS.map(g => {
+    const best = CHILD_MODE.yildiz(g.id);
+    return `<article class="dv-game ${g.id}">${g.art()}<div><span><h2>${g.title()}</h2><p>${g.text()}</p>${best ? `<span class="dv-best" aria-label="${t('{0} yıldız', best)}">${'★'.repeat(best)}${'☆'.repeat(3 - best)}</span>` : ''}</span><button class="dv-play" id="${g.button}">${t('Oyna')}</button></div></article>`;
+  }).join('')}</main>`;
+  GAME_CARDS.forEach(g => { $('#' + g.button).onclick = g.open; });
 };
 
 EKRAN.pearlDiver = function () {
@@ -36,9 +59,7 @@ EKRAN.pearlDiver = function () {
   if (!diverState) diverState = newDive();
   const G = diverState, header = pageHeader(t('İnci Dalgıcı'), true, ui.muteButton());
   if (G.done) {
-    app.innerHTML = `${header}<main class="cocuk-ekran"><article class="kart c-kart c-bitti">${window.MASKOT(80, 'zipla')}<div class="c-yildizlar buyuk">${[1, 2, 3].map(k => `<span class="${k <= G.stars ? 'dolu' : ''}" style="--g:${k * .18}s">★</span>`).join('')}</div>
-      <h2>${esc(ui.praise())}</h2>${G.sticker ? `<p class="c-yeni-cikartma">${t('Yeni çıkartma kazandın:')} <span>${G.sticker}</span></p>` : ''}</article>
-      <div class="satir"><button class="btn ikincil" data-git="geri">${t('Oyunlara dön')}</button><button class="btn" id="dvAgain">${t('Tekrar oyna')}</button></div></main>`;
+    app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}${gameEndButtons('dvAgain')}</main>`;
     $('#dvAgain').onclick = () => { diverState = newDive(); renderScreen(); };
     return;
   }
@@ -61,16 +82,182 @@ EKRAN.pearlDiver = function () {
     }
     answered = true; ui.tick(true); b.classList.add('right'); note.textContent = ui.praise(); window.Konfeti.patlat(b, 16);
     setTimeout(() => {
-      if (diverState !== G || G.list[G.i] !== q || screenStack[screenStack.length - 1][0] !== 'pearlDiver') return;
+      if (diverState !== G || G.list[G.i] !== q || topScreen() !== 'pearlDiver') return;
       G.missed = false;
       if (G.i + 1 < G.list.length) G.i++;
       else {
-        // Same scale as the journey stations: young children get three stars with one mistake
-        const m = G.mistakes; G.stars = ui.isYoungChild() ? (m <= 1 ? 3 : m <= 3 ? 2 : 1) : (m === 0 ? 3 : m <= 2 ? 2 : 1);
+        G.stars = gameStars(G.mistakes);
         G.sticker = CHILD_MODE.recordGame('diver', G.stars); G.done = true;
         setTimeout(() => window.Konfeti.kutla(), 200);
       }
       renderScreen();
     }, 1100);
+  });
+};
+
+// ------------------------------------------------------------ Ayet Treni
+const TRAIN_MIN_AYAHS = 3, TRAIN_MAX_AYAHS = 8;
+const TRAIN_FALLBACK = [108, 112, 110, 113];   // built into the app, so their text never needs a download
+let trainState = null;   // { n, order, placed, next, mistakes, missed, done, shown, stars, sticker }
+// The child's own short surahs; `previous` is not repeated when there is another choice
+function newTrain(previous) {
+  const own = reciteList().filter(n => ayahCount(n) >= TRAIN_MIN_AYAHS && ayahCount(n) <= TRAIN_MAX_AYAHS);
+  const list = own.length ? own : TRAIN_FALLBACK;
+  return { n: shuffle(list.length > 1 ? list.filter(n => n !== previous) : list)[0], order: null, placed: [], next: 0, mistakes: 0, missed: false, done: false };
+}
+// Wagons never start in the solved order (compared by text: two ayahs may read the same)
+function trainOrder(ayahs) {
+  let order = ayahs.map((_, i) => i);
+  for (let tries = 0; tries < 20 && order.every((a, k) => ayahs[a] === ayahs[k]); tries++) order = shuffle(order);
+  return order;
+}
+const trainAyahHTML = (n, text, i) => {
+  let o = 0;
+  return `<span class="ayet trn-ar" dir="rtl" lang="ar">${text.split(' ').map(w => { const html = wordHTML(n + ':' + (i + 1), w, o); o += w.length + 1; return html; }).join(' ')}</span>`;
+};
+const locoIcon = '<svg class="trn-loco" viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="18" width="56" height="20" rx="7" fill="#d6483b"/><rect x="34" y="4" width="22" height="18" rx="4" fill="#b93428"/><rect x="39" y="8" width="12" height="9" rx="2" fill="#fff1b8"/><rect x="11" y="8" width="8" height="11" fill="#7a2a22"/><circle cx="17" cy="40" r="7" fill="#2b2b33" stroke="#ffd24a" stroke-width="2"/><circle cx="46" cy="40" r="7" fill="#2b2b33" stroke="#ffd24a" stroke-width="2"/></svg>';
+
+EKRAN.ayahTrain = function () {
+  if (!isChildProfile()) return homePage();
+  const ui = CHILD_MODE.ui;
+  ui.applySoundSettings();
+  if (!trainState) trainState = newTrain();
+  const G = trainState, header = pageHeader(t('Ayet Treni'), true, ui.muteButton()), x = SURAH(G.n);
+  const here = () => trainState === G && topScreen() === 'ayahTrain';
+  if (!x) {
+    app.innerHTML = `${header}<main class="cocuk-ekran"><p class="soluk">${t('Yükleniyor…')}</p></main>`;
+    // A surah that cannot be opened (offline) is replaced by a built-in one, so the game always starts
+    loadSurah(G.n).then(() => { if (here()) renderScreen(); }).catch(() => { if (!here()) return; G.n = shuffle(TRAIN_FALLBACK)[0]; renderScreen(); });
+    return;
+  }
+  if (!G.order) { G.order = trainOrder(x.ayet); G.placed = x.ayet.map(() => null); }
+  const url = i => ayahUrl(G.n + ':' + (i + 1)), title = `<h2 class="trn-name">${esc(surahNumberName(G.n))}</h2>`;
+  if (G.done && G.shown) {
+    app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}<section class="trn-done">${title}<button class="btn genis c-btn" id="trnPlayAll">▶ ${t('Treni dinle')}</button>
+      ${x.ayet.map((a, i) => `<p><b>${i + 1}</b>${trainAyahHTML(G.n, a, i)}</p>`).join('')}</section>${gameEndButtons()}</main>`;
+    $('#trnPlayAll').onclick = e => playSequence(x.ayet.map((_, i) => url(i)), e.currentTarget);
+    $('#gameAgain').onclick = () => { stopAudio(); trainState = newTrain(G.n); renderScreen(); window.scrollTo(0, 0); };
+    return;
+  }
+  app.innerHTML = `${header}<main class="cocuk-ekran"><section class="trn-top">${title}
+      <div class="trn-track">${locoIcon}${x.ayet.map((_, k) => `<button class="trn-slot" data-slot="${k}"></button>`).join('')}</div>
+      <p class="trn-note" role="status">${t('Vagonu dinle, sonra trene tak.')}</p>
+      <div class="trn-offline" role="alert" hidden><p>${t('Ses açılamadı. İnternete bağlanıp tekrar dene.')}</p><div><button id="trnRetry">${t('Tekrar dene')}</button><button data-git="geri">${t('Oyunlara dön')}</button></div></div></section>
+    <div class="trn-yard">${G.order.map((i, k) => `<div class="trn-wagon" data-w="${i}"><button class="trn-listen" aria-label="${t('{0}. vagonu dinle', k + 1)}"><span class="trn-icon" aria-hidden="true">▶</span>${trainAyahHTML(G.n, x.ayet[i], i)}</button><button class="trn-put"><span aria-hidden="true">⬆</span>${t('Trene tak')}</button></div>`).join('')}</div></main>`;
+  const note = app.querySelector('.trn-note'), offline = app.querySelector('.trn-offline');
+  let retry = null, lockedUntil = 0;   // hitched wagons leave the list, so a double tap must not reach the next one
+  const listen = (i, button) => {
+    offline.hidden = true; retry = () => listen(i, button);
+    cal(url(i), button, ayahUrl(G.n + ':' + (i + 1), RECITERS[0].klasor), null, () => { if (here() && document.body.contains(offline)) offline.hidden = false; });
+  };
+  $('#trnRetry').onclick = () => retry && retry();
+  const paint = () => app.querySelectorAll('[data-slot]').forEach(b => {
+    const k = +b.dataset.slot, i = G.placed[k];
+    b.textContent = i === null ? (k === G.next ? '?' : '') : k + 1;
+    b.className = 'trn-slot' + (i !== null ? ' full' : k === G.next ? ' next' : '');
+    b.disabled = i === null;
+    b.setAttribute('aria-label', i === null ? t('{0}. vagonun yeri boş', k + 1) : t('{0}. vagonu dinle', k + 1));
+    if (i !== null) app.querySelector(`.trn-wagon[data-w="${i}"]`).classList.add('gone');
+  });
+  paint();
+  app.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => listen(G.placed[+b.dataset.slot], b));
+  app.querySelectorAll('.trn-wagon').forEach(w => {
+    const i = +w.dataset.w, button = w.querySelector('.trn-listen');
+    button.onclick = () => listen(i, button);
+    w.querySelector('.trn-put').onclick = () => {
+      if (G.done || G.placed.includes(i) || Date.now() < lockedUntil) return;
+      if (x.ayet[i] !== x.ayet[G.next]) {
+        if (!G.missed) { G.missed = true; G.mistakes++; }
+        ui.tick(false); note.textContent = t('Bir daha dinle ve dene.');
+        w.classList.remove('bounce'); void w.offsetWidth; w.classList.add('bounce');
+        return;
+      }
+      lockedUntil = Date.now() + 500;
+      G.placed[G.next++] = i; G.missed = false; ui.tick(true); note.textContent = ui.praise(); paint();
+      if (G.next < x.ayet.length) return;
+      // The result is kept at once; only the celebration waits, so leaving the screen loses nothing
+      G.done = true; G.stars = gameStars(G.mistakes); G.sticker = CHILD_MODE.recordGame('train', G.stars);
+      setTimeout(() => {
+        if (!here() || G.shown) return;
+        G.shown = true; renderScreen(); window.scrollTo(0, 0); window.Konfeti.kutla();
+      }, 900);
+    };
+  });
+  if (G.done) { G.shown = true; renderScreen(); }   // came back before the celebration was drawn
+};
+
+// ------------------------------------------------------------ Harf Gökyüzü
+const SKY_ROUND_SIZE = 7;   // 28 letters (without lam-alif) make four rounds that cover the whole alphabet
+const SKY_MAX_HINTLESS = 2; // after this many wrong taps the wanted letter glows
+// Seven points per shape, in a 300×220 sky; `lines` are drawn when the round is complete
+const SKY_SHAPES = [
+  { name: () => t('Fener'), points: [[150, 24], [96, 68], [82, 142], [112, 196], [188, 196], [218, 142], [204, 68]], lines: 'M204 68L150 24M96 68H204M112 196H188', fill: 'M150 24L204 68 218 142 188 196H112L82 142 96 68Z' },
+  { name: () => t('Kayık'), points: [[38, 136], [88, 194], [212, 194], [262, 136], [150, 136], [150, 26], [232, 102]], lines: 'M38 136H262M232 102L150 136', fill: 'M38 136H262L212 194H88ZM150 26L232 102 150 136Z' }
+];
+let skyState = null;   // { round, next, mistakes, tries, pool, done, stars, sticker }
+const skyLetters = round => CHILD_MODE.ui.letters.filter(h => h !== 'لا').slice(round * SKY_ROUND_SIZE, (round + 1) * SKY_ROUND_SIZE);
+const skyRounds = () => Math.ceil(CHILD_MODE.ui.letters.filter(h => h !== 'لا').length / SKY_ROUND_SIZE);
+function skyPool(round) {
+  const letters = skyLetters(round);
+  let pool = shuffle(letters);
+  for (let tries = 0; tries < 20 && pool.join() === letters.join(); tries++) pool = shuffle(letters);
+  return pool;
+}
+const newSky = () => ({ round: 0, next: 0, mistakes: 0, tries: 0, pool: skyPool(0), done: false });
+function skySVG(G) {
+  const letters = skyLetters(G.round), shape = SKY_SHAPES[G.round % SKY_SHAPES.length], p = shape.points, full = G.next >= letters.length;
+  const path = list => list.map(([x, y], k) => (k ? 'L' : 'M') + x + ' ' + y).join('');
+  return `<svg viewBox="0 0 300 220" role="img" aria-label="${esc(shape.name())}">${skyDots(45, 300, 220)}
+    <path d="${path(p)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="4 6"/>
+    ${full ? `<path d="${shape.fill}" fill="#ffd24a" fill-opacity=".28"/>` : ''}
+    ${G.next > 1 ? `<path d="${path(p.slice(0, G.next))}" fill="none" stroke="#ffd24a" stroke-width="3"/>` : ''}
+    ${full ? `<path d="${shape.lines}" fill="none" stroke="#ffd24a" stroke-width="3"/>` : ''}
+    ${p.map(([x, y], k) => k < G.next ? `<g class="sky-lit"><circle cx="${x}" cy="${y}" r="19" fill="#ffd24a" stroke="#d9890b" stroke-width="2"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-family="Mushaf" font-size="24" fill="#0c3b2e">${letters[k]}</text></g>` : `<circle cx="${x}" cy="${y}" r="5" fill="#fff" opacity=".55"/>`).join('')}</svg>`;
+}
+
+EKRAN.letterSky = function () {
+  if (!isChildProfile()) return homePage();
+  const ui = CHILD_MODE.ui;
+  ui.applySoundSettings();
+  if (!skyState) skyState = newSky();
+  const G = skyState, header = pageHeader(t('Harf Gökyüzü'), true, ui.muteButton());
+  if (G.done && G.shown) {
+    app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}${gameEndButtons()}</main>`;
+    $('#gameAgain').onclick = () => { skyState = newSky(); renderScreen(); window.scrollTo(0, 0); };
+    return;
+  }
+  const letters = skyLetters(G.round), last = G.round + 1 >= skyRounds(), complete = () => G.next >= letters.length;
+  app.innerHTML = `${header}<main class="cocuk-ekran"><p class="dv-count">${t('Tur {0} / {1}', G.round + 1, skyRounds())}</p>
+    <button class="btn genis c-btn" id="skyListen">🔊 ${t('Sıradaki harfi dinle')}</button>
+    <div class="sky-board">${skySVG(G)}<div class="sky-pool">${G.pool.map(h => `<button class="sky-letter${letters.indexOf(h) < G.next ? ' gone' : ''}" data-sky="${h}" aria-label="${esc(ui.letterName(h))}"><span class="ar" lang="ar">${h}</span></button>`).join('')}</div></div>
+    <p class="dv-note" role="status">${t('Harflere alfabe sırasıyla dokun.')}</p>
+    <button class="btn genis c-btn" id="skyNext" hidden>${last ? t('Yıldızlarımı gör') : t('Sonraki gökyüzü ›')}</button></main>`;
+  const listen = $('#skyListen'), note = app.querySelector('.dv-note'), next = $('#skyNext');
+  const finishRound = () => { listen.hidden = true; next.hidden = false; app.querySelector('.sky-pool').hidden = true; };
+  listen.onclick = () => { if (!complete()) playLetterSound(letters[G.next], listen, true); };
+  if (complete()) finishRound();
+  next.onclick = () => {
+    if (last) { G.shown = true; renderScreen(); window.scrollTo(0, 0); window.Konfeti.kutla(); return; }
+    G.round++; G.next = 0; G.tries = 0; G.pool = skyPool(G.round); renderScreen(); window.scrollTo(0, 0);
+  };
+  app.querySelectorAll('[data-sky]').forEach(b => b.onclick = () => {
+    const h = b.dataset.sky;
+    if (complete() || letters.indexOf(h) < G.next) return;
+    if (h !== letters[G.next]) {
+      if (!G.tries) G.mistakes++;
+      ui.tick(false); note.textContent = t('Bir daha dinle ve dene.');
+      b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+      if (++G.tries >= SKY_MAX_HINTLESS) app.querySelector(`[data-sky="${letters[G.next]}"]`).classList.add('hint');
+      return;
+    }
+    G.next++; G.tries = 0; ui.tick(true); b.classList.add('gone');
+    app.querySelectorAll('.sky-letter').forEach(o => o.classList.remove('wrong', 'hint'));
+    app.querySelector('.sky-board svg').outerHTML = skySVG(G);
+    stopAudio();   // gives the listen button its own label back
+    if (!ui.isMuted()) playLetterSound(h, null, true);
+    if (!complete()) { note.textContent = ui.praise(); return; }
+    note.textContent = last ? ui.praise() : t('{0} tamam!', SKY_SHAPES[G.round % SKY_SHAPES.length].name());
+    if (last) { G.done = true; G.stars = gameStars(G.mistakes, [3, 8], [1, 5]); G.sticker = CHILD_MODE.recordGame('sky', G.stars); }
+    finishRound();
   });
 };

@@ -320,7 +320,7 @@
   }
   // (genel kapsamda function sesDurdur zaten window.sesDurdur'dur)
   window.SesDugme = { caliyor: setButtonPlaying, birak: releaseButton, calan: () => playingButton };
-  function cal(url, btn, yedekUrl, bitince) {
+  function cal(url, btn, yedekUrl, bitince, onFail) {   // onFail: the caller shows its own message instead of the toast
     // Aynı düğmeye (ya da düğmesiz aynı sese) tekrar dokunulursa durdur
     if (btn && btn === playingButton) { stopAudio(); return; }
     if (!btn && ses && ses._url === url && !ses._bitti) { stopAudio(); return; }
@@ -332,7 +332,8 @@
       if (a._iptal) return; bitir();
       if (bitince) { bitince(); return; }   // ardından gelen konuşma yine olsun; çocuğa hata gösterme
       // Seçilen kârinin kaydı bulunamazsa Husarî (öğretim) ile çal
-      if (yedekUrl && yedekUrl !== url && navigator.onLine !== false) { toast(t('Bu kârinin kaydı açılamadı; Husarî ile çalınıyor.')); cal(yedekUrl, btn); return; }
+      if (yedekUrl && yedekUrl !== url && navigator.onLine !== false) { toast(t('Bu kârinin kaydı açılamadı; Husarî ile çalınıyor.')); cal(yedekUrl, btn, null, null, onFail); return; }
+      if (onFail) { onFail(); return; }
       toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.'));
     };
     a.onended = () => { a._bitti = true; bitir(); if (bitince) bitince(); };
