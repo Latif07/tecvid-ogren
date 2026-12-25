@@ -2312,6 +2312,52 @@ body.cocuk-modu .alt-menu.n4 button { min-width: 0; font-size: min(.8rem, 3.5vw)
 @keyframes dvFloat { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .dv-bubble { animation: none; transition: none; } }
 :root[data-hareket="azalt"] .dv-bubble { animation: none; transition: none; }
+.dv-game + .dv-game { margin-top: 12px; }
+.dv-game.train .dv-play { background: #b84c17; box-shadow: 0 5px 0 #8a3710; }
+.dv-game.sky .dv-play { background: #6a3fc0; box-shadow: 0 5px 0 #4a2a90; }
+/* Ayet Treni: the train stays in view while the wagons below are heard */
+.trn-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; margin: 0 0 10px; padding: 8px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
+.trn-name { margin: 0 0 4px; font-size: 1.05rem; text-align: center; color: var(--ana); }
+.trn-track { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding-bottom: 6px; border-bottom: 4px solid #9a6a45; }
+.trn-loco { width: 44px; height: 36px; flex: none; }
+.trn-slot { width: 44px; height: 46px; flex: none; padding: 0; border: 2px dashed var(--soluk); border-radius: 12px; background: none; color: var(--soluk); font: inherit; font-size: 1.2rem; font-weight: 900; }
+.trn-slot.next { border-color: #e0822f; color: var(--metin); border-width: 3px; }
+.trn-slot.full { border: 0; background: #1668a8; color: #fff; box-shadow: 0 4px 0 #0e4a7a; }
+.trn-slot.full.caliyor { background: #b84c17; }
+.trn-note { margin: 6px 0 0; text-align: center; font-size: .85rem; font-weight: 800; color: var(--ana); }
+.trn-offline { margin-top: 6px; padding: 8px; border-radius: 14px; border: 2px solid #e0822f; text-align: center; font-weight: 700; font-size: .85rem; }
+.trn-offline p { margin: 0 0 6px; }
+.trn-offline div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.trn-offline button { min-height: 44px; padding: 0 14px; border: 2px solid var(--ana2); border-radius: 99px; background: none; color: var(--ana); font: inherit; font-weight: 800; }
+.trn-wagon { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-bottom: 14px; }
+.trn-wagon.gone { display: none; }
+.trn-listen { flex: 1 1 220px; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 72px; padding: 6px 10px; border: 3px solid #d9890b; border-radius: 18px; background: var(--kart); color: var(--metin); font: inherit; box-shadow: 0 5px 0 #9a6a45; }
+.trn-listen.caliyor { border-color: #1f8f62; background: var(--iyi-bg); }
+.trn-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #b84c17; color: #fff; }
+.trn-listen .trn-ar { flex: 1; min-width: 0; margin: 0; padding: 0; background: none; font-size: calc(1.45rem * var(--ar-olcek, 1)); line-height: 2; }
+.trn-put { flex: 1 0 70px; min-height: 48px; max-width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; border: 0; border-radius: 18px; background: #146c4a; color: #fff; font: inherit; font-size: .75rem; font-weight: 800; line-height: 1.2; box-shadow: 0 5px 0 #0a4a31; }
+.trn-put span { font-size: 1.5rem; }
+.trn-wagon.bounce { animation: trnBounce .45s ease; }
+@keyframes trnBounce { 25% { transform: translateX(-12px); } 55% { transform: translateX(10px); } 80% { transform: translateX(-5px); } }
+.trn-done p { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.trn-done p b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #1668a8; color: #fff; }
+.trn-done .trn-ar { flex: 1; min-width: 0; margin: 0; font-size: calc(1.45rem * var(--ar-olcek, 1)); line-height: 2; }
+/* Harf Gökyüzü */
+.sky-board { padding: 8px; border-radius: 22px; background: linear-gradient(180deg, #1b1f55, #553a91); }
+.sky-board > svg { display: block; width: 100%; max-height: 42vh; }
+@media (max-height: 700px) { .sky-board > svg { max-height: 32vh; } }
+.sky-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 6px 0 14px; }
+.sky-pool[hidden] { display: none; }
+.sky-letter { flex: none; display: grid; place-items: center; width: min(19vw, 66px); height: min(19vw, 66px); padding: 0; border: 3px solid #d9890b; border-radius: 50%; background: #fffaf0; color: #0c3b2e; }
+.sky-letter:nth-child(even) { transform: translateY(10px); }
+.sky-letter .ar { font-size: min(2.1rem, 9vw); line-height: 1.3; }
+.sky-letter.gone { visibility: hidden; }
+.sky-letter.wrong { animation: skyShake .45s ease; opacity: .55; }
+.sky-letter.hint { border-color: #5fd6a0; box-shadow: 0 0 0 6px #5fd6a0; }
+@keyframes skyShake { 33% { margin-left: -8px; margin-right: 8px; } 66% { margin-left: 8px; margin-right: -8px; } }
+#skyListen[hidden], #skyNext[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .trn-wagon.bounce, .sky-letter.wrong { animation: none; } }
+:root[data-hareket="azalt"] .trn-wagon.bounce, :root[data-hareket="azalt"] .sky-letter.wrong { animation: none; }
 
 /* ---------------------------------------------------------------- Ramadan: lantern path (child) and khatm card */
 .rm-entry { background: linear-gradient(135deg, #161d4a, #3f7f8c); }

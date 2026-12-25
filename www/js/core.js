@@ -320,7 +320,7 @@
   }
   // (genel kapsamda function sesDurdur zaten window.sesDurdur'dur)
   window.SesDugme = { caliyor: setButtonPlaying, birak: releaseButton, calan: () => playingButton };
-  function cal(url, btn, yedekUrl, bitince) {
+  function cal(url, btn, yedekUrl, bitince, onFail) {   // onFail: the caller shows its own message instead of the toast
     // Aynı düğmeye (ya da düğmesiz aynı sese) tekrar dokunulursa durdur
     if (btn && btn === playingButton) { stopAudio(); return; }
     if (!btn && ses && ses._url === url && !ses._bitti) { stopAudio(); return; }
@@ -332,7 +332,8 @@
       if (a._iptal) return; bitir();
       if (bitince) { bitince(); return; }   // ardından gelen konuşma yine olsun; çocuğa hata gösterme
       // Seçilen kârinin kaydı bulunamazsa Husarî (öğretim) ile çal
-      if (yedekUrl && yedekUrl !== url && navigator.onLine !== false) { toast(t('Bu kârinin kaydı açılamadı; Husarî ile çalınıyor.')); cal(yedekUrl, btn); return; }
+      if (yedekUrl && yedekUrl !== url && navigator.onLine !== false) { toast(t('Bu kârinin kaydı açılamadı; Husarî ile çalınıyor.')); cal(yedekUrl, btn, null, null, onFail); return; }
+      if (onFail) { onFail(); return; }
       toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.'));
     };
     a.onended = () => { a._bitti = true; bitir(); if (bitince) bitince(); };
@@ -463,18 +464,26 @@
     refreshRecordingBox(anahtar);
   }
   function stopRecording() { if (recorder && recorder.state !== 'inactive') recorder.stop(); }
-  function playSequence(urls, btn) {
+  function playSequence(urls, btn, backups) {   // backups[i]: played instead when urls[i] cannot load
     if (btn && btn === playingButton) { stopAudio(); return; }
     stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
     let i = 0; const is = { iptal: false };
     setButtonPlaying(btn, () => { is.iptal = true; });
+    const play = (url, backup) => {
+      const a = ses = new Audio(audioSource(url)); a.playbackRate = S.ayar.hiz || 1;
+      a.onended = () => setTimeout(sonraki, 600);
+      const fail = () => {   // the error event and the rejected play() both arrive here; act once
+        if (a._iptal || is.iptal || a._failed) return; a._failed = true;
+        if (backup && backup !== url && navigator.onLine !== false) { play(backup); return; }
+        if (btn) releaseButton(btn); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.'));
+      };
+      a.onerror = fail;
+      a.play().catch(e => { if (a._iptal || a._failed) return; if (e && e.name === 'NotAllowedError') { if (btn) releaseButton(btn); return; } fail(); });
+    };
     const sonraki = () => {
       if (is.iptal) return;
       if (i >= urls.length) { if (btn) releaseButton(btn); ses = null; return; }
-      const a = ses = new Audio(audioSource(urls[i++])); a.playbackRate = S.ayar.hiz || 1;
-      a.onended = () => setTimeout(sonraki, 600);
-      a.onerror = () => { if (a._iptal || is.iptal) return; if (btn) releaseButton(btn); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); };
-      a.play().catch(() => { if (!a._iptal && btn) releaseButton(btn); });
+      const k = i++; play(urls[k], backups && backups[k]);
     };
     sonraki();
   }

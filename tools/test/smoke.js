@@ -21,7 +21,7 @@ const sunucu = http.createServer((q, r) => {
 // Yeni ekran eklenince buraya ekle. Argümanlar ders/sûre gibi gerçek verilerden alınır.
 const U0 = 'TC.U.filter(u => !u.ara)[0].id';
 const EKRANLAR = [
-  ['ana'], ['cocukSure'], ['reciteToElder'], ['cocukOyun'], ['pearlDiver'], ['ramadanPath'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['gecmis', "['zayifKonu']"], ['gecmis'],
+  ['ana'], ['cocukSure'], ['reciteToElder'], ['cocukOyun'], ['pearlDiver'], ['ayahTrain'], ['letterSky'], ['ramadanPath'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['gecmis', "['zayifKonu']"], ['gecmis'],
   ['ders', `[${U0}]`], ['ders', `[${U0}, 'ders']`], ['sinavGiris', '[TC.U.find(u => u.ara).id]'],
   ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['kimCalisiyor'], ['hosgeldin'],
   ['seviyeTespit'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],
@@ -44,7 +44,7 @@ const EKRANLAR = [
   const kontrol = (ad, ok, ek = '') => { console.log((ok ? 'OK   ' : 'HATA ') + ad + (ek ? ' — ' + ek : '')); if (!ok) basarisiz++; };
   // English dictionary lint: every t('…') key used by the engine files must exist in dil-en.js (a missing key shows Turkish text in English mode, silently)
   {
-    const JSDIR = path.resolve(__dirname, '../../www/js') + path.sep, motor = ['core', 'sorular-ekranlar', 'sinif-ezber', 'muezzinlik', 'ezber-canli', 'kuran', 'hesap-ekranlari', 'ders-ekranlari', 'arama', 'elifba-alistirma', 'elifba-kitap', 'ana-duzen', 'special-days', 'child-guard', 'app', 'cocuk', 'privacy', 'ramadan'];
+    const JSDIR = path.resolve(__dirname, '../../www/js') + path.sep, motor = ['core', 'sorular-ekranlar', 'sinif-ezber', 'muezzinlik', 'ezber-canli', 'kuran', 'hesap-ekranlari', 'ders-ekranlari', 'arama', 'elifba-alistirma', 'elifba-kitap', 'ana-duzen', 'special-days', 'child-guard', 'app', 'cocuk', 'privacy', 'ramadan', 'child-games'];
     const enSrc = fs.readFileSync(JSDIR + 'dil-en.js', 'utf8'), anahtarlar = new Set();
     for (const m of enSrc.matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:/gm)) { try { anahtarlar.add(JSON.parse(m[1])); } catch (e) { } }
     const eksik = new Set();
