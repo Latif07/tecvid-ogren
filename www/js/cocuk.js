@@ -141,7 +141,7 @@
   const letterClipUrl = k => { const [kind, h] = String(k).split(':'); return kind === 'h' && h && h.length === 1 && CLIP_LETTERS.includes(h) ? 'harf/h-' + h.codePointAt(0).toString(16).padStart(4, '0') + '.mp3' : ''; };
   const HarfSes = (function () {
     const anahtarlar = new Set(), paket = new Set(); let db = null, hazir = null, calan = null;
-    const APPROVALS = 'hk.harfOnay';   // keys the teacher marked as correct in the review
+    const APPROVALS = 'hk.letterApprovals';   // keys the teacher marked as correct in the review
     const approvals = () => { try { return new Set(JSON.parse(localStorage.getItem(APPROVALS) || '[]')); } catch (e) { return new Set(); } };
     const setApproval = (k, on) => { const s = approvals(); if (on) s.add(k); else if (!s.delete(k)) return; try { localStorage.setItem(APPROVALS, JSON.stringify([...s])); } catch (e) { } };
     // Anahtar → dosya adı: 'h:ب' → h-0628.mp3, 'hr:ب:0' → hr-0628-0.mp3, 'h:لا' → h-0644-0627.mp3
@@ -386,7 +386,7 @@
     const letterName = h => LETTER_NAMES[LETTERS.indexOf(h)];
     const VOWELABLE = LETTERS.filter(h => h !== 'لا');                 // hareke alan harfler
     const VOWEL_LETTERS = VOWELABLE.filter(h => h !== 'ا');            // elif harekeyle hemze olur; ayrı anlatılmaz
-    window.HarfDers = { letters: LETTERS, vowelLetters: VOWEL_LETTERS, marks: VOWEL_MARKS, letterName, readSyllable };   // for harf-kayit.js
+    window.LetterSet = { letters: LETTERS, vowelLetters: VOWEL_LETTERS, marks: VOWEL_MARKS, letterName, readSyllable };   // for letter-recording.js
 
     // ---------------------------------------------------------- duraklar
     const ISLANDS = [

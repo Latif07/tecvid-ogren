@@ -31,7 +31,7 @@
 
   // ------------------------------------------------------------ the items, in recording order
   function items() {
-    const D = window.HarfDers;
+    const D = window.LetterSet;
     return D.letters.map(h => ({ k: 'h:' + h, ar: h, label: D.letterName(h), tab: 'harf' }))
       .concat(...D.vowelLetters.map(h => [0, 1, 2].map(i => ({ k: 'hr:' + h + ':' + i, ar: h + D.marks[i], label: D.readSyllable(h, i), tab: 'hareke' }))));
   }
@@ -39,29 +39,53 @@
   // ------------------------------------------------------------ one recording at a time
   let rec = null;       // { k, r, timer }
   let starting = false, warning = null;   // { k, text }
-  const onRecordingScreen = () => ['harfSesleri', 'harfKontrol'].includes(screenStack[screenStack.length - 1][0]);
+  const onRecordingScreen = () => ['harfSesleri', 'letterReview'].includes(screenStack[screenStack.length - 1][0]);
   const redraw = () => { if (onRecordingScreen()) renderScreen(); };
   async function toggleRecording(k, done) {
     if (rec) { const same = rec.k === k; if (rec.r.state !== 'inactive') rec.r.stop(); if (same) return; }
     if (starting) return;
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-    starting = true; HarfSes.dur();
+    starting = true; clearTimeout(autoplayTimer); HarfSes.dur();
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { starting = false; return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
-    const parts = [], r = new MediaRecorder(stream), me = { k, r };
-    r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-    r.onstop = async () => {
-      stream.getTracks().forEach(x => x.stop()); clearTimeout(me.timer); if (rec === me) rec = null;
-      const blob = parts.length ? new Blob(parts, { type: r.mimeType || 'audio/webm' }) : null;
-      const problem = blob ? await checkRecording(blob) : 'silent';
-      let saved = false;
-      if (problem) { warning = { k, text: PROBLEMS[problem]() }; toast(warning.text); }   // a bad take never replaces an earlier one
-      else { try { await HarfSes.kaydet(k, blob); saved = true; warning = null; toast(t('Kaydedildi ✓')); } catch (e) { toast(t('Kaydedilemedi: ') + (e.message || e)); } }
-      redraw(); if (saved && done) done();
-    };
-    rec = me; starting = false; warning = null; r.start(); me.timer = setTimeout(() => r.state !== 'inactive' && r.stop(), 3000);
+    const parts = [], me = { k };
+    try {
+      const r = me.r = new MediaRecorder(stream);
+      r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      r.onstop = async () => {
+        stream.getTracks().forEach(x => x.stop()); clearTimeout(me.timer); if (rec === me) rec = null;
+        const blob = parts.length ? new Blob(parts, { type: r.mimeType || 'audio/webm' }) : null;
+        const problem = blob ? await checkRecording(blob) : 'silent';
+        let saved = false;
+        if (problem) { warning = { k, text: PROBLEMS[problem]() }; toast(warning.text); }   // a bad take never replaces an earlier one
+        else { try { await HarfSes.kaydet(k, blob); saved = true; warning = null; toast(t('Kaydedildi ✓')); } catch (e) { toast(t('Kaydedilemedi: ') + (e.message || e)); } }
+        redraw(); if (saved && done) done();
+      };
+      HarfSes.dur(); r.start();   // nothing may play into the microphone
+    } catch (e) {
+      starting = false; stream.getTracks().forEach(x => x.stop());
+      toast(t('Kayıt başlatılamadı.')); return redraw();
+    }
+    rec = me; starting = false; warning = null; me.timer = setTimeout(() => me.r.state !== 'inactive' && me.r.stop(), 3000);
     redraw();
+  }
+
+  // ------------------------------------------------------------ the teacher's own take only, never a shipped recording
+  // true: playing, false: it cannot be played, null: nothing was asked of it (stopped, or a recording started meanwhile)
+  async function playOwn(k, btn) {
+    if (btn && HarfSes._btn === btn) { HarfSes.dur(); return null; }   // a second tap only stops
+    const blob = await HarfSes.al(k).catch(() => null);
+    if (rec || starting) return null;
+    return blob ? HarfSes.playClip(URL.createObjectURL(blob), btn) : false;
+  }
+  // The stored recordings are read from the database first; drawing before that would show 0 recorded
+  let loaded = false;
+  function waitForRecordings(title) {
+    if (loaded) return false;
+    app.innerHTML = `${pageHeader(title)}<main></main>`;
+    HarfSes.ac().then(() => { loaded = true; redraw(); });
+    return true;
   }
 
   // ------------------------------------------------------------ one zip file with every recording on this phone
@@ -91,7 +115,7 @@
       files.push({ name: file, data: new Uint8Array(await blob.arrayBuffer()) });
       entries.push({ key: x.k, file, type: blob.type, approved: HarfSes.approved(x.k) });
     }
-    files.push({ name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify({ format: 'harf-kayit-1', date: isoToday(), entries }, null, 1)) });
+    files.push({ name: 'manifest.json', data: new TextEncoder().encode(JSON.stringify({ format: 'letter-recordings-1', date: isoToday(), entries }, null, 1)) });
     return { count: entries.length, name: `harf-kayitlari-${isoToday()}.zip`, blob: buildZip(files) };
   }
   const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
@@ -124,72 +148,82 @@
   // ------------------------------------------------------------ recording screen
   let jumpTo = null;   // key of the cell to scroll to after "next unrecorded"
   const counts = () => { const all = items(), mine = all.filter(x => HarfSes.kendi(x.k)); return { all, mine, approved: mine.filter(x => HarfSes.approved(x.k)).length }; };
-  EKRAN.harfSesleri = function (sekme = 'harf') {
-    const D = window.HarfDers, { all, mine, approved } = counts(), missing = all.filter(x => !HarfSes.kendi(x.k));
+  EKRAN.harfSesleri = function (activeTab = 'harf') {
+    if (waitForRecordings(t('Harf seslerini kaydet'))) return;
+    const D = window.LetterSet, { all, mine, approved } = counts(), missing = all.filter(x => !HarfSes.kendi(x.k));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });   // ask the browser not to evict the recordings
     const cell = x => {
-      const own = HarfSes.kendi(x.k), has = HarfSes.var(x.k), busy = rec && rec.k === x.k;
+      const own = HarfSes.kendi(x.k), busy = rec && rec.k === x.k;
       return `<div class="ses-hucre ${own ? 'var' : ''} ${busy ? 'kayitta' : ''}" data-cell="${x.k}"><span class="ar" lang="ar">${x.ar}</span><small>${esc(x.label)}${HarfSes.approved(x.k) ? ' ✓' : ''}</small>
-        <div class="ses-dugmeler"><button class="ses-kaydet" data-skayit="${x.k}" aria-label="${t('Kaydet')}">${busy ? '⏹' : '●'}</button>${has ? `<button data-hses="${x.k}" aria-label="${t('Dinle')}">▶</button>` : ''}${own ? `<button data-ssil="${x.k}" aria-label="${t('Sil')}">🗑</button>` : ''}</div>
-        ${warning && warning.k === x.k ? `<small class="ses-uyari">${warning.text}</small>` : ''}</div>`;
+        <div class="ses-dugmeler"><button class="ses-kaydet" data-skayit="${x.k}" aria-label="${t('Kaydet')}">${busy ? '⏹' : '●'}</button>${own ? `<button data-hses="${x.k}" aria-label="${t('Dinle')}">▶</button><button data-ssil="${x.k}" aria-label="${t('Sil')}">🗑</button>` : ''}</div>
+        ${warning && warning.k === x.k ? `<small class="rec-warning">${warning.text}</small>` : ''}</div>`;
     };
     const tabCount = tab => `${all.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${all.filter(x => x.tab === tab).length}`;
     app.innerHTML = `${pageHeader(t('Harf seslerini kaydet'))}<main>
-      <article class="kart ses-ozet"><p>${t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
+      <article class="kart rec-summary"><p>${t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
         <p class="soluk kucukyazi">${t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin.')}</p>
-        <p class="ses-sayac"><b>${t('{0}/{1} kaydedildi', mine.length, all.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(mine.length / all.length * 100)}%"></div></div>
-        ${missing.length ? `<button class="btn genis" id="sesSiradaki">${t('Sıradaki kaydedilmemiş')}</button>` : ''}
-        <div class="ses-eylem"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="harfKontrol" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
-          <button class="btn ikincil" id="sesGonder" ${mine.length ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
-      <div class="sekmeler"><button class="${sekme === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${tabCount('harf')})</button><button class="${sekme === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${tabCount('hareke')})</button></div>
-      <div class="ses-izgara ${sekme}">${all.filter(x => x.tab === sekme).map(cell).join('')}</div></main>`;
+        <p class="rec-count"><b>${t('{0}/{1} kaydedildi', mine.length, all.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(mine.length / all.length * 100)}%"></div></div>
+        ${missing.length ? `<button class="btn genis" id="recNext">${t('Sıradaki kaydedilmemiş')}</button>` : ''}
+        <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="letterReview" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
+          <button class="btn ikincil" id="recSend" ${mine.length ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
+      <div class="sekmeler"><button class="${activeTab === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${tabCount('harf')})</button><button class="${activeTab === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${tabCount('hareke')})</button></div>
+      <div class="ses-izgara ${activeTab}">${all.filter(x => x.tab === activeTab).map(cell).join('')}</div></main>`;
     app.querySelectorAll('[data-ssekme]').forEach(b => b.onclick = () => switchScreen('harfSesleri', b.dataset.ssekme));
-    app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (!(await HarfSes.playKey(b.dataset.hses, b))) toast(t('Ses çalınamadı.')); });
+    app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (await playOwn(b.dataset.hses, b) === false) toast(t('Ses çalınamadı.')); });
     app.querySelectorAll('[data-ssil]').forEach(b => b.onclick = async () => { await HarfSes.sil(b.dataset.ssil).catch(() => { }); renderScreen(); });
     app.querySelectorAll('[data-skayit]').forEach(b => b.onclick = () => toggleRecording(b.dataset.skayit));
-    const send = document.getElementById('sesGonder'); send.onclick = sendRecordings;
-    const next = document.getElementById('sesSiradaki');
+    const send = document.getElementById('recSend'); send.onclick = sendRecordings;
+    const next = document.getElementById('recNext');
     if (next) next.onclick = () => { jumpTo = missing[0].k; switchScreen('harfSesleri', missing[0].tab); };
     const target = jumpTo && app.querySelector(`[data-cell="${jumpTo}"]`);
-    if (target) { jumpTo = null; target.classList.add('sirada'); EKRAN._scrollHandled = true; target.scrollIntoView({ block: 'center' }); }
+    if (target) { jumpTo = null; target.classList.add('rec-target'); EKRAN._scrollHandled = true; target.scrollIntoView({ block: 'center' }); }
   };
 
   // ------------------------------------------------------------ review: the teacher hears their own recordings one by one
   let current = null, heard = null;   // key shown; key that was last played automatically
-  EKRAN.harfKontrol = function () {
+  let playable = null, replaying = false, autoplayTimer = null;   // key that could be played; going through approved takes again
+  EKRAN.letterReview = function () {
+    clearTimeout(autoplayTimer);
+    if (waitForRecordings(t('Kontrol et'))) return;
     const { mine, approved } = counts();
     if (!mine.length) { app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart"><p>${t('Henüz kayıt yok.')}</p></article></main>`; return; }
     let i = mine.findIndex(x => x.k === current);
     if (i < 0) i = mine.findIndex(x => !HarfSes.approved(x.k));   // resume at the first one not yet approved
     const all = approved === mine.length && i < 0;
     if (all) {
-      app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart kontrol-kart"><h2>${t('Maşallah, {0} kaydın hepsi onaylandı.', mine.length)}</h2>
-        <button class="btn genis" id="sesGonder">📤 ${t('Kayıtları gönder')}</button><button class="btn ikincil genis" id="kontrolBastan">${t('Baştan dinle')}</button></article></main>`;
-      document.getElementById('sesGonder').onclick = sendRecordings;
-      document.getElementById('kontrolBastan').onclick = () => { current = mine[0].k; heard = null; renderScreen(); };
+      replaying = false;
+      app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart review-card"><h2>${t('Maşallah, {0} kaydın hepsi onaylandı.', mine.length)}</h2>
+        <button class="btn genis" id="recSend">📤 ${t('Kayıtları gönder')}</button><button class="btn ikincil genis" id="reviewRestart">${t('Baştan dinle')}</button></article></main>`;
+      document.getElementById('recSend').onclick = sendRecordings;
+      document.getElementById('reviewRestart').onclick = () => { current = mine[0].k; heard = null; replaying = true; renderScreen(); };
       return;
     }
     const x = mine[i], busy = !!rec && rec.k === x.k, ok = HarfSes.approved(x.k);
     current = x.k;
-    app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart kontrol-kart">
-      <p class="ses-sayac"><b>${t('{0}/{1} onaylandı', approved, mine.length)}</b> · ${i + 1}/${mine.length}</p><div class="bar"><div class="iyi" style="width:${Math.round(approved / mine.length * 100)}%"></div></div>
-      <div class="ar kontrol-harf" lang="ar">${x.ar}</div><p class="kontrol-ad">${esc(x.label)} ${ok ? `<span class="rozet ok">✓ ${t('Onaylandı')}</span>` : ''}</p>
-      ${warning && warning.k === x.k ? `<p class="ses-uyari">${warning.text}</p>` : ''}
-      <button class="btn ikincil genis" id="kontrolDinle" ${busy ? 'disabled' : ''}>🔊 ${t('Tekrar dinle')}</button>
-      <div class="ses-eylem buyuk"><button class="btn ikincil" id="kontrolKayit">${busy ? `⏹ ${t('Bitir')}` : `● ${t('Tekrar oku')}`}</button><button class="btn" id="kontrolDogru" ${busy ? 'disabled' : ''}>✓ ${t('Doğru')}</button></div>
-      <div class="ses-eylem"><button class="btn ikincil" id="kontrolOnceki" ${busy || !i ? 'disabled' : ''}>‹ ${t('Önceki')}</button><button class="btn ikincil" id="kontrolSonraki" ${busy || i === mine.length - 1 ? 'disabled' : ''}>${t('Sonraki')} ›</button></div></article></main>`;
-    const listen = document.getElementById('kontrolDinle');
-    const play = async () => { if (!(await HarfSes.playKey(x.k, listen))) toast(t('Ses çalınamadı.')); };
+    app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart review-card">
+      <p class="rec-count"><b>${t('{0}/{1} onaylandı', approved, mine.length)}</b> · ${i + 1}/${mine.length}</p><div class="bar"><div class="iyi" style="width:${Math.round(approved / mine.length * 100)}%"></div></div>
+      <div class="ar review-glyph" lang="ar">${x.ar}</div><p class="review-name">${esc(x.label)} ${ok ? `<span class="rozet ok">✓ ${t('Onaylandı')}</span>` : ''}</p>
+      ${warning && warning.k === x.k ? `<p class="rec-warning">${warning.text}</p>` : ''}
+      <button class="btn ikincil genis" id="reviewListen" ${busy ? 'disabled' : ''}>🔊 ${t('Tekrar dinle')}</button>
+      <div class="rec-actions big"><button class="btn ikincil" id="reviewRecord">${busy ? `⏹ ${t('Bitir')}` : `● ${t('Tekrar oku')}`}</button><button class="btn" id="reviewApprove" ${busy || playable !== x.k ? 'disabled' : ''}>✓ ${t('Doğru')}</button></div>
+      <div class="rec-actions"><button class="btn ikincil" id="reviewPrev" ${busy || !i ? 'disabled' : ''}>‹ ${t('Önceki')}</button><button class="btn ikincil" id="reviewNext" ${busy || i === mine.length - 1 ? 'disabled' : ''}>${t('Sonraki')} ›</button></div></article></main>`;
+    const listen = document.getElementById('reviewListen');
+    const approve = document.getElementById('reviewApprove');
+    const play = async () => {   // only a take that could be heard can be approved
+      const played = await playOwn(x.k, listen); if (played === null) return;
+      playable = played ? x.k : null; if (approve.isConnected) approve.disabled = !played;
+      if (!played) toast(t('Ses çalınamadı.'));
+    };
     listen.onclick = play;
-    document.getElementById('kontrolKayit').onclick = () => toggleRecording(x.k, () => { heard = null; redraw(); });
-    document.getElementById('kontrolDogru').onclick = () => {
+    document.getElementById('reviewRecord').onclick = () => toggleRecording(x.k, () => { heard = null; playable = null; redraw(); });
+    approve.onclick = () => {
       HarfSes.approve(x.k);
-      const next = mine.slice(i + 1).concat(mine.slice(0, i)).find(y => !HarfSes.approved(y.k));
+      const next = (replaying && mine[i + 1]) || mine.slice(i + 1).concat(mine.slice(0, i)).find(y => !HarfSes.approved(y.k));
       current = next ? next.k : null; renderScreen();
     };
-    document.getElementById('kontrolOnceki').onclick = () => { current = mine[i - 1].k; renderScreen(); };
-    document.getElementById('kontrolSonraki').onclick = () => { current = mine[i + 1].k; renderScreen(); };
-    if (!busy && heard !== x.k) { heard = x.k; setTimeout(() => { if (document.getElementById('kontrolDinle') === listen) play(); }, 350); }
+    document.getElementById('reviewPrev').onclick = () => { current = mine[i - 1].k; renderScreen(); };
+    document.getElementById('reviewNext').onclick = () => { current = mine[i + 1].k; renderScreen(); };
+    if (!busy && !starting && heard !== x.k) { heard = x.k; autoplayTimer = setTimeout(() => { if (document.getElementById('reviewListen') === listen) play(); }, 350); }
   };
 
   // ------------------------------------------------------------ direct link (?kayit=1) to hand the screen to a teacher
@@ -201,5 +235,5 @@
     return true;
   }
 
-  window.HarfKayit = { checkSamples, buildZip, packRecordings, send: sendRecordings, openLink: openRecordingLink };
+  window.LetterRecording = { checkSamples, buildZip, packRecordings, send: sendRecordings, openLink: openRecordingLink };
 })();

@@ -145,6 +145,7 @@ window.__EN_SOZLUK = {
     "Ses çok kısık. Telefona biraz daha yaklaşıp tekrar oku.": "The sound is too quiet. Come a little closer to the phone and read it again.",
     "Ses patlıyor. Telefonu biraz uzaklaştırıp tekrar oku.": "The sound is distorted. Move the phone a little away and read it again.",
     "Kayıt çok kısa. Okuman bitince ⏹ ile durdur ve tekrar oku.": "The recording is too short. Stop with ⏹ after you finish reading, and read it again.",
+    "Kayıt başlatılamadı.": "Could not start recording.",
     "Henüz kayıt yok.": "No recordings yet.",
     "Harf kayıtları": "Letter recordings",
     "Dosya indirildi: {0}. Bu dosyayı bize gönder.": "File downloaded: {0}. Send this file to us.",

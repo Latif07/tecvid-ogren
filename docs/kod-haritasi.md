@@ -59,9 +59,6 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## ezber-canli.js (711 satır)
 Üst düzey: LIVE:7 TAKIP_HATA:8 alignPrefix:9 fuzzyMatch:21 liveTolerance:33 liveSpeedFactor:39 liveEnvironmentCheck:45 liveWords:52 liveElement:53 startLive:55 copyDiagnostics:108 echoVadOpen:114 echoVadWatch:121 liveThreshold:130 updateLiveStatus:135 liveProgress:144 liveSkipWord:156 writeLiveStatus:163 markLiveOrder:171 canliAc:176 liveStep:181 liveAyahDone:260 colorLiveAyah:275 stopLive:285 showLiveResult:302 liveBarHTML:320 resetLiveBar:321 EZ_UZUN:326 memorizationStepNames:328 readingThemeClass:330 readingFormatPanel:331 isBeginnerMemorizer:349 memorizationRange:350 openMemorization:356 memorizationTaskName:357 ezSettingsOpen:358 modelErrText:360 bindWordLatin:637 bindReading:651
 
-## harf-kayit.js (206 satır)
-Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 items:33 rec:40 starting:41 onRecordingScreen:42 redraw:43 toggleRecording:44 CRC:68 crc32:69 buildZip:71 extensionOf:85 packRecordings:86 base64:97 sending:98 sendRecordings:99 jumpTo:125 counts:126 current:158 openRecordingLink:197
-
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
 
@@ -76,6 +73,9 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 
 ## kuran.js (814 satır)
 Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 readerRukuToday:16 markAyahRead:17 checkAyahGoal:22 READER_COLORS:27 koSure:28 markPageRead:29 saveLastReaderPosition:40 findBookmark:45 readerTopCard:47 REVELATION_ORDER:96 ayahScreenNoMeal:97 NOTE_VOICE_SECONDS:142 NOTE_VOICE:143 notesList:150 findNote:151 noteLocationName:152 refreshNotes:156 noteDialog:158 goToNote:200 readerTitle:241 surahPlayback:623 surahSettingsOpen:624 RECITER_OPEN:782 reciterHeader:783 bindReciterTab:789 RECITER_IN_TAB:790
+
+## letter-recording.js (240 satır)
+Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 items:33 rec:40 starting:41 onRecordingScreen:42 redraw:43 toggleRecording:44 playOwn:76 loaded:83 waitForRecordings:84 CRC:92 crc32:93 buildZip:95 extensionOf:109 packRecordings:110 base64:121 sending:122 sendRecordings:123 jumpTo:149 counts:150 current:183 playable:184 openRecordingLink:231
 
 ## mahrec.js (47 satır)
 Üst düzey: KANAL:6 WORDS:21 WORD_PAGE:26 VIDEO_NAMES:27 FEEL:29 PAGE:41 LETTER_ORDER:42 zaman:43 kelime:44
