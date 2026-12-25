@@ -30,9 +30,9 @@ Ekranlar: cocukOyun:23 pearlDiver:32
 Ekranlar: parentGate:11
 Üst düzey: PARENT_GATE:4 CHILD_ISLANDS:5 CHILD_LIMITS:6 parentGateOpen:7 askParentLock:9 profileScreen:18 childUsedSeconds:26 childLimitSeconds:27 childLimitSection:28 main:29 cur:30 childTickCount:39 childGuardTick:40 childLimitCheck:47 limit:48 box:49
 
-## child-recite.js (155 satır)
-Ekranlar: reciteToElder:71
-Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 REWARD_MAX_LENGTH:10 pearlKey:11 loadPearls:12 savePearls:16 removePearls:19 awardPearls:24 chestPearls:30 parentConfirm:33 pearlIcon:41 chestIcon:44 chestCard:48 bindChest:56 reciteList:67 reciteState:68 openRecite:69 title:76 steps:93 guide:94 hidden:95 rows:96 besmele:104 goStep:112 next:114 all:115 hint:117 stillHere:120 surahScreen:133 profileScreen:144
+## child-recite.js (156 satır)
+Ekranlar: reciteToElder:72
+Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 REWARD_MAX_LENGTH:10 pearlKey:11 loadPearls:12 savePearls:16 removePearls:20 awardPearls:25 chestPearls:31 parentConfirm:34 pearlIcon:42 chestIcon:45 chestCard:49 bindChest:57 reciteList:68 reciteState:69 openRecite:70 title:77 steps:94 guide:95 hidden:96 rows:97 besmele:105 goStep:113 next:115 all:116 hint:118 stillHere:121 surahScreen:134 profileScreen:145
 
 ## cocuk.js (1272 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 HarfSes:138 MASCOT_COLORS:184 mascotColor:185 MASKOT:186 PIN_KEY:195 acikKadar:196 pinOzet:197 pinAl:198 pinYaz:199 sayiYazi:200 lockDialog:212 ebeveynKilidi:254 pinDegistir:259 LETTER_INFO:266 reducedMotion:276 NON_CONNECTING:277 SIMILAR_LETTERS:278 VOWEL_MARKS:279 VOWEL_NAMES:280 VOWEL_PLACES:282 THIN_LETTERS:283 readSyllable:284 bareLetterSound:289 longVowel:290 randomInt:293 pickOne:294 karistir:295 esc:296 arabicSpan:297 BASMALA:298 SPOKEN_READING:300 spokenInstruction:302 ICON_READ:303 WORD_EXAMPLES:305 PRAISE:309
@@ -101,6 +101,10 @@ Ekranlar: meetings:53 meetingSetup:76 meetingEdit:96
 ## privacy.js (70 satır)
 Üst düzey: PRIVACY_OK_KEY:4 privacyAccepted:5 rememberPrivacyOk:6 privacyLink:7 signUpConsentHTML:8 signUpConsentGiven:10 confirmGoogleSignIn:15 confirmRecordingSend:21
 
+## ramadan.js (270 satır)
+Ekranlar: ramadanPath:146
+Üst düzey: RAMADAN_LEAD_DAYS:8 RAMADAN_TAIL_DAYS:9 RAMADAN_PEARLS:10 RAMADAN_MILESTONES:11 RAMADAN_DEED_LENGTH:12 RAMADAN_SURAHS:13 RAMADAN_DEEDS:14 ramadanKey:23 addDays:24 ramadanDate:25 ramadanSeason:29 loadRamadan:41 saveRamadan:45 ramadanYear:48 childSeason:49 ramadanTasks:51 finishRamadanDay:56 added:58 rmSvg:65 RM_ICONS:66 rmIcon:74 rmLock:75 lanternSvg:77 flame:79 rmChest:82 rmMoon:83 RM_X:84 RM_STEP:85 ramadanView:88 openRamadanPath:89 ramadanSky:91 days:92 today:93 path:94 nodes:96 ramadanTaskSheet:110 tasks:111 count:112 rows:113 ramadanParentPanel:128 custom:129 ramadanParty:138 season:149 data:153 today:154 day:155 oldSky:156 pearls:157 eid:158 headline:159 sheet:160 sky:167 redraw:169 stillHere:171 open:189 play:190 confirm_:202 journey:215 ramadanKhatmSeason:228 isRamadanKhatm:232 ramadanKhatmCard:234 close:237 bindRamadanKhatm:253 hide:254 start:255 khatmScreen:263
+
 ## ruku.js (9 satır)
 Üst düzey: findRuku:4 isRukuEnd:6 rukuInSurah:8
 
@@ -113,5 +117,5 @@ Ekranlar: meetings:53 meetingSetup:76 meetingEdit:96
 ## special-days.js (42 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 dayDiff:23 specialDayNow:25 homeSpecialDayCard:32 hit:33 homeSpecialDayBind:38
 
-## surumler.js (527 satır)
+## surumler.js (535 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

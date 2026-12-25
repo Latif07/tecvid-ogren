@@ -403,11 +403,11 @@
         ${heroFirst ? homeCardHTML('gunluk') : ''}
         ${installCard()}${reminderCard()}${weeklySummaryCard()}
         <div id="odevYer"></div>
-        ${homeStreakCard()}${homeSpecialDayCard()}
+        ${homeStreakCard()}${homeSpecialDayCard()}${ramadanKhatmCard()}
         ${homeCards({ gecilen, toplam, siradaki, vade }, heroFirst ? 'gunluk' : '')}
         ${iosInstallCard()}
       </main>`;
-    fillHomeworkCard(); bindUnfinished(); bindDailyQuestion(); bindHomeCards();
+    fillHomeworkCard(); bindUnfinished(); bindDailyQuestion(); bindHomeCards(); bindRamadanKhatm();
     app.querySelectorAll('[data-gunluk-basla]').forEach(x => x.onclick = ev => { ev.stopPropagation(); startDailyStep(+x.dataset.gunlukBasla); });
     const hk_ = $('#haftaKapat'); if (hk_) hk_.onclick = () => { S.ayar.haftaKartKapali = Date.now(); saveState(); renderScreen(); };
     if (typeof maybeOpenAppTour === 'function') maybeOpenAppTour();
