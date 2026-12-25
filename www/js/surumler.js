@@ -4,7 +4,7 @@
   const SURUM = '1.0.136';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
-    { s: '1.0.136', t: '2026-12-25', sa: '17:00', l: [
+    { s: '1.0.136', t: '2026-12-25', sa: '18:00', l: [
       'Çocuk oyunları: Ayet Treni (âyetleri dinleyip sıraya diz) ve Harf Gökyüzü (harfleri sırayla birleştir)',
     ] },
     { s: '1.0.135', t: '2026-12-25', sa: '16:00', l: [
