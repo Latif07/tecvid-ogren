@@ -12,7 +12,7 @@ Ekranlar: anaDuzenle:97
 ## app-tour.js (73 satır)
 Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:5 closeAppTour:18 appTourWait:22 openAppTour:23 steps:25 tour:28 show:42 maybeOpenAppTour:68
 
-## app.js (142 satır)
+## app.js (143 satır)
 Üst düzey: profileData:5 topMixed:10 childWeek:11 weekDateText:21 weekSums:22 childAdvice:23 childWeekText:25 WEEK_ID:73 setupWeeklySummary:74 weeklySummaryCard:96 surahAudioStatus:105 switchToAdult:111 introCard:119 startApp:130
 
 ## arama.js (46 satır)
@@ -34,8 +34,8 @@ Ekranlar: parentGate:11
 Ekranlar: reciteToElder:74
 Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 RECITE_REPEATS:10 REWARD_MAX_LENGTH:11 pearlKey:12 loadPearls:13 savePearls:17 removePearls:21 awardPearls:26 chestPearls:32 parentConfirm:35 pearlIcon:43 chestIcon:46 chestCard:50 bindChest:58 reciteList:69 reciteState:70 recitePlaying:71 openRecite:72 title:80 times:97 steps:98 guide:99 hidden:100 rows:101 besmele:109 goStep:119 next:121 playRepeated:123 all:134 stop:136 hint:139 stillHere:142 surahScreen:155 profileScreen:166
 
-## cocuk.js (1298 satır)
-Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 CLIP_LETTERS:140 letterClipUrl:141 HarfSes:142 MASCOT_COLORS:208 mascotColor:209 MASKOT:210 PIN_KEY:219 acikKadar:220 pinOzet:221 pinAl:222 pinYaz:223 sayiYazi:224 lockDialog:236 ebeveynKilidi:278 pinDegistir:283 LETTER_INFO:290 reducedMotion:300 NON_CONNECTING:301 SIMILAR_LETTERS:302 VOWEL_MARKS:303 VOWEL_NAMES:304 VOWEL_PLACES:306 THIN_LETTERS:307 readSyllable:308 bareLetterSound:313 longVowel:314 randomInt:317 pickOne:318 karistir:319 esc:320 arabicSpan:321 BASMALA:322 SPOKEN_READING:324 spokenInstruction:326 ICON_READ:327 WORD_EXAMPLES:329 PRAISE:333
+## cocuk.js (1267 satır)
+Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 CLIP_LETTERS:140 letterClipUrl:141 HarfSes:142 MASCOT_COLORS:212 mascotColor:213 MASKOT:214 PIN_KEY:223 acikKadar:224 pinOzet:225 pinAl:226 pinYaz:227 sayiYazi:228 lockDialog:240 ebeveynKilidi:282 pinDegistir:287 LETTER_INFO:294 reducedMotion:304 NON_CONNECTING:305 SIMILAR_LETTERS:306 VOWEL_MARKS:307 VOWEL_NAMES:308 VOWEL_PLACES:310 THIN_LETTERS:311 readSyllable:312 bareLetterSound:317 longVowel:318 randomInt:321 pickOne:322 karistir:323 esc:324 arabicSpan:325 BASMALA:326 SPOKEN_READING:328 spokenInstruction:330 ICON_READ:331 WORD_EXAMPLES:333 PRAISE:337
 
 ## core.js (645 satır)
 Üst düzey: AYAH:5 PASS_RATIO:8 ARALIK:9 PKEY:13 saveProfiles:17 AKTIF:18 isChildProfile:19 readingOnlyClear:21 readingLevelHTML:22 YAS_AD:36 KEY:37 switchProfile:38 mergeProfiles:43 app:51 RECITERS:54 currentReciter:87 LEGEND:90 legendHTML:95 bos:98 accountDeleting:102 knownClassCodes:104 classListOf:106 yuklemeZamanlayici:107 saveState:108 applyTheme:113 TEST_SURUM:119 signedIn:120 birlestir:121 accountGone:182 pushToCloud:183 syncCloud:194 syncProfiles:209 bindCloud:219 localDateKey:236 daysAgoKey:237 isoToday:238 nowMs:239 GUN:240 updateStreak:241 esc:252 shuffle:253 unique:254 metin:256 toast:257 undoToast:259 confirmDialog:266 dateString:277 durationString:278 unitById:279 lessonList:280 percentString:281 isPassed:284 isUnlocked:286 unlockedLessons:290 learnedRules:291 pad:294 ayahUrl:295 wordUrl:296 ses:297 playingButton:299 setButtonPlaying:300 releaseButton:311 stopAudio:318 cal:323 SES_KEY:355 localAudioSet:356 localAudioBase:357 saveLocalAudio:358 localAudioPath:360 audioSource:366 downloadList:372 downloadedCount:380 downloadState:381 startDownload:382 showDownload:401 deleteReciterAudio:406 deleteAllAudio:411 RECORDINGS:418 recorder:419 recordingHTML:420 refreshRecordingBox:429 shareRecording:434 startRecording:446 stopRecording:466 playSequence:468 TR_YAZI:503 yazimTr:505 TR_FONT:506 loadTrFont:507 loadTr:515 chooseTr:516 trParca:518 medineAyet:526 HARF:527 harfNorm:528 kumeler:529 trColored:531 trBasmala:545 ayahText:547 wordHTML:552 ayahHTML:569 SURAHS:586 SURAH:587 surahName:588 QURAN:590 surahNumberName:591 quranIndex:592 loadSurah:597 surahFailText:604 surahLoadFailed:605 trPlain:616 LEJ_AD:618 LEJ_ACIKLAMA:619 ayahPartHTML:625 audioButtons:638
@@ -58,6 +58,9 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 
 ## ezber-canli.js (711 satır)
 Üst düzey: LIVE:7 TAKIP_HATA:8 alignPrefix:9 fuzzyMatch:21 liveTolerance:33 liveSpeedFactor:39 liveEnvironmentCheck:45 liveWords:52 liveElement:53 startLive:55 copyDiagnostics:108 echoVadOpen:114 echoVadWatch:121 liveThreshold:130 updateLiveStatus:135 liveProgress:144 liveSkipWord:156 writeLiveStatus:163 markLiveOrder:171 canliAc:176 liveStep:181 liveAyahDone:260 colorLiveAyah:275 stopLive:285 showLiveResult:302 liveBarHTML:320 resetLiveBar:321 EZ_UZUN:326 memorizationStepNames:328 readingThemeClass:330 readingFormatPanel:331 isBeginnerMemorizer:349 memorizationRange:350 openMemorization:356 memorizationTaskName:357 ezSettingsOpen:358 modelErrText:360 bindWordLatin:637 bindReading:651
+
+## harf-kayit.js (206 satır)
+Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 items:33 rec:40 starting:41 onRecordingScreen:42 redraw:43 toggleRecording:44 CRC:68 crc32:69 buildZip:71 extensionOf:85 packRecordings:86 base64:97 sending:98 sendRecordings:99 jumpTo:125 counts:126 current:158 openRecordingLink:197
 
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
