@@ -1,4 +1,4 @@
-// Child mode games "Ayet Treni" and "Harf Gökyüzü": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
+// Child mode games "Ayet Treni", "Harf Gökyüzü" and "Harf Bahçesi": order, identical ayahs, audio failure, leaving the screen, mute, narrow layout.
 const { run, openPage, profile, check, assert } = require('./harness');
 const fakeMedia = require('./fake-media');
 
@@ -136,6 +136,60 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('garden: a young child matches three pairs; a wrong pair turns back, each pair opens a flower, stars are kept', async () => {
+    const p = await open({ cocuk: { seviye: 'yeni', d: {}, gun: {} } }, { storage: profile('kucuk') });
+    await p.tab(); await p.page.click('#gardenStart');
+    assert.strictEqual(await p.page.$$eval('.gb-card', l => l.length), 6);
+    assert.strictEqual(await p.page.$$eval('.gb-card .ar', l => l.length), 0, 'all face down');
+    assert.strictEqual(await p.played(), 0, 'nothing plays by itself');
+    const cards = await p.page.evaluate(() => gardenState.cards.map(c => c.h));
+    const card = i => p.page.click(`[data-card="${i}"]`);
+    await card(0);
+    assert.strictEqual(await p.page.textContent('[data-card="0"] .ar'), cards[0]);
+    await p.page.waitForFunction(() => window.__media.played.length === 1);
+    const other = cards.findIndex(h => h !== cards[0]);
+    await card(other);
+    await card(cards.findIndex((h, i) => i && i !== other));   // a third card waits
+    assert.strictEqual(await p.page.$$eval('.gb-card.up', l => l.length), 2);
+    await p.page.waitForFunction(() => !document.querySelector('.gb-card.up'));
+    for (const h of new Set(cards)) for (const i of cards.flatMap((c, i) => c === h ? [i] : [])) await card(i);
+    assert.strictEqual(await p.page.$$eval('.gb-bed svg.bloom', l => l.length), 3);
+    await p.page.waitForSelector('#gameAgain');
+    assert.strictEqual(await p.stars('garden'), 3);
+    assert.strictEqual(await p.page.evaluate(() => localStorage.getItem('tecvid-ogren.pearls.p1')), null);
+    await p.page.click('#gameAgain');
+    assert.strictEqual(await p.page.$$eval('.gb-card.up', l => l.length), 0);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
+  await check('garden: an older child pairs initial and medial forms; muted is silent; leaving keeps the board', async () => {
+    const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } });
+    await p.tab(); await p.page.click('#gardenStart');
+    const cards = await p.page.evaluate(() => gardenState.cards);
+    assert.strictEqual(cards.length, 12);
+    assert.strictEqual(new Set(cards.map(c => c.h)).size, 6);
+    assert.ok(cards.every(c => !'ادذرزو'.includes(c.h)), 'only letters that join on both sides');
+    const at = (h, form) => cards.findIndex(c => c.h === h && c.form === form), h = cards[0].h;
+    await p.page.click(`[data-card="${at(h, 'initial')}"]`);
+    assert.strictEqual(await p.page.textContent(`[data-card="${at(h, 'initial')}"] .ar`), h + '\u0640');
+    await p.page.click(`[data-card="${at(h, 'medial')}"]`);
+    assert.strictEqual(await p.page.textContent(`[data-card="${at(h, 'medial')}"] .ar`), '\u0640' + h + '\u0640');
+    await p.page.waitForTimeout(400);
+    assert.strictEqual(await p.played() + await p.page.evaluate(() => window.__media.spoken.length), 0);
+    const rest = [...new Set(cards.map(c => c.h))].filter(x => x !== h);
+    await p.page.click(`[data-card="${at(rest[0], 'initial')}"]`); await p.page.click(`[data-card="${at(rest[1], 'initial')}"]`);
+    await p.page.click('.ust .geri'); await p.page.evaluate(() => navigateTo('letterGarden'));
+    assert.strictEqual(await p.page.$$eval('.gb-card.up', l => l.length), 2, 'the found pair stays, the wrong one is turned back');
+    for (const x of rest) for (const form of ['initial', 'medial']) await p.page.click(`[data-card="${at(x, form)}"]`);
+    await p.page.click('.ust .geri');   // before the celebration is drawn
+    await p.page.waitForTimeout(1300);
+    assert.strictEqual(await p.page.$('#gameAgain'), null);
+    assert.strictEqual(await p.stars('garden'), 3);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('sky: muted, a tapped letter is silent', async () => {
     const p = await open({ ayar: { sessiz: true, sesKontrol: 'var' } });
     await p.tab(); await p.page.click('#skyStart');
@@ -193,6 +247,8 @@ run(async () => {
     await p.page.evaluate(() => window.scrollTo(0, 400));
     assert.ok(await p.page.evaluate(() => document.querySelector('.trn-top').getBoundingClientRect().top >= document.querySelector('.ust').getBoundingClientRect().bottom - .5), 'the train stays below the header');
     await p.page.click('.ust .geri'); await p.page.click('#skyStart');
+    assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
+    await p.page.click('.ust .geri'); await p.page.click('#gardenStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     assert.deepStrictEqual(p.errors, []);
     await p.context.close();

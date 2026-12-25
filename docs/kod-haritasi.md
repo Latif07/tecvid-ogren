@@ -22,9 +22,9 @@ Ekranlar: ayetAra:20
 ## bulut.js (269 satır)
 Üst düzey: authReady:14 auth:15 authListeners:16 emitAuthChange:17 app:20 AUTH_ERRORS:27 AUTH_ERRORS_EN:40 normalizeText:54 turkishError:55 isReady:56 googleAuth:59 Cap:61 idToken:83 credential:85 profileDoc:128 CODE_CHARS:134 newCode:135 loginRequired:136 networkError:137 withTimeout:139 eraseQuery:141 entryDoc:147 eraseClass:149 eraseMembership:155
 
-## child-games.js (266 satır)
-Ekranlar: cocukOyun:45 pearlDiver:55 ayahTrain:120 letterSky:219
-Üst düzey: DIVER_QUESTIONS:7 DIVER_SOUND_ALIKE:9 diverState:10 diverQuestions:11 letters:12 alike:13 newDive:20 gameStars:24 gameDoneHTML:28 gameEndButtons:30 topScreen:31 SEA_ART:33 childTopBar:34 TRAIN_ART:36 skyDots:37 SKY_ART:38 GAME_CARDS:39 listen:71 sound:72 answered:75 TRAIN_MIN_AYAHS:99 TRAIN_FALLBACK:100 trainState:101 newTrain:103 own:104 list:105 trainOrder:109 order:110 trainAyahHTML:114 locoIcon:118 here:126 url:134 note:147 retry:148 listen:149 paint:154 SKY_ROUND_SIZE:191 SKY_MAX_HINTLESS:192 SKY_SHAPES:194 skyState:198 skyLetters:199 skyRounds:200 skyPool:201 letters:202 pool:203 newSky:207 skySVG:208 letters:209 path:210 letters:230 listen:236 finishRound:237
+## child-games.js (345 satır)
+Ekranlar: cocukOyun:51 pearlDiver:61 ayahTrain:126 letterSky:225 letterGarden:294
+Üst düzey: DIVER_QUESTIONS:8 DIVER_SOUND_ALIKE:10 diverState:11 diverQuestions:12 letters:13 alike:14 newDive:21 gameStars:25 gameDoneHTML:29 gameEndButtons:31 topScreen:32 SEA_ART:34 childTopBar:35 TRAIN_ART:37 skyDots:38 SKY_ART:39 FLOWER_COLORS:40 flowerHead:42 GARDEN_ART:43 GAME_CARDS:44 listen:77 sound:78 answered:81 TRAIN_MIN_AYAHS:105 TRAIN_FALLBACK:106 trainState:107 newTrain:109 own:110 list:111 trainOrder:115 order:116 trainAyahHTML:120 locoIcon:124 here:132 url:140 note:153 retry:154 listen:155 paint:160 SKY_ROUND_SIZE:197 SKY_MAX_HINTLESS:198 SKY_SHAPES:200 skyState:204 skyLetters:205 skyRounds:206 skyPool:207 letters:208 pool:209 newSky:213 skySVG:214 letters:215 path:216 letters:236 listen:242 finishRound:243 GARDEN_YOUNG_PAIRS:274 GARDEN_ONE_SIDED:275 GARDEN_ALIKE:276 TATWEEL:277 gardenState:278 newGarden:279 young:280 picked:281 cards:285 gardenGlyph:288 gardenFormName:289 gardenBed:291 gardenBack:292 here:305 note:310 paint:311 say:317
 
 ## child-guard.js (60 satır)
 Ekranlar: parentGate:11

@@ -2685,5 +2685,14 @@ window.__EN_SOZLUK = {
 "Sonraki gökyüzü ›": "Next sky ›",
 "{0} tamam!": "{0} is complete!",
 "Fener": "Lantern",
-"Kayık": "Boat"
+"Kayık": "Boat",
+"Harf Bahçesi": "Letter Garden",
+"Kartları çevir, eşini bul": "Turn the cards, find the pair",
+"başta": "at the start",
+"ortada": "in the middle",
+"{0} / {1} çiçek açtı": "{0} / {1} flowers have opened",
+"Aynı iki harfi bul.": "Find two letters that are the same.",
+"Aynı harfin baştaki ve ortadaki halini bul.": "Match a letter’s start form with its middle form.",
+"{0}. kart kapalı": "Card {0}, face down",
+"Bir daha dene.": "Try again."
 };

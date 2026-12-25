@@ -2,6 +2,7 @@
  * "İnci Dalgıcı": hear a letter, tap the bubble that holds it.
  * "Ayet Treni": hear the ayahs of a short surah and hitch the wagons in order. The Qur'an text is shown as it is; a wrong wagon only bounces back.
  * "Harf Gökyüzü": tap scattered letters in Elif-Ba order; they rise into the night sky and draw a lantern or a boat.
+ * "Harf Bahçesi": memory matching; turning a card says the letter, each pair opens a flower. Older children pair the initial and medial form.
  * Respect for the letters: nothing is popped or broken; a right one rises, a wrong one only fades or shakes. */
 'use strict';
 const DIVER_QUESTIONS = 5;
@@ -36,10 +37,15 @@ const childTopBar = () => `${CHILD_MODE.ui.muteButton()}${CHILD_MODE.ui.parentBu
 const TRAIN_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#ffc98a"/><circle cx="315" cy="30" r="17" fill="#fff3b0"/><path d="M0 90q90-45 180 0t182-6v34H0z" fill="#63b36b"/><path d="M0 100h362" stroke="#7a4a2a" stroke-width="5"/><g><rect x="14" y="54" width="68" height="38" rx="10" fill="#d6483b"/><rect x="50" y="34" width="32" height="28" rx="6" fill="#b93428"/><rect x="58" y="40" width="16" height="14" rx="3" fill="#fff1b8"/><rect x="22" y="40" width="12" height="18" fill="#7a2a22"/></g>${[[94, '#2f86e0', '1'], [182, '#8250e0', '2'], [270, '#a8976a', '?']].map(([x, c, n]) => `<rect x="${x}" y="52" width="78" height="40" rx="10" fill="${c}"/><text x="${x + 39}" y="81" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">${n}</text>`).join('')}${[30, 66, 112, 154, 200, 242, 290, 332].map(x => `<circle cx="${x}" cy="96" r="9" fill="#2b2b33" stroke="#ffd24a" stroke-width="3"/>`).join('')}</svg>`;
 const skyDots = (n, w, h) => Array.from({ length: n }, (_, i) => `<circle cx="${(i * 97) % w}" cy="${(i * 53) % h}" r="1.3" fill="#fff" opacity=".6"/>`).join('');
 const SKY_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#2d2a6e"/>${skyDots(40, 362, 118)}<path d="M60 92L92 52 140 28 196 44" fill="none" stroke="#ffd24a" stroke-width="3"/><path d="M196 44L232 86 300 70" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="4 6"/>${[[60, 92, 'ا'], [92, 52, 'ب'], [140, 28, 'ت'], [196, 44, 'ث'], [232, 86, 'ج'], [300, 70, 'ح']].map(([x, y, h], i) => `<circle cx="${x}" cy="${y}" r="19" fill="${i < 3 ? '#ffd24a' : '#fffaf0'}" stroke="#d9890b" stroke-width="2"/><text x="${x}" y="${y + 7}" text-anchor="middle" font-family="Mushaf" font-size="24" fill="#0c3b2e">${h}</text>`).join('')}</svg>`;
+const FLOWER_COLORS = ['#ff6f91', '#ffb020', '#8a63e8', '#2f9be8', '#f2554a', '#ff8a3d'];
+// A flower without a face, drawn around (0, 0)
+const flowerHead = (color, r) => `${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="${-r}" rx="${r * .62}" ry="${r}" fill="${color}" stroke="#fff" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<circle r="${r * .7}" fill="#ffe066" stroke="#d9890b" stroke-width="1.5"/>`;
+const GARDEN_ART = `<svg viewBox="0 0 362 118" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="362" height="118" fill="#bfe9ff"/><path d="M0 92q90-24 180 0t182-4v30H0z" fill="#58b368"/>${[[40, 56, 0], [318, 50, 2], [280, 76, 4]].map(([x, y, c]) => `<path d="M${x} ${y}V104" stroke="#2f7d46" stroke-width="4"/><g transform="translate(${x} ${y})">${flowerHead(FLOWER_COLORS[c], 12)}</g>`).join('')}${[[92, -6, 'ب'], [156, 5, 'ب']].map(([x, a, h]) => `<g transform="rotate(${a} ${x + 27} 58)"><rect x="${x}" y="22" width="54" height="72" rx="10" fill="#fffaf0" stroke="#d9890b" stroke-width="3"/><text x="${x + 27}" y="68" text-anchor="middle" font-family="Mushaf" font-size="38" fill="#0c3b2e">${h}</text></g>`).join('')}<rect x="220" y="22" width="54" height="72" rx="10" fill="#1f8f62" stroke="#fff" stroke-width="3"/><g transform="translate(247 58)">${flowerHead('#8fe0b4', 9)}</g></svg>`;
 const GAME_CARDS = [
   { id: 'diver', art: () => SEA_ART, title: () => t('İnci Dalgıcı'), text: () => t('Dinle, doğru harfe dokun'), button: 'dvStart', open: () => { diverState = newDive(); navigateTo('pearlDiver'); } },
   { id: 'train', art: () => TRAIN_ART, title: () => t('Ayet Treni'), text: () => t('Dinle, vagonları sıraya diz'), button: 'trainStart', open: () => { trainState = newTrain(trainState && trainState.n); navigateTo('ayahTrain'); } },
-  { id: 'sky', art: () => SKY_ART, title: () => t('Harf Gökyüzü'), text: () => t('Harfleri sırayla birleştir'), button: 'skyStart', open: () => { skyState = newSky(); navigateTo('letterSky'); } }
+  { id: 'sky', art: () => SKY_ART, title: () => t('Harf Gökyüzü'), text: () => t('Harfleri sırayla birleştir'), button: 'skyStart', open: () => { skyState = newSky(); navigateTo('letterSky'); } },
+  { id: 'garden', art: () => GARDEN_ART, title: () => t('Harf Bahçesi'), text: () => t('Kartları çevir, eşini bul'), button: 'gardenStart', open: () => { gardenState = newGarden(); navigateTo('letterGarden'); } }
 ];
 
 EKRAN.cocukOyun = function () {
@@ -262,4 +268,77 @@ EKRAN.letterSky = function () {
     if (last) { G.done = true; G.stars = gameStars(G.mistakes, [3, 8], [1, 5]); G.sticker = CHILD_MODE.recordGame('sky', G.stars); }
     finishRound();
   });
+};
+
+// ------------------------------------------------------------ Harf Bahçesi
+const GARDEN_YOUNG_PAIRS = 3, GARDEN_PAIRS = 6;
+const GARDEN_ONE_SIDED = 'اأدذرزولا';   // these do not join to the next letter, so they have no initial or medial shape
+const GARDEN_ALIKE = DIVER_SOUND_ALIKE.concat(['بتث', 'جحخ', 'دذ', 'رز', 'سش', 'صض', 'طظ', 'عغ', 'فق']);
+const TATWEEL = '\u0640';
+let gardenState = null;   // { young, cards: [{ h, form }], open, found, mistakes, done, shown, stars, sticker }
+function newGarden() {
+  const young = CHILD_MODE.ui.isYoungChild(), letters = shuffle(CHILD_MODE.ui.letters.filter(h => h !== 'لا'));
+  const picked = [];
+  // A young child never gets two letters that look or sound alike on one board
+  if (young) for (const h of letters) { if (picked.length === GARDEN_YOUNG_PAIRS) break; if (!picked.some(o => GARDEN_ALIKE.some(g => g.includes(o) && g.includes(h)))) picked.push(h); }
+  else picked.push(...letters.filter(h => !GARDEN_ONE_SIDED.includes(h)).slice(0, GARDEN_PAIRS));
+  const cards = picked.flatMap(h => young ? [{ h, form: '' }, { h, form: '' }] : [{ h, form: 'initial' }, { h, form: 'medial' }]);
+  return { young, cards: shuffle(cards), open: [], found: [], mistakes: 0, done: false };
+}
+const gardenGlyph = c => c.form === 'initial' ? c.h + TATWEEL : c.form === 'medial' ? TATWEEL + c.h + TATWEEL : c.h;
+const gardenFormName = c => c.form === 'initial' ? t('başta') : c.form === 'medial' ? t('ortada') : '';
+// One bud per pair; a found pair's bud opens
+const gardenBed = G => `<div class="gb-bed" role="img" aria-label="${t('{0} / {1} çiçek açtı', G.found.length, G.cards.length / 2)}">${Array.from({ length: G.cards.length / 2 }, (_, k) => `<svg viewBox="-24 -24 48 62" class="${k < G.found.length ? 'bloom' : ''}" aria-hidden="true"><path d="M0 0V36" stroke="#1f6b39" stroke-width="3.5"/><path d="M0 26q-14 0-17-11 13-1 17 11zM0 20q12 0 15-10-12-1-15 10z" fill="#2f8f4e"/>${k < G.found.length ? `<g class="gb-flower">${flowerHead(FLOWER_COLORS[k % FLOWER_COLORS.length], 10)}</g>` : '<path d="M0-10q10 8 0 16-10-8 0-16z" fill="#7fce8d" stroke="#1f6b39" stroke-width="1.5"/>'}</svg>`).join('')}</div>`;
+const gardenBack = `<svg class="gb-back" viewBox="-24 -24 48 48" aria-hidden="true">${flowerHead('#9fe6bf', 9)}</svg>`;
+
+EKRAN.letterGarden = function () {
+  if (!isChildProfile()) return homePage();
+  const ui = CHILD_MODE.ui;
+  ui.applySoundSettings();
+  if (!gardenState) gardenState = newGarden();
+  const G = gardenState, header = pageHeader(t('Harf Bahçesi'), true, ui.muteButton());
+  if (G.done && G.shown) {
+    app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}${gardenBed(G)}${gameEndButtons()}</main>`;
+    $('#gameAgain').onclick = () => { gardenState = newGarden(); renderScreen(); window.scrollTo(0, 0); };
+    return;
+  }
+  const here = () => gardenState === G && topScreen() === 'letterGarden';
+  if (G.open.length === 2) G.open = [];   // came back before a wrong pair was turned over
+  app.innerHTML = `${header}<main class="cocuk-ekran">${gardenBed(G)}
+    <p class="dv-note" role="status">${G.young ? t('Aynı iki harfi bul.') : t('Aynı harfin baştaki ve ortadaki halini bul.')}</p>
+    <div class="gb-board${G.young ? ' young' : ''}">${G.cards.map((c, i) => `<button class="gb-card" data-card="${i}"></button>`).join('')}</div></main>`;
+  const note = app.querySelector('.dv-note'), buttons = [...app.querySelectorAll('[data-card]')];
+  const paint = () => buttons.forEach((b, i) => {
+    const c = G.cards[i], found = G.found.includes(c.h), up = found || G.open.includes(i);
+    b.className = 'gb-card' + (up ? ' up' : '') + (found ? ' found' : '');
+    b.innerHTML = up ? `<span class="ar" lang="ar">${gardenGlyph(c)}</span>` : gardenBack;
+    b.setAttribute('aria-label', !up ? t('{0}. kart kapalı', i + 1) : [ui.letterName(c.h), gardenFormName(c)].filter(Boolean).join(', '));
+  });
+  const say = h => { stopAudio(); Sesli.sus(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); if (!ui.isMuted()) playLetterSound(h, null, true); };
+  paint();
+  buttons.forEach((b, i) => b.onclick = () => {
+    const c = G.cards[i];
+    if (G.found.includes(c.h)) return say(c.h);
+    if (G.open.length === 2 || G.open.includes(i)) return;
+    G.open.push(i); paint(); say(c.h);
+    if (G.open.length < 2) return;
+    const [a, z] = G.open;
+    if (G.cards[a].h !== G.cards[z].h) {
+      G.mistakes++; note.textContent = t('Bir daha dene.');
+      buttons[a].classList.add('wrong'); buttons[z].classList.add('wrong');
+      setTimeout(() => { if (!here() || G.open[0] !== a || G.open[1] !== z) return; G.open = []; paint(); }, 1400);
+      return;
+    }
+    G.open = []; G.found.push(c.h); ui.tick(true); note.textContent = ui.praise(); paint();
+    app.querySelector('.gb-bed').outerHTML = gardenBed(G);
+    window.Konfeti.patlat(b, 14);
+    if (G.found.length < G.cards.length / 2) return;
+    // Kept at once; only the celebration waits, so leaving the screen loses nothing. Looking for the first time is no mistake
+    G.done = true; G.stars = gameStars(G.mistakes, [3, 6], [7, 12]); G.sticker = CHILD_MODE.recordGame('garden', G.stars);
+    setTimeout(() => {
+      if (!here() || G.shown) return;
+      G.shown = true; renderScreen(); window.scrollTo(0, 0); window.Konfeti.kutla();
+    }, 1200);
+  });
+  if (G.done) { G.shown = true; renderScreen(); }   // came back before the celebration was drawn
 };
