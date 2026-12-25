@@ -2304,6 +2304,76 @@ body.cocuk-modu .alt-menu.n4 button { min-width: 0; font-size: min(.8rem, 3.5vw)
 .dv-game + .dv-game { margin-top: 12px; }
 .dv-game.train .dv-play { background: #b84c17; box-shadow: 0 5px 0 #8a3710; }
 .dv-game.sky .dv-play { background: #6a3fc0; box-shadow: 0 5px 0 #4a2a90; }
+.dv-game.garden .dv-play { background: #1a7d52; box-shadow: 0 5px 0 #0f5737; }
+/* Harf Bahçesi: a garden bed that blooms over face-down cards */
+.gb-bed { display: flex; justify-content: center; align-items: flex-end; gap: 4px; padding: 6px 8px 0; border-radius: 20px; background: linear-gradient(180deg, #bfe9ff 0 68%, #58b368 68% 86%, #8a5a34 86%); }
+.gb-bed svg { flex: 1; min-width: 0; max-width: 56px; height: 68px; overflow: visible; }
+.gb-bed svg.bloom .gb-flower { animation: gbBloom .6s ease; }
+@keyframes gbBloom { from { transform: scale(.2) rotate(-90deg); } 70% { transform: scale(1.2); } }
+.gb-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.gb-card { display: grid; place-items: center; min-width: 0; height: 112px; padding: 0; overflow: hidden; border: 4px solid #fff; border-radius: 18px; background: radial-gradient(circle at 30% 25%, #35b47e, #14704a); box-shadow: 0 5px 0 #0a4a31, 0 0 0 1px var(--cizgi); }
+.gb-board.young .gb-card { height: 148px; }
+.gb-back { width: 58px; height: 58px; }
+.gb-card.up { border-color: #e0a020; background: #fffaf0; color: #0c3b2e; box-shadow: 0 5px 0 #b97d0c; animation: gbTurn .25s ease; }
+.gb-card.found { border-color: #2fae72; background: #e4f8ec; box-shadow: 0 5px 0 #1c7f52; animation: none; }
+.gb-card.wrong { animation: trnBounce .45s ease; opacity: .7; }
+.gb-card .ar { font-size: 3.6rem; line-height: 1.5; }
+.gb-board.young .gb-card .ar { font-size: 4.4rem; }
+@keyframes gbTurn { from { transform: scaleX(.1); } }
+:root[data-hareket="azalt"] .gb-card, :root[data-hareket="azalt"] .gb-flower { animation: none !important; }
+.dv-game.twins .dv-play { background: #b4326a; box-shadow: 0 5px 0 #83214b; }
+/* İkiz Harfler: flower heads on stems; the right one rises and blooms */
+.tw-field { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 280px; padding: 16px 8px; border-radius: 22px; background: linear-gradient(180deg, #ffd9e8 0 66%, #7cc36a 66%); }
+.tw-pick { position: relative; flex: 1; min-width: 0; max-width: 140px; aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #0c3b2e; transition: transform .7s ease, opacity .3s; }
+.tw-pick::before { content: ""; position: absolute; top: 80%; left: calc(50% - 4px); width: 8px; height: 62px; border-radius: 4px; background: #2f7d46; }
+.tw-pick::after { content: ""; position: absolute; top: calc(80% + 30px); left: calc(50% + 3px); width: 30px; height: 15px; border-radius: 0 100%; background: #3f9a54; }
+.tw-pick svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform: scale(.94); transition: transform .7s ease; }
+.tw-pick .ar { position: relative; display: grid; place-items: center; width: 78%; aspect-ratio: 1; border: 4px solid #d9890b; border-radius: 50%; background: #fffaf0; box-shadow: 0 5px 12px rgba(0, 0, 0, .2); font-size: min(3.6rem, 15vw); line-height: 1; }
+.tw-pick.right { transform: translateY(-36px); }
+.tw-pick.right svg { transform: scale(1.22) rotate(30deg); }
+.tw-pick.right .ar { border-color: #2fae72; }
+.tw-pick.wrong { opacity: .4; animation: trnBounce .45s ease; }
+:root[data-hareket="azalt"] .tw-pick, :root[data-hareket="azalt"] .tw-pick svg { animation: none; transition: none; }
+.dv-game.bridge .dv-play { background: #8a5a2b; box-shadow: 0 5px 0 #5f3c1a; }
+/* Kelime Köprüsü: wooden planks over a river; each right letter lays one */
+.br-scene { display: flex; align-items: center; min-height: 170px; padding: 0 8px; border-radius: 22px; background: linear-gradient(180deg, #cdeeff 0 58%, #2a8fc8 58%, #165a8f); }
+.br-bridge { display: flex; justify-content: center; gap: 4px; width: 100%; padding-top: 8px; border-top: 5px solid #7a4a2a; }
+.br-plank { flex: 1; min-width: 0; max-width: 72px; height: 76px; display: grid; place-items: center; border: 3px dashed #7a4a2a; border-radius: 12px; }
+.br-plank.next { border-color: #e0822f; background: rgba(255, 255, 255, .6); }
+.br-plank.laid { border-style: solid; background: linear-gradient(180deg, #e0a766, #b9773c); box-shadow: 0 6px 0 #7a4a2a; animation: brLay .4s ease; }
+@keyframes brLay { from { transform: translateY(34px); opacity: 0; } }
+.br-plank .ar { display: grid; place-items: center; width: 82%; aspect-ratio: 1; border-radius: 50%; background: #fffaf0; color: #0c3b2e; font-size: 2.3rem; line-height: 1; }
+.br-scene.whole .br-plank { border-color: #1f8f62; }
+.br-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.br-pool[hidden], .br-word[hidden] { display: none; }
+.br-tile { width: 72px; height: 76px; padding: 0; border: 3px solid #d9890b; border-radius: 18px; background: #fffaf0; color: #0c3b2e; box-shadow: 0 5px 0 #b97d0c; }
+.br-tile .ar { font-size: 3rem; line-height: 1.3; }
+.br-tile.gone { visibility: hidden; }
+.br-tile.wrong { animation: trnBounce .45s ease; }
+.br-tile.hint { border-color: #2fae72; box-shadow: 0 0 0 5px #5fd6a0; }
+.br-word { text-align: center; }
+.br-word .trn-ar { display: block; margin: 0; padding: 6px; border: 3px solid #2fae72; border-radius: 18px; background: var(--kart); font-size: calc(2.8rem * var(--ar-olcek, 1)); line-height: 1.9; }
+.br-done { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; }
+.br-done .trn-offline { width: 100%; }
+.br-again { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 14px; border: 2px solid var(--cizgi); border-radius: 16px; background: var(--kart); color: var(--metin); font: inherit; }
+.br-again.caliyor { border-color: #1f8f62; background: var(--iyi-bg); }
+.br-again .trn-ar { margin: 0; padding: 0; background: none; font-size: calc(1.6rem * var(--ar-olcek, 1)); line-height: 1.9; }
+:root[data-hareket="azalt"] .br-plank { animation: none; }
+.dv-game.hunt .dv-play { background: #1f7a74; box-shadow: 0 5px 0 #135450; }
+/* Âyet Avcısı: the listen button stays in view over the surah */
+.ah-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; padding: 8px 10px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
+.ah-top .c-btn { margin: 6px 0; } .ah-top .dv-note { margin: 4px 0 0; }
+.ah-surah { margin-top: 10px; padding: 12px 8px; border-radius: 22px; background: linear-gradient(180deg, #1f7a74, #135450); }
+.ah-surah .trn-name { color: #fff; }
+.ah-ayah { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 10px; }
+.ah-ayah > b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #ffd24a; color: #3d2a00; font-size: .85rem; }
+.ah-ayah > .trn-ar { color: #fff; }
+.ah-word { min-width: 56px; min-height: 58px; padding: 0 12px; border: 3px solid transparent; border-radius: 14px; background: var(--kart); color: var(--metin); font: inherit; box-shadow: 0 4px 0 #0b3a37; transition: transform .4s; }
+.ah-word .trn-ar { margin: 0; padding: 0; background: none; font-size: calc(1.6rem * var(--ar-olcek, 1)); line-height: 2; }
+.ah-word.right { border-color: #2fae72; background: var(--iyi-bg); transform: translateY(-8px) scale(1.08); }
+.ah-word.wrong { opacity: .6; animation: trnBounce .45s ease; }
+.ah-word.hint { border-color: #e0a020; box-shadow: 0 0 0 5px #ffd24a; }
+:root[data-hareket="azalt"] .ah-word { transition: none; animation: none; }
 /* Ayet Treni: the train stays in view while the wagons below are heard */
 .trn-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; margin: 0 0 10px; padding: 8px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
 .trn-name { margin: 0 0 4px; font-size: 1.05rem; text-align: center; color: var(--ana); }
