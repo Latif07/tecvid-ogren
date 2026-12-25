@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.132';
+  const SURUM = '1.0.133';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.133', t: '2026-12-25', sa: '13:00', l: [
+      'Yeni gün artık gece yarısında başlıyor (Türkiye’de 03:00 yerine 00:00)',
+      'Hatimde günlük hedef gün içinde küçülmüyor',
+    ] },
     { s: '1.0.132', t: '2026-12-25', sa: '12:00', l: [
       'Web’de indirilen Kur’an dosyaları artık Ayarlar’dan silinebiliyor',
     ] },
