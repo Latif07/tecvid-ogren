@@ -2316,7 +2316,7 @@ body.cocuk-modu .alt-menu.n4 button { min-width: 0; font-size: min(.8rem, 3.5vw)
 .dv-game.train .dv-play { background: #b84c17; box-shadow: 0 5px 0 #8a3710; }
 .dv-game.sky .dv-play { background: #6a3fc0; box-shadow: 0 5px 0 #4a2a90; }
 /* Ayet Treni: the train stays in view while the wagons below are heard */
-.trn-top { position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 4; margin: 0 0 10px; padding: 8px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
+.trn-top { position: sticky; top: calc(68px + env(safe-area-inset-top)); z-index: 4; margin: 0 0 10px; padding: 8px; border-radius: 18px; background: var(--kart); border: 2px solid var(--cizgi); box-shadow: var(--golge); }
 .trn-name { margin: 0 0 4px; font-size: 1.05rem; text-align: center; color: var(--ana); }
 .trn-track { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; padding-bottom: 6px; border-bottom: 4px solid #9a6a45; }
 .trn-loco { width: 44px; height: 36px; flex: none; }

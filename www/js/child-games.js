@@ -135,7 +135,7 @@ EKRAN.ayahTrain = function () {
   if (G.done && G.shown) {
     app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}<section class="trn-done">${title}<button class="btn genis c-btn" id="trnPlayAll">▶ ${t('Treni dinle')}</button>
       ${x.ayet.map((a, i) => `<p><b>${i + 1}</b>${trainAyahHTML(G.n, a, i)}</p>`).join('')}</section>${gameEndButtons()}</main>`;
-    $('#trnPlayAll').onclick = e => playSequence(x.ayet.map((_, i) => url(i)), e.currentTarget);
+    $('#trnPlayAll').onclick = e => playSequence(x.ayet.map((_, i) => url(i)), e.currentTarget, x.ayet.map((_, i) => ayahUrl(G.n + ':' + (i + 1), RECITERS[0].klasor)));
     $('#gameAgain').onclick = () => { stopAudio(); trainState = newTrain(G.n); renderScreen(); window.scrollTo(0, 0); };
     return;
   }
@@ -173,7 +173,8 @@ EKRAN.ayahTrain = function () {
         return;
       }
       lockedUntil = Date.now() + 500;
-      G.placed[G.next++] = i; G.missed = false; ui.tick(true); note.textContent = ui.praise(); paint();
+      G.placed[G.next++] = i; G.missed = false; ui.tick(true); note.textContent = ui.praise();
+      stopAudio(); paint();   // paint rewrites the slots and hides the wagon, so nothing may still be playing on them
       if (G.next < x.ayet.length) return;
       // The result is kept at once; only the celebration waits, so leaving the screen loses nothing
       G.done = true; G.stars = gameStars(G.mistakes); G.sticker = CHILD_MODE.recordGame('train', G.stars);
@@ -253,7 +254,8 @@ EKRAN.letterSky = function () {
     G.next++; G.tries = 0; ui.tick(true); b.classList.add('gone');
     app.querySelectorAll('.sky-letter').forEach(o => o.classList.remove('wrong', 'hint'));
     app.querySelector('.sky-board svg').outerHTML = skySVG(G);
-    stopAudio();   // gives the listen button its own label back
+    // Cuts what is playing or being said: a name still spoken would otherwise swallow this one (its button toggles off)
+    stopAudio(); Sesli.sus();
     if (!ui.isMuted()) playLetterSound(h, null, true);
     if (!complete()) { note.textContent = ui.praise(); return; }
     note.textContent = last ? ui.praise() : t('{0} tamam!', SKY_SHAPES[G.round % SKY_SHAPES.length].name());

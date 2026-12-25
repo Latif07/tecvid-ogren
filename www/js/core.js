@@ -464,18 +464,26 @@
     refreshRecordingBox(anahtar);
   }
   function stopRecording() { if (recorder && recorder.state !== 'inactive') recorder.stop(); }
-  function playSequence(urls, btn) {
+  function playSequence(urls, btn, backups) {   // backups[i]: played instead when urls[i] cannot load
     if (btn && btn === playingButton) { stopAudio(); return; }
     stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();
     let i = 0; const is = { iptal: false };
     setButtonPlaying(btn, () => { is.iptal = true; });
+    const play = (url, backup) => {
+      const a = ses = new Audio(audioSource(url)); a.playbackRate = S.ayar.hiz || 1;
+      a.onended = () => setTimeout(sonraki, 600);
+      const fail = () => {   // the error event and the rejected play() both arrive here; act once
+        if (a._iptal || is.iptal || a._failed) return; a._failed = true;
+        if (backup && backup !== url && navigator.onLine !== false) { play(backup); return; }
+        if (btn) releaseButton(btn); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.'));
+      };
+      a.onerror = fail;
+      a.play().catch(e => { if (a._iptal || a._failed) return; if (e && e.name === 'NotAllowedError') { if (btn) releaseButton(btn); return; } fail(); });
+    };
     const sonraki = () => {
       if (is.iptal) return;
       if (i >= urls.length) { if (btn) releaseButton(btn); ses = null; return; }
-      const a = ses = new Audio(audioSource(urls[i++])); a.playbackRate = S.ayar.hiz || 1;
-      a.onended = () => setTimeout(sonraki, 600);
-      a.onerror = () => { if (a._iptal || is.iptal) return; if (btn) releaseButton(btn); toast(t('Ses çalınamadı. İnternet bağlantını kontrol et.')); };
-      a.play().catch(() => { if (!a._iptal && btn) releaseButton(btn); });
+      const k = i++; play(urls[k], backups && backups[k]);
     };
     sonraki();
   }

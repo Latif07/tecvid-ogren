@@ -146,6 +146,39 @@ run(async () => {
     await p.context.close();
   });
 
+  await check('sound: a hitch stops what plays, the whole train uses the fallback reciter, a new letter cuts the spoken name', async () => {
+    const p = await open({ ayar: { sesKontrol: 'var', kari: 'alafasy' }, ezber: { 108: surah() } });
+    await p.tab(); await p.page.click('#trainStart');
+    const first = await rightWagon(p);
+    await p.page.click(`.trn-wagon[data-w="${first}"] .trn-listen`);
+    await hitch(p, first);
+    assert.strictEqual(await p.page.evaluate(() => window.__media.last.paused), true);
+    assert.strictEqual(await p.page.$$eval('.caliyor', l => l.length), 0);
+    for (let k = 1; k < 3; k++) await hitch(p, await rightWagon(p));
+    await p.page.waitForSelector('#trnPlayAll');
+    await p.page.evaluate(() => {
+      const play = window.Audio.prototype.play;
+      window.Audio.prototype.play = function () { window.__media.fail = this.src.includes('Alafasy'); return play.call(this); };
+    });
+    await p.page.click('#trnPlayAll');
+    await p.page.waitForFunction(() => window.__media.played.at(-1).includes('Husary_Muallim_128kbps/108001'));
+    await p.page.waitForTimeout(100);
+    assert.strictEqual(await p.page.getAttribute('#trnPlayAll', 'aria-pressed'), 'true', 'still playing');
+    await p.page.evaluate(() => window.__media.last.finish());
+    await p.page.waitForFunction(() => window.__media.played.at(-1).includes('Husary_Muallim_128kbps/108002'));
+    // Sky without a recorded or Arabic voice: the Turkish name is spoken and must not swallow the next one
+    await p.page.click('.ust .geri'); await p.page.click('#skyStart');
+    await p.page.evaluate(() => {
+      window.HarfSes.var = () => false; window.muezzinTtsAvailable = () => false;
+      window.speechSynthesis.speak = u => window.__media.spoken.push(u.text);   // never ends
+      window.__media.spoken.length = 0;
+    });
+    await p.page.click('[data-sky="ا"]'); await p.page.click('[data-sky="ب"]');
+    await p.page.waitForFunction(() => window.__media.spoken.length === 2);
+    assert.deepStrictEqual(p.errors, []);
+    await p.context.close();
+  });
+
   await check('layout: 320px, large text and dark theme keep every target at 44px without sideways scrolling', async () => {
     const p = await open({ ayar: { sesKontrol: 'var', yazi: 1.3, arYazi: 1.3, tema: 'koyu' }, ezber: { 1: surah() } }, { context: { viewport: { width: 320, height: 640 } } });
     const measure = sel => p.page.evaluate(s => ({
@@ -157,6 +190,8 @@ run(async () => {
     await p.page.click('#trainStart');
     assert.strictEqual(await p.page.$$eval('.trn-wagon', l => l.length), 7);
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
+    await p.page.evaluate(() => window.scrollTo(0, 400));
+    assert.ok(await p.page.evaluate(() => document.querySelector('.trn-top').getBoundingClientRect().top >= document.querySelector('.ust').getBoundingClientRect().bottom - .5), 'the train stays below the header');
     await p.page.click('.ust .geri'); await p.page.click('#skyStart');
     assert.deepStrictEqual(await measure('main button'), { wide: 0, small: [] });
     assert.deepStrictEqual(p.errors, []);
