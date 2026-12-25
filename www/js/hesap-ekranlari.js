@@ -343,6 +343,7 @@
     };
     $('#sifirla').onclick = async () => {
       if (!confirm(signedIn() ? t('Emin misin? Bu profilin ilerlemesi ve test geçmişi silinecek (hesabındakiler de).') : t('Emin misin? Bu profilin ilerlemesi ve test geçmişi silinecek.'))) return;
+      removePearls(PR.aktif);
       const ayar = S.ayar, codes = knownClassCodes(S); S = bos(); S.ayar = ayar; S.joinedCodes = codes; S.hesapUyariKapali = true; clearTimeout(yuklemeZamanlayici);
       try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
       if (signedIn() && !accountDeleting) { try { await B().yukle(S, PR.aktif); } catch (e) { toast(t('Hesaptaki veriler silinemedi: internet yok')); } }
@@ -688,6 +689,7 @@
       const kesinlestir = () => {   // geri alma süresi dolunca: yerel ilerleme verisini ve bulut veri belgesini sil
         const codes = knownClassCodes(readProfileData(p.id)); if (codes.length) handOverCodes(p.id, codes);
         try { localStorage.removeItem(anahtar); } catch (e) { }
+        removePearls(p.id);
         if (signedIn() && B().profilSil) B().profilSil(p.id).catch(() => { });
       };
       if (aktifMi) { kesinlestir(); switchProfile(PR.liste[0].id); return; }
