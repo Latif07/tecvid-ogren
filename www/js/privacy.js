@@ -30,6 +30,7 @@
       <article class="kart"><h2>${t('Hesap açmadan')}</h2><ul>
         <li>${t('İlerlemen, testlerin, notların (sesli notlar dahil), profiller (ad ve yaş grubu) ve hata kaydı bu cihazda saklanır.')}</li>
         <li>${t('Okuma kontrolü ve ses ölçümü için aldığın kayıtlar cihazda işlenir; sunucuya gönderilmez. Sunucuya giden tek ses kaydı, “Hocama gönder” ile yolladığındır.')}</li>
+        <li>${t('Dualara kendi eklediğin sesler bu cihazda kalır; sen “Kayıtları gönder” ile paylaşmadıkça hiçbir yere gitmez. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.')}</li>
         <li>${t('Uygulamada reklam ya da kullanım istatistiği (analytics) kodu yok.')}</li>
       </ul></article>
       <article class="kart"><h2>${t('Hesap açarsan (Google Firebase)')}</h2><ul>

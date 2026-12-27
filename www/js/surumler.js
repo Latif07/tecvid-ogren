@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.140';
+  const SURUM = '1.0.141';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.141', t: '2026-12-27', sa: '19:00', l: [
+      'Ezber: dua ve müezzinlik metinlerinde ilk adım artık Dinle',
+      'Hazır kaydı olmayan metinlere kendi telefonunda ses ekleyebilirsin',
+      'Uzun âyetlerde âyetin tamamını dinleyebilirsin',
+    ] },
     { s: '1.0.140', t: '2026-12-25', sa: '23:00', l: [
       'Hoca için ses kayıt ekranı: kaydet, dinleyip onayla, gönder',
       'Arapça harf ve hecelerde telefonun yapay sesi kaldırıldı; yalnız insan sesi çalar',

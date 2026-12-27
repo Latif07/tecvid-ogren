@@ -17,8 +17,27 @@
   // Metnin satırları; Kur'an parçaları uygulamanın Kur'an verisinden (yüklenmemişse null)
   // Human recordings of non-Qur'an duas: { "<dua id>": <line count> }; files are sesler/dua/<id>-<line>.mp3 (line numbers start at 0). Empty until the recordings are added (see docs/dua-sesleri.md).
   const DUA_SES = {};
+  // Where no shipped recording exists, lines play what a teacher recorded on this phone (HarfSes store, never uploaded)
+  const duaKey = (id, i) => `dua:${id}:${i}`;
+  const OWN_DUA = new Map();   // key -> blob URL ('' when the stored take cannot be read)
+  let duaStoreReady = false;
+  const ownDuaLoaded = x => duaStoreReady && x.satir.every((_, i) => OWN_DUA.has(duaKey(x.id, i)) || !HarfSes.kendi(duaKey(x.id, i)));
+  async function loadOwnDua(x) {
+    await HarfSes.ac(); duaStoreReady = true;
+    for (let i = 0; i < x.satir.length; i++) {
+      const k = duaKey(x.id, i); if (OWN_DUA.has(k) || !HarfSes.kendi(k)) continue;
+      const blob = await HarfSes.al(k).catch(() => null); OWN_DUA.set(k, blob ? URL.createObjectURL(blob) : '');
+    }
+  }
+  function forgetOwnDua(k) { if (OWN_DUA.get(k)) URL.revokeObjectURL(OWN_DUA.get(k)); OWN_DUA.delete(k); }
+  function waitForOwnDua(x, screen) {
+    if (!x.satir || ownDuaLoaded(x)) return false;
+    app.innerHTML = `${pageHeader(esc(x.ad))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`;
+    loadOwnDua(x).then(() => { if (screenStack[screenStack.length - 1][0] === screen) renderScreen(); });
+    return true;
+  }
   function muezzinLines(x) {
-    if (x.satir) { const recorded = (DUA_SES[x.id] || 0) >= x.satir.length; return x.satir.map((s_, i) => Object.assign({}, s_, { fkey: x.id + '#' + i }, recorded ? { ses: `sesler/dua/${x.id}-${i}.mp3`, yedek: '' } : {})); }
+    if (x.satir) { const shipped = (DUA_SES[x.id] || 0) >= x.satir.length; return x.satir.map((s_, i) => { const own = OWN_DUA.get(duaKey(x.id, i)); return Object.assign({}, s_, { fkey: x.id + '#' + i }, shipped ? { ses: `sesler/dua/${x.id}-${i}.mp3`, yedek: '' } : own ? { ses: own, yedek: '' } : {}); }); }
     if (x.kuran.some(([s]) => !SURAH(s) || (yazimTr() && !TR_YAZI[s]))) return null;
     const OKU = ((window.OKUNUS || {}).tr) || {};
     // Uzun ayet (Âyetü'l-Kürsî gibi) durak işaretlerinden parçalara bölünür: ekranda kısa kartlar, her parça ayrı okunur
@@ -27,8 +46,9 @@
       if (med.length > 14) { let b0 = 0; med.forEach((w, i) => { const durak = /[ۖ-ۛ]/.test(w), uzun = i - b0 + 1 >= 12; if (i === med.length - 1 || (durak && i - b0 >= 3) || uzun) { parcalar.push([b0, i]); b0 = i + 1; } }); }
       else parcalar.push([0, med.length - 1]);
       const tek = parcalar.length === 1;
+      // Recordings are per ayah, so every part plays the whole ayah
       return parcalar.map(([w0, w1], k) => ({ ar: tek ? ayahText(r) : (ayni ? gor : med).slice(w0, w1 + 1).join(' '), ok: k === parcalar.length - 1 ? OKU[r] || '' : '', tr: k === parcalar.length - 1 && m ? m[a - 1] : '', n: 1,
-        ses: k === 0 ? ayahUrl(r) : '', yedek: k === 0 ? ayahUrl(r, RECITERS[0].klasor) : '', r, parcaNo: tek ? 0 : k + 1, parcaSay: parcalar.length,
+        ses: ayahUrl(r), yedek: ayahUrl(r, RECITERS[0].klasor), r, parcaNo: tek ? 0 : k + 1, parcaSay: parcalar.length,
         parca: { n: s, a, w0, w1, ilk: med[w0], son: med[w1] } })); });
   }
   // Müezzinlik ve Dualar metinlerinin fonetik referansı (tools/build_mz_fonetik.py), okuyarak ezber için
@@ -49,11 +69,13 @@
       <div class="ayet" dir="rtl" lang="ar">${kel}</div>
       ${s.ok ? `<p class="okunus${sev ? ' mz-ok-gizli' : ''}" ${sev ? `role="button" tabindex="0" aria-label="${t('Okunuşu göster')}"` : ''}>${esc(s.ok)}</p>` : ''}
       ${s.tr && !sev ? `<p class="meal">${esc(s.tr)}</p>` : ''}
-      <div class="sesler">${s.parcaNo ? `<span class="rozet">${t('Parça {0}/{1}', s.parcaNo, s.parcaSay)}</span>` : ''}${s.n > 1 ? `<span class="rozet">${t('{0} kez söylenir', s.n)}</span>` : ''}${s.ses ? `<button class="sesbtn" data-ses="${s.ses}" data-yedek="${s.yedek}">${t('▶ Dinle')}</button>` : ''}
+      <div class="sesler">${s.parcaNo ? `<span class="rozet">${t('Parça {0}/{1}', s.parcaNo, s.parcaSay)}</span>` : ''}${s.n > 1 ? `<span class="rozet">${t('{0} kez söylenir', s.n)}</span>` : ''}${s.ses ? `<button class="sesbtn" data-ses="${s.ses}" data-yedek="${s.yedek}">${s.parcaNo ? t('▶ Ayetin tamamını dinle') : t('▶ Dinle')}</button>` : ''}
         ${oku ? `<button class="sesbtn ${oku.tamam ? 'yesil-btn' : 'ikincil'}" data-mzoku="${i}">${oku.tamam ? '✓ ' + t('Doğru') : '🎙️ ' + t('Oku')}</button>` : ''}</div>
       ${oku ? `<div class="mz-sonuc" id="mzSonuc${i}">${oku.html || ''}</div>` : ''}
     </article>`;
   }
+  // One button for everything that can be heard in a text; an ayah shown in parts plays once
+  const textAudio = lines => { const heard = lines.filter(s => s.ses), once = heard.filter((s, i) => !i || s.ses !== heard[i - 1].ses); return { count: heard.length, urls: once.map(s => s.ses), backups: once.map(s => s.yedek) }; };
   function bindMuezzinHidden() {
     app.querySelectorAll('.mz-kart .kelime.gizli').forEach(k => k.onclick = ev => { ev.stopPropagation(); k.classList.remove('gizli'); });
     app.querySelectorAll('.mz-ok-gizli').forEach(p => { const ac = () => p.classList.remove('mz-ok-gizli'); p.onclick = ac; p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ac(); } }; });
@@ -87,32 +109,38 @@
   const MUEZZIN_PASS = 80;
   EKRAN.muezzinMetin = function (id) {
     const x = findMuezzinItem(id); if (!x) { screenStack.pop(); return renderScreen(); }
+    if (waitForOwnDua(x, 'muezzinMetin')) return;
     const satirlar = muezzinLines(x);
     if (!satirlar) { app.innerHTML = `${pageHeader(esc(x.ad))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadMuezzin(x, 'muezzinMetin'); return; }
     if (x.kuran && DIL !== 'en' && !MEAL['tr' + x.kuran[0][0]]) loadMuezzin(x, 'muezzinMetin');
     const d = muezzinStatus(x.id), l = MZ(muezzinTrack(x)).M, i = l.indexOf(x), sonraki = l[i + 1];
-    const sesler = satirlar.filter(s => s.ses).map(s => s.ses);
-    const ADIM = [t('Dinle'), t('Bakarak'), t('Yarısı'), t('Ezberden')], ilkAdim = sesler.length ? 0 : 1;
+    const audio = textAudio(satirlar), sesler = audio.urls, complete = audio.count === satirlar.length;
+    const whole = complete && sesler.length === 1 ? sesler[0] : '';   // "Karşılaştır" plays one clip: offered only when it is the whole text
+    const recordable = !!x.satir && (DUA_SES[x.id] || 0) < x.satir.length;   // no shipped recording: a teacher can record it here
+    const ADIM = [t('Dinle'), t('Bakarak'), t('Yarısı'), t('Ezberden')];
     S.mzAdim = S.mzAdim || {};
-    const adim = Math.max(ilkAdim, Math.min(3, S.mzAdim[x.id] != null ? S.mzAdim[x.id] : ilkAdim));
+    const adim = Math.max(0, Math.min(3, S.mzAdim[x.id] || 0));
     if (MZT.id !== x.id || MZT.adim !== adim) Object.assign(MZT, { id: x.id, adim, tamam: {}, html: {} });
     const sev = adim <= 1 ? 0 : adim === 2 ? 1 : 3, okuma = adim >= 1 && window.MediaRecorder;
     const dogruSay = satirlar.filter((_, j) => MZT.tamam[j]).length;
-    const yonerge = adim === 0 ? t('Önce dinle: metni gözünle takip ederek kayıttan dinle. Bitince "Dinledim" ile sonraki adıma geç.')
+    const yonerge = adim === 0 && recordable && !sesler.length ? t('Bu metnin kaydı henüz yok. Doğru okuyan bir yakının satır satır ses ekleyebilir; sen de dinleyerek öğrenirsin. Okuyabiliyorsan kayıtsız devam et.')
+      : adim === 0 && !complete ? t('{0}/{1} satırın kaydı var. Dinle düğmesi kayıtlı satırları okur.', audio.count, satirlar.length)
+      : adim === 0 ? t('Önce dinle: metni gözünle takip ederek kayıttan dinle. Bitince "Dinledim" ile sonraki adıma geç.')
       : adim === 1 ? t('Metne bakarak her satırı 🎙️ ile oku. Sözler doğruysa satır ✓ olur.')
       : adim === 2 ? t('Kelimelerin yarısı gizli. Her satırı 🎙️ ile oku; takıldığın kelimeye dokunup bakabilirsin.')
       : t('Hepsi gizli. Her satırı ezberden 🎙️ ile oku. Hepsi ✓ olunca ezberlenmiş sayılır.');
     app.innerHTML = `${pageHeader(esc(x.ad))}
-      <nav class="ez-adimlar" aria-label="${t('Adımlar')}" style="--n:${4 - ilkAdim}">${ADIM.slice(ilkAdim).map((ad, k) => { const j = k + ilkAdim; return `<button class="ez-adim ${j < adim || (d.tam && j === 3) ? 'tamam' : j === adim ? 'aktif' : ''}" data-mzadim="${j}" ${j === adim ? 'aria-current="step"' : ''}><span></span>${ad}</button>`; }).join('')}</nav>
+      <nav class="ez-adimlar" aria-label="${t('Adımlar')}" style="--n:4">${ADIM.map((ad, j) => { return `<button class="ez-adim ${j < adim || (d.tam && j === 3) ? 'tamam' : j === adim ? 'aktif' : ''}" data-mzadim="${j}" ${j === adim ? 'aria-current="step"' : ''}><span></span>${ad}</button>`; }).join('')}</nav>
       <main>
       <section class="kart ezber-ust">
         <p class="soluk kucukyazi">${i + 1}/${l.length}${x.alt ? ' · ' + esc(x.alt) : ''} ${x.onay || !TEST_SURUM ? '' : `· <span class="rozet uyari">${t('Hoca onayı bekliyor')}</span>`}</p>
         ${x.not ? `<p class="mz-not">ℹ️ ${esc(x.not)}</p>` : ''}
         <p>${yonerge}</p>
         ${adim >= 1 ? `<p class="kucukyazi"><b>${t('{0}/{1} satır doğru', dogruSay, satirlar.length)}</b></p>` : ''}
-        <div class="satir sola">${sesler.length ? `<button class="btn ${adim === 0 ? '' : 'ikincil'}" id="mzHepsi">${t('▶ Tamamını dinle')}</button>` : `<span class="soluk kucukyazi">🎙️ ${muezzinTrack(x) === 'dua' ? t('Bu duanın hoca kaydı henüz yok.') : t('Bu metnin müezzin kaydı henüz yok.')} ${t('Kayıt gelince burada hocanın sesiyle dinleyebileceksin.')}</span>`}
-          ${adim === 0 ? `<button class="btn ikincil" id="mzDinledim">${t('Dinledim, sonraki adım ›')}</button>` : ''}</div>
-        ${recordingHTML('mz-' + x.id, sesler[0] || '')}${sesler[0] ? `<span hidden data-yedek data-ses="${sesler[0]}"></span>` : ''}
+        ${sesler.length ? `<button class="btn genis mz-listen" id="mzHepsi">${complete ? t('▶ Tamamını dinle') : t('▶ Dinle')}</button>` : ''}
+        <div class="satir sola">${adim === 0 ? `<button class="btn ikincil" id="mzDinledim">${sesler.length ? t('Dinledim, sonraki adım ›') : t('Kayıtsız devam et ›')}</button>` : ''}
+          ${recordable ? `<button class="lejant-ac" id="mzAddAudio">🎙️ ${sesler.length ? t('Ses kayıtlarını düzenle') : t('Bu metne ses ekle')}</button>` : ''}</div>
+        ${adim === 0 && recordable && !sesler.length ? '' : recordingHTML('mz-' + x.id, whole)}${whole ? `<span hidden data-yedek data-ses="${whole}"></span>` : ''}
       </section>
       ${satirlar.map((s_, j) => muezzinLineHTML(s_, j, sev, okuma ? { tamam: MZT.tamam[j], html: MZT.html[j] } : null)).join('')}
       <section class="kart">
@@ -124,9 +152,11 @@
       </section>
     </main>`;
     bindMuezzinHidden();
+    if (MUEZZIN_RECORDINGS) lockPlayback(true);   // redrawn while a line is still being checked
     const adimaGec = j => { S.mzAdim[x.id] = j; saveState(); renderScreen(); window.scrollTo(0, 0); };
     app.querySelectorAll('[data-mzadim]').forEach(b => b.onclick = () => adimaGec(+b.dataset.mzadim));
-    const h = $('#mzHepsi'); if (h) h.onclick = () => playSequence(sesler, h);
+    const h = $('#mzHepsi'); if (h) h.onclick = () => playSequence(sesler, h, audio.backups);
+    const add = $('#mzAddAudio'); if (add) add.onclick = async () => { if (!isChildProfile() || await askParentLock()) navigateTo('duaRecord', x.id); };
     const dn = $('#mzDinledim'); if (dn) dn.onclick = () => adimaGec(1);
     const ezberle = () => { markMuezzin(x.id); toast(d.tam ? t('Tekrar kaydedildi ✓') : t('Maşallah! "{0}" ezberlendi 🎉', x.ad)); };
     $('#mzEzber').onclick = () => { ezberle(); if (!d.tam && sonraki) { screenStack[screenStack.length - 1] = ['muezzinMetin', [sonraki.id]]; } renderScreen(); };
@@ -138,6 +168,8 @@
     }));
   };
   let MUEZZIN_RECORDINGS = null;
+  // Nothing may play into the microphone while a line is being checked
+  const lockPlayback = on => app.querySelectorAll('[data-ses], [data-karsilastir], #mzHepsi, #mzProvaDinle').forEach(b => { b.disabled = on; });
   async function readMuezzinLine(x, satirlar, j, btn, bitince) {
     if (MUEZZIN_RECORDINGS) { if (MUEZZIN_RECORDINGS.btn === btn) MUEZZIN_RECORDINGS.rec.stop(); return; }
     const s_ = satirlar[j], kutu = $('#mzSonuc' + j); if (!kutu) return;
@@ -147,13 +179,13 @@
     if (!s_.parca && !ref) return toast(t('Bu satır için değerlendirme yok.'));
     let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     stopAudio(); O.modelAc().catch(() => { });
-    const parca = [], rec = new MediaRecorder(akis); MUEZZIN_RECORDINGS = { rec, btn };
+    const parca = [], rec = new MediaRecorder(akis); MUEZZIN_RECORDINGS = { rec, btn }; lockPlayback(true);
     btn.textContent = '⏹ ' + t('Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor');
     kutu.innerHTML = `<p class="soluk">🎙️ ${t('Dinliyorum… Satırı oku, bitince ⏹ düğmesine dokun.')}</p>`;
     const kelime = s_.ar.split(' ').length, zaman = setTimeout(() => rec.state !== 'inactive' && rec.stop(), Math.min(29, Math.round(kelime * 1.6 + 5)) * 1000);
     rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
     rec.onstop = async () => {
-      clearTimeout(zaman); akis.getTracks().forEach(z => z.stop()); MUEZZIN_RECORDINGS = null;
+      clearTimeout(zaman); akis.getTracks().forEach(z => z.stop()); MUEZZIN_RECORDINGS = null; lockPlayback(false);
       btn.classList.remove('kirmizi-btn', 'kaydediyor'); btn.textContent = t('Değerlendiriliyor…'); btn.disabled = true;
       kutu.innerHTML = `<p class="soluk">${t('Kontrol ediliyor…')}</p>`;
       let html;
@@ -179,9 +211,10 @@
   // Namaz sonrası akışı: müezzinin farzdan sonra söyledikleri sırayla, ezberden
   EKRAN.muezzinProva = function (adim) {
     adim = +adim || 0; const A = MZ().AKIS, x = findMuezzinItem(A[adim]); if (!x) { screenStack.pop(); return renderScreen(); }
+    if (waitForOwnDua(x, 'muezzinProva')) return;
     const satirlar = muezzinLines(x);
     if (!satirlar) { app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadMuezzin(x, 'muezzinProva'); return; }
-    const git_ = k => { screenStack[screenStack.length - 1] = ['muezzinProva', [k]]; stopAudio(); renderScreen(); };
+    const git_ = k => { screenStack[screenStack.length - 1] = ['muezzinProva', [k]]; stopAudio(); renderScreen(); }, audio = textAudio(satirlar);
     app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main>
       <div class="mz-adimlar">${A.map((k, j) => `<span class="${j < adim ? 'ok' : j === adim ? 'bugun' : ''}" title="${esc(findMuezzinItem(k).ad)}">${j + 1}</span>`).join('')}</div>
       <section class="kart">
@@ -189,6 +222,7 @@
         ${x.not ? `<p class="mz-not">ℹ️ ${esc(x.not)}</p>` : ''}
         ${x.id === 'ayetelKursi' ? `<p class="mz-not">ℹ️ ${t('Cemaat sessizce okur; müezzin sesli de okuyabilir.')}</p>` : ''}
         <p class="soluk kucukyazi">${t('Ezberden söyle. Takılırsan kelimeye dokun ya da hepsini göster.')}</p>
+        ${audio.count ? `<button class="btn genis" id="mzProvaDinle">${t('▶ Dinle')}</button>` : `<p class="soluk kucukyazi">${t('Bu metnin kaydı henüz yok.')} <button class="lejant-ac" data-git="muezzinMetin|${x.id}">${t('Metni aç')}</button></p>`}
         <button class="lejant-ac" id="mzGoster">👁️ ${t('Hepsini göster')}</button>
       </section>
       ${satirlar.map((s, j) => muezzinLineHTML(s, j, 3)).join('')}
@@ -198,6 +232,7 @@
       </div>
     </main>`;
     bindMuezzinHidden();
+    const pd = $('#mzProvaDinle'); if (pd) pd.onclick = () => playSequence(audio.urls, pd, audio.backups);
     $('#mzGoster').onclick = () => { app.querySelectorAll('.mz-kart .kelime.gizli').forEach(k => k.classList.remove('gizli')); app.querySelectorAll('.mz-ok-gizli').forEach(p => p.classList.remove('mz-ok-gizli')); };
     const o = $('#mzOnceki'); if (o) o.onclick = () => git_(adim - 1);
     const s = $('#mzSonraki'); if (s) s.onclick = () => git_(adim + 1);

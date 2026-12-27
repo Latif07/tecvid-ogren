@@ -1,4 +1,4 @@
-/* Kur'an Yolum — a teacher records the letter and syllable sounds on their own phone, checks them and sends them as one zip file. */
+/* Kur'an Yolum — a teacher records the letter, syllable and prayer line sounds on their own phone, checks them and sends them as one zip file. */
 'use strict';
 (() => {
   // ------------------------------------------------------------ technical check of a fresh recording
@@ -30,17 +30,22 @@
   }
 
   // ------------------------------------------------------------ the items, in recording order
+  // Prayer texts that are not from the Qur'an are recorded line by line
+  const duaTexts = () => [window.DUALAR, window.MUEZZIN].flatMap(s => ((s && s.M) || []).filter(x => x.satir));
+  const duaItems = x => x.satir.map((s, i) => ({ k: duaKey(x.id, i), ar: s.ar, label: t('{0} · {1}. satır', x.ad, i + 1), tab: 'dua', line: i, reading: s.ok }));
   function items() {
     const D = window.LetterSet;
     return D.letters.map(h => ({ k: 'h:' + h, ar: h, label: D.letterName(h), tab: 'harf' }))
-      .concat(...D.vowelLetters.map(h => [0, 1, 2].map(i => ({ k: 'hr:' + h + ':' + i, ar: h + D.marks[i], label: D.readSyllable(h, i), tab: 'hareke' }))));
+      .concat(...D.vowelLetters.map(h => [0, 1, 2].map(i => ({ k: 'hr:' + h + ':' + i, ar: h + D.marks[i], label: D.readSyllable(h, i), tab: 'hareke' }))), ...duaTexts().map(duaItems));
   }
 
   // ------------------------------------------------------------ one recording at a time
   let rec = null;       // { k, r, timer }
   let starting = false, warning = null;   // { k, text }
-  const onRecordingScreen = () => ['harfSesleri', 'letterReview'].includes(screenStack[screenStack.length - 1][0]);
+  const onRecordingScreen = () => ['harfSesleri', 'letterReview', 'duaRecord'].includes(screenStack[screenStack.length - 1][0]);
   const redraw = () => { if (onRecordingScreen()) renderScreen(); };
+  // A line saved after the learner already went back: the text and rehearsal screens must pick up the new take
+  const redrawText = () => { if (['muezzinMetin', 'muezzinProva'].includes(screenStack[screenStack.length - 1][0])) renderScreen(); };
   async function toggleRecording(k, done) {
     if (rec) { const same = rec.k === k; if (rec.r.state !== 'inactive') rec.r.stop(); if (same) return; }
     if (starting) return;
@@ -49,26 +54,35 @@
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { starting = false; return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
-    const parts = [], me = { k };
+    const parts = [], me = { k }, isLine = k.startsWith('dua:');
+    if (isLine && !onRecordingScreen()) { starting = false; return stream.getTracks().forEach(x => x.stop()); }   // left while the microphone was opening
     try {
       const r = me.r = new MediaRecorder(stream);
       r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
       r.onstop = async () => {
         stream.getTracks().forEach(x => x.stop()); clearTimeout(me.timer); if (rec === me) rec = null;
+        if (me.cancelled) return;
+        if (me.timedOut) { warning = { k, text: t('Süre doldu (30 saniye); bu okuma kaydedilmedi. Tekrar oku ve bitince ⏹ düğmesine dokun.') }; toast(warning.text); return redraw(); }   // a cut-off line never replaces a take
         const blob = parts.length ? new Blob(parts, { type: r.mimeType || 'audio/webm' }) : null;
         const problem = blob ? await checkRecording(blob) : 'silent';
         let saved = false;
         if (problem) { warning = { k, text: PROBLEMS[problem]() }; toast(warning.text); }   // a bad take never replaces an earlier one
-        else { try { await HarfSes.kaydet(k, blob); saved = true; warning = null; toast(t('Kaydedildi ✓')); } catch (e) { toast(t('Kaydedilemedi: ') + (e.message || e)); } }
-        redraw(); if (saved && done) done();
+        else { try { await HarfSes.kaydet(k, blob); forgetOwnDua(k); saved = true; warning = null; toast(t('Kaydedildi ✓')); } catch (e) { toast(t('Kaydedilemedi: ') + (e.message || e)); } }
+        redraw(); if (saved && isLine) redrawText(); if (saved && done) done();
       };
       HarfSes.dur(); r.start();   // nothing may play into the microphone
     } catch (e) {
       starting = false; stream.getTracks().forEach(x => x.stop());
       toast(t('Kayıt başlatılamadı.')); return redraw();
     }
-    rec = me; starting = false; warning = null; me.timer = setTimeout(() => me.r.state !== 'inactive' && me.r.stop(), 3000);
+    rec = me; starting = false; warning = null; me.timer = setTimeout(() => { if (me.r.state === 'inactive') return; me.timedOut = isLine; me.r.stop(); }, isLine ? 30000 : 3000);   // a prayer line takes longer than a letter
     redraw();
+  }
+
+  // Leaving the screen drops a line that is still being read: half a line must not replace an earlier take
+  function cancelLine() {
+    if (!rec || !rec.k.startsWith('dua:') || rec.r.state === 'inactive') return;   // already stopped with ⏹: let it be saved
+    rec.cancelled = true; rec.r.stop(); rec = null; toast(t('Kayıt yarıda kaldı, kaydedilmedi.'));
   }
 
   // ------------------------------------------------------------ the teacher's own take only, never a shipped recording
@@ -145,12 +159,49 @@
     finally { sending = false; }
   }
 
+  // ------------------------------------------------------------ one prayer line: record, listen, redo, delete
+  const warningHTML = k => warning && warning.k === k ? `<small class="rec-warning">${warning.text}</small>` : '';
+  function lineCard(x) {
+    const own = HarfSes.kendi(x.k), busy = rec && rec.k === x.k;
+    return `<div class="ses-hucre dua-line ${own ? 'var' : ''} ${busy ? 'kayitta' : ''}" data-cell="${x.k}">
+      <small>${t('{0}. satır', x.line + 1)}${own ? ' · ' + t('Kaydedildi ✓') : ''}${HarfSes.approved(x.k) ? ' · ' + t('Onaylandı') : ''}</small>
+      <span class="ar" lang="ar" dir="rtl">${x.ar}</span><small>${esc(x.reading || '')}</small>
+      <div class="ses-dugmeler"><button class="btn ${own ? 'ikincil' : ''} ses-kaydet" data-skayit="${x.k}">${busy ? `⏹ ${t('Bitir')}` : own ? `● ${t('Tekrar oku')}` : `● ${t('Kaydet')}`}</button>${own && !busy ? `<button class="btn ikincil" data-hses="${x.k}">▶ ${t('Dinle')}</button><button class="btn ikincil" data-ssil="${x.k}">🗑 ${t('Sil')}</button>` : ''}</div>
+      ${warningHTML(x.k)}</div>`;
+  }
+  function bindCells() {
+    app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (await playOwn(b.dataset.hses, b) === false) toast(t('Ses çalınamadı.')); });
+    app.querySelectorAll('[data-ssil]').forEach(b => b.onclick = async () => {
+      const k = b.dataset.ssil;
+      if (k.startsWith('dua:') && !confirm(t('Bu kayıt silinsin mi?'))) return;   // the person who read it may be gone
+      HarfSes.dur(); await HarfSes.sil(k).catch(() => { }); forgetOwnDua(k); renderScreen();
+    });
+    app.querySelectorAll('[data-skayit]').forEach(b => b.onclick = () => toggleRecording(b.dataset.skayit));
+  }
+  // Reached from a memorization text: anyone who reads it correctly can add their voice to that one text
+  EKRAN.duaRecord = function (id) {
+    const x = duaTexts().find(d => d.id === id); if (!x) { screenStack.pop(); return renderScreen(); }
+    if (waitForRecordings(t('Ses ekle'))) return;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });
+    const list = duaItems(x), done = list.filter(y => HarfSes.kendi(y.k)).length;
+    app.innerHTML = `${pageHeader(t('Ses ekle'))}<main>
+      <article class="kart rec-summary"><h2>${esc(x.ad)}</h2><p>${t('Her satırı doğru okuyan biri okusun: sen, bir yakının ya da hocan. ● düğmesine dokun, satırı oku, ⏹ ile bitir.')}</p>
+        <p class="soluk kucukyazi">${t('Kayıt yalnızca bu telefonda durur; internete yüklenmez.')}</p>
+        <p class="rec-count"><b>${t('{0}/{1} kaydedildi', done, list.length)}</b></p><div class="bar"><div class="iyi" style="width:${Math.round(done / list.length * 100)}%"></div></div></article>
+      <div class="dua-lines">${list.map(lineCard).join('')}</div>
+      <button class="btn genis ${done === list.length ? '' : 'ikincil'}" id="duaDone">${done ? t('Bitti, dinlemeye geç ›') : t('Geri dön')}</button></main>`;
+    bindCells();
+    document.getElementById('duaDone').onclick = () => { if (done) { S.mzAdim = S.mzAdim || {}; S.mzAdim[id] = 0; saveState(); } goBack(); };
+  };
+
   // ------------------------------------------------------------ recording screen
   let jumpTo = null;   // key of the cell to scroll to after "next unrecorded"
-  const counts = () => { const all = items(), mine = all.filter(x => HarfSes.kendi(x.k)); return { all, mine, approved: mine.filter(x => HarfSes.approved(x.k)).length }; };
+  // Letters (with syllables) and prayer lines are two separate jobs: progress and review cover only the open one
+  const counts = dua => { const all = items().filter(x => (x.tab === 'dua') === dua), mine = all.filter(x => HarfSes.kendi(x.k)); return { all, mine, missing: all.filter(x => !HarfSes.kendi(x.k)), approved: mine.filter(x => HarfSes.approved(x.k)).length }; };
   EKRAN.harfSesleri = function (activeTab = 'harf') {
     if (waitForRecordings(t('Harf seslerini kaydet'))) return;
-    const D = window.LetterSet, { all, mine, approved } = counts(), missing = all.filter(x => !HarfSes.kendi(x.k));
+    const D = window.LetterSet, dua = activeTab === 'dua', { all, mine, missing, approved } = counts(dua);
+    const every = items(), anyRecorded = every.some(x => HarfSes.kendi(x.k));   // the zip holds every recording on the phone
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });   // ask the browser not to evict the recordings
     const cell = x => {
       const own = HarfSes.kendi(x.k), busy = rec && rec.k === x.k;
@@ -158,20 +209,19 @@
         <div class="ses-dugmeler"><button class="ses-kaydet" data-skayit="${x.k}" aria-label="${t('Kaydet')}">${busy ? '⏹' : '●'}</button>${own ? `<button data-hses="${x.k}" aria-label="${t('Dinle')}">▶</button><button data-ssil="${x.k}" aria-label="${t('Sil')}">🗑</button>` : ''}</div>
         ${warning && warning.k === x.k ? `<small class="rec-warning">${warning.text}</small>` : ''}</div>`;
     };
-    const tabCount = tab => `${all.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${all.filter(x => x.tab === tab).length}`;
+    const tabCount = tab => `${every.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${every.filter(x => x.tab === tab).length}`;
     app.innerHTML = `${pageHeader(t('Harf seslerini kaydet'))}<main>
-      <article class="kart rec-summary"><p>${t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
+      <article class="kart rec-summary"><p>${activeTab === 'dua' ? t('Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).') : t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
         <p class="soluk kucukyazi">${t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin.')}</p>
         <p class="rec-count"><b>${t('{0}/{1} kaydedildi', mine.length, all.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(mine.length / all.length * 100)}%"></div></div>
         ${missing.length ? `<button class="btn genis" id="recNext">${t('Sıradaki kaydedilmemiş')}</button>` : ''}
-        <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="letterReview" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
-          <button class="btn ikincil" id="recSend" ${mine.length ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
-      <div class="sekmeler"><button class="${activeTab === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${tabCount('harf')})</button><button class="${activeTab === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${tabCount('hareke')})</button></div>
-      <div class="ses-izgara ${activeTab}">${all.filter(x => x.tab === activeTab).map(cell).join('')}</div></main>`;
+        <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="${dua ? 'letterReview|dua' : 'letterReview'}" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
+          <button class="btn ikincil" id="recSend" ${anyRecorded ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
+      <div class="sekmeler rec-tabs"><button class="${activeTab === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${tabCount('harf')})</button><button class="${activeTab === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${tabCount('hareke')})</button><button class="${activeTab === 'dua' ? 'aktif' : ''}" data-ssekme="dua">${t('Dualar')} (${tabCount('dua')})</button></div>
+      ${activeTab === 'dua' ? duaTexts().map(d => `<h3 class="dua-title">${esc(d.ad)}</h3><div class="dua-lines">${duaItems(d).map(lineCard).join('')}</div>`).join('')
+        : `<div class="ses-izgara ${activeTab}">${all.filter(x => x.tab === activeTab).map(cell).join('')}</div>`}</main>`;
     app.querySelectorAll('[data-ssekme]').forEach(b => b.onclick = () => switchScreen('harfSesleri', b.dataset.ssekme));
-    app.querySelectorAll('[data-hses]').forEach(b => b.onclick = async () => { if (await playOwn(b.dataset.hses, b) === false) toast(t('Ses çalınamadı.')); });
-    app.querySelectorAll('[data-ssil]').forEach(b => b.onclick = async () => { await HarfSes.sil(b.dataset.ssil).catch(() => { }); renderScreen(); });
-    app.querySelectorAll('[data-skayit]').forEach(b => b.onclick = () => toggleRecording(b.dataset.skayit));
+    bindCells();
     const send = document.getElementById('recSend'); send.onclick = sendRecordings;
     const next = document.getElementById('recNext');
     if (next) next.onclick = () => { jumpTo = missing[0].k; switchScreen('harfSesleri', missing[0].tab); };
@@ -182,10 +232,10 @@
   // ------------------------------------------------------------ review: the teacher hears their own recordings one by one
   let current = null, heard = null;   // key shown; key that was last played automatically
   let playable = null, replaying = false, autoplayTimer = null;   // key that could be played; going through approved takes again
-  EKRAN.letterReview = function () {
+  EKRAN.letterReview = function (group) {
     clearTimeout(autoplayTimer);
     if (waitForRecordings(t('Kontrol et'))) return;
-    const { mine, approved } = counts();
+    const { mine, approved } = counts(group === 'dua');
     if (!mine.length) { app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart"><p>${t('Henüz kayıt yok.')}</p></article></main>`; return; }
     let i = mine.findIndex(x => x.k === current);
     if (i < 0) i = mine.findIndex(x => !HarfSes.approved(x.k));   // resume at the first one not yet approved
@@ -202,7 +252,7 @@
     current = x.k;
     app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart review-card">
       <p class="rec-count"><b>${t('{0}/{1} onaylandı', approved, mine.length)}</b> · ${i + 1}/${mine.length}</p><div class="bar"><div class="iyi" style="width:${Math.round(approved / mine.length * 100)}%"></div></div>
-      <div class="ar review-glyph" lang="ar">${x.ar}</div><p class="review-name">${esc(x.label)} ${ok ? `<span class="rozet ok">✓ ${t('Onaylandı')}</span>` : ''}</p>
+      <div class="ar review-glyph ${x.tab === 'dua' ? 'line' : ''}" lang="ar" dir="rtl">${x.ar}</div><p class="review-name">${esc(x.label)} ${ok ? `<span class="rozet ok">✓ ${t('Onaylandı')}</span>` : ''}</p>
       ${warning && warning.k === x.k ? `<p class="rec-warning">${warning.text}</p>` : ''}
       <button class="btn ikincil genis" id="reviewListen" ${busy ? 'disabled' : ''}>🔊 ${t('Tekrar dinle')}</button>
       <div class="rec-actions big"><button class="btn ikincil" id="reviewRecord">${busy ? `⏹ ${t('Bitir')}` : `● ${t('Tekrar oku')}`}</button><button class="btn" id="reviewApprove" ${busy || playable !== x.k ? 'disabled' : ''}>✓ ${t('Doğru')}</button></div>
@@ -235,5 +285,5 @@
     return true;
   }
 
-  window.LetterRecording = { checkSamples, buildZip, packRecordings, send: sendRecordings, openLink: openRecordingLink };
+  window.LetterRecording = { checkSamples, buildZip, packRecordings, send: sendRecordings, openLink: openRecordingLink, cancelLine };
 })();

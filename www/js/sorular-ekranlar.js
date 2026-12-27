@@ -191,6 +191,7 @@
     if (anahtar !== renderScreen.son && window.Konfeti) window.Konfeti.durdur();
     if (anahtar !== renderScreen.son && window.Sesli) window.Sesli.sus();
     if (anahtar !== renderScreen.son) { if (ses) stopAudio(); else releaseButton(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); }
+    if (anahtar !== renderScreen.son && window.LetterRecording) window.LetterRecording.cancelLine();
     if (anahtar !== renderScreen.son && MESHK_STATE.kayit) { const r_ = MESHK_STATE.kayit; MESHK_STATE.kayit = null; r_.onstop = () => { try { r_.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r_.state !== 'inactive' && r_.stop(); }
     if (anahtar !== renderScreen.son) document.querySelectorAll('.sozluk-pencere').forEach(x => x.remove());   // sözlük penceresi ekranla birlikte kapanır
     renderScreen.son = anahtar;
