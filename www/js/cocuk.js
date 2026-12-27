@@ -134,7 +134,7 @@
   window.Sesli = Sesli;
 
   // ------------------------------------------------------------ hocanın kaydettiği harf sesleri (bu telefonda, IndexedDB)
-  // Anahtarlar: 'h:<harf>' (harfin okunuşu), 'hr:<harf>:<0|1|2>' (üstün/esre/ötreli hece)
+  // Anahtarlar: 'h:<harf>' (harfin okunuşu), 'hr:<harf>:<0|1|2>' (üstün/esre/ötreli hece), 'dua:<id>:<satır>' (dua satırı)
   // Arabic is only ever heard from a person: a teacher's recording on this phone or in the app, else the shipped recording of
   // the letter's name (www/harf, MIT licence; single letters only, none for lam-alif or hamza). There is no synthetic fallback
   const CLIP_LETTERS = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
@@ -145,7 +145,8 @@
     const approvals = () => { try { return new Set(JSON.parse(localStorage.getItem(APPROVALS) || '[]')); } catch (e) { return new Set(); } };
     const setApproval = (k, on) => { const s = approvals(); if (on) s.add(k); else if (!s.delete(k)) return; try { localStorage.setItem(APPROVALS, JSON.stringify([...s])); } catch (e) { } };
     // Anahtar → dosya adı: 'h:ب' → h-0628.mp3, 'hr:ب:0' → hr-0628-0.mp3, 'h:لا' → h-0644-0627.mp3
-    const dosya = k => { const [tur, h, i] = k.split(':'); return 'sesler/harf/' + tur + '-' + [...h].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).join('-') + (i != null ? '-' + i : '') + '.mp3'; };
+    const dosya = k => { const [tur, h, i] = k.split(':'); if (tur === 'dua') return `sesler/dua/${h}-${i}.mp3`;   // h is the text id
+      return 'sesler/harf/' + tur + '-' + [...h].map(c => c.codePointAt(0).toString(16).padStart(4, '0')).join('-') + (i != null ? '-' + i : '') + '.mp3'; };
     fetch('sesler/harf/liste.json').then(r => r.ok ? r.json() : []).then(l => (l || []).forEach(k => paket.add(k))).catch(() => { });
     function ac() {
       if (hazir) return hazir;
@@ -162,7 +163,7 @@
     const islem = (mod, f) => ac().then(() => new Promise((ok, no) => { if (!db) return no(new Error('db')); const st = db.transaction('ses', mod).objectStore('ses'); const r = f(st); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
     return {
       ac, var: k => anahtarlar.has(k) || paket.has(k), kendi: k => anahtarlar.has(k), paket: k => paket.has(k), sayi: on => [...anahtarlar].filter(k => k.startsWith(on)).length,
-      approved: k => approvals().has(k), approve: k => setApproval(k, true), fileBase: k => dosya(k).slice('sesler/harf/'.length, -'.mp3'.length),
+      approved: k => approvals().has(k), approve: k => setApproval(k, true), fileBase: k => dosya(k).split('/').pop().slice(0, -'.mp3'.length),
       kaydet: (k, blob) => islem('readwrite', st => st.put(blob, k)).then(() => { setApproval(k, false); anahtarlar.add(k); }),
       sil: k => islem('readwrite', st => st.delete(k)).then(() => { setApproval(k, false); anahtarlar.delete(k); }),
       al: k => islem('readonly', st => st.get(k)),

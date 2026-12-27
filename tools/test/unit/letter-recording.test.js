@@ -178,4 +178,25 @@ run(async () => {
     assert.deepStrictEqual(errors, []);
     await context.close();
   });
+
+  await check('prayer lines are recorded in their own tab, reviewed and sent with file names that match sesler/dua', async () => {
+    const { page, context, errors } = await open({ context: { acceptDownloads: true } });
+    await page.click('[data-ssekme="dua"]'); await page.waitForSelector('.dua-line');
+    const total = await page.evaluate(() => window.DUALAR.M.concat(window.MUEZZIN.M).reduce((n, x) => n + (x.satir ? x.satir.length : 0), 0));
+    assert.strictEqual(await page.locator('.dua-line').count(), total);
+    assert.match(await page.textContent('.rec-summary'), new RegExp(`0/${total} kaydedildi`));
+    const b = '[data-skayit="dua:d-tahiyyat:1"]';
+    await page.click(b); await page.waitForSelector('.dua-line.kayitta'); await page.click(b); await page.waitForSelector('[data-ssil="dua:d-tahiyyat:1"]');
+    assert.match(await page.textContent('.rec-summary'), new RegExp(`1/${total} kaydedildi`));
+    await page.click('[data-git="letterReview"]'); await page.waitForFunction(() => window.__media.played.some(u => u.startsWith('blob:')));
+    assert.match(await page.textContent('.review-name'), /Ettehiyyâtü · 2\. satır/);
+    await page.click('#reviewApprove'); await page.waitForSelector('#recSend');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#recSend')]);
+    const zip = unzip(require('fs').readFileSync(await download.path()));
+    assert.deepStrictEqual(Object.keys(zip).sort(), ['d-tahiyyat-1.webm', 'manifest.json']);
+    assert.deepStrictEqual(JSON.parse(zip['manifest.json']).entries, [{ key: 'dua:d-tahiyyat:1', file: 'd-tahiyyat-1.webm', type: 'audio/webm', approved: true }]);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
 });
+

@@ -188,6 +188,15 @@ run(async () => {
     }
   });
 
+  await check('review finished without the microphone says well done, not that nothing was missed', async () => {
+    const { page, context, go, S } = await open({ ezber: { 112: { a: 4, tam: true, eklendi: now - 40 * DAY, bitti: now - 30 * DAY, son: now - 9 * DAY, vade: now - DAY, kutu: 3 } } });
+    await go('ezberCalis', 112, 'tekrar'); await page.click('#ezAtla'); await page.waitForSelector('.ez-bitti');
+    const text = await page.textContent('.ez-bitti');
+    assert.match(text, /Tekrar tamam[\s\S]*Maşallah!/); assert.doesNotMatch(text, /Hiç takılmadan/);
+    assert.strictEqual(await S('s => s.ezber[112].kutu'), 4);   // counted as before
+    await context.close();
+  });
+
   await check('live tracking: skip a stuck word, unreliable speech does not advance, long result uses "at the end" colouring', async () => {
     const { page, context, go } = await open({ ayar: Object.assign({}, STATE.ayar, { ezberHedef: 5, canliSonuc: 'son' }) });
     await startReading(page, go, 112, 1);

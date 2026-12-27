@@ -394,7 +394,7 @@
       app.innerHTML = `${pageHeader(baslik)}<main class="ez-ekran">
         <section class="kart ez-bitti"><div class="ez-bitti-ikon" aria-hidden="true">✓</div>
           <h2>${Z.mod === 'tekrar' ? t('Tekrar tamam') : t('Bugünkü ezber tamam')}</h2>
-          <p>${Z.mod === 'tekrar' ? (Z.zayif && Z.zayif.length ? t('{0} ayette takıldın; yarın yine sorulacak.', Z.zayif.length) : t('Hiç takılmadan okudun. Maşallah!')) : (Z.bas === Z.bit ? t('{0}, {1}. ayet ezberine eklendi.', esc(surahNumberName(n)), Z.bas) : t('{0}, {1}. ayetler ezberine eklendi.', esc(surahNumberName(n)), Z.bas + '–' + Z.bit))}</p>
+          <p>${Z.mod === 'tekrar' ? (Z.zayif && Z.zayif.length ? t('{0} ayette takıldın; yarın yine sorulacak.', Z.zayif.length) : Z.sonuc ? t('Hiç takılmadan okudun. Maşallah!') : t('Maşallah!')) : (Z.bas === Z.bit ? t('{0}, {1}. ayet ezberine eklendi.', esc(surahNumberName(n)), Z.bas) : t('{0}, {1}. ayetler ezberine eklendi.', esc(surahNumberName(n)), Z.bas + '–' + Z.bit))}</p>
           ${Z.zayif && Z.zayif.length ? `<div class="satir sola">${Z.zayif.map(a => `<button class="btn ikincil" data-ez-calis="${a}">${t('{0}. ayeti çalış', a)}</button>`).join('')}</div>` : ''}
           ${Z.atlanan && Z.atlanan.length ? `<p class="soluk kucukyazi">${t('Atladığın ayetler: {0}. Bunları da çalışmadan ezberlenmiş sayılmaz; yarın tekrarda sorulacak.', Z.atlanan.length === 1 ? Z.atlanan[0] : Z.atlanan[0] + '–' + Z.atlanan[Z.atlanan.length - 1])}</p><div class="satir sola"><button class="btn ikincil" id="ezAtlananCalis">${t('Atladığım ayetleri çalış')}</button></div>` : ''}
           <div class="ez-bitti-dugmeler">

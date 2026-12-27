@@ -72,7 +72,7 @@ run(async () => {
   await check('a non-Qur\'an line is compared with its prepared reference, and memorising moves on to the next text', async () => {
     const { page, context, go, S } = await open({ mzAdim: {} });
     const [id, next] = await page.evaluate(() => { const l = window.MUEZZIN.M, i = l.findIndex((x, i) => x.satir && l[i + 1]); return [l[i].id, l[i + 1].id]; });
-    await go('muezzinMetin', id); await page.waitForSelector('[data-mzoku="0"]');
+    await go('muezzinMetin', id); await page.waitForSelector('[data-mzadim="0"].aktif'); await page.click('#mzDinledim'); await page.waitForSelector('[data-mzoku="0"]');
     assert.match(await readLine(page, 0, { soz: 100, heard: 'abc' }), /Sözler doğru|değerlendirme yok/);
     await page.click('#mzEzber');
     await page.waitForFunction(n => screenStack[screenStack.length - 1][1][0] === n, next);
@@ -170,4 +170,70 @@ run(async () => {
     assert.deepStrictEqual(errors, []);
     await context.close();
   });
+
+  await check('a prayer text without a recording: Listen comes first, someone records it line by line, then it plays from this phone', async () => {
+    const { page, context, go, errors } = await open();
+    const n = await page.evaluate(() => window.DUALAR.M.find(x => x.id === 'd-subhaneke').satir.length);
+    const openText = async () => { await go('muezzinMetin', 'd-subhaneke'); await page.waitForSelector('.mz-kart'); };
+    await openText();
+    assert.ok(await page.isVisible('[data-mzadim="0"].aktif'));
+    assert.match(await page.textContent('.ezber-ust'), /kaydı henüz yok[\s\S]*Kayıtsız devam et[\s\S]*Bu metne ses ekle/);
+    assert.strictEqual(await page.locator('#mzHepsi, .mz-kart [data-ses], [data-kayit-bas]').count(), 0);
+    await page.click('#mzAddAudio'); await page.waitForSelector('.dua-line');
+    const record = async i => { const b = `[data-skayit="dua:d-subhaneke:${i}"]`; await page.click(b); await page.waitForSelector('.dua-line.kayitta'); await page.click(b); await page.waitForSelector(`[data-ssil="dua:d-subhaneke:${i}"]`); };
+    await record(0);
+    await page.click('[data-hses="dua:d-subhaneke:0"]'); await page.waitForFunction(() => window.__media.played.some(u => u.startsWith('blob:')));
+    await record(0);   // redo
+    await page.click('#duaDone'); await page.waitForSelector('#mzAddAudio');
+    assert.match(await page.textContent('.ezber-ust'), new RegExp(`1/${n} satırın kaydı var`));
+    assert.strictEqual(await page.textContent('#mzHepsi'), '▶ Dinle');
+    assert.strictEqual(await page.locator('.mz-kart [data-ses]').count(), 1);
+    await page.click('#mzAddAudio'); for (let i = 1; i < n; i++) await record(i);
+    await page.click('#duaDone'); await page.waitForSelector('#mzHepsi');
+    await page.reload(); await page.waitForFunction(() => window.__TECVID); await openText();   // kept on the device
+    await page.evaluate(() => { window.__media.played.length = 0; window.__media.autoEnd = true; }); await page.click('#mzHepsi');
+    await page.waitForFunction(n => window.__media.played.filter(u => u.startsWith('blob:')).length === n, n);
+    // delete asks first and takes the line away again
+    await page.click('#mzAddAudio'); await page.click('[data-ssil="dua:d-subhaneke:1"]');
+    await page.waitForSelector('[data-ssil="dua:d-subhaneke:1"]', { state: 'detached' });
+    await page.click('#duaDone'); await page.waitForSelector('.mz-kart');
+    assert.strictEqual(await page.textContent('#mzHepsi'), '▶ Dinle');
+    assert.strictEqual(await page.locator('.mz-kart [data-ses]').count(), n - 1);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
+  await check('leaving the screen while a line is being read keeps the earlier take; a child profile needs the parent lock', async () => {
+    const { page, context, go, errors } = await open();
+    await go('duaRecord', 'd-salli'); await page.waitForSelector('.dua-line');
+    await page.click('[data-skayit="dua:d-salli:0"]'); await page.waitForSelector('.dua-line.kayitta');
+    await page.click('.ust .geri'); await page.waitForTimeout(200);
+    assert.strictEqual(await page.evaluate(() => HarfSes.kendi('dua:d-salli:0')), false);
+    await context.close();
+    const child = await open({}, { storage: profile('cocuk') });
+    await child.go('muezzinMetin', 'd-salli'); await child.page.waitForSelector('#mzAddAudio'); await child.page.click('#mzAddAudio');
+    await child.page.waitForSelector('.modal.kilit');
+    assert.strictEqual(await child.page.locator('.dua-line').count(), 0);
+    assert.deepStrictEqual(errors.concat(child.errors), []);
+    await child.context.close();
+  });
+
+  await check('every part of a long ayah can be listened to, and Listen plays each ayah once, also in the rehearsal', async () => {
+    const { page, context, go, errors } = await open();
+    await go('muezzinMetin', 'ayetelKursi'); await page.waitForSelector('.mz-kart', { timeout: 15000 });
+    const parts = await page.locator('.mz-kart').count();
+    assert.ok(parts > 1);
+    assert.match(await page.textContent('#mz-1'), /Parça 2\/[\s\S]*Ayetin tamamını dinle/);
+    assert.strictEqual(await page.locator('.mz-kart [data-ses]').count(), parts);
+    await page.evaluate(() => { window.__media.played.length = 0; window.__media.autoEnd = true; }); await page.click('#mzHepsi');
+    await page.waitForTimeout(1200);
+    assert.strictEqual(await page.evaluate(() => window.__media.played.length), 1);
+    await go('muezzinProva', await page.evaluate(() => window.MUEZZIN.AKIS.indexOf('ayetelKursi')));
+    await page.waitForSelector('#mzProvaDinle', { timeout: 15000 });
+    await page.evaluate(() => { window.__media.played.length = 0; }); await page.click('#mzProvaDinle'); await page.waitForTimeout(300);
+    assert.strictEqual(await page.evaluate(() => window.__media.played.length), 1);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
 });
+

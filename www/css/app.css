@@ -527,8 +527,19 @@ body.cocuk-modu .alt-menu button { font-size: .8rem; } body.cocuk-modu .alt-menu
 .rec-actions.big .btn { min-height: 64px; font-size: 1.15rem; }
 .review-card { text-align: center; }
 .review-card .review-glyph { font-size: 7rem; line-height: 1.7; }
+.review-card .review-glyph.line { font-size: 2rem; line-height: 2; }
 .review-card .review-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 8px; }
 .review-card .btn.genis { min-height: 52px; margin-top: 8px; }
+.sekmeler.rec-tabs button { flex: 1 1 0; white-space: normal; line-height: 1.25; }
+.dua-lines { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.dua-title { margin: 18px 0 0; }
+.ses-hucre.dua-line { padding: 10px; }
+.ses-hucre.dua-line .ar { font-size: 1.6rem; line-height: 2; }
+.ses-hucre.dua-line small { font-size: .85rem; }
+.dua-line .ses-dugmeler { width: 100%; justify-content: center; flex-wrap: wrap; }
+.dua-line .ses-dugmeler button { width: auto; height: auto; min-height: 48px; border-radius: 99px; padding: 8px 14px; font-size: .95rem; }
+.dua-line .ses-dugmeler .btn:not(.ikincil) { background: var(--ana-btn, var(--ana)); color: #fff; border: 0; }
+.dua-line .ses-dugmeler .btn.ikincil { background: transparent; color: var(--ana); border: 1.5px solid var(--ana); }
 .ses-hucre { background: var(--kart); border: 1.5px solid var(--cizgi); border-radius: 16px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .ses-hucre .ar { font-size: 2rem; line-height: 1.5; } .ses-hucre small { color: var(--soluk); font-size: .75rem; }
 .ses-hucre.var { border-color: var(--iyi); background: var(--iyi-bg); }
