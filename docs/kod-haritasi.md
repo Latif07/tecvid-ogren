@@ -83,8 +83,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
 
-## muezzinlik.js (416 satır)
-Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 duaKey:21 OWN_DUA:22 duaStoreReady:23 ownDuaLoaded:24 loadOwnDua:25 forgetOwnDua:32 waitForOwnDua:33 muezzinLines:39 MZF:55 muezzinPhonetic:56 loadMuezzin:57 muezzinLineHTML:64 textAudio:78 bindMuezzinHidden:79 MZT:108 MUEZZIN_PASS:109 MUEZZIN_RECORDINGS:169 lockPlayback:171 readMuezzinLine:172 DINLET:242 listeningHTML:243 bindListening:250 listeningStatus:278 readingLoading:282 prepareReading:283 RULE_NAMES:288 RULE_SECTIONS:295 ruleName:297 READING_RECORDS:298 reportHTML:299 PK_ADET:318 pkKelimeNo:319 pkOrnekler:320 pkVar:321 PK_KAT:323 saveReport:410
+## muezzinlik.js (417 satır)
+Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 duaKey:21 OWN_DUA:22 duaStoreReady:23 ownDuaLoaded:24 loadOwnDua:25 forgetOwnDua:32 waitForOwnDua:33 muezzinLines:39 MZF:55 muezzinPhonetic:56 loadMuezzin:57 muezzinLineHTML:64 textAudio:78 bindMuezzinHidden:79 MZT:108 MUEZZIN_PASS:109 MUEZZIN_RECORDINGS:170 lockPlayback:172 readMuezzinLine:173 DINLET:243 listeningHTML:244 bindListening:251 listeningStatus:279 readingLoading:283 prepareReading:284 RULE_NAMES:289 RULE_SECTIONS:296 ruleName:298 READING_RECORDS:299 reportHTML:300 PK_ADET:319 pkKelimeNo:320 pkOrnekler:321 pkVar:322 PK_KAT:324 saveReport:411
 
 ## offline-quran.js (111 satır)
 Üst düzey: OFFLINE_WANTED:5 OFFLINE_SIZE:6 offlineFlag:7 offlineJob:8 offlineCache:10 offlineFiles:14 offlineMissing:23 appUpdating:26 appWorker:27 saveOfflineFile:28 downloadQuran:38 job:40 left:42 stopQuranDownload:65 offlineSaved:67 shell:68 removeOfflineQuran:74 offlineProgressHTML:79 showOfflineProgress:80 showOfflineQuran:82 box:83 onTab:84 left:87 part:89 removable:90

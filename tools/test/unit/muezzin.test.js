@@ -279,7 +279,9 @@ run(async () => {
     assert.strictEqual(await page.locator('[data-karsilastir]').count(), 0);
     await page.click('[data-mzoku="0"]'); await page.waitForSelector('[data-mzoku="0"].kaydediyor');
     assert.ok(await page.isDisabled('#mzHepsi') && await page.isDisabled('.mz-kart [data-ses] >> nth=1') && await page.isDisabled('.ezber-ust [data-ses]'));
-    await page.click('[data-mzoku="0"]'); await page.waitForSelector('#mzHepsi:not([disabled])');
+    await page.click('[data-mzadim="2"]'); await page.waitForSelector('[data-mzadim="2"].aktif');   // redrawn during the check
+    assert.ok(await page.isDisabled('#mzHepsi'));
+    await page.evaluate(() => window.__media.recorders.at(-1).stop()); await page.waitForSelector('#mzHepsi:not([disabled])');
     await go('muezzinMetin', 'sehadet'); await page.evaluate(() => HarfSes.kaydet('dua:sehadet:0', new Blob(['a'], { type: 'audio/webm' })));
     await go('muezzinMetin', 'sehadet'); await page.waitForSelector('#mzHepsi');
     await page.click('[data-kayit-bas]'); await page.click('[data-kayit-dur]'); await page.waitForSelector('[data-karsilastir]');

@@ -152,6 +152,7 @@
       </section>
     </main>`;
     bindMuezzinHidden();
+    if (MUEZZIN_RECORDINGS) lockPlayback(true);   // redrawn while a line is still being checked
     const adimaGec = j => { S.mzAdim[x.id] = j; saveState(); renderScreen(); window.scrollTo(0, 0); };
     app.querySelectorAll('[data-mzadim]').forEach(b => b.onclick = () => adimaGec(+b.dataset.mzadim));
     const h = $('#mzHepsi'); if (h) h.onclick = () => playSequence(sesler, h, audio.backups);
