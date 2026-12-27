@@ -44,6 +44,8 @@
   let starting = false, warning = null;   // { k, text }
   const onRecordingScreen = () => ['harfSesleri', 'letterReview', 'duaRecord'].includes(screenStack[screenStack.length - 1][0]);
   const redraw = () => { if (onRecordingScreen()) renderScreen(); };
+  // A line saved after the learner already went back: the text and rehearsal screens must pick up the new take
+  const redrawText = () => { if (['muezzinMetin', 'muezzinProva'].includes(screenStack[screenStack.length - 1][0])) renderScreen(); };
   async function toggleRecording(k, done) {
     if (rec) { const same = rec.k === k; if (rec.r.state !== 'inactive') rec.r.stop(); if (same) return; }
     if (starting) return;
@@ -60,24 +62,28 @@
       r.onstop = async () => {
         stream.getTracks().forEach(x => x.stop()); clearTimeout(me.timer); if (rec === me) rec = null;
         if (me.cancelled) return;
+        if (me.timedOut) { warning = { k, text: t('Süre doldu (30 saniye); bu okuma kaydedilmedi. Tekrar oku ve bitince ⏹ düğmesine dokun.') }; toast(warning.text); return redraw(); }   // a cut-off line never replaces a take
         const blob = parts.length ? new Blob(parts, { type: r.mimeType || 'audio/webm' }) : null;
         const problem = blob ? await checkRecording(blob) : 'silent';
         let saved = false;
         if (problem) { warning = { k, text: PROBLEMS[problem]() }; toast(warning.text); }   // a bad take never replaces an earlier one
         else { try { await HarfSes.kaydet(k, blob); forgetOwnDua(k); saved = true; warning = null; toast(t('Kaydedildi ✓')); } catch (e) { toast(t('Kaydedilemedi: ') + (e.message || e)); } }
-        redraw(); if (saved && done) done();
+        redraw(); if (saved && isLine) redrawText(); if (saved && done) done();
       };
       HarfSes.dur(); r.start();   // nothing may play into the microphone
     } catch (e) {
       starting = false; stream.getTracks().forEach(x => x.stop());
       toast(t('Kayıt başlatılamadı.')); return redraw();
     }
-    rec = me; starting = false; warning = null; me.timer = setTimeout(() => me.r.state !== 'inactive' && me.r.stop(), isLine ? 30000 : 3000);   // a prayer line takes longer than a letter
+    rec = me; starting = false; warning = null; me.timer = setTimeout(() => { if (me.r.state === 'inactive') return; me.timedOut = isLine; me.r.stop(); }, isLine ? 30000 : 3000);   // a prayer line takes longer than a letter
     redraw();
   }
 
   // Leaving the screen drops a line that is still being read: half a line must not replace an earlier take
-  function cancelLine() { if (rec && rec.k.startsWith('dua:')) { rec.cancelled = true; if (rec.r.state !== 'inactive') rec.r.stop(); rec = null; } }
+  function cancelLine() {
+    if (!rec || !rec.k.startsWith('dua:') || rec.r.state === 'inactive') return;   // already stopped with ⏹: let it be saved
+    rec.cancelled = true; rec.r.stop(); rec = null; toast(t('Kayıt yarıda kaldı, kaydedilmedi.'));
+  }
 
   // ------------------------------------------------------------ the teacher's own take only, never a shipped recording
   // true: playing, false: it cannot be played, null: nothing was asked of it (stopped, or a recording started meanwhile)
@@ -190,13 +196,12 @@
 
   // ------------------------------------------------------------ recording screen
   let jumpTo = null;   // key of the cell to scroll to after "next unrecorded"
-  const counts = () => { const all = items(), mine = all.filter(x => HarfSes.kendi(x.k)); return { all, mine, approved: mine.filter(x => HarfSes.approved(x.k)).length }; };
+  // Letters (with syllables) and prayer lines are two separate jobs: progress and review cover only the open one
+  const counts = dua => { const all = items().filter(x => (x.tab === 'dua') === dua), mine = all.filter(x => HarfSes.kendi(x.k)); return { all, mine, missing: all.filter(x => !HarfSes.kendi(x.k)), approved: mine.filter(x => HarfSes.approved(x.k)).length }; };
   EKRAN.harfSesleri = function (activeTab = 'harf') {
     if (waitForRecordings(t('Harf seslerini kaydet'))) return;
-    const { all, mine } = counts();
-    // letters and prayer lines are two separate jobs: the progress shown is that of the open one
-    const group = all.filter(x => (x.tab === 'dua') === (activeTab === 'dua')), groupMine = group.filter(x => HarfSes.kendi(x.k)), missing = group.filter(x => !HarfSes.kendi(x.k));
-    const approved = groupMine.filter(x => HarfSes.approved(x.k)).length;
+    const D = window.LetterSet, dua = activeTab === 'dua', { all, mine, missing, approved } = counts(dua);
+    const every = items(), anyRecorded = every.some(x => HarfSes.kendi(x.k));   // the zip holds every recording on the phone
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { });   // ask the browser not to evict the recordings
     const cell = x => {
       const own = HarfSes.kendi(x.k), busy = rec && rec.k === x.k;
@@ -204,14 +209,14 @@
         <div class="ses-dugmeler"><button class="ses-kaydet" data-skayit="${x.k}" aria-label="${t('Kaydet')}">${busy ? '⏹' : '●'}</button>${own ? `<button data-hses="${x.k}" aria-label="${t('Dinle')}">▶</button><button data-ssil="${x.k}" aria-label="${t('Sil')}">🗑</button>` : ''}</div>
         ${warning && warning.k === x.k ? `<small class="rec-warning">${warning.text}</small>` : ''}</div>`;
     };
-    const tabCount = tab => `${all.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${all.filter(x => x.tab === tab).length}`;
+    const tabCount = tab => `${every.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${every.filter(x => x.tab === tab).length}`;
     app.innerHTML = `${pageHeader(t('Harf seslerini kaydet'))}<main>
       <article class="kart rec-summary"><p>${activeTab === 'dua' ? t('Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).') : t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
         <p class="soluk kucukyazi">${t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin.')}</p>
-        <p class="rec-count"><b>${t('{0}/{1} kaydedildi', groupMine.length, group.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(groupMine.length / group.length * 100)}%"></div></div>
+        <p class="rec-count"><b>${t('{0}/{1} kaydedildi', mine.length, all.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(mine.length / all.length * 100)}%"></div></div>
         ${missing.length ? `<button class="btn genis" id="recNext">${t('Sıradaki kaydedilmemiş')}</button>` : ''}
-        <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="letterReview" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
-          <button class="btn ikincil" id="recSend" ${mine.length ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
+        <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="${dua ? 'letterReview|dua' : 'letterReview'}" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
+          <button class="btn ikincil" id="recSend" ${anyRecorded ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
       <div class="sekmeler rec-tabs"><button class="${activeTab === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${tabCount('harf')})</button><button class="${activeTab === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${tabCount('hareke')})</button><button class="${activeTab === 'dua' ? 'aktif' : ''}" data-ssekme="dua">${t('Dualar')} (${tabCount('dua')})</button></div>
       ${activeTab === 'dua' ? duaTexts().map(d => `<h3 class="dua-title">${esc(d.ad)}</h3><div class="dua-lines">${duaItems(d).map(lineCard).join('')}</div>`).join('')
         : `<div class="ses-izgara ${activeTab}">${all.filter(x => x.tab === activeTab).map(cell).join('')}</div>`}</main>`;
@@ -227,10 +232,10 @@
   // ------------------------------------------------------------ review: the teacher hears their own recordings one by one
   let current = null, heard = null;   // key shown; key that was last played automatically
   let playable = null, replaying = false, autoplayTimer = null;   // key that could be played; going through approved takes again
-  EKRAN.letterReview = function () {
+  EKRAN.letterReview = function (group) {
     clearTimeout(autoplayTimer);
     if (waitForRecordings(t('Kontrol et'))) return;
-    const { mine, approved } = counts();
+    const { mine, approved } = counts(group === 'dua');
     if (!mine.length) { app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart"><p>${t('Henüz kayıt yok.')}</p></article></main>`; return; }
     let i = mine.findIndex(x => x.k === current);
     if (i < 0) i = mine.findIndex(x => !HarfSes.approved(x.k));   // resume at the first one not yet approved

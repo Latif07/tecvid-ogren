@@ -235,5 +235,59 @@ run(async () => {
     assert.deepStrictEqual(errors, []);
     await context.close();
   });
+
+  const DUA = 'dua:d-salli:0';
+  const lineButton = `[data-skayit="${DUA}"]`;
+
+  await check('leaving cancels a take still being read and says so; a take stopped with ⏹ is kept and the text screen shows it', async () => {
+    const { page, context, go, errors } = await open();
+    await go('muezzinMetin', 'd-salli'); await page.click('#mzAddAudio'); await page.waitForSelector('.dua-line');
+    await page.click(lineButton); await page.waitForSelector('.dua-line.kayitta'); await page.click('.ust .geri');
+    await toast(page, /yarıda kaldı/);
+    await page.click('#mzAddAudio'); await page.waitForSelector('.dua-line');
+    await page.click(lineButton); await page.waitForSelector('.dua-line.kayitta');
+    await page.evaluate(b => { document.querySelector(b).click(); document.querySelector('.ust .geri').click(); }, lineButton);   // ⏹ and back at once
+    await page.waitForSelector('.mz-kart [data-ses^="blob:"]');
+    const first = await page.getAttribute('.mz-kart [data-ses]', 'data-ses');
+    // redo the same way: the screen must not keep the revoked URL
+    await page.click('#mzAddAudio'); await page.waitForSelector('.dua-line'); await page.click(lineButton); await page.waitForSelector('.dua-line.kayitta');
+    await page.evaluate(b => { document.querySelector(b).click(); document.querySelector('.ust .geri').click(); }, lineButton);
+    await page.waitForFunction(old => { const b = document.querySelector('.mz-kart [data-ses]'); return b && b.dataset.ses !== old; }, first);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
+  await check('a line cut off by the 30 second limit warns and keeps the earlier take', async () => {
+    const { page, context, go, errors } = await open({}, { init: () => { const real = window.setTimeout.bind(window); window.setTimeout = (f, ms, ...a) => real(f, ms === 30000 && window.__short ? 50 : ms, ...a); } });
+    await go('duaRecord', 'd-salli'); await page.waitForSelector('.dua-line');
+    await page.evaluate(k => HarfSes.kaydet(k, new Blob(['old'], { type: 'audio/webm' })), DUA);
+    await page.evaluate(() => { window.__short = true; }); await page.click(lineButton);
+    await page.waitForSelector('.dua-line .rec-warning');
+    assert.match(await page.textContent('.dua-line .rec-warning'), /Süre doldu/);
+    assert.strictEqual(await page.evaluate(async k => (await HarfSes.al(k)).text(), DUA), 'old');
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
+  await check('play buttons are locked while a line is checked; Compare only for a clip that is the whole text; small buttons are 44px', async () => {
+    const { page, context, go, errors } = await open({ mzAdim: { 'd-salli': 1 } });
+    await go('muezzinMetin', 'd-salli'); await page.waitForSelector('#mzAddAudio');
+    assert.ok((await page.locator('#mzAddAudio').boundingBox()).height >= 44);
+    await page.evaluate(async () => { for (let i = 0; i < 3; i++) await HarfSes.kaydet(`dua:d-salli:${i}`, new Blob(['a'], { type: 'audio/webm' })); });
+    await go('muezzinMetin', 'd-salli'); await page.waitForSelector('#mzHepsi');
+    await page.click('[data-kayit-bas]'); await page.click('[data-kayit-dur]'); await page.waitForSelector('[data-kayit-paylas]');
+    assert.strictEqual(await page.locator('[data-karsilastir]').count(), 0);
+    await page.click('[data-mzoku="0"]'); await page.waitForSelector('[data-mzoku="0"].kaydediyor');
+    assert.ok(await page.isDisabled('#mzHepsi') && await page.isDisabled('.mz-kart [data-ses] >> nth=1') && await page.isDisabled('.ezber-ust [data-ses]'));
+    await page.click('[data-mzoku="0"]'); await page.waitForSelector('#mzHepsi:not([disabled])');
+    await go('muezzinMetin', 'sehadet'); await page.evaluate(() => HarfSes.kaydet('dua:sehadet:0', new Blob(['a'], { type: 'audio/webm' })));
+    await go('muezzinMetin', 'sehadet'); await page.waitForSelector('#mzHepsi');
+    await page.click('[data-kayit-bas]'); await page.click('[data-kayit-dur]'); await page.waitForSelector('[data-karsilastir]');
+    await go('muezzinProva', 0); await page.waitForSelector('[data-git^="muezzinMetin|"]');
+    assert.ok((await page.locator('button.lejant-ac[data-git^="muezzinMetin|"]').boundingBox()).height >= 44);
+    await go('gizlilik'); assert.match(await page.textContent('main'), /Dualara kendi eklediğin sesler bu cihazda kalır/);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
 });
 

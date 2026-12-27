@@ -188,15 +188,26 @@ run(async () => {
     const b = '[data-skayit="dua:d-tahiyyat:1"]';
     await page.click(b); await page.waitForSelector('.dua-line.kayitta'); await page.click(b); await page.waitForSelector('[data-ssil="dua:d-tahiyyat:1"]');
     assert.match(await page.textContent('.rec-summary'), new RegExp(`1/${total} kaydedildi`));
-    await page.click('[data-git="letterReview"]'); await page.waitForFunction(() => window.__media.played.some(u => u.startsWith('blob:')));
-    assert.match(await page.textContent('.review-name'), /Ettehiyyâtü · 2\. satır/);
+    // a letter take must not show up in the dua review, nor enable it
+    await page.evaluate(async () => { await HarfSes.kaydet('h:ا', new Blob(['a'], { type: 'audio/webm' })); });
+    await page.click('[data-git="letterReview|dua"]'); await page.waitForFunction(() => window.__media.played.some(u => u.startsWith('blob:')));
+    assert.match(await page.textContent('.review-card'), /0\/1 onaylandı · 1\/1[\s\S]*Ettehiyyâtü · 2\. satır/);
     await page.click('#reviewApprove'); await page.waitForSelector('#recSend');
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#recSend')]);
     const zip = unzip(require('fs').readFileSync(await download.path()));
-    assert.deepStrictEqual(Object.keys(zip).sort(), ['d-tahiyyat-1.webm', 'manifest.json']);
-    assert.deepStrictEqual(JSON.parse(zip['manifest.json']).entries, [{ key: 'dua:d-tahiyyat:1', file: 'd-tahiyyat-1.webm', type: 'audio/webm', approved: true }]);
+    assert.deepStrictEqual(Object.keys(zip).sort(), ['d-tahiyyat-1.webm', 'h-0627.webm', 'manifest.json']);
+    assert.deepStrictEqual(JSON.parse(zip['manifest.json']).entries.filter(e => e.key.startsWith('dua:')), [{ key: 'dua:d-tahiyyat:1', file: 'd-tahiyyat-1.webm', type: 'audio/webm', approved: true }]);
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
+
+  await check('each tab reviews only its own takes', async () => {
+    const { page, context, errors } = await open();
+    await page.evaluate(() => HarfSes.kaydet('h:ا', new Blob(['a'], { type: 'audio/webm' })));
+    await page.click('[data-ssekme="dua"]'); await page.waitForSelector('.dua-line');
+    assert.ok(await page.isDisabled('[data-git="letterReview|dua"]'));
+    assert.ok(!(await page.isDisabled('#recSend')));
     assert.deepStrictEqual(errors, []);
     await context.close();
   });
 });
-

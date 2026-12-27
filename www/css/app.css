@@ -530,6 +530,7 @@ body.cocuk-modu .alt-menu button { font-size: .8rem; } body.cocuk-modu .alt-menu
 .review-card .review-glyph.line { font-size: 2rem; line-height: 2; }
 .review-card .review-name { font-size: 1.25rem; font-weight: 800; margin: 0 0 8px; }
 .review-card .btn.genis { min-height: 52px; margin-top: 8px; }
+.sesbtn:disabled { opacity: .4; }
 .sekmeler.rec-tabs button { flex: 1 1 0; white-space: normal; line-height: 1.25; }
 .dua-lines { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .dua-title { margin: 18px 0 0; }

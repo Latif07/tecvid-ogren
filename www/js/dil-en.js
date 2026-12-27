@@ -2738,5 +2738,8 @@ window.__EN_SOZLUK = {
 "Bu metnin kaydı henüz yok.": "This text has no recording yet.",
 "Metni aç": "Open the text",
 "Maşallah!": "Mashallah!",
-"Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).": "Read the duas line by line: start with ●, read clearly and correctly, finish with ⏹ (30 seconds at most)."
+"Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).": "Read the duas line by line: start with ●, read clearly and correctly, finish with ⏹ (30 seconds at most).",
+"Dualara kendi eklediğin sesler bu cihazda kalır; sen “Kayıtları gönder” ile paylaşmadıkça hiçbir yere gitmez. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.": "Audio you add to the prayers stays on this device; it goes nowhere unless you share it with “Send recordings”. To delete it, open the text and tap “Delete” on the “Edit the recordings” screen.",
+"Süre doldu (30 saniye); bu okuma kaydedilmedi. Tekrar oku ve bitince ⏹ düğmesine dokun.": "Time is up (30 seconds); this reading was not saved. Read it again and tap ⏹ when you finish.",
+"Kayıt yarıda kaldı, kaydedilmedi.": "The recording was interrupted and not saved."
 };

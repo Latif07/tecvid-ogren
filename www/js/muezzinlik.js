@@ -115,6 +115,7 @@
     if (x.kuran && DIL !== 'en' && !MEAL['tr' + x.kuran[0][0]]) loadMuezzin(x, 'muezzinMetin');
     const d = muezzinStatus(x.id), l = MZ(muezzinTrack(x)).M, i = l.indexOf(x), sonraki = l[i + 1];
     const audio = textAudio(satirlar), sesler = audio.urls, complete = audio.count === satirlar.length;
+    const whole = complete && sesler.length === 1 ? sesler[0] : '';   // "Karşılaştır" plays one clip: offered only when it is the whole text
     const recordable = !!x.satir && (DUA_SES[x.id] || 0) < x.satir.length;   // no shipped recording: a teacher can record it here
     const ADIM = [t('Dinle'), t('Bakarak'), t('Yarısı'), t('Ezberden')];
     S.mzAdim = S.mzAdim || {};
@@ -136,10 +137,10 @@
         ${x.not ? `<p class="mz-not">ℹ️ ${esc(x.not)}</p>` : ''}
         <p>${yonerge}</p>
         ${adim >= 1 ? `<p class="kucukyazi"><b>${t('{0}/{1} satır doğru', dogruSay, satirlar.length)}</b></p>` : ''}
-        ${sesler.length ? `<button class="btn genis mz-dinle" id="mzHepsi">${complete ? t('▶ Tamamını dinle') : t('▶ Dinle')}</button>` : ''}
+        ${sesler.length ? `<button class="btn genis mz-listen" id="mzHepsi">${complete ? t('▶ Tamamını dinle') : t('▶ Dinle')}</button>` : ''}
         <div class="satir sola">${adim === 0 ? `<button class="btn ikincil" id="mzDinledim">${sesler.length ? t('Dinledim, sonraki adım ›') : t('Kayıtsız devam et ›')}</button>` : ''}
           ${recordable ? `<button class="lejant-ac" id="mzAddAudio">🎙️ ${sesler.length ? t('Ses kayıtlarını düzenle') : t('Bu metne ses ekle')}</button>` : ''}</div>
-        ${adim === 0 && recordable && !sesler.length ? '' : recordingHTML('mz-' + x.id, sesler[0] || '')}${sesler[0] ? `<span hidden data-yedek data-ses="${sesler[0]}"></span>` : ''}
+        ${adim === 0 && recordable && !sesler.length ? '' : recordingHTML('mz-' + x.id, whole)}${whole ? `<span hidden data-yedek data-ses="${whole}"></span>` : ''}
       </section>
       ${satirlar.map((s_, j) => muezzinLineHTML(s_, j, sev, okuma ? { tamam: MZT.tamam[j], html: MZT.html[j] } : null)).join('')}
       <section class="kart">
@@ -166,6 +167,8 @@
     }));
   };
   let MUEZZIN_RECORDINGS = null;
+  // Nothing may play into the microphone while a line is being checked
+  const lockPlayback = on => app.querySelectorAll('[data-ses], [data-karsilastir], #mzHepsi, #mzProvaDinle').forEach(b => { b.disabled = on; });
   async function readMuezzinLine(x, satirlar, j, btn, bitince) {
     if (MUEZZIN_RECORDINGS) { if (MUEZZIN_RECORDINGS.btn === btn) MUEZZIN_RECORDINGS.rec.stop(); return; }
     const s_ = satirlar[j], kutu = $('#mzSonuc' + j); if (!kutu) return;
@@ -175,13 +178,13 @@
     if (!s_.parca && !ref) return toast(t('Bu satır için değerlendirme yok.'));
     let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
     stopAudio(); O.modelAc().catch(() => { });
-    const parca = [], rec = new MediaRecorder(akis); MUEZZIN_RECORDINGS = { rec, btn };
+    const parca = [], rec = new MediaRecorder(akis); MUEZZIN_RECORDINGS = { rec, btn }; lockPlayback(true);
     btn.textContent = '⏹ ' + t('Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor');
     kutu.innerHTML = `<p class="soluk">🎙️ ${t('Dinliyorum… Satırı oku, bitince ⏹ düğmesine dokun.')}</p>`;
     const kelime = s_.ar.split(' ').length, zaman = setTimeout(() => rec.state !== 'inactive' && rec.stop(), Math.min(29, Math.round(kelime * 1.6 + 5)) * 1000);
     rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
     rec.onstop = async () => {
-      clearTimeout(zaman); akis.getTracks().forEach(z => z.stop()); MUEZZIN_RECORDINGS = null;
+      clearTimeout(zaman); akis.getTracks().forEach(z => z.stop()); MUEZZIN_RECORDINGS = null; lockPlayback(false);
       btn.classList.remove('kirmizi-btn', 'kaydediyor'); btn.textContent = t('Değerlendiriliyor…'); btn.disabled = true;
       kutu.innerHTML = `<p class="soluk">${t('Kontrol ediliyor…')}</p>`;
       let html;
