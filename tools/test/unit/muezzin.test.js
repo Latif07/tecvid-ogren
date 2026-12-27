@@ -291,5 +291,21 @@ run(async () => {
     assert.deepStrictEqual(errors, []);
     await context.close();
   });
+
+  await check('Listen stays on screen on every step of a text, however far it is scrolled, and in the rehearsal', async () => {
+    const { page, context, go, errors } = await open();
+    const onScreen = async id => { const b = await page.locator(`.mz-alt #${id}`).boundingBox(); assert.ok(b && b.height >= 48 && b.y >= 0 && b.y + b.height <= 844, id + JSON.stringify(b)); };
+    await go('muezzinMetin', 'ayetelKursi'); await page.waitForSelector('#mzHepsi', { timeout: 15000 });
+    for (const step of [0, 1, 2, 3]) {
+      await page.click(`[data-mzadim="${step}"]`); await page.waitForSelector(`[data-mzadim="${step}"].aktif`);
+      await onScreen('mzHepsi'); await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await onScreen('mzHepsi');
+    }
+    const last = await page.locator('main .kart').last().boundingBox(), bar = await page.locator('.mz-alt').boundingBox();
+    assert.ok(last.y + last.height <= bar.y + 1, 'the bar hides the end of the page');
+    await go('muezzinProva', await page.evaluate(() => window.MUEZZIN.AKIS.indexOf('ayetelKursi'))); await page.waitForSelector('#mzProvaDinle', { timeout: 15000 });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await onScreen('mzProvaDinle');
+    assert.deepStrictEqual(errors, []);
+    await context.close();
+  });
 });
 

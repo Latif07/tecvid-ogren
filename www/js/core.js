@@ -449,7 +449,7 @@
     let akis;
     try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); }
     catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
-    if (ses) { ses.pause(); ses = null; }
+    stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();   // nothing may play into the microphone
     const parcalar = [];
     recorder = new MediaRecorder(akis); recordingKey = anahtar; RECORDINGS['_kari_' + anahtar] = kariUrl;
     recorder.ondataavailable = e => { if (e.data && e.data.size) parcalar.push(e.data); };

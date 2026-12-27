@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.141';
+  const SURUM = '1.0.142';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.142', t: '2026-12-27', sa: '23:00', l: [
+      'Ezberin her adımında büyük Dinle düğmesi',
+      'Ses kayıt ekranında yedek alma hatırlatması',
+    ] },
     { s: '1.0.141', t: '2026-12-27', sa: '19:00', l: [
       'Ezber: dua ve müezzinlik metinlerinde ilk adım artık Dinle',
       'Hazır kaydı olmayan metinlere kendi telefonunda ses ekleyebilirsin',
