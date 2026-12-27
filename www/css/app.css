@@ -917,6 +917,13 @@ main.ez-ekran { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
 .ez-yan span { font-size: 1.25rem; line-height: 1; }
 .ez-yan.caliyor { color: var(--altin); }
 .ez-yan.bos { visibility: hidden; }
+.ez-dinle { justify-self: center; min-width: 104px; min-height: 56px; padding: 0 16px; border-radius: 28px; border: 2px solid var(--ana); background: var(--kart); color: var(--ana); font-size: 1rem; font-weight: 750; white-space: nowrap; }
+.ez-dinle.caliyor { background: var(--kotu); border-color: var(--kotu); color: #fff; }
+.ez-dinle:disabled { opacity: .4; }
+main.mz-dinlemeli { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.mz-alt { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--kart); border-top: 1px solid var(--cizgi); padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); }
+.mz-alt .btn.genis { display: block; max-width: 520px; min-height: 52px; margin: 0 auto; font-size: 1.05rem; }
+body:has(.mz-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .ez-mik { width: 76px; height: 76px; border-radius: 50%; border: 6px solid var(--iyi-bg); background: var(--ana-btn, var(--ana)); color: #fff; font-size: 1.7rem; line-height: 1; touch-action: manipulation; }
 .ez-mik.kaydediyor { background: var(--kotu); border-color: var(--kotu-bg); font-size: .9rem; font-weight: 700; animation: nabiz 1.2s infinite; }
 .ez-mik.ez-ileri { width: auto; height: 56px; border-radius: 28px; padding: 0 22px; font-size: 1rem; font-weight: 750; border-width: 0; }

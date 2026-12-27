@@ -197,6 +197,21 @@ run(async () => {
     await context.close();
   });
 
+  await check('every step has a large Dinle in the bottom bar; it is locked while the microphone listens and playback stops first', async () => {
+    const { page, context, go } = await open({ ayar: Object.assign({}, STATE.ayar, { ezberHedef: 2 }), ezber: { 112: { a: 2, tam: false, eklendi: now - DAY, bitti: 0, son: now - DAY, vade: now + DAY, kutu: 0 }, 113: { a: 5, tam: true, eklendi: now - 40 * DAY, bitti: now - 30 * DAY, son: now - 9 * DAY, vade: now - DAY, kutu: 3 } } });
+    const large = async () => { const b = await page.locator('#canliBar #ezDinle').boundingBox(); assert.ok(b && b.height >= 48 && b.y + b.height <= 844, JSON.stringify(b)); assert.match(await page.textContent('#ezDinle'), /▶ Dinle/); };
+    await go('ezberCalis', 112, 'yeni', 3); await page.waitForSelector('#ezDinle');
+    const steps = await page.locator('[data-ez-adim]').count(); assert.strictEqual(steps, 3);
+    for (let i = 0; i < steps; i++) { await page.click(`[data-ez-adim="${i}"]`); await large(); await page.mouse.wheel(0, 600); await large(); }
+    await page.click('[data-ez-adim="1"]'); await page.click('#ezDinle'); assert.match(await page.textContent('#ezDinle'), /Durdur/);
+    await page.click('#canliDur'); await page.waitForFunction(() => /Durdur/.test(document.querySelector('#ezMikYazi').textContent));
+    assert.ok(await page.isDisabled('#ezDinle'));
+    assert.match(await page.textContent('#ezDinle'), /▶ Dinle/);
+    assert.strictEqual(await page.locator('.ez-ayet.calan').count(), 0);
+    await go('ezberCalis', 113, 'tekrar'); await page.waitForSelector('#ezDinle'); await large();
+    await context.close();
+  });
+
   await check('live tracking: skip a stuck word, unreliable speech does not advance, long result uses "at the end" colouring', async () => {
     const { page, context, go } = await open({ ayar: Object.assign({}, STATE.ayar, { ezberHedef: 5, canliSonuc: 'son' }) });
     await startReading(page, go, 112, 1);

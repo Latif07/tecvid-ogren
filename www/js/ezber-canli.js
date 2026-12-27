@@ -454,7 +454,7 @@
     <div class="ez-alt" id="canliBar"><p class="canli-durum">${Z.adim === 0 ? t('Dinledikten sonra sonraki adıma geç.') : t('Mikrofona dokun ve oku.')}</p>
       ${listening ? `<div class="ez-repeat" role="group" aria-label="${t('Her ayet kaç kez okunsun?')}"><span>${t('Her ayet kaç kez okunsun?')}</span><div>${repeatChips}</div></div>` : ''}
       <div class="ez-alt-dugmeler">
-        ${Z.adim === 0 ? `<button class="ez-yan" id="ezIleriAlt"><span aria-hidden="true">›</span>${t('Sonraki')}</button>` : `<button class="ez-yan" id="ezDinle"><span aria-hidden="true">▶</span>${t('Dinle')}</button>`}
+        ${Z.adim === 0 ? `<button class="ez-yan" id="ezIleriAlt"><span aria-hidden="true">›</span>${t('Sonraki')}</button>` : `<button class="ez-dinle" id="ezDinle">▶ ${t('Dinle')}</button>`}
         ${Z.adim === 0 ? `<button class="ez-mik ez-ileri" id="ezDinle">▶ ${t('Dinle')}</button>` : `<div class="ez-mik-kap"><button class="ez-mik" id="canliDur" aria-label="${t('Oku')}">🎙️</button><span class="ez-mik-yazi" id="ezMikYazi">${t('Oku')}</span></div>`}
         ${gizliAdim ? `<button class="ez-yan" id="ezGoz"><span aria-hidden="true">👁</span>${t('Göz at')}</button>` : '<span class="ez-yan bos"></span>'}
       </div></div>`;
@@ -490,13 +490,19 @@
     app.querySelectorAll('.ez-kart .kelime.gizli').forEach(k => k.onclick = ev => { if (LIVE || !k.classList.contains('gizli')) return; ev.stopPropagation(); k.classList.remove('gizli'); k.classList.add('canli-bakildi'); Z.bakis++; });
     // Dinle: aralıktaki ayetler sırayla, her biri seçilen sayıda
     // from: first ayah to play (0 = the whole range). Listening step: every ayah is repeated `tekrar` times and playback continues with the following ayahs of the range.
+    const etiket = b_ => { b_.textContent = b_.classList.contains('caliyor') ? '⏹ ' + t('Durdur') : '▶ ' + t('Dinle'); };
+    const dinleDur = () => {
+      if (Z.calma) { Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; }
+      stopAudio(); const b_ = $('#ezDinle'); if (b_) { b_.classList.remove('caliyor'); etiket(b_); }
+      document.querySelectorAll('.ez-ayet.calan').forEach(y => y.classList.remove('calan'));
+    };
+    let micBusy = false;   // preparing, listening or evaluating: nothing may play into the microphone
     const dinleBaslat = (from, btn) => {
       if (Z.calma) { Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; stopAudio(); }
-      if (LIVE) return;
+      if (LIVE || micBusy) return;
       const bas_ = from || okBas, eko = Z.adim === 0 && S.ayar.ezPay !== false, liste = onekAktif && !from ? [0] : [];
       for (let a = bas_; a <= okBit; a++) for (let k = 0; k < tekrar; k++) liste.push(a);
       const is = { iptal: false }; Z.calma = is; btn.classList.add('caliyor'); let j = 0;
-      const etiket = b_ => { if (Z.adim === 0 && b_.classList.contains('ez-mik')) b_.textContent = b_.classList.contains('caliyor') ? '⏹ ' + t('Durdur') : '▶ ' + t('Dinle'); };
       etiket(btn);
       const sil = () => document.querySelectorAll('.ez-ayet.calan').forEach(y => y.classList.remove('calan'));
       const bitir = () => { if (is.durdur) is.durdur(); if (Z.calma === is) Z.calma = null; btn.classList.remove('caliyor'); etiket(btn); sil(); };
@@ -527,7 +533,7 @@
     };
     $('#ezDinle').onclick = ev => {
       const btn = ev.currentTarget;
-      if (Z.calma) { Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; stopAudio(); btn.classList.remove('caliyor'); if (Z.adim === 0 && btn.classList.contains('ez-mik')) btn.textContent = '▶ ' + t('Dinle'); document.querySelectorAll('.ez-ayet.calan').forEach(y => y.classList.remove('calan')); return; }
+      if (Z.calma) return dinleDur();
       dinleBaslat(0, btn);
     };
     // Verse number: start listening from that ayah (repeats and continues in the listening step)
@@ -547,12 +553,13 @@
       const [ic, yazi, sinif] = { bos: ['🎙️', t('Oku'), ''], hazirlaniyor: ['…', t('Hazırlanıyor…'), 'bekliyor'], dinliyor: ['⏹', t('Durdur'), 'kaydediyor'], degerlendiriyor: ['…', t('Değerlendiriliyor…'), 'bekliyor'], tekrar: ['🎙️', t('Tekrar oku'), ''] }[d];
       m.textContent = ic; m.setAttribute('aria-label', yazi); m.classList.remove('kaydediyor', 'bekliyor'); if (sinif) m.classList.add(sinif); m.disabled = sinif === 'bekliyor';
       if (y) y.textContent = yazi;
+      micBusy = !['bos', 'tekrar'].includes(d); const dn = $('#ezDinle'); if (dn) dn.disabled = micBusy;
     };
     Z.ayetSonuc = Z.ayetSonuc || {};
     // tek: "Bu ayeti tekrar oku" → yalnız o ayet dinlenir; diğer ayetlerin sonucu ve görünümü olduğu gibi kalır
     async function ezOkuBasla(bas, tek) {
       if (LIVE) await stopLive(true);
-      if (Z.calma) { Z.calma.iptal = true; Z.calma = null; stopAudio(); }
+      dinleDur();
       const sonucYer = $('#ezSonuc'); if (!sonucYer) return;
       sonucYer.innerHTML = '';
       if (bas === 0) { bas = okBas; tek = false; }   // önceki sûrenin ayeti tek başına okunmaz: bağlama baştan

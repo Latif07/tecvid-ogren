@@ -56,8 +56,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## elifba-kitap.js (211 satır)
 Üst düzey: BOOK_EN:5 BOOK_LETTERS:7 BOOK_THICK:9 BOOK_JOINING:10 BOOK_MARKS:11 BOOK_MUQATTAAT:13 BOOK_ALLAH:15 BOOK_DUAS:17 BOOK_SUN:18 bookBidi:20 BOOK_NAMES_EN:22 bookName:23 bookChips:24 bookPeltek:26 bookExtraHTML:28 bookRnd:29 bookPick:30 bookShuffle:31 bookAr:32 bookCons:33 bookVowel:34 bookLong:35 bookV:37 bookNasal:38 BOOK_DAGGER:39 bookHe:40 bookStop:42 bookTwo:46 bookOptions:48 bookWord:49 bookExamples:52 out:53 bookRuleQuestions:74 bookQuestions:105 readQ:107 findQ:108 ruleQs:109 gen:167 BOOK_PAGES:172 BOOK_SIMPLE:198 BOOK_GROUPS:209
 
-## ezber-canli.js (711 satır)
-Üst düzey: LIVE:7 TAKIP_HATA:8 alignPrefix:9 fuzzyMatch:21 liveTolerance:33 liveSpeedFactor:39 liveEnvironmentCheck:45 liveWords:52 liveElement:53 startLive:55 copyDiagnostics:108 echoVadOpen:114 echoVadWatch:121 liveThreshold:130 updateLiveStatus:135 liveProgress:144 liveSkipWord:156 writeLiveStatus:163 markLiveOrder:171 canliAc:176 liveStep:181 liveAyahDone:260 colorLiveAyah:275 stopLive:285 showLiveResult:302 liveBarHTML:320 resetLiveBar:321 EZ_UZUN:326 memorizationStepNames:328 readingThemeClass:330 readingFormatPanel:331 isBeginnerMemorizer:349 memorizationRange:350 openMemorization:356 memorizationTaskName:357 ezSettingsOpen:358 modelErrText:360 bindWordLatin:637 bindReading:651
+## ezber-canli.js (718 satır)
+Üst düzey: LIVE:7 TAKIP_HATA:8 alignPrefix:9 fuzzyMatch:21 liveTolerance:33 liveSpeedFactor:39 liveEnvironmentCheck:45 liveWords:52 liveElement:53 startLive:55 copyDiagnostics:108 echoVadOpen:114 echoVadWatch:121 liveThreshold:130 updateLiveStatus:135 liveProgress:144 liveSkipWord:156 writeLiveStatus:163 markLiveOrder:171 canliAc:176 liveStep:181 liveAyahDone:260 colorLiveAyah:275 stopLive:285 showLiveResult:302 liveBarHTML:320 resetLiveBar:321 EZ_UZUN:326 memorizationStepNames:328 readingThemeClass:330 readingFormatPanel:331 isBeginnerMemorizer:349 memorizationRange:350 openMemorization:356 memorizationTaskName:357 ezSettingsOpen:358 modelErrText:360 bindWordLatin:644 bindReading:658
 
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
@@ -83,8 +83,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
 
-## muezzinlik.js (417 satır)
-Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 duaKey:21 OWN_DUA:22 duaStoreReady:23 ownDuaLoaded:24 loadOwnDua:25 forgetOwnDua:32 waitForOwnDua:33 muezzinLines:39 MZF:55 muezzinPhonetic:56 loadMuezzin:57 muezzinLineHTML:64 textAudio:78 bindMuezzinHidden:79 MZT:108 MUEZZIN_PASS:109 MUEZZIN_RECORDINGS:170 lockPlayback:172 readMuezzinLine:173 DINLET:243 listeningHTML:244 bindListening:251 listeningStatus:279 readingLoading:283 prepareReading:284 RULE_NAMES:289 RULE_SECTIONS:296 ruleName:298 READING_RECORDS:299 reportHTML:300 PK_ADET:319 pkKelimeNo:320 pkOrnekler:321 pkVar:322 PK_KAT:324 saveReport:411
+## muezzinlik.js (418 satır)
+Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 duaKey:21 OWN_DUA:22 duaStoreReady:23 ownDuaLoaded:24 loadOwnDua:25 forgetOwnDua:32 waitForOwnDua:33 muezzinLines:39 MZF:55 muezzinPhonetic:56 loadMuezzin:57 muezzinLineHTML:64 textAudio:78 listenBar:80 bindMuezzinHidden:81 MZT:110 MUEZZIN_PASS:111 MUEZZIN_RECORDINGS:171 lockPlayback:173 readMuezzinLine:174 DINLET:244 listeningHTML:245 bindListening:252 listeningStatus:280 readingLoading:284 prepareReading:285 RULE_NAMES:290 RULE_SECTIONS:297 ruleName:299 READING_RECORDS:300 reportHTML:301 PK_ADET:320 pkKelimeNo:321 pkOrnekler:322 pkVar:323 PK_KAT:325 saveReport:412
 
 ## offline-quran.js (111 satır)
 Üst düzey: OFFLINE_WANTED:5 OFFLINE_SIZE:6 offlineFlag:7 offlineJob:8 offlineCache:10 offlineFiles:14 offlineMissing:23 appUpdating:26 appWorker:27 saveOfflineFile:28 downloadQuran:38 job:40 left:42 stopQuranDownload:65 offlineSaved:67 shell:68 removeOfflineQuran:74 offlineProgressHTML:79 showOfflineProgress:80 showOfflineQuran:82 box:83 onTab:84 left:87 part:89 removable:90

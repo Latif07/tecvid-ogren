@@ -76,6 +76,8 @@
   }
   // One button for everything that can be heard in a text; an ayah shown in parts plays once
   const textAudio = lines => { const heard = lines.filter(s => s.ses), once = heard.filter((s, i) => !i || s.ses !== heard[i - 1].ses); return { count: heard.length, urls: once.map(s => s.ses), backups: once.map(s => s.yedek) }; };
+  // Listening stays within reach however far the text is scrolled
+  const listenBar = (any, id, label) => any ? `<div class="mz-alt"><button class="btn genis" id="${id}">${label}</button></div>` : '';
   function bindMuezzinHidden() {
     app.querySelectorAll('.mz-kart .kelime.gizli').forEach(k => k.onclick = ev => { ev.stopPropagation(); k.classList.remove('gizli'); });
     app.querySelectorAll('.mz-ok-gizli').forEach(p => { const ac = () => p.classList.remove('mz-ok-gizli'); p.onclick = ac; p.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ac(); } }; });
@@ -131,13 +133,12 @@
       : t('Hepsi gizli. Her satırı ezberden 🎙️ ile oku. Hepsi ✓ olunca ezberlenmiş sayılır.');
     app.innerHTML = `${pageHeader(esc(x.ad))}
       <nav class="ez-adimlar" aria-label="${t('Adımlar')}" style="--n:4">${ADIM.map((ad, j) => { return `<button class="ez-adim ${j < adim || (d.tam && j === 3) ? 'tamam' : j === adim ? 'aktif' : ''}" data-mzadim="${j}" ${j === adim ? 'aria-current="step"' : ''}><span></span>${ad}</button>`; }).join('')}</nav>
-      <main>
+      <main class="${sesler.length ? 'mz-dinlemeli' : ''}">
       <section class="kart ezber-ust">
         <p class="soluk kucukyazi">${i + 1}/${l.length}${x.alt ? ' · ' + esc(x.alt) : ''} ${x.onay || !TEST_SURUM ? '' : `· <span class="rozet uyari">${t('Hoca onayı bekliyor')}</span>`}</p>
         ${x.not ? `<p class="mz-not">ℹ️ ${esc(x.not)}</p>` : ''}
         <p>${yonerge}</p>
         ${adim >= 1 ? `<p class="kucukyazi"><b>${t('{0}/{1} satır doğru', dogruSay, satirlar.length)}</b></p>` : ''}
-        ${sesler.length ? `<button class="btn genis mz-listen" id="mzHepsi">${complete ? t('▶ Tamamını dinle') : t('▶ Dinle')}</button>` : ''}
         <div class="satir sola">${adim === 0 ? `<button class="btn ikincil" id="mzDinledim">${sesler.length ? t('Dinledim, sonraki adım ›') : t('Kayıtsız devam et ›')}</button>` : ''}
           ${recordable ? `<button class="lejant-ac" id="mzAddAudio">🎙️ ${sesler.length ? t('Ses kayıtlarını düzenle') : t('Bu metne ses ekle')}</button>` : ''}</div>
         ${adim === 0 && recordable && !sesler.length ? '' : recordingHTML('mz-' + x.id, whole)}${whole ? `<span hidden data-yedek data-ses="${whole}"></span>` : ''}
@@ -150,7 +151,7 @@
         ${d.tam ? `<p class="soluk kucukyazi">${t('Ezberlendi. Sonraki tekrar: {0}', new Date(d.vade).toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR'))}</p>` : ''}
         <p class="soluk kucukyazi">📚 ${esc(x.kaynak || '')}</p>
       </section>
-    </main>`;
+    </main>${listenBar(sesler.length, 'mzHepsi', complete ? t('▶ Tamamını dinle') : t('▶ Dinle'))}`;
     bindMuezzinHidden();
     if (MUEZZIN_RECORDINGS) lockPlayback(true);   // redrawn while a line is still being checked
     const adimaGec = j => { S.mzAdim[x.id] = j; saveState(); renderScreen(); window.scrollTo(0, 0); };
@@ -215,14 +216,14 @@
     const satirlar = muezzinLines(x);
     if (!satirlar) { app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main><p class="soluk">${t('Yükleniyor…')}</p></main>`; loadMuezzin(x, 'muezzinProva'); return; }
     const git_ = k => { screenStack[screenStack.length - 1] = ['muezzinProva', [k]]; stopAudio(); renderScreen(); }, audio = textAudio(satirlar);
-    app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main>
+    app.innerHTML = `${pageHeader(t('🎭 Namaz sonrası provası'))}<main class="${audio.count ? 'mz-dinlemeli' : ''}">
       <div class="mz-adimlar">${A.map((k, j) => `<span class="${j < adim ? 'ok' : j === adim ? 'bugun' : ''}" title="${esc(findMuezzinItem(k).ad)}">${j + 1}</span>`).join('')}</div>
       <section class="kart">
         <h2>${adim + 1}. ${esc(x.ad)}</h2>
         ${x.not ? `<p class="mz-not">ℹ️ ${esc(x.not)}</p>` : ''}
         ${x.id === 'ayetelKursi' ? `<p class="mz-not">ℹ️ ${t('Cemaat sessizce okur; müezzin sesli de okuyabilir.')}</p>` : ''}
         <p class="soluk kucukyazi">${t('Ezberden söyle. Takılırsan kelimeye dokun ya da hepsini göster.')}</p>
-        ${audio.count ? `<button class="btn genis" id="mzProvaDinle">${t('▶ Dinle')}</button>` : `<p class="soluk kucukyazi">${t('Bu metnin kaydı henüz yok.')} <button class="lejant-ac" data-git="muezzinMetin|${x.id}">${t('Metni aç')}</button></p>`}
+        ${audio.count ? '' : `<p class="soluk kucukyazi">${t('Bu metnin kaydı henüz yok.')} <button class="lejant-ac" data-git="muezzinMetin|${x.id}">${t('Metni aç')}</button></p>`}
         <button class="lejant-ac" id="mzGoster">👁️ ${t('Hepsini göster')}</button>
       </section>
       ${satirlar.map((s, j) => muezzinLineHTML(s, j, 3)).join('')}
@@ -230,7 +231,7 @@
         ${adim > 0 ? `<button class="btn ikincil" id="mzOnceki">‹ ${t('Önceki')}</button>` : '<span></span>'}
         ${adim < A.length - 1 ? `<button class="btn" id="mzSonraki">${t('Sonraki')} ›</button>` : `<button class="btn" id="mzBitti">${t('Prova bitti ✓')}</button>`}
       </div>
-    </main>`;
+    </main>${listenBar(audio.count, 'mzProvaDinle', t('▶ Dinle'))}`;
     bindMuezzinHidden();
     const pd = $('#mzProvaDinle'); if (pd) pd.onclick = () => playSequence(audio.urls, pd, audio.backups);
     $('#mzGoster').onclick = () => { app.querySelectorAll('.mz-kart .kelime.gizli').forEach(k => k.classList.remove('gizli')); app.querySelectorAll('.mz-ok-gizli').forEach(p => p.classList.remove('mz-ok-gizli')); };
