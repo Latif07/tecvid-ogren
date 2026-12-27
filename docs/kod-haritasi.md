@@ -74,8 +74,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## kuran.js (814 satır)
 Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 readerRukuToday:16 markAyahRead:17 checkAyahGoal:22 READER_COLORS:27 koSure:28 markPageRead:29 saveLastReaderPosition:40 findBookmark:45 readerTopCard:47 REVELATION_ORDER:96 ayahScreenNoMeal:97 NOTE_VOICE_SECONDS:142 NOTE_VOICE:143 notesList:150 findNote:151 noteLocationName:152 refreshNotes:156 noteDialog:158 goToNote:200 readerTitle:241 surahPlayback:623 surahSettingsOpen:624 RECITER_OPEN:782 reciterHeader:783 bindReciterTab:789 RECITER_IN_TAB:790
 
-## letter-recording.js (285 satır)
-Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 duaTexts:34 duaItems:35 items:36 rec:43 starting:44 onRecordingScreen:45 redraw:46 toggleRecording:47 cancelLine:80 playOwn:84 loaded:91 waitForRecordings:92 CRC:100 crc32:101 buildZip:103 extensionOf:117 packRecordings:118 base64:129 sending:130 sendRecordings:131 warningHTML:157 lineCard:158 bindCells:166 jumpTo:192 counts:193 current:228 playable:229 openRecordingLink:276
+## letter-recording.js (290 satır)
+Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 duaTexts:34 duaItems:35 items:36 rec:43 starting:44 onRecordingScreen:45 redraw:46 redrawText:48 toggleRecording:49 cancelLine:83 playOwn:90 loaded:97 waitForRecordings:98 CRC:106 crc32:107 buildZip:109 extensionOf:123 packRecordings:124 base64:135 sending:136 sendRecordings:137 warningHTML:163 lineCard:164 bindCells:172 jumpTo:198 counts:200 current:233 playable:234 openRecordingLink:281
 
 ## mahrec.js (47 satır)
 Üst düzey: KANAL:6 WORDS:21 WORD_PAGE:26 VIDEO_NAMES:27 FEEL:29 PAGE:41 LETTER_ORDER:42 zaman:43 kelime:44
@@ -83,8 +83,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## muezzin.js (111 satır)
 Üst düzey: SELA_BAS:8 EZAN_ORTAK:9 EZAN_SON:16 DUA_KISA:20 AKIS:103 KAYNAKLAR:104
 
-## muezzinlik.js (413 satır)
-Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 duaKey:21 OWN_DUA:22 duaStoreReady:23 ownDuaLoaded:24 loadOwnDua:25 forgetOwnDua:32 waitForOwnDua:33 muezzinLines:39 MZF:55 muezzinPhonetic:56 loadMuezzin:57 muezzinLineHTML:64 textAudio:78 bindMuezzinHidden:79 MZT:108 MUEZZIN_PASS:109 MUEZZIN_RECORDINGS:168 readMuezzinLine:169 DINLET:239 listeningHTML:240 bindListening:247 listeningStatus:275 readingLoading:279 prepareReading:280 RULE_NAMES:285 RULE_SECTIONS:292 ruleName:294 READING_RECORDS:295 reportHTML:296 PK_ADET:315 pkKelimeNo:316 pkOrnekler:317 pkVar:318 PK_KAT:320 saveReport:407
+## muezzinlik.js (416 satır)
+Üst düzey: muezzinTrack:7 findMuezzinItem:8 MUEZZIN_INTERVALS:9 muezzinStatus:10 muezzinDue:11 markMuezzin:12 DUA_SES:19 duaKey:21 OWN_DUA:22 duaStoreReady:23 ownDuaLoaded:24 loadOwnDua:25 forgetOwnDua:32 waitForOwnDua:33 muezzinLines:39 MZF:55 muezzinPhonetic:56 loadMuezzin:57 muezzinLineHTML:64 textAudio:78 bindMuezzinHidden:79 MZT:108 MUEZZIN_PASS:109 MUEZZIN_RECORDINGS:169 lockPlayback:171 readMuezzinLine:172 DINLET:242 listeningHTML:243 bindListening:250 listeningStatus:278 readingLoading:282 prepareReading:283 RULE_NAMES:288 RULE_SECTIONS:295 ruleName:297 READING_RECORDS:298 reportHTML:299 PK_ADET:318 pkKelimeNo:319 pkOrnekler:320 pkVar:321 PK_KAT:323 saveReport:410
 
 ## offline-quran.js (111 satır)
 Üst düzey: OFFLINE_WANTED:5 OFFLINE_SIZE:6 offlineFlag:7 offlineJob:8 offlineCache:10 offlineFiles:14 offlineMissing:23 appUpdating:26 appWorker:27 saveOfflineFile:28 downloadQuran:38 job:40 left:42 stopQuranDownload:65 offlineSaved:67 shell:68 removeOfflineQuran:74 offlineProgressHTML:79 showOfflineProgress:80 showOfflineQuran:82 box:83 onTab:84 left:87 part:89 removable:90
@@ -95,7 +95,7 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## okunus-uret.js (143 satır)
 Üst düzey: LATIN_CFG:5 latinClusters:20 out:21 latinOfWord:36 cfg:37 lastV:38 push:39 lengthen:40 lengthenAs:41 vowelOf:42 LATIN_LETTER_NAMES:119 latinOfAyah:123 cfg:124 toks:133 out:134 latinOfSingleWord:139 cfg:140
 
-## privacy.js (70 satır)
+## privacy.js (71 satır)
 Üst düzey: PRIVACY_OK_KEY:4 privacyAccepted:5 rememberPrivacyOk:6 privacyLink:7 signUpConsentHTML:8 signUpConsentGiven:10 confirmGoogleSignIn:15 confirmRecordingSend:21
 
 ## ramadan.js (275 satır)
