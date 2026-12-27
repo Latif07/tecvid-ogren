@@ -212,7 +212,7 @@
     const tabCount = tab => `${every.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${every.filter(x => x.tab === tab).length}`;
     app.innerHTML = `${pageHeader(t('Harf seslerini kaydet'))}<main>
       <article class="kart rec-summary"><p>${activeTab === 'dua' ? t('Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).') : t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
-        <p class="soluk kucukyazi">${t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin.')}</p>
+        <p class="soluk kucukyazi">${t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin. Telefon verisi silinirse kayıtlar da gider; ara ara “Kayıtları gönder” ile yedek al.')}</p>
         <p class="rec-count"><b>${t('{0}/{1} kaydedildi', mine.length, all.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(mine.length / all.length * 100)}%"></div></div>
         ${missing.length ? `<button class="btn genis" id="recNext">${t('Sıradaki kaydedilmemiş')}</button>` : ''}
         <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="${dua ? 'letterReview|dua' : 'letterReview'}" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>

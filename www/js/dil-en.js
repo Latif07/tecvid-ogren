@@ -151,7 +151,7 @@ window.__EN_SOZLUK = {
     "Dosya indirildi: {0}. Bu dosyayı bize gönder.": "File downloaded: {0}. Send this file to us.",
     "Kayıtlar gönderilemedi.": "Could not send the recordings.",
     "Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).": "Read the letters and syllables one by one: start with ●, read once, clearly and with the correct articulation, finish with ⏹ (3 seconds at most).",
-    "Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin.": "Recordings stay only on this phone until you tap “Send recordings”. You can stop at any time and continue on the same phone, in the same browser.",
+    "Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin. Telefon verisi silinirse kayıtlar da gider; ara ara “Kayıtları gönder” ile yedek al.": "Recordings stay only on this phone until you tap “Send recordings”. You can stop at any time and continue on the same phone, in the same browser. If the phone’s data is cleared the recordings are lost too; back them up now and then with “Send recordings”.",
     "{0}/{1} kaydedildi": "{0}/{1} recorded",
     "{0} onaylandı": "{0} approved",
     "{0}/{1} onaylandı": "{0}/{1} approved",
