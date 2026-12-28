@@ -212,17 +212,17 @@
     const tabCount = tab => `${every.filter(x => x.tab === tab && HarfSes.kendi(x.k)).length}/${every.filter(x => x.tab === tab).length}`;
     app.innerHTML = `${pageHeader(t('Harf seslerini kaydet'))}<main>
       <article class="kart rec-summary"><p>${activeTab === 'dua' ? t('Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).') : t('Harfleri ve heceleri tek tek oku: ● ile başlat, bir kez açık ve doğru mahreçle oku, ⏹ ile bitir (en fazla 3 saniye).')}</p>
-        <p class="soluk kucukyazi">${t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin. Telefon verisi silinirse kayıtlar da gider; ara ara “Kayıtları gönder” ile yedek al.')}</p>
+        <p class="soluk kucukyazi">${PLAY_BUILD ? t('Kayıtlar yalnızca bu telefonda durur. İstediğin zaman bırakıp devam edebilirsin. Uygulama verisi silinirse kayıtlar da gider.') : t('Kayıtlar “Kayıtları gönder” diyene kadar yalnızca bu telefonda durur. İstediğin zaman bırakıp aynı telefondan, aynı tarayıcıdan devam edebilirsin. Telefon verisi silinirse kayıtlar da gider; ara ara “Kayıtları gönder” ile yedek al.')}</p>
         <p class="rec-count"><b>${t('{0}/{1} kaydedildi', mine.length, all.length)}</b> · ${t('{0} onaylandı', approved)}</p><div class="bar"><div class="iyi" style="width:${Math.round(mine.length / all.length * 100)}%"></div></div>
         ${missing.length ? `<button class="btn genis" id="recNext">${t('Sıradaki kaydedilmemiş')}</button>` : ''}
         <div class="rec-actions"><button class="btn ${missing.length ? 'ikincil' : ''}" data-git="${dua ? 'letterReview|dua' : 'letterReview'}" ${mine.length ? '' : 'disabled'}>✓ ${t('Kontrol et')}</button>
-          <button class="btn ikincil" id="recSend" ${anyRecorded ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button></div></article>
+          ${PLAY_BUILD ? '' : `<button class="btn ikincil" id="recSend" ${anyRecorded ? '' : 'disabled'}>📤 ${t('Kayıtları gönder')}</button>`}</div></article>
       <div class="sekmeler rec-tabs"><button class="${activeTab === 'harf' ? 'aktif' : ''}" data-ssekme="harf">${t('Harfler')} (${tabCount('harf')})</button><button class="${activeTab === 'hareke' ? 'aktif' : ''}" data-ssekme="hareke">${t('Harekeli heceler')} (${tabCount('hareke')})</button><button class="${activeTab === 'dua' ? 'aktif' : ''}" data-ssekme="dua">${t('Dualar')} (${tabCount('dua')})</button></div>
       ${activeTab === 'dua' ? duaTexts().map(d => `<h3 class="dua-title">${esc(d.ad)}</h3><div class="dua-lines">${duaItems(d).map(lineCard).join('')}</div>`).join('')
         : `<div class="ses-izgara ${activeTab}">${all.filter(x => x.tab === activeTab).map(cell).join('')}</div>`}</main>`;
     app.querySelectorAll('[data-ssekme]').forEach(b => b.onclick = () => switchScreen('harfSesleri', b.dataset.ssekme));
     bindCells();
-    const send = document.getElementById('recSend'); send.onclick = sendRecordings;
+    const send = document.getElementById('recSend'); if (send) send.onclick = sendRecordings;
     const next = document.getElementById('recNext');
     if (next) next.onclick = () => { jumpTo = missing[0].k; switchScreen('harfSesleri', missing[0].tab); };
     const target = jumpTo && app.querySelector(`[data-cell="${jumpTo}"]`);
@@ -243,8 +243,8 @@
     if (all) {
       replaying = false;
       app.innerHTML = `${pageHeader(t('Kontrol et'))}<main><article class="kart review-card"><h2>${t('Maşallah, {0} kaydın hepsi onaylandı.', mine.length)}</h2>
-        <button class="btn genis" id="recSend">📤 ${t('Kayıtları gönder')}</button><button class="btn ikincil genis" id="reviewRestart">${t('Baştan dinle')}</button></article></main>`;
-      document.getElementById('recSend').onclick = sendRecordings;
+        ${PLAY_BUILD ? '' : `<button class="btn genis" id="recSend">📤 ${t('Kayıtları gönder')}</button>`}<button class="btn ikincil genis" id="reviewRestart">${t('Baştan dinle')}</button></article></main>`;
+      if (!PLAY_BUILD) document.getElementById('recSend').onclick = sendRecordings;
       document.getElementById('reviewRestart').onclick = () => { current = mine[0].k; heard = null; replaying = true; renderScreen(); };
       return;
     }
@@ -279,7 +279,7 @@
   // ------------------------------------------------------------ direct link (?kayit=1) to hand the screen to a teacher
   // A child profile still passes the parent lock; a fresh install does not have to answer the welcome questions first
   function openRecordingLink() {
-    if (!/[?&]kayit(=1)?(&|$)/.test(location.search)) return false;
+    if (PLAY_BUILD || !/[?&]kayit(=1)?(&|$)/.test(location.search)) return false;
     if (isChildProfile()) { homePage(); askParentLock().then(opened => { if (opened) navigateTo('harfSesleri'); }); return true; }
     screenStack = [[AKTIF().yas ? homeRoot() : 'hosgeldin', []], ['harfSesleri', []]]; renderScreen();
     return true;

@@ -397,7 +397,7 @@
     const siradaki = U.find(u => !isPassed(u.id));
     const k = B() && B().kullanici();
     const heroFirst = homeHeroFirst();
-    app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
+    app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, PLAY_BUILD ? '' : `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
       <div class="home-arch ${heroFirst ? 'under-hero' : ''}"><p class="selam"><b>${AKTIF().ad ? t('Selâmün aleyküm, {0}', esc(AKTIF().ad)) : t('Selâmün aleyküm')}</b><small>${greetingByTime()} · ${new Date().toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></p><div class="home-ornament" aria-hidden="true">◆◇◆</div></div>
       <main class="${homeLayout().gizli.includes('gunluk') ? '' : 'has-hero'} ${heroFirst ? 'hero-top' : ''}">
         ${heroFirst ? homeCardHTML('gunluk') : ''}

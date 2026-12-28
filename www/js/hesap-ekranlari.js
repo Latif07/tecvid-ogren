@@ -117,12 +117,12 @@
         ${isChildProfile() ? '' : satir('seviyeTespit', t('Seviyeni yeniden belirle'), t('Kısa test; bildiğin bölümleri atla'))}
         ${S.ayar.mesk ? satir('mesk', t('Meşk'), t('Hoca okur, sen tekrar edersin')) : ''}
         ${isChildProfile() ? '' : satir('anaDuzenle', t('Ana sayfayı düzenle'), t('Kartlar, sıra ve hızlı erişim'))}
-        ${satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
+        ${PLAY_BUILD ? '' : satir('sinif', t('Sınıf (hoca–öğrenci)'), studentClasses().length ? studentClasses().map(c => esc(c.sinifAd || c.kod)).join(', ') : t('Katıl ya da sınıf aç'))}
       </section>
       <section class="kart ben-grup">
         ${satir('profiller', t('Profiller ve çocuk modu'), t('{0} profil · şu an: {1}', PR.liste.length, esc(AKTIF().ad || t('Profil 1')) + ' (' + (YAS_AD[AKTIF().yas] || '—') + ')'))}
         ${PR.liste.some(p => p.yas === 'kucuk' || p.yas === 'cocuk') ? satir('ebeveynOzet', t('Çocuk özeti'), t('Haftası, çalıştıkları, karıştırdığı harfler; paylaş')) : ''}
-        ${satir('hesap', k ? t('Hesabım') : t('Giriş yap / Hesap aç'), k ? esc(k.email || '') : t('İlerlemen kaybolmasın'))}
+        ${PLAY_BUILD ? '' : satir('hesap', k ? t('Hesabım') : t('Giriş yap / Hesap aç'), k ? esc(k.email || '') : t('İlerlemen kaybolmasın'))}
         ${satir('gizlilik', t('Gizlilik bilgisi'), t('Neler saklanır, kim görür, nasıl silinir'))}
       </section>
       ${isChildProfile() ? '' : introCard()}
@@ -132,7 +132,7 @@
         ${ayar('s', 'ses', t('Ses, kâri ve meşk'), esc(currentReciter().ad.split(' ').slice(-1)[0]) + ' · ' + (S.ayar.hiz || 1) + '×')}
         ${ayar('h', 'zil', t('Hatırlatma'), (S.ayar.hatirlat || {}).acik ? esc(S.ayar.hatirlat.saat || '') : t('Kapalı'))}
         ${ayar('d', 'dil', t('Dil / Language'), DIL === 'en' ? 'English' : 'Türkçe')}
-        ${ayar('y', 'bulut', t('Hesap ve yedek'), '')}
+        ${ayar('y', 'bulut', PLAY_BUILD ? t('Yedek') : t('Hesap ve yedek'), '')}
       </section>
       <p class="ben-dip soluk kucukyazi"><button class="link" data-git="yenilikler">${t('Yenilikler')}</button>${installable() ? ` · <button class="link" id="profilYukle">${t('Uygulama olarak yükle')}</button>` : ''}${FS() ? ` · <button class="link" data-git="indir">${t('İnternetsiz ses')}</button>` : ''} · ${esc(versionText())}</p>
     </main>`;
@@ -283,14 +283,14 @@
       <details class="kart ayar-bolum" data-bol="d"><summary><span class="ayar-ik">${IKON.dil}</span><span class="ayar-bas"><b>${t('Dil / Language')}</b><small>${DIL === 'en' ? 'English' : 'Türkçe'}</small></span></summary>
         <div class="ayar-govde">
         <div class="dil-sec"><button class="btn ${DIL === 'tr' ? '' : 'ikincil'}" data-dil="tr">Türkçe</button><button class="btn ${DIL === 'en' ? '' : 'ikincil'}" data-dil="en">English</button></div></div></details>
-      <details class="kart ayar-bolum" data-bol="y"><summary><span class="ayar-ik">${IKON.bulut}</span><span class="ayar-bas"><b>${t('Hesap ve yedek')}</b><small>${hk ? esc(hk.email || '') : t('Giriş yapılmadı')}</small></span></summary>
-        <div class="ayar-govde"><div class="satir sola"><button class="btn ${hk ? 'ikincil' : ''}" data-git="hesap">${hk ? t('Hesabım') : t('Giriş yap / Hesap aç')}</button>${hk ? `<button class="link tehlike-yazi" data-git="hesapSil">${t('Hesabımı sil')}</button>` : ''}</div><p style="margin-top:16px"><b>${t('Yedek')}</b></p><p>${t('İlerlemen ve geçmişin telefonda saklanır. Uygulamayı silmeden önce ya da yeni bir telefona geçerken yedeğini kopyalayıp bir yere (not, e-posta) kaydet.')}</p>
+      <details class="kart ayar-bolum" data-bol="y"><summary><span class="ayar-ik">${IKON.bulut}</span><span class="ayar-bas"><b>${PLAY_BUILD ? t('Yedek') : t('Hesap ve yedek')}</b><small>${PLAY_BUILD ? '' : hk ? esc(hk.email || '') : t('Giriş yapılmadı')}</small></span></summary>
+        <div class="ayar-govde">${PLAY_BUILD ? '' : `<div class="satir sola"><button class="btn ${hk ? 'ikincil' : ''}" data-git="hesap">${hk ? t('Hesabım') : t('Giriş yap / Hesap aç')}</button>${hk ? `<button class="link tehlike-yazi" data-git="hesapSil">${t('Hesabımı sil')}</button>` : ''}</div>`}<p style="margin-top:16px"><b>${t('Yedek')}</b></p><p>${t('İlerlemen ve geçmişin telefonda saklanır. Uygulamayı silmeden önce ya da yeni bir telefona geçerken yedeğini kopyalayıp bir yere (not, e-posta) kaydet.')}</p>
         <textarea id="yedek" rows="4" readonly aria-label="${t('Yedek verisi')}">${esc(yedek)}</textarea>
         <div class="satir sola"><button class="btn" id="kopyala">${t('Yedeği kopyala')}</button></div>
         <p>${t('Yedeği geri yüklemek için aşağıya yapıştır:')}</p>
         <textarea id="yukle" rows="3" placeholder="${t('Yedeği buraya yapıştır')}"></textarea>
         <div class="satir sola"><button class="btn ikincil" id="geriyukle">${t('Geri yükle')}</button></div><p style="margin-top:20px"><b>${t('Sıfırla')}</b></p><p>${t('Bu profilin ilerlemesi ve geçmişi silinir.')}</p><button class="btn tehlike" id="sifirla">${t('Bu profili sıfırla')}</button></div></details>
-      <details class="ayar-dip" data-bol="k"><summary>${t('Kaynaklar')}</summary><ul class="kaynak">${KAYNAK.map(k => `<li>${esc(k)}</li>`).join('')}</ul>
+      <details class="ayar-dip" data-bol="k"><summary>${t('Kaynaklar')}</summary><ul class="kaynak">${KAYNAK.filter(k => !(PLAY_BUILD && /Firebase/.test(k))).map(k => `<li>${esc(k)}</li>`).join('')}</ul>
         <p class="soluk">${t('Tecvid kulakla öğrenilen bir ilimdir. Bu uygulama bir hocadan ders almanın yerini tutmaz, onu destekler.')}</p></details>
       <details class="ayar-dip geri-bildirim" data-bol="e"><summary>${t('Geri bildirim gönder')}</summary><p class="soluk">${t('Ne gördüğünü ya da ne istediğini yaz. Sürüm ve cihaz bilgisi otomatik eklenir; göndereceğin uygulamayı (mesaj, e-posta) sen seçersin.')}</p>
         <textarea id="gbMetin" rows="4" maxlength="1500" placeholder="${t('Mesajın…')}" aria-label="${t('Geri bildirim gönder')}"></textarea><button class="btn" id="gbGonder">${t('Gönder')}</button></details>
@@ -648,7 +648,7 @@
         <button class="btn ikincil" data-git="harfSesleri">${t('🎙️ Harf seslerini kaydet')}</button></div>
         <p style="margin-top:16px"><b>${t('Büyükler PIN\'i')}</b></p><p class="soluk">${window.ebeveynPin && window.ebeveynPin.var() ? t('Büyükler bölümü 4 haneli PIN ile korunuyor. Açınca 5 dakika tekrar sorulmaz.') : t('Henüz PIN yok. Büyükler bölümüne ilk girişte belirlenir.')}</p>
         <div class="satir sola"><button class="btn ikincil" id="pinDegistir">${window.ebeveynPin && window.ebeveynPin.var() ? t('PIN\'i değiştir') : t('PIN belirle')}</button></div></section>` : ''}
-      <p class="soluk kucukyazi">${t('Hesaba giriş yaptıysan profiller hesabında da saklanır. Profil değiştirince uygulama yeniden açılır.')}</p></main>`;
+      <p class="soluk kucukyazi">${PLAY_BUILD ? t('Profil değiştirince uygulama yeniden açılır.') : t('Hesaba giriş yaptıysan profiller hesabında da saklanır. Profil değiştirince uygulama yeniden açılır.')}</p></main>`;
     const yenile = d => { screenStack[screenStack.length - 1] = ['profiller', [d]]; renderScreen(); };
     app.querySelectorAll('[data-duz]').forEach(b => b.onclick = () => yenile(duzenle === b.dataset.duz ? undefined : b.dataset.duz));
     if ($('#pinDegistir')) $('#pinDegistir').onclick = async () => { if (window.ebeveynPin && await window.ebeveynPin.degistir()) { toast(t('PIN kaydedildi ✓')); renderScreen(); } };

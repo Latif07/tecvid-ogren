@@ -2741,5 +2741,13 @@ window.__EN_SOZLUK = {
 "Duaları satır satır oku: ● ile başlat, açık ve doğru oku, ⏹ ile bitir (en fazla 30 saniye).": "Read the duas line by line: start with ●, read clearly and correctly, finish with ⏹ (30 seconds at most).",
 "Dualara kendi eklediğin sesler bu cihazda kalır; sen “Kayıtları gönder” ile paylaşmadıkça hiçbir yere gitmez. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.": "Audio you add to the prayers stays on this device; it goes nowhere unless you share it with “Send recordings”. To delete it, open the text and tap “Delete” on the “Edit the recordings” screen.",
 "Süre doldu (30 saniye); bu okuma kaydedilmedi. Tekrar oku ve bitince ⏹ düğmesine dokun.": "Time is up (30 seconds); this reading was not saved. Read it again and tap ⏹ when you finish.",
-"Kayıt yarıda kaldı, kaydedilmedi.": "The recording was interrupted and not saved."
+"Kayıt yarıda kaldı, kaydedilmedi.": "The recording was interrupted and not saved.",
+"Profil değiştirince uygulama yeniden açılır.": "The app restarts when you switch profile.",
+"Kayıtlar yalnızca bu telefonda durur. İstediğin zaman bırakıp devam edebilirsin. Uygulama verisi silinirse kayıtlar da gider.": "Recordings stay on this phone only. You can stop and continue whenever you like. If the app data is deleted, the recordings are lost too.",
+"Ezber Kur'an sekmesinde; testler Tecvid sekmesinde; ayarlar Ben sekmesinde.": "Memorisation is on the Quran tab; tests are on the Tajweed tab; settings are on the Me tab.",
+"Ayarlar ve ilerleme burada. Bu turu bu sekmedeki \"Uygulama turu\" düğmesiyle tekrar açabilirsin.": "Settings and progress are here. You can open this tour again with the \"App tour\" button on this tab.",
+"Verilerin bu cihazda durur. Silmek için profili sıfırla ya da sil, ya da uygulamayı kaldır.": "Your data stays on this device. To delete it, reset or delete the profile, or uninstall the app.",
+"Okuma kontrolü ve ses ölçümü için aldığın kayıtlar cihazda işlenir; sunucuya gönderilmez.": "Recordings for the reading check and voice measurement are processed on the device; they are not sent to a server.",
+"Dualara kendi eklediğin sesler bu cihazda kalır. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.": "Audio you add to prayers stays on this device. To delete it, open the text and tap “Delete” on the “Edit recordings” screen.",
+"Geri bildirim ve yedek yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.": "Feedback and backups go to the app you choose, and only if you share them. Device information and recent error logs are added to feedback."
 };

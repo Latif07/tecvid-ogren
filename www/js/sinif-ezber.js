@@ -837,7 +837,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
         ${arac('', IKON.kuran, t('Sayfa ve hatim'), hd ? (hd.bitti ? t('Hatim bitti') : t('{0}/604 sayfa', hd.h.sayfa)) : t('okuma planı'), 'hatim')}
         ${arac('', IKON.grafik, t('İlerleme'), (S.okuma || []).length ? t('{0} ayet', (S.okuma || []).length) : t('gelişimin'), isChildProfile() ? 'okumaRaporu' : 'ilerleme')}
       </div>
-      ${liste.length ? `<p class="ortala"><button class="link ez-rapor-link" id="ezRapor">${IKON.paylas} ${t('Ezber raporunu hocana gönder')}</button></p>` : ''}`}
+      ${liste.length && !PLAY_BUILD ? `<p class="ortala"><button class="link ez-rapor-link" id="ezRapor">${IKON.paylas} ${t('Ezber raporunu hocana gönder')}</button></p>` : ''}`}
     </main>`;
     const eb = $('#ezBasla'); if (eb) eb.onclick = () => {
       const l = gorevler.slice(); if (!l.length) return navigateTo('muezzinMetin', duaDue[0].id);   // only dua reviews are due
