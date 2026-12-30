@@ -19,7 +19,7 @@ Ekranlar: anaDuzenle:97
 Ekranlar: ayetAra:20
 Üst düzey: SEARCH_CONFIG:5 searchArabic:6 searchTurkish:7 isArabicQuery:8 loadSearchIndex:9 runSearch:14 giris:26 goster:27
 
-## bulut.js (269 satır)
+## bulut.js (276 satır)
 Üst düzey: authReady:14 auth:15 authListeners:16 emitAuthChange:17 app:20 AUTH_ERRORS:27 AUTH_ERRORS_EN:40 normalizeText:54 turkishError:55 isReady:56 googleAuth:59 Cap:61 idToken:83 credential:85 profileDoc:128 CODE_CHARS:134 newCode:135 loginRequired:136 networkError:137 withTimeout:139 eraseQuery:141 entryDoc:147 eraseClass:149 eraseMembership:155
 
 ## child-games.js (606 satır)
@@ -64,8 +64,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
 
-## hesap-ekranlari.js (835 satır)
-Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:145 readProfileData:146 writeProfileData:147 handOverCodes:149 downloadAllProfiles:155 clearDatabase:164 eraseLocalData:171 SETTINGS_OPEN:237 REMINDER_ID:356 reminderPhrases:359 reminderText:364 scheduleReminder:376 testNotification:401 fullWordHTML:412 HADITH_AR:418 hadithText:419 hadithSource:420 AGE_CARDS:422 ageIcon:424 avatar:425 LEVEL_TOPICS:435 LEVEL_READING:446 levelPick:447 SVO:457 svOkut:475 levelReadingStatus:500 startLevelTest:501 finishLevelTopic:509 levelNext:518 levelNeverSeen:534 finishLevelTest:535 placeByLevel:541 LEVEL_STATUS:560 shouldAskLevel:575 SECTION_GROUPS:708 badges:709 thisWeekCard:727 progressTabs:747 bindProgressTabs:748 showOpening:803 CHILD_MODE:817 MESHK_STATE:821 meshkParts:822 altRef:831
+## hesap-ekranlari.js (876 satır)
+Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:146 readProfileData:147 writeProfileData:148 handOverCodes:150 downloadAllProfiles:156 clearDatabase:165 eraseLocalData:172 SETTINGS_OPEN:238 feedbackDraft:240 feedbackInfo:241 shareFeedback:245 cloudForFeedback:251 REMINDER_ID:397 reminderPhrases:400 reminderText:405 scheduleReminder:417 testNotification:442 fullWordHTML:453 HADITH_AR:459 hadithText:460 hadithSource:461 AGE_CARDS:463 ageIcon:465 avatar:466 LEVEL_TOPICS:476 LEVEL_READING:487 levelPick:488 SVO:498 svOkut:516 levelReadingStatus:541 startLevelTest:542 finishLevelTopic:550 levelNext:559 levelNeverSeen:575 finishLevelTest:576 placeByLevel:582 LEVEL_STATUS:601 shouldAskLevel:616 SECTION_GROUPS:749 badges:750 thisWeekCard:768 progressTabs:788 bindProgressTabs:789 showOpening:844 CHILD_MODE:858 MESHK_STATE:862 meshkParts:863 altRef:872
 
 ## hocabul.js (60 satır)
 Üst düzey: FMIN:6 percentile:7 yarim:8 tMin:11 yin:12 extractFeatures:25 compareFeatures:48 nearestMatch:54 api:57
@@ -97,7 +97,7 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## okunus-uret.js (143 satır)
 Üst düzey: LATIN_CFG:5 latinClusters:20 out:21 latinOfWord:36 cfg:37 lastV:38 push:39 lengthen:40 lengthenAs:41 vowelOf:42 LATIN_LETTER_NAMES:119 latinOfAyah:123 cfg:124 toks:133 out:134 latinOfSingleWord:139 cfg:140
 
-## privacy.js (74 satır)
+## privacy.js (78 satır)
 Üst düzey: PRIVACY_OK_KEY:4 privacyAccepted:5 rememberPrivacyOk:6 privacyLink:7 signUpConsentHTML:8 signUpConsentGiven:10 confirmGoogleSignIn:15 confirmRecordingSend:21
 
 ## ramadan.js (275 satır)

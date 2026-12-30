@@ -47,9 +47,13 @@
         <li>${t('Kayıt yalnızca sen “Hocama gönder” dersen gider (en fazla 2 dakika). Adın, sûre ve tarihle birlikte Google Firebase’de saklanır.')}</li>
         <li>${t('Sen ve sınıfı açan hoca erişebilir; uygulamanın Firebase projesini yönetenler de teknik olarak erişebilir.')}</li>
       </ul></article>`}
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Yorum gönderirsen')}</h2><ul>
+        <li>${t('Yazdığın mesaj, istersen adın, uygulama sürümü, cihaz bilgisi ve son hata kayıtları Google Firebase’e kaydedilir. Yalnız geliştirici okur.')}</li>
+        <li>${t('En fazla 12 ay saklanır ve elle silinir. Daha önce silinmesini istersen e-posta gönder.')}</li>
+      </ul></article>`}
       <article class="kart"><h2>${t('Dış hizmetler')}</h2><ul>
         <li>${t('Bu hizmetlere bağlanınca IP adresin ve cihaz/tarayıcı bilgin onlara ulaşır:')}</li>
-        ${PLAY_BUILD ? '' : `<li>${t('Google Firebase: hesap, eşitleme ve sınıf.')}</li>`}
+        ${PLAY_BUILD ? '' : `<li>${t('Google Firebase: hesap, eşitleme, sınıf ve yorumlar.')}</li>`}
         <li>${t('everyayah.com, qurancdn.com ve Diyanet sunucusu: Kur’an sesleri; Diyanet sunucusu ayrıca mushaf yazı tipi.')}</li>
         <li>${t('YouTube: mahreç videolarının bulunduğu sayfa açılınca önizleme resmi, oynatınca video yüklenir.')}</li>
         ${PLAY_BUILD ? '' : `<li>${t('GitHub Pages: web sürümünün yayınlandığı yer.')}</li>`}

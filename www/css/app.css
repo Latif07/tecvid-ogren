@@ -1727,8 +1727,9 @@ select#adet { min-height: 44px; }
 :root[data-kontrast="yuksek"] .kart, :root[data-kontrast="yuksek"] button { border-width: 2px; }
 :root[data-hareket="azalt"] *, :root[data-hareket="azalt"] *::before, :root[data-hareket="azalt"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-/* Feedback box (Settings) */
+/* Feedback screen */
 .geri-bildirim textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--bg); color: inherit; margin: 6px 0; }
+.geri-bildirim .gb-gonder { width: 100%; min-height: 48px; margin-top: 4px; }
 /* Streak card */
 .seri-kart { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--altin-acik); border-color: var(--altin); }
 .seri-kart svg.ik { width: 26px; height: 26px; color: var(--altin); }

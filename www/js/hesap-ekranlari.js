@@ -123,6 +123,7 @@
         ${satir('profiller', t('Profiller ve çocuk modu'), t('{0} profil · şu an: {1}', PR.liste.length, esc(AKTIF().ad || t('Profil 1')) + ' (' + (YAS_AD[AKTIF().yas] || '—') + ')'))}
         ${PR.liste.some(p => p.yas === 'kucuk' || p.yas === 'cocuk') ? satir('ebeveynOzet', t('Çocuk özeti'), t('Haftası, çalıştıkları, karıştırdığı harfler; paylaş')) : ''}
         ${PLAY_BUILD ? '' : satir('hesap', k ? t('Hesabım') : t('Giriş yap / Hesap aç'), k ? esc(k.email || '') : t('İlerlemen kaybolmasın'))}
+        ${isChildProfile() ? '' : satir('feedback', t('Yorum yaz'), t('Görüşünü ve isteğini bize gönder'))}
         ${satir('gizlilik', t('Gizlilik bilgisi'), t('Neler saklanır, kim görür, nasıl silinir'))}
       </section>
       ${isChildProfile() ? '' : introCard()}
@@ -235,6 +236,56 @@
   };
 
   const SETTINGS_OPEN = new Set();   // Ayarlar'da açık bölümler (ekran yeniden çizilince kapanmasın)
+  // Comment to the developer: sent straight to the cloud; the Play edition (no cloud) uses the share sheet
+  let feedbackDraft = { text: '', name: '' };
+  const feedbackInfo = () => {
+    let errs = ''; try { errs = (JSON.parse(localStorage.getItem('tecvid-ogren.hatalar') || '[]') || []).slice(-5).join('\n'); } catch (e) { }
+    return `${versionText()}\n${navigator.userAgent}${errs ? '\n' + errs : ''}`;
+  };
+  const shareFeedback = () => {
+    const body = `${feedbackDraft.text.trim()}\n\n--\n${feedbackInfo()}`;
+    if (navigator.share) navigator.share({ title: t('Kur\'an Yolum geri bildirimi'), text: body }).catch(() => { });
+    else if (navigator.clipboard) navigator.clipboard.writeText(body).then(() => toast(t('Kopyalandı; istediğin yere yapıştırabilirsin.'))).catch(() => { });
+    window.__feedbackText = body;
+  };
+  const cloudForFeedback = () => new Promise((ok, no) => {
+    if (window.Bulut) return ok(window.Bulut);
+    const timer = setTimeout(() => no(new Error(t('İnternet bağlantısı yok.'))), 15000);
+    window.addEventListener('bulut-hazir', () => { clearTimeout(timer); ok(window.Bulut); }, { once: true });
+    if (window.bulutYukle) window.bulutYukle();
+  });
+  EKRAN.feedback = function () {
+    if (isChildProfile()) { app.innerHTML = `${pageHeader(t('Yorum yaz'))}<main><p class="soluk">${t('Yorum göndermeyi bir büyüğün yapmalı.')}</p></main>`; return; }
+    app.innerHTML = `${pageHeader(t('Yorum yaz'))}<main><article class="kart geri-bildirim">
+        <p>${t('Beğendiğin, eksik bulduğun ya da istediğin bir şeyi yaz.')}</p>
+        <textarea id="gbMetin" rows="6" maxlength="1500" placeholder="${t('Mesajın…')}" aria-label="${t('Mesajın…')}">${esc(feedbackDraft.text)}</textarea>
+        ${PLAY_BUILD ? '' : `<label class="alan"><span>${t('Adın (istersen)')}</span><input id="gbAd" maxlength="60" value="${esc(feedbackDraft.name)}" autocomplete="name"></label>`}
+        <button class="btn gb-gonder" id="gbGonder">${t('Gönder')}</button>
+        <button class="btn ikincil gb-gonder" id="gbPaylas" hidden>${t('Başka yolla gönder')}</button>
+        <p class="soluk kucukyazi">${PLAY_BUILD ? t('Sürüm ve cihaz bilgisi otomatik eklenir; göndereceğin uygulamayı (mesaj, e-posta) sen seçersin.') : t('Mesajın, sürüm ve cihaz bilgisiyle birlikte yalnız geliştiriciye gider. Cevap istersen iletişim bilgini de yaz.')}</p>
+      </article></main>`;
+    $('#gbMetin').oninput = e => { feedbackDraft.text = e.target.value; };
+    if ($('#gbAd')) $('#gbAd').oninput = e => { feedbackDraft.name = e.target.value; };
+    $('#gbPaylas').onclick = shareFeedback;
+    $('#gbGonder').onclick = async () => {
+      const text = feedbackDraft.text.trim(), button = $('#gbGonder');
+      if (!text) return toast(t('Önce bir mesaj yaz.'));
+      if (PLAY_BUILD) return shareFeedback();
+      button.disabled = true;
+      try {
+        if (!navigator.onLine) throw new Error(t('İnternet bağlantısı yok.'));
+        await (await cloudForFeedback()).feedbackSend({ text, name: feedbackDraft.name.trim(), info: feedbackInfo() });
+        feedbackDraft = { text: '', name: feedbackDraft.name };
+        if ($('#gbMetin')) $('#gbMetin').value = '';
+        toast(t('Yorumun gönderildi. Teşekkürler!'));
+      } catch (e) {
+        toast(e.message || t('Şu an gönderilemedi.'));
+        if ($('#gbPaylas')) $('#gbPaylas').hidden = false;
+      }
+      button.disabled = false;
+    };
+  };
+
   EKRAN.ayarlar = function () {
     const yedek = JSON.stringify(S);
     const hk = B() && B().kullanici();
@@ -292,8 +343,6 @@
         <div class="satir sola"><button class="btn ikincil" id="geriyukle">${t('Geri yükle')}</button></div><p style="margin-top:20px"><b>${t('Sıfırla')}</b></p><p>${t('Bu profilin ilerlemesi ve geçmişi silinir.')}</p><button class="btn tehlike" id="sifirla">${t('Bu profili sıfırla')}</button></div></details>
       <details class="ayar-dip" data-bol="k"><summary>${t('Kaynaklar')}</summary><ul class="kaynak">${KAYNAK.filter(k => !(PLAY_BUILD && /Firebase/.test(k))).map(k => `<li>${esc(k)}</li>`).join('')}</ul>
         <p class="soluk">${t('Tecvid kulakla öğrenilen bir ilimdir. Bu uygulama bir hocadan ders almanın yerini tutmaz, onu destekler.')}</p></details>
-      <details class="ayar-dip geri-bildirim" data-bol="e"><summary>${t('Geri bildirim gönder')}</summary><p class="soluk">${t('Ne gördüğünü ya da ne istediğini yaz. Sürüm ve cihaz bilgisi otomatik eklenir; göndereceğin uygulamayı (mesaj, e-posta) sen seçersin.')}</p>
-        <textarea id="gbMetin" rows="4" maxlength="1500" placeholder="${t('Mesajın…')}" aria-label="${t('Geri bildirim gönder')}"></textarea><button class="btn" id="gbGonder">${t('Gönder')}</button></details>
       <details class="ayar-dip" data-bol="e"><summary>${t('Hata kaydı')}</summary><p class="soluk">${t('Uygulamada bir sorun olursa burada görünür. Kopyalayıp bize gönderebilirsin.')}</p>
         <textarea id="hataKaydi" rows="4" readonly aria-label="${t('Hata kaydı')}">${esc((() => { try { return JSON.parse(localStorage.getItem('tecvid-ogren.hatalar') || '[]').join('\n') || t('Kayıtlı hata yok.'); } catch (e) { return ''; } })())}</textarea>
         <p class="soluk kucukyazi">${esc(navigator.userAgent)}</p></details>
@@ -303,14 +352,6 @@
     app.querySelectorAll('[data-dil]').forEach(b => b.onclick = () => { if (b.dataset.dil === DIL) return; try { localStorage.setItem('tecvid-ogren.dil', b.dataset.dil); } catch (e) { } location.reload(); });
     app.querySelectorAll('[data-tema]').forEach(b => b.onclick = () => { S.ayar.tema = b.dataset.tema; applyTheme(); saveState(); renderScreen(); });
     app.querySelectorAll('[data-renk]').forEach(b => b.onclick = () => { S.ayar.renk = b.dataset.renk; applyTheme(); saveState(); renderScreen(); });
-    $('#gbGonder').onclick = () => {
-      let errs = ''; try { errs = (JSON.parse(localStorage.getItem('tecvid-ogren.hatalar') || '[]') || []).slice(-5).join('\n'); } catch (e) { }
-      const body = `${$('#gbMetin').value.trim()}\n\n--\n${versionText()}\n${navigator.userAgent}${errs ? '\n' + errs : ''}`;
-      if (!$('#gbMetin').value.trim()) return toast(t('Önce bir mesaj yaz.'));
-      if (navigator.share) navigator.share({ title: t('Kur\'an Yolum geri bildirimi'), text: body }).catch(() => { });
-      else if (navigator.clipboard) navigator.clipboard.writeText(body).then(() => toast(t('Kopyalandı; istediğin yere yapıştırabilirsin.'))).catch(() => { });
-      window.__feedbackText = body;
-    };
     $('#ayKontrast').onclick = () => { S.ayar.yuksekKontrast = !S.ayar.yuksekKontrast; applyTheme(); saveState(); renderScreen(); };
     $('#ayHareket').onclick = () => { S.ayar.hareketAzalt = !S.ayar.hareketAzalt; applyTheme(); saveState(); renderScreen(); };
     app.querySelectorAll('[data-yazi]').forEach(b => b.onclick = () => { S.ayar.yazi = +b.dataset.yazi; applyTheme(); saveState(); renderScreen(); });
