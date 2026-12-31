@@ -236,6 +236,7 @@
     if (entering) fadeIn();
     dailyStrip(ad);
     bottomNav(ad);
+    if (window.KeepAwake) KeepAwake.screen(ad);
     syncHistory();
   }
   // ------------------------------------------------------------ alt sekme çubuğu (bölümler)
