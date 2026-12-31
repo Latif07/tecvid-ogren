@@ -13,7 +13,7 @@ const APP_TOUR_STEPS = () => [
   { go: ['sayfa', 1], sel: '.ko-no', title: t('Ayet numarasına dokun'), text: t('Ayetin mealini görürsün; oradan dinleyebilir, yer imi koyabilir ve "Buradan sen oku" ile yapay zekâya okuyuşunu kontrol ettirebilirsin.') },
   { go: ['ezber'], sel: '.alt-menu [data-sekme-git="ezber"]', title: t('Ezber sekmesi'), text: t('Sûreler ve namaz duaları burada. Ezberledikçe tekrar günleri otomatik planlanır.') },
   { go: ['ezber'], sel: '.ez-bugun', title: t('Ezber planı'), text: t('Bugün ne ezberleyeceğin ve neleri tekrar edeceğin burada. Başla\'ya basman yeter.') },
-  { go: ['profil'], sel: '.alt-menu [data-sekme-git="profil"]', title: t('Ben sekmesi'), text: t('Ayarlar, ilerleme, hocan ve sınıf burada. Bu turu bu sekmedeki "Uygulama turu" düğmesiyle tekrar açabilirsin.') },
+  { go: ['profil'], sel: '.alt-menu [data-sekme-git="profil"]', title: t('Ben sekmesi'), text: PLAY_BUILD ? t('Ayarlar ve ilerleme burada. Bu turu bu sekmedeki "Uygulama turu" düğmesiyle tekrar açabilirsin.') : t('Ayarlar, ilerleme, hocan ve sınıf burada. Bu turu bu sekmedeki "Uygulama turu" düğmesiyle tekrar açabilirsin.') },
 ];
 function closeAppTour(done) {
   if (!APP_TOUR) return; const tour = APP_TOUR; APP_TOUR = null; tour.stop = true; tour.el.remove(); document.removeEventListener('keydown', tour.onKey); window.removeEventListener('resize', tour.place); window.removeEventListener('scroll', tour.place, true);

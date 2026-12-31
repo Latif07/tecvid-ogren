@@ -170,19 +170,56 @@
 
   // ------------------------------------------------------------ yönlendirme
   let screenStack = [];
-  function navigateTo(ad, ...arg) { screenStack.push([ad, arg]); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
-  // An open reciter list is closed first; nothing may be left while an account is being deleted
-  const backBlocked = () => { const c = document.querySelector('.reciter-sheet [data-close]'); if (c) c.click(); return !!c || !!document.querySelector('.delete-cover'); };
-  function goBack() { if (backBlocked()) return; if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return; practiceSession = null; if (screenStack.length > 1) screenStack.pop(); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  // The third field of a stack entry is where the reader was on that screen; Back returns there
+  function navigateTo(ad, ...arg) { const from = screenStack[screenStack.length - 1]; if (from) from[2] = window.scrollY; screenStack.push([ad, arg]); renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  const lastOf = sel => { const l = document.querySelectorAll(sel); return l[l.length - 1]; };
+  // Windows that must be answered before leaving the screen. Nothing may be left while an account is being deleted
+  function closeWindow() {
+    if (document.querySelector('.delete-cover, #childLimit')) return true;
+    if (typeof APP_TOUR !== 'undefined' && APP_TOUR) { closeAppTour(true); return true; }
+    const modal = lastOf('.modal-arka');
+    if (modal) { const cancel = modal.querySelector('[data-close], [data-c="0"], [data-c="kapat"], #kilitVazgec, #cGorKapat'); if (cancel) cancel.click(); else modal.remove(); return true; }
+    if (typeof READER_SHEET !== 'undefined' && READER_SHEET) { closeReaderSheet(); return true; }
+    const note = document.querySelector('.not-pencere #notKapat'); if (note) { note.click(); return true; }
+    return false;
+  }
+  const OVERLAY = '.modal-arka, .ko-sheet-arka, .not-pencere, .ko-menu, .sozluk-pencere, .tur-arka';
+  function restoreScroll(y) {   // the screen may still be loading its list: try for a moment, stop as soon as the reader touches the page
+    window.scrollTo(0, y); if (!y) return;
+    const top = screenStack[screenStack.length - 1], end = Date.now() + 1000; let touched = false;
+    const stop = () => { touched = true; }; ['pointerdown', 'wheel', 'keydown'].forEach(k => window.addEventListener(k, stop, { once: true, passive: true }));
+    const again = () => { if (touched || Math.abs(window.scrollY - y) < 3 || Date.now() > end || screenStack[screenStack.length - 1] !== top) return; window.scrollTo(0, y); setTimeout(again, 60); };
+    setTimeout(again, 60);
+  }
+  function goBack() {
+    if (closeWindow()) return;
+    if (practiceSession && !practiceSession.bitti && !practiceSession.sonsuz && !confirm(t('Testten çıkmak istiyor musun? Kaldığın yerden sonra devam edebilirsin.'))) return;
+    practiceSession = null;
+    if (screenStack.length > 1) screenStack.pop(); else if (canLeaveRoot()) return homePage();
+    const y = screenStack[screenStack.length - 1][2] || 0;
+    renderScreen(); if (!EKRAN._scrollHandled) restoreScroll(y); EKRAN._scrollHandled = false;
+  }
+  // The first screen of the stack leads home, except home itself and the first-run questions
+  const canLeaveRoot = () => !!screenStack.length && ![homeRoot(), 'hosgeldin', 'kimCalisiyor'].includes(screenStack[0][0]);
+  // The phone's Back button: small popups close first, then the screen
+  function systemBack() {
+    const popup = lastOf('.ko-menu, .sozluk-pencere'); if (popup) { popup.remove(); return; }
+    goBack();
+  }
   const homeRoot = () => isChildProfile() ? 'cocuk' : 'ana';
   function homePage() { practiceSession = null; DAILY_STEPS = null; screenStack = [[homeRoot(), []]]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
   function switchScreen(ad, ...arg) { screenStack[screenStack.length - 1] = [ad, arg]; renderScreen(); if (!EKRAN._scrollHandled) window.scrollTo(0, 0); EKRAN._scrollHandled = false; }
+  // A short fade when another screen opens. Opacity only: a transform would move the fixed bars inside the page
+  function fadeIn() {
+    const m = app.querySelector('main'); if (!m || !m.animate || S.ayar.hareketAzalt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    m.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+  }
   function renderScreen() {
     if (recorder) stopRecording();
     if (typeof READING_RECORDS !== 'undefined' && READING_RECORDS.r && READING_RECORDS.r.state !== 'inactive') { const r = READING_RECORDS.r; r.onstop = () => { try { r.stream.getTracks().forEach(x => x.stop()); } catch (e) { } }; r.stop(); READING_RECORDS.r = null; }
     const [ad, arg] = screenStack[screenStack.length - 1];
     // Ekran değişince sûrenin "tamamını dinle" çalması dursun
-    const anahtar = ad + '|' + JSON.stringify(arg);
+    const anahtar = ad + '|' + JSON.stringify(arg), entering = anahtar !== renderScreen.son;
     document.querySelectorAll('.ko-menu').forEach(x => x.remove());
     if (typeof closeReaderSheet === 'function' && anahtar !== renderScreen.son) closeReaderSheet();
     if (koSure && anahtar !== renderScreen.son) { if (koSure.dur) koSure.dur(); else { koSure.iptal = true; koSure = null; if (ses) { ses.pause(); ses = null; } } }   // stops the playback and removes its player bar
@@ -196,8 +233,10 @@
     if (anahtar !== renderScreen.son) document.querySelectorAll('.sozluk-pencere').forEach(x => x.remove());   // sözlük penceresi ekranla birlikte kapanır
     renderScreen.son = anahtar;
     EKRAN[ad](...arg);
+    if (entering) fadeIn();
     dailyStrip(ad);
     bottomNav(ad);
+    syncHistory();
   }
   // ------------------------------------------------------------ alt sekme çubuğu (bölümler)
   // Çizgi ikonlar (yetişkin tarafta emoji yerine; karar: toplanti-2026-11-19-arayuz-sadelestirme.md)
@@ -234,6 +273,7 @@
     paylas: IK('<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'),
     yazdir: IK('<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>'),
     goz: IK('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'),
+    geri: IK('<path d="M15 5l-7 7 7 7"/>', ' style="stroke-width:2.4"'),
     onay: IK('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>'),
     bulb: IK('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
   };
@@ -279,14 +319,35 @@
       renderScreen(); window.scrollTo(0, 0);
     });
   }
-  window.addEventListener('popstate', () => { goBack(); history.pushState(null, ''); });
-  history.pushState(null, '');
+  // Browser history follows the app: one entry per step that Back can undo. With none left, Back leaves the app as on any other page.
+  // (A single re-pushed entry does not work: Chrome skips entries added without a tap, so the second Back closed the app.)
+  let historyDepth = 0, historySettling = null;
+  const stepsBack = () => screenStack.length - 1 + (canLeaveRoot() ? 1 : 0) + (document.querySelector(OVERLAY) ? 1 : 0);
+  function rewindHistory(n) { historySettling = setTimeout(() => { historySettling = null; syncHistory(); }, 600); history.go(-n); }
+  function syncHistory() {
+    if (historySettling || !screenStack.length) return;
+    const want = stepsBack();
+    try {
+      while (historyDepth < want) { history.pushState({ depth: historyDepth + 1 }, ''); historyDepth++; }
+      if (historyDepth > want) { const n = historyDepth - want; historyDepth = want; rewindHistory(n); }
+    } catch (e) { /* the browser limits very fast history changes; the next screen catches up */ }
+  }
+  window.addEventListener('popstate', e => {
+    const depth = (e.state && e.state.depth) || 0;
+    if (historySettling) { clearTimeout(historySettling); historySettling = null; historyDepth = depth; return syncHistory(); }
+    const back = depth < historyDepth; historyDepth = depth;
+    if (back) systemBack();
+    syncHistory();
+  });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  { const left = (history.state && history.state.depth) || 0; if (left) rewindHistory(left); }   // reload: the app starts at home again
+  new MutationObserver(syncHistory).observe(document.body, { childList: true });   // popups are added to and removed from the body
   try {
     const CapApp = window.capEklenti('App');
-    if (CapApp) CapApp.addListener('backButton', () => { if (backBlocked()) return; if (screenStack.length > 1) goBack(); else if (screenStack[0][0] !== homeRoot() && !['hosgeldin', 'kimCalisiyor'].includes(screenStack[0][0])) homePage(); else CapApp.exitApp(); });
+    if (CapApp) CapApp.addListener('backButton', () => { if (stepsBack() > 0) systemBack(); else CapApp.exitApp(); });
   } catch (e) { /* tarayıcıda yok */ }
 
-  const pageHeader = (baslik, geriVar = true, sag = '') => `<header class="ust">${geriVar ? `<button class="geri" data-git="geri" aria-label="${t('Geri')}">‹</button>` : '<img class="logo" src="icons/icon-192.png" alt="">'}<h1>${baslik}</h1>${sag}</header>`;
+  const pageHeader = (baslik, geriVar = true, sag = '') => `<header class="ust">${geriVar ? `<button class="geri" data-git="geri" aria-label="${t('Geri')}">${IKON.geri}</button>` : '<img class="logo" src="icons/icon-192.png" alt="">'}<h1>${baslik}</h1>${sag}</header>`;
   app.addEventListener('click', e => {
     const g = e.target.closest('[data-git]'); if (!g) return;
     const hedef = g.dataset.git;
@@ -397,7 +458,7 @@
     const siradaki = U.find(u => !isPassed(u.id));
     const k = B() && B().kullanici();
     const heroFirst = homeHeroFirst();
-    app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
+    app.innerHTML = `${pageHeader(t('Kur\'an Yolum'), false, PLAY_BUILD ? '' : `<button class="hesapbtn ${k ? 'resimli' : ''}" data-git="hesap" aria-label="${t('Hesap')}">${k ? accountPicture(k, ((AKTIF().ad || k.displayName || k.email || '?')[0] || '?').toUpperCase()) : t('Giriş')}</button>`)}
       <div class="home-arch ${heroFirst ? 'under-hero' : ''}"><p class="selam"><b>${AKTIF().ad ? t('Selâmün aleyküm, {0}', esc(AKTIF().ad)) : t('Selâmün aleyküm')}</b><small>${greetingByTime()} · ${new Date().toLocaleDateString(DIL === 'en' ? 'en-GB' : 'tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}</small></p><div class="home-ornament" aria-hidden="true">◆◇◆</div></div>
       <main class="${homeLayout().gizli.includes('gunluk') ? '' : 'has-hero'} ${heroFirst ? 'hero-top' : ''}">
         ${heroFirst ? homeCardHTML('gunluk') : ''}
@@ -745,8 +806,8 @@
       <article class="kart"><h2>${t('🔀 Karma test')}</h2><p>${t('Bölümleri ve soru sayısını sen seç.')}</p>
         <div class="secimler">${acik.map(u => `<label><input type="checkbox" value="${u.id}" checked> ${u.ikon} ${esc(u.ad)}</label>`).join('')}</div>
         <div class="satir sola"><label>${t('Soru sayısı:')} <select id="adet"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label></div>
-        <button class="btn" id="karma">${t('Başla')}</button></article>
-      <article class="kart"><h2>${t('🎯 Zayıf konular testi')}</h2><p>${t('En çok yanlış yaptığın 15 soru.')}</p><button class="btn" id="zayifT">${t('Başla')}</button></article>
+        <button class="btn ikincil" id="karma">${t('Başla')}</button></article>
+      <article class="kart"><h2>${t('🎯 Zayıf konular testi')}</h2><p>${t('En çok yanlış yaptığın 15 soru.')}</p><button class="btn ikincil" id="zayifT">${t('Başla')}</button></article>
       <article class="kart"><h2>${t('🏁 Ara sınavlar ve final')}</h2>${U.filter(u => u.ara).map(u => `<button class="bolum ${isUnlocked(u) ? '' : 'kilitli'}" data-git="sinavGiris|${u.id}"><span class="ikon">${u.ikon}</span><span class="bad">${esc(u.ad)}</span>${isPassed(u.id) ? `<span class="rozet ok">✓ ${percentString(S.ilerleme[u.id].en)}</span>` : isUnlocked(u) ? '' : '<span class="rozet kilit">🔒</span>'}</button>`).join('')}</article>
     </main>`;
     const tum = () => acik.flatMap(questionKeys);

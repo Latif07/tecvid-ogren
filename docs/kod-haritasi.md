@@ -2,8 +2,8 @@
 
 Otomatik üretilir (`node tools/build_kod_haritasi.js`). Önce buraya bak, sonra yalnız gereken satırları `Read` ile `offset`/`limit` kullanarak oku. `ad:satır` biçimindedir.
 
-## adult-icons.js (23 satır)
-Üst düzey: KEEP:5 EMOJI:6 SKIP:7 queued:8 wrap:9 run:19
+## adult-icons.js (49 satır)
+Üst düzey: KEEP:5 EMOJI:6 SKIP:7 EXTRA:9 ICON_OF:26 masks:27 iconMask:28 queued:34 wrap:35 run:45
 
 ## ana-duzen.js (131 satır)
 Ekranlar: anaDuzenle:97
@@ -12,14 +12,14 @@ Ekranlar: anaDuzenle:97
 ## app-tour.js (73 satır)
 Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:5 closeAppTour:18 appTourWait:22 openAppTour:23 steps:25 tour:28 show:42 maybeOpenAppTour:68
 
-## app.js (143 satır)
+## app.js (145 satır)
 Üst düzey: profileData:5 topMixed:10 childWeek:11 weekDateText:21 weekSums:22 childAdvice:23 childWeekText:25 WEEK_ID:73 setupWeeklySummary:74 weeklySummaryCard:96 surahAudioStatus:105 switchToAdult:111 introCard:119 startApp:130
 
 ## arama.js (46 satır)
 Ekranlar: ayetAra:20
 Üst düzey: SEARCH_CONFIG:5 searchArabic:6 searchTurkish:7 isArabicQuery:8 loadSearchIndex:9 runSearch:14 giris:26 goster:27
 
-## bulut.js (269 satır)
+## bulut.js (276 satır)
 Üst düzey: authReady:14 auth:15 authListeners:16 emitAuthChange:17 app:20 AUTH_ERRORS:27 AUTH_ERRORS_EN:40 normalizeText:54 turkishError:55 isReady:56 googleAuth:59 Cap:61 idToken:83 credential:85 profileDoc:128 CODE_CHARS:134 newCode:135 loginRequired:136 networkError:137 withTimeout:139 eraseQuery:141 entryDoc:147 eraseClass:149 eraseMembership:155
 
 ## child-games.js (606 satır)
@@ -37,8 +37,8 @@ Ekranlar: reciteToElder:74
 ## cocuk.js (1268 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 CLIP_LETTERS:140 letterClipUrl:141 HarfSes:142 MASCOT_COLORS:213 mascotColor:214 MASKOT:215 PIN_KEY:224 acikKadar:225 pinOzet:226 pinAl:227 pinYaz:228 sayiYazi:229 lockDialog:241 ebeveynKilidi:283 pinDegistir:288 LETTER_INFO:295 reducedMotion:305 NON_CONNECTING:306 SIMILAR_LETTERS:307 VOWEL_MARKS:308 VOWEL_NAMES:309 VOWEL_PLACES:311 THIN_LETTERS:312 readSyllable:313 bareLetterSound:318 longVowel:319 randomInt:322 pickOne:323 karistir:324 esc:325 arabicSpan:326 BASMALA:327 SPOKEN_READING:329 spokenInstruction:331 ICON_READ:332 WORD_EXAMPLES:334 PRAISE:338
 
-## core.js (645 satır)
-Üst düzey: AYAH:5 PASS_RATIO:8 ARALIK:9 PKEY:13 saveProfiles:17 AKTIF:18 isChildProfile:19 readingOnlyClear:21 readingLevelHTML:22 YAS_AD:36 KEY:37 switchProfile:38 mergeProfiles:43 app:51 RECITERS:54 currentReciter:87 LEGEND:90 legendHTML:95 bos:98 accountDeleting:102 knownClassCodes:104 classListOf:106 yuklemeZamanlayici:107 saveState:108 applyTheme:113 TEST_SURUM:119 signedIn:120 birlestir:121 accountGone:182 pushToCloud:183 syncCloud:194 syncProfiles:209 bindCloud:219 localDateKey:236 daysAgoKey:237 isoToday:238 nowMs:239 GUN:240 updateStreak:241 esc:252 shuffle:253 unique:254 metin:256 toast:257 undoToast:259 confirmDialog:266 dateString:277 durationString:278 unitById:279 lessonList:280 percentString:281 isPassed:284 isUnlocked:286 unlockedLessons:290 learnedRules:291 pad:294 ayahUrl:295 wordUrl:296 ses:297 playingButton:299 setButtonPlaying:300 releaseButton:311 stopAudio:318 cal:323 SES_KEY:355 localAudioSet:356 localAudioBase:357 saveLocalAudio:358 localAudioPath:360 audioSource:366 downloadList:372 downloadedCount:380 downloadState:381 startDownload:382 showDownload:401 deleteReciterAudio:406 deleteAllAudio:411 RECORDINGS:418 recorder:419 recordingHTML:420 refreshRecordingBox:429 shareRecording:434 startRecording:446 stopRecording:466 playSequence:468 TR_YAZI:503 yazimTr:505 TR_FONT:506 loadTrFont:507 loadTr:515 chooseTr:516 trParca:518 medineAyet:526 HARF:527 harfNorm:528 kumeler:529 trColored:531 trBasmala:545 ayahText:547 wordHTML:552 ayahHTML:569 SURAHS:586 SURAH:587 surahName:588 QURAN:590 surahNumberName:591 quranIndex:592 loadSurah:597 surahFailText:604 surahLoadFailed:605 trPlain:616 LEJ_AD:618 LEJ_ACIKLAMA:619 ayahPartHTML:625 audioButtons:638
+## core.js (646 satır)
+Üst düzey: AYAH:5 PASS_RATIO:8 ARALIK:9 PKEY:13 saveProfiles:17 AKTIF:18 isChildProfile:19 readingOnlyClear:21 readingLevelHTML:22 YAS_AD:36 KEY:37 switchProfile:38 mergeProfiles:43 app:51 RECITERS:54 currentReciter:87 LEGEND:90 legendHTML:95 bos:98 accountDeleting:102 knownClassCodes:104 classListOf:106 yuklemeZamanlayici:107 saveState:108 applyTheme:113 PLAY_BUILD:117 TEST_SURUM:120 signedIn:121 birlestir:122 accountGone:183 pushToCloud:184 syncCloud:195 syncProfiles:210 bindCloud:220 localDateKey:237 daysAgoKey:238 isoToday:239 nowMs:240 GUN:241 updateStreak:242 esc:253 shuffle:254 unique:255 metin:257 toast:258 undoToast:260 confirmDialog:267 dateString:278 durationString:279 unitById:280 lessonList:281 percentString:282 isPassed:285 isUnlocked:287 unlockedLessons:291 learnedRules:292 pad:295 ayahUrl:296 wordUrl:297 ses:298 playingButton:300 setButtonPlaying:301 releaseButton:312 stopAudio:319 cal:324 SES_KEY:356 localAudioSet:357 localAudioBase:358 saveLocalAudio:359 localAudioPath:361 audioSource:367 downloadList:373 downloadedCount:381 downloadState:382 startDownload:383 showDownload:402 deleteReciterAudio:407 deleteAllAudio:412 RECORDINGS:419 recorder:420 recordingHTML:421 refreshRecordingBox:430 shareRecording:435 startRecording:447 stopRecording:467 playSequence:469 TR_YAZI:504 yazimTr:506 TR_FONT:507 loadTrFont:508 loadTr:516 chooseTr:517 trParca:519 medineAyet:527 HARF:528 harfNorm:529 kumeler:530 trColored:532 trBasmala:546 ayahText:548 wordHTML:553 ayahHTML:570 SURAHS:587 SURAH:588 surahName:589 QURAN:591 surahNumberName:592 quranIndex:593 loadSurah:598 surahFailText:605 surahLoadFailed:606 trPlain:617 LEJ_AD:619 LEJ_ACIKLAMA:620 ayahPartHTML:626 audioButtons:639
 
 ## ders-ekranlari.js (797 satır)
 Üst düzey: LETTER_RE:6 TANWIN_RE:7 labelRule:8 ayahRules:36 pronunciationShown:51 STC:52 FREQUENTLY_READ:117 ISK:135 arabicSounds:136 bindArabicSounds:146 playLetterSound:166 articulationHTML:169 bindArticulation:197 ARTICULATION_RECORDING:220 articulationRead:221 HKV:256 letterCardOrder:257 articulationPointName:258 articulationPointDesc:259 letterCardButton:260 bindLetterDiagram:261 LETTER_CARD_TYPES:288 letterCardVideos:289 storyCards:361 dailyQuestionPool:416 dailyQuestionKey:422 GS_EK:429 dailyQuestion:430 dailyQuestionBack:431 dailyQuestionOption:432 dailyQuestionCard:433 bindDailyQuestion:456 meshkPicker:549 OKEY:559 saveSessionState:560 unfinishedSession:563 unfinishedCard:564 bindUnfinished:570 HEDEF:576 dailyStepName:577 dailyPlan:578 DAILY_STEPS:595 finishDailyStep:596 startDailyStep:601 dailyStrip:618 lessonCardText:636 dailyCard:644 PAUSE_LIGHTS:655 PAUSE_NAMES:656 pauseLight:657 pauseLegend:658 findCard:661 cardUnit:662 cardRowList:672 cardRows:679 cardLightTable:685 cardBody:688 cardText:697 bindCardSound:701
@@ -48,6 +48,8 @@ Ekranlar: reciteToElder:74
 
 ## dualar.js (71 satır)
 Üst düzey: SALLI_BARIK:6 KAYNAKLAR:65
+
+## edition.js (4 satır)
 
 ## elifba-alistirma.js (165 satır)
 Ekranlar: ebAlistirma:31 kitapSayfa:121
@@ -62,8 +64,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## harfkart.js (104 satır)
 Üst düzey: ARTICULATION_POINTS:6 REGION:25 LESSON_PAGE:27 NAME_LABELS:29 mahrecOf:32 anaMahrec:33 WHISPER:37 NEUTRAL:38 letterAttributes:39 isThick:50 THICKNESS:51 PAIRS:53 confusablePairs:54 dersler:56 letterStates:72 DOT:76 TIP:77 drawDiagram:78
 
-## hesap-ekranlari.js (835 satır)
-Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:145 readProfileData:146 writeProfileData:147 handOverCodes:149 downloadAllProfiles:155 clearDatabase:164 eraseLocalData:171 SETTINGS_OPEN:237 REMINDER_ID:356 reminderPhrases:359 reminderText:364 scheduleReminder:376 testNotification:401 fullWordHTML:412 HADITH_AR:418 hadithText:419 hadithSource:420 AGE_CARDS:422 ageIcon:424 avatar:425 LEVEL_TOPICS:435 LEVEL_READING:446 levelPick:447 SVO:457 svOkut:475 levelReadingStatus:500 startLevelTest:501 finishLevelTopic:509 levelNext:518 levelNeverSeen:534 finishLevelTest:535 placeByLevel:541 LEVEL_STATUS:560 shouldAskLevel:575 SECTION_GROUPS:708 badges:709 thisWeekCard:727 progressTabs:747 bindProgressTabs:748 showOpening:803 CHILD_MODE:817 MESHK_STATE:821 meshkParts:822 altRef:831
+## hesap-ekranlari.js (876 satır)
+Üst düzey: TEACHER_MATCH_RECORDING:7 loadTeacherMatchData:8 decodeTeacherMatchAudio:13 teacherMatchResults:19 teacherMatchExplanation:27 accountPicture:101 profileKey:146 readProfileData:147 writeProfileData:148 handOverCodes:150 downloadAllProfiles:156 clearDatabase:165 eraseLocalData:172 SETTINGS_OPEN:238 feedbackDraft:240 feedbackInfo:241 shareFeedback:245 cloudForFeedback:251 REMINDER_ID:397 reminderPhrases:400 reminderText:405 scheduleReminder:417 testNotification:442 fullWordHTML:453 HADITH_AR:459 hadithText:460 hadithSource:461 AGE_CARDS:463 ageIcon:465 avatar:466 LEVEL_TOPICS:476 LEVEL_READING:487 levelPick:488 SVO:498 svOkut:516 levelReadingStatus:541 startLevelTest:542 finishLevelTopic:550 levelNext:559 levelNeverSeen:575 finishLevelTest:576 placeByLevel:582 LEVEL_STATUS:601 shouldAskLevel:616 SECTION_GROUPS:749 badges:750 thisWeekCard:768 progressTabs:788 bindProgressTabs:789 showOpening:844 CHILD_MODE:858 MESHK_STATE:862 meshkParts:863 altRef:872
 
 ## hocabul.js (60 satır)
 Üst düzey: FMIN:6 percentile:7 yarim:8 tMin:11 yin:12 extractFeatures:25 compareFeatures:48 nearestMatch:54 api:57
@@ -95,7 +97,7 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## okunus-uret.js (143 satır)
 Üst düzey: LATIN_CFG:5 latinClusters:20 out:21 latinOfWord:36 cfg:37 lastV:38 push:39 lengthen:40 lengthenAs:41 vowelOf:42 LATIN_LETTER_NAMES:119 latinOfAyah:123 cfg:124 toks:133 out:134 latinOfSingleWord:139 cfg:140
 
-## privacy.js (71 satır)
+## privacy.js (78 satır)
 Üst düzey: PRIVACY_OK_KEY:4 privacyAccepted:5 rememberPrivacyOk:6 privacyLink:7 signUpConsentHTML:8 signUpConsentGiven:10 confirmGoogleSignIn:15 confirmRecordingSend:21
 
 ## ramadan.js (275 satır)
@@ -108,11 +110,11 @@ Ekranlar: ramadanPath:149
 ## sinif-ezber.js (1072 satır)
 Üst düzey: safeClassData:5 safeStudent:11 safeRecording:13 studentClasses:16 homeworkDueString:18 prepareSummary:19 recentReadingDays:32 readingDayCount:33 readingWeek:34 sendSummary:35 fetchClassInfo:39 childHomework:50 fillHomeworkCard:55 applyReadingHomework:72 readingHomeworkCard:76 SIRALA:84 rankingHTML:85 bindRanking:93 classGoalHTML:98 requireSignIn:103 busyFlag:108 classUsedByOtherProfile:154 ISLAND_NAMES:204 stationLabel:205 homeworkName:206 homeworkDone:207 SURAH_NICKNAMES:368 searchKey:370 surahSearchText:371 duaSearchText:373 duaScore:374 cleanSurahQuery:376 consonants:377 surahScore:379 rankSurahs:389 ayahRef:391 surahRow:392 quranTabs:394 bindQuranTabs:395 isRootScreen:396 goToFields:399 goToCard:404 fillGoToSurah:405 bindGoTo:406 goToDialog:421 memoState:499 ayahCount:500 addMemorization:501 markMemorized:502 markRepeated:508 startOfToday:515 normalizeMemo:518 memorizationPlan:519 hDue:527 nextSuggestion:529 memoTodayTasks:531 startTodayMemo:542 khatmStatus:548 advanceKhatm:555 once:563 findPart:564 findPage:565 findJuz:566 findHizb:567 pageAyahs:569 isMemorized:576 MEAL:579 loadMeal:580 MEAL_SOURCES:583 WORD_MEAL_SOURCES:589 wordMealData:591 loadWordMeal:592 MUSHAF_IMAGE:594 mealSources:595 selectedMeals:596 primaryMeal:597 mealData:598 loadMealSource:599 ayahScreen:604 loadSimilar:651 plainArabic:652 diffHTML:654 truncateText:664 memorizationPool:665 memorizationQuestion:668 struggleList:705 memorizationKeys:713 startMemorizationQuiz:728 memorizedPages:760 pageQuestion:765 startPageQuiz:775 REPEAT_DEFAULTS:875 REPEAT_COUNTS:876 repeatSettings:877 writeRepeatSetting:878 repeatSpeedFactor:879 repeatState:880 repeatPicker:881
 
-## sorular-ekranlar.js (903 satır)
-Üst düzey: ELIFLER:6 generateQuestion:7 questionKeys:58 questionLevel:71 kalip:81 rootKey:82 lessonQuestionCount:84 kalipSinir:86 previousLessons:87 pickByLevel:89 masteryPlan:110 masteryStatus:116 masteryWrong:123 weakness:132 sec:133 updateSrs:142 dueItems:150 findTitle:156 screenStack:172 navigateTo:173 backBlocked:175 goBack:176 homeRoot:177 homePage:178 switchScreen:179 renderScreen:180 IKON:205 SEKMELER_B:241 SEKMELER_C:242 currentTabs:243 bottomNav:244 setReaderNav:257 mountTabs:266 pageHeader:289 EKRAN:299 reminderCard:303 nativeApp:310 pwaInstalled:311 installable:312 installPwa:313 installCard:318 iosInstallCard:327 sectionList:338 letterCardsEntry:348 tajweedPage:351 SRM:378 isNative:379 versionText:380 SOZ_RE:424 glossaryBind:425 quickCheckQuestion:448 alphabetBar:457 atAGlance:462 topicChips:466 lessonExtras:475 practiceSession:571 startSession:572 startPractice:615 finishPractice:679 encouragementHTML:732 startWeakReview:763 historyTabs:773 bindHistoryTabs:774 weakTopicsPage:775 chartHTML:826
+## sorular-ekranlar.js (964 satır)
+Üst düzey: ELIFLER:6 generateQuestion:7 questionKeys:58 questionLevel:71 kalip:81 rootKey:82 lessonQuestionCount:84 kalipSinir:86 previousLessons:87 pickByLevel:89 masteryPlan:110 masteryStatus:116 masteryWrong:123 weakness:132 sec:133 updateSrs:142 dueItems:150 findTitle:156 screenStack:172 navigateTo:174 lastOf:175 closeWindow:177 OVERLAY:186 restoreScroll:187 goBack:194 canLeaveRoot:203 systemBack:205 homeRoot:209 homePage:210 switchScreen:211 fadeIn:213 renderScreen:217 IKON:244 SEKMELER_B:281 SEKMELER_C:282 currentTabs:283 bottomNav:284 setReaderNav:297 mountTabs:306 historyDepth:324 stepsBack:325 rewindHistory:326 syncHistory:327 pageHeader:350 EKRAN:360 reminderCard:364 nativeApp:371 pwaInstalled:372 installable:373 installPwa:374 installCard:379 iosInstallCard:388 sectionList:399 letterCardsEntry:409 tajweedPage:412 SRM:439 isNative:440 versionText:441 SOZ_RE:485 glossaryBind:486 quickCheckQuestion:509 alphabetBar:518 atAGlance:523 topicChips:527 lessonExtras:536 practiceSession:632 startSession:633 startPractice:676 finishPractice:740 encouragementHTML:793 startWeakReview:824 historyTabs:834 bindHistoryTabs:835 weakTopicsPage:836 chartHTML:887
 
 ## special-days.js (42 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 dayDiff:23 specialDayNow:25 homeSpecialDayCard:32 hit:33 homeSpecialDayBind:38
 
-## surumler.js (562 satır)
+## surumler.js (573 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

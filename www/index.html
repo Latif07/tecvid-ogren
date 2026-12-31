@@ -21,6 +21,7 @@
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__yukleIstegi = e; window.dispatchEvent(new Event('yuklenebilir')); });
     window.addEventListener('appinstalled', function () { window.__yukleIstegi = null; window.__yuklendi = true; window.dispatchEvent(new Event('yuklenebilir')); });
   </script>
+  <script src="js/edition.js"></script>
   <script src="js/capacitor.js"></script>
   <script src="js/dil.js"></script>
   <script src="js/surumler.js"></script>
@@ -80,6 +81,7 @@
     // Hesap ve bulut (Firebase, ~900 KB) ilk açılışı yavaşlatmasın: daha önce giriş yapıldıysa hemen,
     // yoksa uygulama açıldıktan sonra arka planda ya da Hesap/Sınıf ekranı açılınca yüklenir.
     (function () {
+      if (window.PLAY_EDITION === true) return;   // Play edition: no accounts, Firebase is never loaded
       function yukle() { if (window.__bulutYukleniyor) return; window.__bulutYukleniyor = true; var s = document.createElement('script'); s.type = 'module'; s.src = 'js/bulut.js'; document.body.appendChild(s); }
       window.bulutYukle = yukle;
       var girisli = false; try { girisli = localStorage.getItem('tecvid-ogren.bulut') === '1'; } catch (e) { }

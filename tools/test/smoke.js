@@ -23,7 +23,7 @@ const U0 = 'TC.U.filter(u => !u.ara)[0].id';
 const EKRANLAR = [
   ['ana'], ['harfSesleri'], ['harfSesleri', "['dua']"], ['duaRecord', "['d-subhaneke']"], ['letterReview'], ['cocukSure'], ['reciteToElder'], ['cocukOyun'], ['pearlDiver'], ['ayahTrain'], ['letterSky'], ['letterGarden'], ['twinLetters'], ['wordBridge'], ['ayahHunt'], ['ramadanPath'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['gecmis', "['zayifKonu']"], ['gecmis'],
   ['ders', `[${U0}]`], ['ders', `[${U0}, 'ders']`], ['sinavGiris', '[TC.U.find(u => u.ara).id]'],
-  ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['kimCalisiyor'], ['hosgeldin'],
+  ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['feedback'], ['kimCalisiyor'], ['hosgeldin'],
   ['seviyeTespit'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
   ['mesk', '[1, 1]'], ['mesk'], ['tekrarla'], ['ezber'], ['ezberTest'], ['ezberTakildi'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
@@ -1120,8 +1120,9 @@ const EKRANLAR = [
       await sayfa.evaluate(() => document.querySelector('#ayKontrast').click()); await sayfa.evaluate(() => document.querySelector('#ayHareket').click());
       kontrol('ayarlar: yüksek kontrast ve hareketi azalt uygulanıyor', await sayfa.evaluate(() => document.documentElement.dataset.kontrast === 'yuksek' && document.documentElement.dataset.hareket === 'azalt'));
       await sayfa.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); delete window.__feedbackText; });
-      await sayfa.evaluate(() => { document.querySelectorAll('#app details').forEach(d => { d.open = true; }); }); await sayfa.fill('#gbMetin', 'Deneme mesajı'); await sayfa.click('#gbGonder');
-      kontrol('ayarlar: geri bildirim metni sürüm ve cihaz bilgisiyle hazırlanıyor', await sayfa.evaluate(() => /Deneme mesajı/.test(window.__feedbackText || '') && /Mozilla|Chrome/.test(window.__feedbackText)));
+      await sayfa.evaluate(() => window.__TECVID.git('feedback')); await sayfa.fill('#gbMetin', 'Deneme mesajı'); await sayfa.evaluate(() => { window.__realCloud = window.Bulut; window.Bulut = window.Bulut || {}; window.Bulut.feedbackSend = async v => { window.__feedbackText = v.text + '\n' + v.info; }; }); await sayfa.click('#gbGonder');
+      await sayfa.waitForTimeout(200); kontrol('yorum: metin sürüm ve cihaz bilgisiyle gönderiliyor', await sayfa.evaluate(() => /Deneme mesajı/.test(window.__feedbackText || '') && /Mozilla|Chrome/.test(window.__feedbackText)));
+      await sayfa.evaluate(() => { window.Bulut = window.__realCloud; window.__TECVID.git('ayarlar'); }); await sayfa.waitForSelector('#ayKontrast', { state: 'attached' }); await sayfa.evaluate(() => document.querySelectorAll('#app details').forEach(d => { d.open = true; }));
       await sayfa.evaluate(() => document.querySelector('#ayKontrast').click()); await sayfa.evaluate(() => document.querySelector('#ayHareket').click());
       // Special days card, parent gate, daily limit, recording share, theme spacing
       const sd = await sayfa.evaluate(() => [window.__TECVID.specialDayNow('2027-03-07') && window.__TECVID.specialDayNow('2027-03-07').day.name, window.__TECVID.specialDayNow('2027-03-10') && window.__TECVID.specialDayNow('2027-03-10').day.name, window.__TECVID.specialDayNow('2027-03-20'), window.__TECVID.specialDayNow('2027-01-04').daysLeft]);

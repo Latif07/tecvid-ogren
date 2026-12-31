@@ -41,7 +41,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ust .logo { font-size: 1.5rem; color: var(--altin-acik); }
 
 main { max-width: 640px; margin: 0 auto; padding: 14px 16px 40px; }
-.kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 16px; margin: 0 0 14px; box-shadow: var(--golge); }
+/* Card padding is set only here: repeating .kart further down overrides cards that ask for none (accordions), whose edges then ignore taps */
+.kart { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 16px; padding: 18px; margin: 0 0 16px; box-shadow: var(--golge); }
 .kart.kucuk { padding: 12px 14px; }
 .kart h2 { font-size: 1.1rem; margin: 0 0 8px; }
 .baslik { font-size: 1rem; color: var(--soluk); margin: 22px 2px 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
@@ -1727,8 +1728,9 @@ select#adet { min-height: 44px; }
 :root[data-kontrast="yuksek"] .kart, :root[data-kontrast="yuksek"] button { border-width: 2px; }
 :root[data-hareket="azalt"] *, :root[data-hareket="azalt"] *::before, :root[data-hareket="azalt"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-/* Feedback box (Settings) */
+/* Feedback screen */
 .geri-bildirim textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--bg); color: inherit; margin: 6px 0; }
+.geri-bildirim .gb-gonder { width: 100%; min-height: 48px; margin-top: 4px; }
 /* Streak card */
 .seri-kart { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--altin-acik); border-color: var(--altin); }
 .seri-kart svg.ik { width: 26px; height: 26px; color: var(--altin); }
@@ -1743,7 +1745,6 @@ select#adet { min-height: 44px; }
 
 /* Theme refinement: more breathing room, clearer headings, slightly wider Arabic word spacing */
 body { line-height: 1.6; }
-.kart { padding: 18px; margin-bottom: 16px; }
 main h2 { font-size: 1.3rem; line-height: 1.3; margin-top: 0; }
 .ayet { word-spacing: .08em; }
 .ko-sayfa .ayet { word-spacing: .12em; }
@@ -2495,3 +2496,55 @@ main.cocuk-ekran.rm { display: flex; flex-direction: column; padding: 0; }
 .rm-party .modal { text-align: center; }
 .rm-khatm h2 { margin-top: 0; }
 .rm-khatm .btn { min-height: 44px; }
+
+/* ---------------------------------------------------------------- Modern polish: one header, press feedback, denser lists, line icons */
+.ust { min-height: calc(64px + env(safe-area-inset-top)); }
+.ust h1 { font-size: 1.15rem; }
+.ust .geri { border-radius: 50%; display: grid; place-items: center; padding: 0; }
+.ust .geri svg { width: 26px; height: 26px; margin-left: -2px; }
+.ust .geri:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.ust .geri, .bolum, .ders-ince, .hizli button, .tecvid-kutu, .ana-hizli-oge, .ben-satir, .cip, .ko-dinle, .alt-menu button { transition: transform .12s ease, filter .12s ease, background .2s ease, color .2s ease; }
+.ust .geri:active, .bolum:active, .ders-ince:active, .hizli button:active, .tecvid-kutu:active, .ana-hizli-oge:active, .cip:active, .ko-dinle:active, .alt-menu button:active { transform: scale(.96); filter: brightness(.94); }
+.ben-satir:active, .ayar-bolum > summary:active, .cuz-grup > summary:active, .bolum-grup > summary:active, .kari-grup > summary:active { background: color-mix(in srgb, var(--ana) 8%, transparent); }
+.ust .geri:active { background: rgba(255, 255, 255, .32); }
+button, summary, [data-git], [role="button"] { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* accordions: the whole card is the button */
+.ayar-bolum, .cuz-grup, .bolum-grup, .kari-grup { margin-bottom: 10px; }
+.ayar-bolum > summary { min-height: 64px; }
+.kari-grup { margin-top: 10px; }
+main > .ders-ince { margin-bottom: 10px; }
+.kari-sekme button { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: .88rem; }
+.kari-sekme svg { width: 18px; height: 18px; flex: none; }
+.week-goal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.week-goal .cip { margin: 0; padding-inline: 11px; }
+.ez-alt-dugmeler #ezIleriAlt { flex-direction: row; gap: 6px; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--ana); border-radius: 24px; font-size: .95rem; }
+.c-ada-atla .btn { position: relative; z-index: 1; background: var(--kart); }
+/* Emoji drawn as line icons (adult-icons.js): the character stays in the text, only its look changes */
+body:not(.cocuk-modu) .emo[data-icon] { display: inline-flex; vertical-align: middle; font-size: 0; filter: none; opacity: 1; }
+body:not(.cocuk-modu) .emo[data-icon]::before { content: ''; width: var(--emo-size, 1.2rem); height: var(--emo-size, 1.2rem); background: currentColor; -webkit-mask: var(--emo-icon) center / contain no-repeat; mask: var(--emo-icon) center / contain no-repeat; }
+body:not(.cocuk-modu) .ikon .emo[data-icon] { --emo-size: 1.6rem; color: var(--ana); }
+.ders-ince + .kart, .ders-ince + details, .ders-ince + .ders-diger { margin-top: 10px; }
+.istatler.kart { margin-bottom: 16px; }
+.geri-bildirim .kucukyazi { margin-top: 12px; }
+.ko-modlar { grid-template-columns: 1fr 1.35fr 1fr; }
+.ko-alt .ko-modlar .ko-dinle { white-space: nowrap; }
+/* dark theme: the light card gradient made these labels unreadable */
+:root[data-tema="koyu"] .hizli button { background: var(--kart); border: 1px solid var(--cizgi); }
+:root[data-tema="koyu"] .alt-menu { background: var(--kart); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="acik"]) .hizli button { background: var(--kart); border: 1px solid var(--cizgi); }
+  :root:not([data-tema="acik"]) .alt-menu { background: var(--kart); }
+}
+.ders-inceler.eb-one-cik { margin-bottom: 10px; }
+/* closed cards: tapping the card's padding opens it too */
+details.kart:not([open]) { position: relative; isolation: isolate; }
+details.kart:not([open]) > summary::before { content: ''; position: absolute; inset: 0; z-index: -1; }
+/* a window taller than a small phone scrolls, so its last button can be reached */
+.modal-arka .modal { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+/* tap areas of at least 44px */
+.hk-kapat, .ana-sira button { min-width: 44px; min-height: 44px; }
+.ko-git select { min-height: 44px; }
+.hkt-hop::after { content: ''; position: absolute; inset: -4px -6px -4px 0; }
+.stc-adim button { position: relative; }
+.stc-adim:not(:has(button:nth-child(13))) button::after { content: ''; position: absolute; inset: -18px 0; }
+.hkt-hop .emo { --emo-size: .85rem; }

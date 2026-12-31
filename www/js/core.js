@@ -114,7 +114,8 @@
   applyTheme();
 
   // ------------------------------------------------------------ bulut eşitleme
-  const B = () => window.Bulut;
+  const PLAY_BUILD = window.PLAY_EDITION === true;   // Google Play edition, see edition.js
+  const B = () => PLAY_BUILD ? undefined : window.Bulut;
   // İç notlar ("Hoca onayı bekliyor") yalnız test sürümünde görünür: localhost ya da adreste ?test
   const TEST_SURUM = location.hostname === 'localhost' || /[?&]test\b/.test(location.search);
   const signedIn = () => !!(B() && B().kullanici());
@@ -422,7 +423,7 @@
     if (recordingKey === anahtar) return `<div class="kayit-kutu" data-kayit-kutu="${anahtar}"><button class="sesbtn kirmizi-btn kaydediyor" data-kayit-dur="${anahtar}">${t('⏹ Kaydı durdur')}</button></div>`;
     return `<div class="kayit-kutu" data-kayit-kutu="${anahtar}">
       <button class="sesbtn ikincil" data-kayit-bas="${anahtar}">${var_ ? t('🎙️ Yeniden kaydet') : t('🎙️ Kendini kaydet')}</button>
-      ${var_ ? `<button class="sesbtn ikincil" data-ses="${var_}">${t('▶ Sesim')}</button><button class="sesbtn ikincil" data-kayit-paylas="${anahtar}">${t('📤 Paylaş')}</button>
+      ${var_ ? `<button class="sesbtn ikincil" data-ses="${var_}">${t('▶ Sesim')}</button>${PLAY_BUILD ? '' : `<button class="sesbtn ikincil" data-kayit-paylas="${anahtar}">${t('📤 Paylaş')}</button>`}
       ${kariUrl ? `<button class="sesbtn" data-karsilastir="${anahtar}" data-kari-url="${kariUrl}">${t('🔁 Karşılaştır')}</button>` : ''}` : ''}
     </div>`;
   }

@@ -263,6 +263,13 @@ Object.assign(window.Bulut, {
   },
   async dinletmeDegerlendir(kod, id, puan, not) { loginRequired(); try { await updateDoc(doc(db, 'classes', kod, 'dinletme', id), { puan, not: String(not || '').slice(0, 300) }); } catch (e) { throw networkError(e); } },
   async dinletmeSil(kod, id) { loginRequired(); try { await deleteDoc(doc(db, 'classes', kod, 'dinletme', id)); } catch (e) { throw networkError(e); } },
+  // A comment for the developer: write only, read in the Firebase console
+  async feedbackSend({ text, name, info }) {
+    try { await withTimeout(addDoc(collection(db, 'feedback'), { text: String(text).slice(0, 1500), name: String(name || '').slice(0, 60), info: String(info || '').slice(0, 2000), createdAt: serverTimestamp() })); } catch (e) {
+      if (/permission/i.test(String(e && e.code))) throw new Error(normalizeText('Şu an gönderilemedi.', 'Could not send right now.'));
+      throw networkError(e);
+    }
+  },
   async sinifSil(kod) { loginRequired(); try { await eraseClass(kod); } catch (e) { throw networkError(e); } }
 });
 window.dispatchEvent(new Event('bulut-hazir'));

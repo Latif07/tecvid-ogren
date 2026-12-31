@@ -29,42 +29,49 @@
       </ul></article>
       <article class="kart"><h2>${t('Hesap açmadan')}</h2><ul>
         <li>${t('İlerlemen, testlerin, notların (sesli notlar dahil), profiller (ad ve yaş grubu) ve hata kaydı bu cihazda saklanır.')}</li>
-        <li>${t('Okuma kontrolü ve ses ölçümü için aldığın kayıtlar cihazda işlenir; sunucuya gönderilmez. Sunucuya giden tek ses kaydı, “Hocama gönder” ile yolladığındır.')}</li>
-        <li>${t('Dualara kendi eklediğin sesler bu cihazda kalır; sen “Kayıtları gönder” ile paylaşmadıkça hiçbir yere gitmez. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.')}</li>
+        ${PLAY_BUILD ? `<li>${t('Okuma kontrolü ve ses ölçümü için aldığın kayıtlar cihazda işlenir; sunucuya gönderilmez.')}</li>` : `<li>${t('Okuma kontrolü ve ses ölçümü için aldığın kayıtlar cihazda işlenir; sunucuya gönderilmez. Sunucuya giden tek ses kaydı, “Hocama gönder” ile yolladığındır.')}</li>`}
+        ${PLAY_BUILD ? `<li>${t('Dualara kendi eklediğin sesler bu cihazda kalır. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.')}</li>` : `<li>${t('Dualara kendi eklediğin sesler bu cihazda kalır; sen “Kayıtları gönder” ile paylaşmadıkça hiçbir yere gitmez. Silmek için metni aç, “Ses kayıtlarını düzenle” ekranında “Sil”e dokun.')}</li>`}
         <li>${t('Uygulamada reklam ya da kullanım istatistiği (analytics) kodu yok.')}</li>
       </ul></article>
-      <article class="kart"><h2>${t('Hesap açarsan (Google Firebase)')}</h2><ul>
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Hesap açarsan (Google Firebase)')}</h2><ul>
         <li>${t('Giriş için e-posta ve şifren ya da Google hesabın (ad, e-posta, profil resmi) Google Firebase ile kullanılır.')}</li>
         <li>${t('Hesabına e-postan, profil listesi (çocukların adı ve yaş grubu dahil) ve her profilin verisi kaydedilir: ilerleme, test ve okuma geçmişi, ezber, yazılı notlar, yer imleri, ayarlar, çocuğun çalışma süresi ve ses ölçüsü sonuçları (perde, süre).')}</li>
         <li>${t('Sesli notlar hesaba yüklenmez.')}</li>
-      </ul></article>
-      <article class="kart"><h2>${t('Sınıfa katılırsan')}</h2><ul>
+      </ul></article>`}
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Sınıfa katılırsan')}</h2><ul>
         <li>${t('Sınıfı açan hoca; yazdığın adı, bölüm ve test sonuçlarını, ezberini, okuma sayılarını, serini ve çocuk profiliyse yıldızlarını görebilir. Diğer öğrenciler göremez. Bu özet her eşitlemede güncellenir.')}</li>
         <li>${t('Sınıf kodunu bilen giriş yapmış kişiler sınıfın adını, ödevini ve toplam yıldız sayısını görebilir.')}</li>
         <li>${t('Uygulama hocanın kimliğini doğrulamaz. Sınıf kodunu yalnızca tanıdığın hocadan al.')}</li>
-      </ul></article>
-      <article class="kart"><h2>${t('Hocaya ses kaydı')}</h2><ul>
+      </ul></article>`}
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Hocaya ses kaydı')}</h2><ul>
         <li>${t('Kayıt yalnızca sen “Hocama gönder” dersen gider (en fazla 2 dakika). Adın, sûre ve tarihle birlikte Google Firebase’de saklanır.')}</li>
         <li>${t('Sen ve sınıfı açan hoca erişebilir; uygulamanın Firebase projesini yönetenler de teknik olarak erişebilir.')}</li>
-      </ul></article>
+      </ul></article>`}
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Yorum gönderirsen')}</h2><ul>
+        <li>${t('Yazdığın mesaj, istersen adın, uygulama sürümü, cihaz bilgisi ve son hata kayıtları Google Firebase’e kaydedilir. Yalnız geliştirici okur.')}</li>
+        <li>${t('En fazla 12 ay saklanır ve elle silinir. Daha önce silinmesini istersen e-posta gönder.')}</li>
+      </ul></article>`}
       <article class="kart"><h2>${t('Dış hizmetler')}</h2><ul>
         <li>${t('Bu hizmetlere bağlanınca IP adresin ve cihaz/tarayıcı bilgin onlara ulaşır:')}</li>
-        <li>${t('Google Firebase: hesap, eşitleme ve sınıf.')}</li>
+        ${PLAY_BUILD ? '' : `<li>${t('Google Firebase: hesap, eşitleme, sınıf ve yorumlar.')}</li>`}
         <li>${t('everyayah.com, qurancdn.com ve Diyanet sunucusu: Kur’an sesleri; Diyanet sunucusu ayrıca mushaf yazı tipi.')}</li>
         <li>${t('YouTube: mahreç videolarının bulunduğu sayfa açılınca önizleme resmi, oynatınca video yüklenir.')}</li>
-        <li>${t('GitHub Pages: web sürümünün yayınlandığı yer.')}</li>
-        <li>${t('Geri bildirim, yedek ve kayıt paylaşımı yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.')}</li>
+        ${PLAY_BUILD ? '' : `<li>${t('GitHub Pages: web sürümünün yayınlandığı yer.')}</li>`}
+        ${PLAY_BUILD ? `<li>${t('Geri bildirim ve yedek yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.')}</li>` : `<li>${t('Geri bildirim, yedek ve kayıt paylaşımı yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.')}</li>`}
       </ul></article>
-      <article class="kart"><h2>${t('Saklama ve silme')}</h2><ul>
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Saklama ve silme')}</h2><ul>
         <li>${t('Saklama süresi:')} ${t('Hesap verisi ve ses kayıtları en fazla 12 ay saklanır; süresi dolanlar elle silinir.')} ${t('Uygulama bunları süre dolunca kendiliğinden silmez.')}</li>
         <li>${t('Hesabı silmek: Ben → Hesabım → Hesabımı sil. Hesap verisi, katıldığın sınıflardaki kaydın, gönderdiğin ses kayıtları ve hocası olduğun sınıflar silinir.')}</li>
         <li>${t('Sınıftan ayrılmak o sınıftaki kaydını ve ses kayıtlarını siler (aynı hesaptaki başka bir profil hâlâ sınıftaysa kalır). Hoca da kayıtları silebilir.')}</li>
         <li>${t('Bir profili silmek ya da sıfırlamak, sınıflara gönderilmiş bilgileri silmez.')}</li>
         <li>${t('Uygulamaya giremiyorsan silme isteği:')} ${t('mrlatifturk@gmail.com adresine e-posta gönder.')}</li>
-      </ul></article>
-      <article class="kart"><h2>${t('Çocuklar')}</h2><ul>
+      </ul></article>`}
+      ${PLAY_BUILD ? '' : `<article class="kart"><h2>${t('Çocuklar')}</h2><ul>
         <li>${t('Çocuk için hesap açmak ya da sınıfa ses göndermek velinin ya da vasinin onayıyla yapılmalıdır. Uygulama yaşı ve veliliği doğrulayamaz.')}</li>
         <li>${t('Veli onayı gereken yaş sınırı:')} ${t('18 yaşından küçükler için veli ya da vasi onayı istenir.')}</li>
-      </ul></article>
+      </ul></article>`}
+      ${PLAY_BUILD ? `<article class="kart"><h2>${t('Saklama ve silme')}</h2><ul>
+        <li>${t('Verilerin bu cihazda durur. Silmek için profili sıfırla ya da sil, ya da uygulamayı kaldır.')}</li>
+      </ul></article>` : ''}
     </main>`;
   };

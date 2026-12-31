@@ -9,6 +9,15 @@ service cloud.firestore {
         allow read, write: if request.auth != null && request.auth.uid == uid;
       }
     }
+    // Comments for the developer, from all apps (`app` is the app's name; missing = Kur'an Yolum): anyone may add one, nobody can read, change or delete it from the app
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['app', 'text', 'name', 'info', 'createdAt'])
+                    && (!('app' in request.resource.data) || (request.resource.data.app is string && request.resource.data.app.size() <= 40))
+                    && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1500
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 60
+                    && request.resource.data.info is string && request.resource.data.info.size() <= 2000
+                    && request.resource.data.createdAt == request.time;
+    }
     // Sınıflar. Hoca = sınıfı açan hesap (hocaUid); sonradan değişmez, başka bir hoca rolü yoktur.
     // Sınıf belgesinde kişisel bilgi tutulmaz (ad, ödev, yıldız toplamı): kodu bilen giriş yapmış kullanıcı görebilir.
     match /classes/{kod} {

@@ -123,7 +123,7 @@
       ['🧭', t('Sûre sûre tecvid'), t('Ayet ayet: önce sen bul, sonra öğren.'), 'sureTecvidSec']];
     return `<details class="kart tanitim tanitim-ozet"><summary><b>${t('Uygulamada neler var?')}</b></summary>
       <div class="tanitim-izgara">${k.map(([ik, ad, ac, g]) => `<button data-git="${g}"><span>${ik}</span><b>${ad}</b><small>${ac}</small></button>`).join('')}</div>
-      <p class="soluk kucukyazi">${t('Ezber Kur\'an sekmesinde; testler Tecvid sekmesinde; ayarlar ve sınıf Ben sekmesinde.')}</p>
+      <p class="soluk kucukyazi">${PLAY_BUILD ? t('Ezber Kur\'an sekmesinde; testler Tecvid sekmesinde; ayarlar Ben sekmesinde.') : t('Ezber Kur\'an sekmesinde; testler Tecvid sekmesinde; ayarlar ve sınıf Ben sekmesinde.')}</p>
       <button class="btn kucuk ikincil" id="turAc">${t('🧭 Uygulama turu')}</button></details>`;
   }
 
@@ -135,6 +135,8 @@
     if (shouldAskLevel()) { screenStack = [['hosgeldin', ['seviye']]]; renderScreen(); return; }
     homePage();
   }
+  // Play edition has no accounts: nothing links to these screens, and a stray call lands on the Ben tab
+  if (PLAY_BUILD) ['hesap', 'hesapSil', 'sinif', 'sinifDetay', 'sinifRapor'].forEach(k => { EKRAN[k] = () => EKRAN.profil(); });
   showOpening();
   startApp();
   bindCloud();
