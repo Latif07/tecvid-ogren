@@ -1,9 +1,16 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.142';
+  const SURUM = '1.0.143';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.143', t: '2026-12-31', sa: '00:00', l: [
+      'Geri tuşu her ekranda çalışır: önce açık pencereyi kapatır, sonra bir adım geri gider',
+      'Geri dönünce listede kaldığın yer korunur',
+      'Kartların kenarına dokununca da açılır; küçük düğmeler büyüdü',
+      'Daha sade ve düzenli görünüm, yeni çizgi ikonlar',
+      'Ben sekmesinde "Yorum yaz": görüşünü bize gönder',
+    ] },
     { s: '1.0.142', t: '2026-12-27', sa: '23:00', l: [
       'Ezberin her adımında büyük Dinle düğmesi',
       'Ses kayıt ekranında yedek alma hatırlatması',
