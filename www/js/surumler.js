@@ -4,7 +4,7 @@
   const SURUM = '1.0.143';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
-    { s: '1.0.143', t: '2026-12-31', sa: '00:00', l: [
+    { s: '1.0.143', t: '2026-12-31', sa: '13:00', l: [
       'Geri tuşu her ekranda çalışır: önce açık pencereyi kapatır, sonra bir adım geri gider',
       'Geri dönünce listede kaldığın yer korunur',
       'Kartların kenarına dokununca da açılır; küçük düğmeler büyüdü',

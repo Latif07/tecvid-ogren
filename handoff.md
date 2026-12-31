@@ -1,12 +1,12 @@
 # Oturum devir notu (handoff)
 
-> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-26, sürüm 1.0.140 (yayında).
+> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-31, sürüm 1.0.143.
 
 ## Hedef
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an ve Arapça harf/hecelerde yalnız insan sesi (yapay ses yok; Türkçe sesli yönergeler cihaz sesi).
 
 ## Son durum
-- Yayında: **1.0.140** (web + APK, 2026-12-25). `[apk]` başlıklı birleştirme APK üretir.
+- Yayında: **1.0.143** (web + APK, 2026-12-31). `[apk]` başlıklı birleştirme APK üretir.
 - İzin: küçük düzeltmeler testler geçince sormadan yayınlanır; yeni özellik, dinî içerik, veri ve izin işleri sorulur.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
 - Smoke: `node tools/test/smoke.js`.
@@ -35,6 +35,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kelime kelime meal için lisanslı kaynak yok.
 
 ## Sıradaki adımlar
+- **Bekliyor:** `firestore.rules` içindeki `feedback` kuralı Firebase konsoluna yüklenmedi; yüklenene kadar "Yorum yaz" gönderemez ("gönderilemedi" der). Aynı kural bütün uygulamaların yorumunu alır (`app` = uygulama adı, yoksa Kur'an Yolum); okuma: Firestore → Data → `feedback`.
 - 1.0.140: hoca kayıt ekranı (`letter-recording.js`, `?kayit=1`: kaydet → Kontrol et → Kayıtları gönder = zip + manifest.json). Zip gelince: onaylıları mp3'e çevir, `www/sesler/harf` + `liste.json`. Hocanın yayın onayı alınmalı. Gerçek telefonda denenmedi: APK paylaşımı, kayıt kalite eşikleri.
 - Kayıt gelene kadar harekeli heceler ve lâm-elif çoğunlukla sessiz. Harf kayıtları `www/harf` (MIT, okuyan bilinmiyor, hoca sesi denmez).
 - Sahibi Diyanet'ten Elif-Ba ses izni isteyecek; izin gelmeden Diyanet sesi depoya girmez (web ve APK herkese açık).
