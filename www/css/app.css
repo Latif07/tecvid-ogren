@@ -2235,7 +2235,8 @@ body.sekmeli:not(.cocuk-modu) .ust h1 { font-size: 1.3rem; }
 .ana-hizli-oge .ana-ik, body .ana-hizli-oge .ana-ik { flex: none; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--ust-bg); color: var(--gold-light); }
 .ana-hizli-oge .ana-ik svg { width: 22px; height: 22px; }
 .ana-hizli-oge small { font-size: .86rem; font-weight: 600; text-align: left; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
-.ben-dip .link { min-height: 44px; }
+.ben-dip { text-align: center; }
+.ben-dip .link { display: inline-flex; align-items: center; width: auto; min-height: 44px; }
 /* bottom bar (adult) */
 body:not(.cocuk-modu) .alt-menu { background: var(--kart); border-top: 1px solid var(--gold); border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 body:not(.cocuk-modu) .alt-menu button { border-radius: 18px; }

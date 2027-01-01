@@ -138,9 +138,9 @@
         ${ayar('d', 'dil', t('Dil / Language'), DIL === 'en' ? 'English' : 'Türkçe')}
         ${ayar('y', 'bulut', PLAY_BUILD ? t('Yedek') : t('Hesap ve yedek'), '')}
       </section>
-      <p class="ben-dip soluk kucukyazi"><button class="link" data-git="yenilikler">${t('Yenilikler')}</button>${installable() ? ` · <button class="link" id="profilYukle">${t('Uygulama olarak yükle')}</button>` : ''}${FS() ? ` · <button class="link" data-git="indir">${t('İnternetsiz ses')}</button>` : ''} · ${esc(versionText())}</p>
+      <p class="ben-dip soluk kucukyazi"><button class="link" data-git="yenilikler">${t('Yenilikler')}</button>${FS() ? ` · <button class="link" data-git="indir">${t('İnternetsiz ses')}</button>` : ''} · ${esc(versionText())}</p>
+      <lt-foot${isChildProfile() ? ' kids' : ''}></lt-foot>
     </main>`;
-    const pyk = $('#profilYukle'); if (pyk) pyk.onclick = installPwa;
     const tur = $('#turAc'); if (tur) tur.onclick = () => openAppTour();
     app.querySelectorAll('[data-ayar-ac]').forEach(b => b.onclick = () => { SETTINGS_OPEN.clear(); SETTINGS_OPEN.add(b.dataset.ayarAc); navigateTo('ayarlar'); });
   };
