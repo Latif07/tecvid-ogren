@@ -256,7 +256,7 @@
   const unique = a => [...new Set(a)];
   // Metindeki Arapça parçaları mushaf yazı tipiyle göster
   const metin = s => esc(s).replace(/[؀-ۿݐ-ݿࢠ-ࣿ∴]+(?:[\s ]+[؀-ۿݐ-ݿࢠ-ࣿ∴]+)*/g, m => `<span class="ar">${m}</span>`);
-  function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+  function toast(m) { document.querySelectorAll('.toast:not(.geri-al)').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
   // "Geri al" düğmeli bildirim: süre dolunca bitince() çalışır; geri alınırsa geri() çalışır.
   function undoToast(m, geri, bitince, sure = 10000) {
     const d = document.createElement('div'); d.className = 'toast geri-al'; d.setAttribute('role', 'status');
@@ -417,6 +417,25 @@
   }
 
   // ------------------------------------------------------------ kendi sesini kaydet ve karşılaştır
+  // A recording belongs to the screen it was started on: leaving that screen closes the microphone and drops the recording.
+  const SCREEN_RECORDINGS = [];
+  // place: the button or box the recording was started from. Returns null when it is gone by the time the phone gives permission
+  async function openScreenMic(audio, place) {
+    if (!place || !place.isConnected) return null;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio });
+    if (place.isConnected) return stream;
+    stream.getTracks().forEach(x => x.stop()); return null;
+  }
+  // stays(): true while a redraw with other arguments still belongs to the recording
+  const dropOnLeave = (rec, stream, clear, stays = () => false) => { SCREEN_RECORDINGS.push({ rec, stream, clear, stays }); };
+  function dropScreenRecordings() {
+    SCREEN_RECORDINGS.splice(0).forEach(x => {
+      const { rec, stream, clear, stays } = x;
+      if (rec.state === 'inactive') return;
+      if (stays()) { SCREEN_RECORDINGS.push(x); return; }
+      rec.ondataavailable = rec.onstop = null; rec.stop(); stream.getTracks().forEach(x => x.stop()); clear();
+    });
+  }
   const RECORDINGS = {};            // anahtar -> blob url (yalnızca bu oturumda, telefonda tutulur)
   let recorder = null, recordingKey = null, recordingTimer = null;
   function recordingHTML(anahtar, kariUrl) {
@@ -449,8 +468,9 @@
     if (recorder) stopRecording();
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     let akis;
-    try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    try { akis = await openScreenMic(true, document.querySelector(`[data-kayit-kutu="${anahtar}"]`)); }
     catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    if (!akis) return;
     stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur();   // nothing may play into the microphone
     const parcalar = [];
     recorder = new MediaRecorder(akis); recordingKey = anahtar; RECORDINGS['_kari_' + anahtar] = kariUrl;

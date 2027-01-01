@@ -148,7 +148,7 @@ select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid 
 .bar div { height: 100%; } .bar .iyi { background: var(--iyi); } .bar .orta { background: var(--orta); } .bar .kotu { background: var(--kotu); }
 textarea { width: 100%; font: .8rem/1.4 ui-monospace, monospace; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); padding: 8px; }
 .kaynak { padding-left: 18px; font-size: .88rem; } .kaynak li { margin: 4px 0; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 99; font-size: .9rem; max-width: 90vw; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 99; font-size: .9rem; max-width: 90vw; pointer-events: none; }   /* a message never blocks the button under it */
 
 /* --- hesap --- */
 .hesapbtn { margin-left: auto; background: rgba(255,255,255,.16); border: 0; color: #fff; border-radius: 99px; padding: 7px 14px; font-weight: 650; font-size: .88rem; }
@@ -870,7 +870,7 @@ html[data-yazim="tr"][data-hfont="1"] .ayet:not(.mz-kart .ayet), html[data-yazim
 .gs-govde { margin-top: 10px; border-top: 1px solid var(--cizgi); padding-top: 8px; }
 /* PIN girişi */
 .modal input.pin-gir { letter-spacing: .6em; font-size: 1.8rem; padding-left: .6em; }
-.toast.geri-al { display: flex; align-items: center; gap: 14px; z-index: 120; }
+.toast.geri-al { pointer-events: auto; display: flex; align-items: center; gap: 14px; z-index: 120; }
 .toast.geri-al .link { color: #ffd166; font-weight: 700; background: none; border: 0; font: inherit; padding: 4px; cursor: pointer; }
 
 /* Ders başı: ders metni üstte; kısa anlatım ve teste gir ince satırlar */
@@ -884,6 +884,7 @@ html[data-yazim="tr"][data-hfont="1"] .ayet:not(.mz-kart .ayet), html[data-yazim
 .sesbtn, .lejant-ac, .filtre button, .cip, .hesapbtn, .secenek-liste button { min-height: 44px; }
 .sesbtn.mini { min-height: 0; }
 .lejant-ac, .filtre button, .cip { display: inline-flex; align-items: center; }
+.lejant-ac > .emo, .filtre button > .emo, .cip > .emo { margin-inline-end: 6px; }   /* a flex box drops the space between icon and text */
 /* Uzun sûreler: ekranda görünmeyen ayet kartları çizilmez (Bakara yavaş telefonda 2,8 sn idi) */
 .ayet-kart { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 details.kural-ara summary { min-height: 44px; display: flex; align-items: center; }
@@ -1145,7 +1146,7 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 
 /* Harf kartları ve etkileşimli mahreç şeması */
 .msema { width: 100%; height: auto; display: block; color: var(--metin); }
-.msema.kucuk { max-width: 280px; margin: 0 auto; }
+.msema.kucuk { max-width: 340px; margin: 0 auto; }
 .msema .ms-yuz { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; opacity: .5; }
 .msema .ms-damak { fill: none; stroke: currentColor; stroke-width: 2; opacity: .65; }
 .msema .ms-geniz { fill: color-mix(in srgb, var(--t-h) 22%, transparent); }
@@ -1157,13 +1158,13 @@ body:has(.pk-alt) .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
 .msema .ms-dis { fill: var(--kart); stroke: var(--soluk); }
 .msema .ms-nokta { cursor: pointer; }
 .msema .ms-nokta circle { fill: var(--ana); stroke: var(--kart); stroke-width: 2; }
-.msema .ms-nokta text { fill: #fff; font: 700 10px system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
-.msema .ms-nokta.aktif circle { fill: var(--altin); r: 13px; }
+.msema .ms-nokta text { fill: #fff; font: 700 12px system-ui, sans-serif; text-anchor: middle; pointer-events: none; }
+.msema .ms-nokta.aktif circle { fill: var(--altin); r: 15px; }
 .msema .ms-nokta:focus-visible circle { stroke: var(--altin); stroke-width: 3; outline: none; }
 .msema .ms-uc rect { fill: var(--kart); stroke: var(--cizgi); stroke-width: 1.5; }
 .msema .ms-uc.aktif rect { stroke: var(--altin); }
 .msema .ms-bag { stroke: var(--soluk); stroke-dasharray: 3 3; fill: none; }
-.msema .ms-uc-baslik { fill: var(--soluk); font: 600 10px system-ui, sans-serif; text-anchor: middle; }
+.msema .ms-uc-baslik { fill: var(--soluk); font: 600 12px system-ui, sans-serif; text-anchor: middle; }
 .hkt-mahrec { margin-bottom: 14px; }
 .hkt-mahrec-bas { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .hkt-no { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--altin); color: #fff; font-weight: 800; display: grid; place-items: center; }
@@ -1819,7 +1820,7 @@ details.ko-hata > summary { min-height: 44px; display: flex; align-items: center
 .ez-repeat { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-bottom: 4px; font-size: .85rem; font-weight: 700; }
 .ez-repeat div { display: flex; flex-wrap: wrap; justify-content: center; }
 .ez-repeat .cip { min-width: 46px; min-height: 44px; padding: 0 6px; margin: 2px; }
-main.ez-ekran.ez-listening { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+main.ez-ekran.ez-listening { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
 /* Child appearance panel and parent island switches */
 .c-gorunum-panel { max-width: 420px; width: calc(100% - 24px); }
@@ -1899,8 +1900,8 @@ main.cocuk-ekran { min-height: calc(100dvh - 76px); }
 
 /* Usability audit (30 Nov): small text no smaller than 13px; bigger touch area on the articulation diagram points */
 #app small { font-size: max(13px, .8125rem); }
-.msema .ms-nokta circle.ms-hit { fill: transparent; stroke: none; pointer-events: all; r: 15px; }
-.msema .ms-nokta.aktif circle.ms-hit { fill: transparent; r: 15px; }
+.msema .ms-nokta circle.ms-hit { fill: transparent; stroke: none; pointer-events: all; r: 17px; }
+.msema .ms-nokta.aktif circle.ms-hit { fill: transparent; r: 17px; }
 .tanitim-ozet > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; }
 .tanitim-ozet > summary::-webkit-details-marker { display: none; }
 .tanitim-ozet > summary::after { content: '›'; font-size: 1.3rem; color: var(--soluk); transform: rotate(90deg); transition: transform .2s; }
@@ -2201,7 +2202,7 @@ body:has(#canliBar:not([hidden])) .ko-alt { display: none; }
 :root[data-tema="koyu"] { --gold-ink: #e0b45a; }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="acik"]) { --gold-ink: #e0b45a; } }
 body.sekmeli:not(.cocuk-modu) .ust { border-bottom: 2px solid var(--gold); }
-body.sekmeli:not(.cocuk-modu) .ust h1, body.sekmeli:not(.cocuk-modu) main h2 { font-family: var(--serif); font-weight: 400; }
+body:not(.cocuk-modu) .ust h1, body.sekmeli:not(.cocuk-modu) main h2 { font-family: var(--serif); font-weight: 400; }
 body.sekmeli:not(.cocuk-modu) .ust h1 { font-size: 1.3rem; }
 /* home header: small brand, centred greeting, arched lower edge */
 .ust:has(+ .home-arch) { border-bottom: 0 !important; box-shadow: none; padding-inline: 22px; }
@@ -2517,7 +2518,6 @@ main > .ders-ince { margin-bottom: 10px; }
 .kari-sekme svg { width: 18px; height: 18px; flex: none; }
 .week-goal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .week-goal .cip { margin: 0; padding-inline: 11px; }
-.ez-alt-dugmeler #ezIleriAlt { flex-direction: row; gap: 6px; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--ana); border-radius: 24px; font-size: .95rem; }
 .c-ada-atla .btn { position: relative; z-index: 1; background: var(--kart); }
 /* Emoji drawn as line icons (adult-icons.js): the character stays in the text, only its look changes */
 body:not(.cocuk-modu) .emo[data-icon] { display: inline-flex; vertical-align: middle; font-size: 0; filter: none; opacity: 1; }
@@ -2548,3 +2548,24 @@ details.kart:not([open]) > summary::before { content: ''; position: absolute; in
 .stc-adim button { position: relative; }
 .stc-adim:not(:has(button:nth-child(13))) button::after { content: ''; position: absolute; inset: -18px 0; }
 .hkt-hop .emo { --emo-size: .85rem; }
+
+/* One clear main action per screen: Tecvid, Tests, Memorise, level questions */
+.tecvid-devam h2 { margin: 2px 0 12px; }
+.tecvid-kutular .tecvid-kutu { min-height: 48px; flex-direction: row; justify-content: flex-start; gap: 8px; padding: 8px 12px; text-align: start; font-size: .9rem; }
+.tecvid-kutular .tecvid-kutu svg { width: 20px; height: 20px; }
+.test-start p { margin-top: 0; }
+.test-more { margin-top: 12px; } .test-more > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; cursor: pointer; }
+.test-more + .ders-ince { margin-top: 14px; }
+.ez-alt > .ez-mik.ez-ileri { display: block; width: 100%; max-width: 520px; margin: 0 auto; }
+.ez-listen-row { display: flex; justify-content: space-between; max-width: 520px; margin: 4px auto 0; }
+.ez-listen-row .ez-yan { flex-direction: row; gap: 6px; min-height: 44px; padding: 0 8px; font-size: .92rem; }
+.ez-listen-row svg { width: 18px; height: 18px; }
+.ez-repeat[hidden] { display: none; }
+.starter-surahs { display: grid; gap: 8px; margin: 12px 0; }
+.starter-surah { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 14px; border: 1.5px solid var(--ana); border-radius: 14px; background: var(--kart); color: var(--metin); font: inherit; text-align: start; }
+.starter-surah small { color: var(--soluk); } .starter-surah span { margin-inline-start: auto; color: var(--ana); font-weight: 700; white-space: nowrap; }
+.level-step { text-align: center; } .level-step h2 { margin: 6px 0 14px; } .level-step .ar { font-size: 2.2rem; margin: 0 0 18px; white-space: pre; } .level-step .btn + .btn { margin-top: 10px; }
+.mz-waiting { margin: 12px 0; }
+.stc .stc-bilgi .satir > button, .stc .sesler > button { min-height: 48px; height: 48px; margin-block: 0; }
+.stc .stc-bilgi .satir, .stc .sesler { align-items: center; }
+.first-lesson p { margin: 4px 0 0; }

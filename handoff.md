@@ -35,6 +35,7 @@ Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS
 - Kelime kelime meal için lisanslı kaynak yok.
 
 ## Sıradaki adımlar
+- 1.0.145 (yayınlandı): ekrandan çıkınca ses kaydı kapanır. Yeni kayıt kodu `openScreenMic(audio, düğme)` + `dropOnLeave(...)` (core.js) kullanmalı; doğrudan `getUserMedia` yok. Rapordaki sekiz tasarım önerisi de bu sürümde uygulandı (Tecvid, Ezber, Testler, seviye soruları `seviyeTespit`, uzun test `seviyeUzun`). Kalan: Bakara listesini bölüm bölüm açmak, hece kayıtları, hoca onayları, Firebase yorum kuralı.
 - **Bekliyor:** `firestore.rules` içindeki `feedback` kuralı Firebase konsoluna yüklenmedi; yüklenene kadar "Yorum yaz" gönderemez ("gönderilemedi" der). Aynı kural bütün uygulamaların yorumunu alır (`app` = uygulama adı, yoksa Kur'an Yolum); okuma: Firestore → Data → `feedback`.
 - 1.0.140: hoca kayıt ekranı (`letter-recording.js`, `?kayit=1`: kaydet → Kontrol et → Kayıtları gönder = zip + manifest.json). Zip gelince: onaylıları mp3'e çevir, `www/sesler/harf` + `liste.json`. Hocanın yayın onayı alınmalı. Gerçek telefonda denenmedi: APK paylaşımı, kayıt kalite eşikleri.
 - Kayıt gelene kadar harekeli heceler ve lâm-elif çoğunlukla sessiz. Harf kayıtları `www/harf` (MIT, okuyan bilinmiyor, hoca sesi denmez).

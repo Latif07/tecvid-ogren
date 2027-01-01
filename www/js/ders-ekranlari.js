@@ -8,7 +8,7 @@
   function labelRule(r, s, e, k, sonKelimeMi, kelimeSonu) {
     const a = AYAH[r] || '', ch = a.slice(s, e), ilk = ch[0];
     const ozel = (ad, ack, unit) => ({ ad, ack, unit });
-    const kural = (id, unit) => R[id] ? { ad: R[id].ad, ack: R[id].ozet + (R[id].elif ? ` · ${R[id].elif}` : ''), unit } : ozel(LEJ_AD[k], LEJ_ACIKLAMA[k] || '', unit);
+    const kural = (id, unit) => R[id] ? { ad: R[id].ad, ack: R[id].ozet + (R[id].elif && !R[id].ozet.includes(R[id].elif) ? ` · ${R[id].elif}` : ''), unit } : ozel(LEJ_AD[k], LEJ_ACIKLAMA[k] || '', unit);
     switch (k) {
       case 'm2': {
         if (/[ۥۦ]/.test(ch)) return kural('sila', 'u6');
@@ -223,9 +223,10 @@
     if (ARTICULATION_RECORDING) { ARTICULATION_RECORDING.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
-    let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    if (!akis) return;
     stopAudio();
-    const parca = [], rec = new MediaRecorder(akis); ARTICULATION_RECORDING = rec;
+    const parca = [], rec = new MediaRecorder(akis); ARTICULATION_RECORDING = rec; dropOnLeave(rec, akis, () => { ARTICULATION_RECORDING = null; });
     btn.textContent = t('⏹ Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor');
     sonuc.innerHTML = `<p class="soluk">${t('🎙️ Dinliyorum… Kelimeyi oku.')}</p>`;
     O.modelAc().catch(() => { });
@@ -258,10 +259,17 @@
   const articulationPointName = m => DIL === 'en' && HKV().EN ? HKV().EN.ad[m.no - 1] : m.ad;
   const articulationPointDesc = m => DIL === 'en' && HKV().EN ? HKV().EN.aciklama[m.no - 1] : m.aciklama;
   const letterCardButton = h => `<button class="hkt-harf ${HKV().kalinMi(h) ? 'kalin' : ''}" data-git="harfKarti|${h}" aria-label="${esc(HKV().AD[h])}"><span class="ar">${h}</span><small>${esc(HKV().AD[h])}</small>${window.HarfSes && HarfSes.hasSound('h:' + h) ? `<i class="hkt-hop" data-hkses="${h}" role="button" aria-label="${t('Harfi dinle')}">🔊</i>` : ''}</button>`;
+  // A tap anywhere on the drawing picks the nearest number, so the small dots act as large targets
   function bindLetterDiagram(kok, secince) {
+    const svg = kok.querySelector('.msema');
+    if (svg) svg.addEventListener('click', e => {
+      const box = svg.getBoundingClientRect(), scale = svg.viewBox.baseVal.width / box.width, x = (e.clientX - box.left) * scale, y = (e.clientY - box.top) * scale;
+      const near = [...svg.querySelectorAll('.ms-hit')].map(c => [Math.hypot(c.cx.baseVal.value - x, c.cy.baseVal.value - y), c.parentNode]).sort((a, b) => a[0] - b[0])[0];
+      const region = e.target.closest('[data-mno]'), g = near[0] <= 24 ? near[1] : region || (near[0] <= 44 ? near[1] : null);
+      if (g) { e.stopPropagation(); secince(+g.dataset.mno); }
+    });
     kok.querySelectorAll('[data-mno]').forEach(g => {
       const f = e => { e.stopPropagation(); secince(+g.dataset.mno); };
-      g.addEventListener('click', f);
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(e); } });
     });
   }
@@ -512,7 +520,8 @@
       if (MESHK_STATE.kayit) { MESHK_STATE.kayit.state !== 'inactive' && MESHK_STATE.kayit.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
       let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      let akis; try { akis = await openScreenMic(true, ok); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      if (!akis) return;
       if (ses) { ses.pause(); ses = null; }
       const parca = [], rec = new MediaRecorder(akis); MESHK_STATE.kayit = rec;
       O.modelAc(p => { const e = document.getElementById('modelYuzde'); if (e) e.textContent = t('(yapay zekâ modeli ilk kez hazırlanıyor: {0})', percentString(Math.round(p * 100))); }).catch(() => { });

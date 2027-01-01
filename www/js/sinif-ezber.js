@@ -498,6 +498,9 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
   // S.ezber[n] = { a: ezberlenen ayet sayısı (baştan), tam, eklendi, bitti, son (son tekrar), kutu, vade }
   const memoState = n => (S.ezber || {})[n];
   const ayahCount = n => { const x = SURAH(n); if (x) return x.ayet.length; const i = (QURAN_INDEX || []).find(y => y.n === n); return i ? i.a : 0; };
+  const STARTER_SURAHS = [112, 108, 114];   // short and used in every prayer: one tap adds the surah and starts its first lesson
+  const starterSurahsHTML = () => `<div class="starter-surahs">${STARTER_SURAHS.map(n => `<button class="starter-surah" data-starter="${n}"><b>${esc(surahNumberName(n))}</b><small>${ayahCount(n) ? t('{0} ayet', ayahCount(n)) : ''}</small><span>${t('Başla')} ›</span></button>`).join('')}</div>`;
+  const bindStarterSurahs = root => root.querySelectorAll('[data-starter]').forEach(b => b.onclick = () => { const n = +b.dataset.starter; addMemorization(n); memorizationChain = []; openMemorization(n, 'yeni'); });
   function addMemorization(n) { S.ezber = S.ezber || {}; if (!S.ezber[n]) S.ezber[n] = { a: 0, tam: false, eklendi: nowMs(), son: 0, kutu: 0, vade: 0 }; saveState(); }
   function markMemorized(n, a) {
     addMemorization(n); const e = S.ezber[n], top = ayahCount(n);
@@ -826,7 +829,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       <label class="ara-kutu ez-ara">${IKON.ara}<span class="gorunmez">${t('Sûre ya da dua ara')}</span><input id="ezAra" type="search" placeholder="${t('Sûre ya da dua ara…')}"></label>
       <div id="ezOneri"></div>
       <div class="ez-sekme" role="tablist">${[['hepsi', t('Hepsi'), liste.length + duaStarted.length], ['sure', t('Sûreler'), liste.length], ['dua', t('Dualar'), duaDone.length + '/' + duaList.length]].map(([k, ad, say]) => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'aktif' : ''}" data-ez-sekme="${k}">${ad} <small>${say}</small></button>`).join('')}</div>`}
-      ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p><button class="btn" data-git="ezberEkle">${IKON.arti} ${t('Sûre ekle')}</button> <button class="btn ikincil" data-ez-sekme="dua">${IKON.el} ${t('Namaz dualarına bak')}</button></section>`
+      ${bosKart ? `<section class="kart ez-bos"><h3>${IKON.filiz} ${t('İlk sûreni ekle')}</h3><p>${t('Kısa bir sûreyle başla; uygulama her gün ne yapacağını söyler.')}</p>${starterSurahsHTML()}<button class="btn ikincil" data-git="ezberEkle">${IKON.arti} ${t('Başka sûre seç')}</button> <button class="btn ikincil" data-ez-sekme="dua">${IKON.el} ${t('Namaz dualarına bak')}</button></section>`
         : `<div class="ez-liste">${rows.join('')}</div>`}
       ${tab === 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="muezzin">🕌 ${t('Müezzinlik')} · ${(() => { const l = MZ().M; return l.filter(x => muezzinStatus(x.id).tam).length + '/' + l.length; })()}</button></div>` : ''}
       ${!bosKart && tab !== 'dua' ? `<div class="satir ez-ekle-satir"><button class="btn ikincil" data-git="ezberEkle">${IKON.arti} ${t('Sûre ekle')}</button>${tab === 'hepsi' ? `<button class="btn ikincil" data-ez-sekme="dua">${IKON.el} ${t('Dua ekle')}</button>` : ''}</div>` : ''}
@@ -839,6 +842,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       </div>
       ${liste.length && !PLAY_BUILD ? `<p class="ortala"><button class="link ez-rapor-link" id="ezRapor">${IKON.paylas} ${t('Ezber raporunu hocana gönder')}</button></p>` : ''}`}
     </main>`;
+    bindStarterSurahs(app);
     const eb = $('#ezBasla'); if (eb) eb.onclick = () => {
       const l = gorevler.slice(); if (!l.length) return navigateTo('muezzinMetin', duaDue[0].id);   // only dua reviews are due
       if (l[0].oneri) addMemorization(l[0].n); memorizationChain = l.slice(1); openMemorization(l[0].n, l[0].mod);

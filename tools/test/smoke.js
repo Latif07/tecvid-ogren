@@ -24,7 +24,7 @@ const EKRANLAR = [
   ['ana'], ['harfSesleri'], ['harfSesleri', "['dua']"], ['duaRecord', "['d-subhaneke']"], ['letterReview'], ['cocukSure'], ['reciteToElder'], ['cocukOyun'], ['pearlDiver'], ['ayahTrain'], ['letterSky'], ['letterGarden'], ['twinLetters'], ['wordBridge'], ['ayahHunt'], ['ramadanPath'], ['tecvid'], ['tecvid', "['tumu']"], ['yenilikler'], ['gunluk'], ['ilerleme'], ['testler'], ['gecmis', "['zayifKonu']"], ['gecmis'],
   ['ders', `[${U0}]`], ['ders', `[${U0}, 'ders']`], ['sinavGiris', '[TC.U.find(u => u.ara).id]'],
   ['hesap'], ['sinif'], ['indir'], ['profil'], ['profiller'], ['ayarlar'], ['feedback'], ['kimCalisiyor'], ['hosgeldin'],
-  ['seviyeTespit'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],
+  ['seviyeTespit'], ['seviyeTespit', [3]], ['seviyeUzun'], ['sureler'], ['kuranDinle'], ['kuralAra'], ['yerImleri'], ['kariSec'], ['hocamiBul'],
   ['sayfa', '[1]'], ['sure', '[1]'], ['sure', '[2]'], ['sureTest', '[1]'], ['sureTecvid', '[1, 1]'], ['sureTecvidSec'],
   ['mesk', '[1, 1]'], ['mesk'], ['tekrarla'], ['ezber'], ['ezberTest'], ['ezberTakildi'], ['ezberCalis', '[1]'], ['ezberEkle'], ['hatim'],
   ['muezzin'], ['okumaRaporu'], ['harfKartlari'], ['harfKarti', '[window.TC.HARFLER[0][0]]'], ['hikaye', `[${U0}, 0]`],

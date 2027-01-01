@@ -62,12 +62,19 @@ run(async () => {
     await context.close();
   });
 
+  await check('first surah: one tap on a suggested surah adds it and opens its lesson', async () => {
+    const { page, context, go, S } = await open({ ezber: {} });
+    await go('ezber'); await page.click('[data-starter="108"]'); await page.waitForSelector('#ezKart');
+    assert.ok(await S('s => !!s.ezber[108]')); await context.close();
+  });
+
   await check('lesson: listen step repeats each ayah, read step hides words, peek, range panel and settings', async () => {
     const { page, context, go, S, errors } = await open({ ayar: Object.assign({}, STATE.ayar, { ezPay: false, ezTekrar: 1 }) });
     await go('ezberCalis', 112, 'yeni'); await page.waitForSelector('#ezKart .ez-ayet');
     assert.strictEqual(await page.locator('#ezKart .kelime.gizli').count(), 0, 'listening step shows everything');
-    assert.ok(await page.isVisible('#canliBar [data-ez-tekrar="10"]'), 'the repeat choice is next to the play button, without opening the settings');
-    await page.click('#canliBar [data-ez-tekrar="3"]');
+    assert.ok(!await page.isVisible('#canliBar [data-ez-tekrar="10"]')); await page.click('#ezRepeatOpen');
+    assert.ok(await page.isVisible('#canliBar [data-ez-tekrar="10"]'), 'one button under Listen opens the repeat choice, without opening the settings');
+    await page.click('#canliBar [data-ez-tekrar="3"]'); assert.match(await page.textContent('#ezRepeatOpen'), /3×/); await page.click('#ezRepeatOpen');
     await page.evaluate(() => window.__TECVID.canliTest.kur({}));   // while a reading is being followed the choice does nothing
     await page.click('#canliBar [data-ez-tekrar="5"]');
     assert.strictEqual(await S('s => s.ayar.ezTekrar'), 3);
@@ -75,7 +82,7 @@ run(async () => {
     await page.evaluate(() => { window.__media.autoEnd = true; });
     await page.click('button.ez-mik');
     await page.waitForFunction(() => window.__media.played.filter(u => /112001|112_1\./.test(u)).length === 3 && window.__media.played.filter(u => /112002|112_2\./.test(u)).length >= 1, null, { timeout: 30000 });
-    await page.click('#canliBar [data-ez-tekrar="1"]');   // changing the choice stops the playback
+    await page.click('#canliBar [data-ez-tekrar="1"]', { timeout: 5000 });   // changing the choice stops the playback
     assert.strictEqual(await page.locator('button.ez-mik.caliyor').count(), 0);
     await page.evaluate(() => { window.__media.played.length = 0; });
     await page.click('button.ez-mik');

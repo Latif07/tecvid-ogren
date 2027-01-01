@@ -46,10 +46,10 @@ run(async () => {
     const { page, context, go } = await open();
     assert.ok(!/TEST_SURUM/.test(await page.evaluate(() => fetch('js/muezzinlik.js').then(r => r.text())))); // localhost is a test version, so the switch itself must be gone
     await page.evaluate(() => { const m = [...DUALAR.M, ...MUEZZIN.M]; m.forEach(x => { x.onay = true; }); DUALAR.M[0].onay = false; });
-    await go('muezzin', 'dua'); assert.equal(await page.locator('.bolum', { hasText: 'Hoca onayı bekliyor' }).count(), 1);
+    await go('muezzin', 'dua'); assert.match(await page.textContent('.mz-waiting'), /^1 metin hoca onayı bekliyor/); assert.equal(await page.locator('.bolum', { hasText: 'Hoca onaylı' }).count(), await page.locator('.bolum').count() - 1);
     await go('muezzinMetin', await page.evaluate(() => DUALAR.M[0].id)); await page.waitForSelector('.rozet.uyari');
     await page.evaluate(() => { DUALAR.M[0].onay = true; });
-    await go('muezzin', 'dua'); assert.ok(!/Hoca onayı bekliyor/.test(await page.evaluate(() => document.querySelector('main').textContent)));
+    await go('muezzin', 'dua'); assert.ok(!/hoca onay/i.test(await page.evaluate(() => document.querySelector('main').textContent)));
     await context.close();
   });
   await check('steps: listen, read while looking, half hidden, from memory; all lines right marks it memorised', async () => {
@@ -155,6 +155,15 @@ run(async () => {
     assert.strictEqual(await page.evaluate(() => ruleName('MottaselMaddRule:uneven')), 'Med-i muttasıl (eşit değil)');
     assert.deepStrictEqual(errors, []);
     await context.close();
+  });
+
+  await check('recording for the teacher survives a redraw of the same surah and is dropped on leaving it', async () => {
+    const { page, context, go } = await open();
+    await go('sure', 112); await page.waitForSelector('[data-ayet-cal]');
+    await page.evaluate(() => { const d = document.createElement('div'); d.id = 'dinletKutu'; document.querySelector('#app').appendChild(d); d.innerHTML = listeningHTML(); bindListening(112, 4); document.querySelector('#dinletBas').click(); });
+    await page.waitForSelector('#dinletDur'); const state = () => page.evaluate(() => [!!DINLET.kayitci, window.__media.recorders.at(-1).state]);
+    await page.evaluate(() => { screenStack[screenStack.length - 1] = ['sure', ['112', '2']]; renderScreen(); }); assert.deepStrictEqual(await state(), [true, 'recording']);
+    await go('ayarlar'); assert.deepStrictEqual(await state(), [false, 'inactive']); await context.close();
   });
 
   await check('recording for the teacher: record, confirm, send, with size limit and server error', async () => {

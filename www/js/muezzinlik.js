@@ -84,7 +84,7 @@
   }
   EKRAN.muezzin = function (k) {
     const dua = k === 'dua', l = MZ(k).M, tamam = l.filter(x => muezzinStatus(x.id).tam).length;
-    const sonraki = l.find(x => !muezzinStatus(x.id).tam), vadeli = l.filter(x => muezzinDue(muezzinStatus(x.id)));
+    const sonraki = l.find(x => !muezzinStatus(x.id).tam), vadeli = l.filter(x => muezzinDue(muezzinStatus(x.id))), waiting = l.filter(x => !x.onay).length;
     app.innerHTML = `${pageHeader(t('🤲 Dualar') + ' · ' + t('Müezzinlik'))}<main>
       <div class="ez-sekme" role="tablist">${[['dua', t('🤲 Dualar')], ['', t('🕌 Müezzinlik')]].map(([id, ad]) => `<button role="tab" aria-selected="${dua === !!id}" class="${dua === !!id ? 'aktif' : ''}" data-mz-sekme="${id}">${ad}</button>`).join('')}</div>
       <section class="kart">
@@ -95,8 +95,9 @@
         <div class="satir sola">${vadeli.length ? `<button class="btn" data-git="muezzinMetin|${vadeli[0].id}">${t('Tekrar et')}</button>` : sonraki ? `<button class="btn" data-git="muezzinMetin|${sonraki.id}">${t('Sıradaki: {0}', esc(sonraki.ad))}</button>` : ''}
           ${dua ? '' : `<button class="btn ikincil" data-git="muezzinProva|0">🎭 ${t('Namaz sonrası provası')}</button>`}</div>
       </section>
+      ${waiting ? `<p class="not mz-waiting">${waiting === l.length ? t('Bu metinler hoca onayı bekliyor.') : t('{0} metin hoca onayı bekliyor. Onaylananlarda "Hoca onaylı" yazar.', waiting)}</p>` : ''}
       <div class="bolumler">${l.map((x, i) => { const d = muezzinStatus(x.id);
-        const durum = d.tam ? (muezzinDue(d) ? t('🔁 Tekrar zamanı') : t('✓ Ezberlendi')) : x.onay ? '' : t('Hoca onayı bekliyor');
+        const durum = d.tam ? (muezzinDue(d) ? t('🔁 Tekrar zamanı') : t('✓ Ezberlendi')) : x.onay && waiting ? t('Hoca onaylı') : '';
         return `<button class="bolum" data-git="muezzinMetin|${x.id}"><span class="ikon">${d.tam ? '✅' : x.ikon}</span><span class="bad"><small>${[`${i + 1}.${x.alt ? ' ' + esc(x.alt) : ''}`, durum].filter(Boolean).join(' · ')}</small>${esc(x.ad)}</span><span class="rozet">›</span></button>`; }).join('')}</div>
       <p class="soluk kucukyazi" style="margin-top:12px">${dua ? t('Doğru okuyuşu bir hocadan dinleyerek öğren. Buradaki metinler sözleri ezberlemen içindir.') : t('Ezan, kamet ve selâ makamla okunur; makamı ve doğru okuyuşu bir hocadan öğren. Buradaki metinler sözleri ezberlemen içindir.')}</p>
       <details class="kural-ara"><summary>${t('Kaynaklar')}</summary><ul class="kucukyazi">${MZ(k).KAYNAKLAR.map(([ad, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(ad)}</a></li>`).join('')}</ul>
@@ -178,9 +179,10 @@
     let O, ref = null;
     try { [O] = await Promise.all([prepareReading(), s_.parca ? null : muezzinPhonetic().then(f => { ref = f[s_.fkey]; })]); } catch (e) { return toast(t('Değerlendirme yüklenemedi. İnternet bağlantını kontrol et.')); }
     if (!s_.parca && !ref) return toast(t('Bu satır için değerlendirme yok.'));
-    let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    if (!akis) return;
     stopAudio(); O.modelAc().catch(() => { });
-    const parca = [], rec = new MediaRecorder(akis); MUEZZIN_RECORDINGS = { rec, btn }; lockPlayback(true);
+    const parca = [], rec = new MediaRecorder(akis); MUEZZIN_RECORDINGS = { rec, btn }; dropOnLeave(rec, akis, () => { MUEZZIN_RECORDINGS = null; }); lockPlayback(true);
     btn.textContent = '⏹ ' + t('Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor');
     kutu.innerHTML = `<p class="soluk">🎙️ ${t('Dinliyorum… Satırı oku, bitince ⏹ düğmesine dokun.')}</p>`;
     const kelime = s_.ar.split(' ').length, zaman = setTimeout(() => rec.state !== 'inactive' && rec.stop(), Math.min(29, Math.round(kelime * 1.6 + 5)) * 1000);
@@ -254,9 +256,10 @@
     const yenile = () => { kutu.innerHTML = listeningHTML(); bindListening(n, son); };
     const b = $('#dinletBas'); if (b) b.onclick = async () => {
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      let akis; try { akis = await openScreenMic(true, b); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      if (!akis) return;
       const parca = []; let r; try { r = new MediaRecorder(akis, { audioBitsPerSecond: 24000 }); } catch (e) { r = new MediaRecorder(akis); }
-      DINLET.kayitci = r; DINLET.bas = Date.now();
+      DINLET.kayitci = r; dropOnLeave(r, akis, () => { DINLET.kayitci = null; clearTimeout(DINLET.zaman); }, () => { const [name, args] = screenStack[screenStack.length - 1]; return name === 'sure' && +args[0] === n; }); DINLET.bas = Date.now();
       r.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
       r.onstop = () => { akis.getTracks().forEach(x => x.stop()); clearTimeout(DINLET.zaman); DINLET.kayitci = null; DINLET.blob = new Blob(parca, { type: r.mimeType || 'audio/webm' }); if (DINLET.url) URL.revokeObjectURL(DINLET.url); DINLET.url = URL.createObjectURL(DINLET.blob); DINLET.sure = Math.round((Date.now() - DINLET.bas) / 1000); yenile(); };
       r.start(); DINLET.zaman = setTimeout(() => r.state !== 'inactive' && r.stop(), 120000); yenile();
@@ -383,9 +386,10 @@
       if (PK.kayitci) { PK.kayitci.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
       let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofon iznini aç.')); }
+      let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofon iznini aç.')); }
+      if (!akis) return;
       stopAudio(); O.modelAc().catch(() => { });
-      const parca = [], rec = new MediaRecorder(akis); PK.kayitci = rec;
+      const parca = [], rec = new MediaRecorder(akis); PK.kayitci = rec; { const pk = PK; dropOnLeave(rec, akis, () => { pk.kayitci = null; }); }
       btn.textContent = '⏹ ' + t('Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor');
       const z = setTimeout(() => rec.state !== 'inactive' && rec.stop(), 12000);
       rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };

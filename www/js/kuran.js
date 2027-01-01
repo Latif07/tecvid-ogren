@@ -175,7 +175,8 @@
       const b = ev.currentTarget;
       if (kayit) { kayit.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      let akis; try { akis = await openScreenMic(true, b); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      if (!akis) return;
       const parca = [], rec = new MediaRecorder(akis); kayit = rec; const bas = Date.now(); b.textContent = '⏹ ' + t('Durdur');
       rec.ondataavailable = e => { if (e.data.size) parca.push(e.data); };
       rec.onstop = () => { akis.getTracks().forEach(z => z.stop()); clearInterval(zamanlayici); kayit = null; b.textContent = '🎙️ ' + t('Ses kaydet'); d.querySelector('#notSure').textContent = '';

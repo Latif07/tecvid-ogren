@@ -811,9 +811,10 @@
     async function readToMe(d, i, btn) {
       if (READ_TO_ME) { if (READ_TO_ME.btn === btn) READ_TO_ME.rec.stop(); return; }
       const a = i + 1, x = getSurah(d.n), kelime = x.ayet[i].split(' ').length, kutu = document.getElementById('cOkuSonuc' + i);
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Bir büyüğünden telefon ayarlarından izin vermesini iste.')); }
+      let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Bir büyüğünden telefon ayarlarından izin vermesini iste.')); }
+      if (!akis) return;
       Sesli.sus(); if (window.stopAudio) window.stopAudio();
-      const parca = [], rec = new MediaRecorder(akis); READ_TO_ME = { rec, btn };
+      const parca = [], rec = new MediaRecorder(akis); READ_TO_ME = { rec, btn }; dropOnLeave(rec, akis, () => { READ_TO_ME = null; });
       btn.textContent = '⏹ ' + t('Bitti'); btn.classList.add('kayitta');
       kutu.hidden = false; kutu.innerHTML = `<p>🎙️ ${t('Dinliyorum… Ayeti oku, bitince ⏹ düğmesine dokun.')}</p>`;
       const sure = Math.min(30, Math.round(kelime * 1.4 + 4)), zaman = setTimeout(() => rec.state !== 'inactive' && rec.stop(), sure * 1000);
@@ -1217,8 +1218,9 @@
       app.innerHTML = `${ust(t('Sûrelerim'), false, muteButton() + parentButton())}<main class="cocuk-ekran">
         <section class="c-kahraman">${MASKOT(70, 'zipla')}<div><p class="c-selam">${gorev ? t('Bugün sûrelerini tekrar edelim!') : l.length ? t('Bugün için sûre yok. Maşallah!') : t('İlk sûreni ekleyelim!')}</p></div></section>
         ${gorev ? `<button class="btn genis c-btn" id="cSureBasla">${t('▶ Bugün tekrar et')}</button>` : ''}
-        ${l.length ? `<div class="c-sure-liste">${l.map(kart).join('')}</div>` : ''}
-        <button class="btn genis ${l.length ? 'ikincil ' : ''}c-btn" id="cSureEkle">${t('➕ Sûre ekle').replace('➕', '➕\uFE0F')}</button></main>`;
+        ${l.length ? `<div class="c-sure-liste">${l.map(kart).join('')}</div>` : starterSurahsHTML()}
+        <button class="btn genis ikincil c-btn" id="cSureEkle">${t('➕ Sûre ekle').replace('➕', '➕\uFE0F')}</button></main>`;
+      bindStarterSurahs(app);
       const b = app.querySelector('#cSureBasla'); if (b) b.onclick = startTodayMemo;
       app.querySelector('#cSureEkle').onclick = () => git('ezberEkle');
       app.querySelectorAll('[data-c-sure]').forEach(x => x.onclick = () => { memorizationChain = []; const e = (S().ezber || {})[+x.dataset.cSure]; openMemorization(+x.dataset.cSure, e && e.tam ? 'tekrar' : 'yeni'); });
@@ -1236,7 +1238,7 @@
       app.innerHTML = `${ust(t('Yıldızlarım'), false, muteButton() + parentButton())}<main class="cocuk-ekran">
         <section class="c-yildiz-kahraman">${MASKOT(110, 'don')}<div><b class="c-dev-sayi">${top}</b><span>${t('yıldız')}</span></div>
           <p>${cikSay < STICKERS.length ? t('Sonraki çıkartmaya {0} yıldız kaldı!', sonraki) : t('Bütün çıkartmaları topladın!')}</p></section>
-        <div class="c-istat"><div><b>${ogrenilen}</b><small>${t('harf öğrendin')}</small></div><div><b>${DURAK.filter(d => starsOf(d.id) === 3).length}</b><small>${t('üç yıldızlı durak')}</small></div><div><b>🔥 ${S().seri.gun || 0}</b><small>${t('gün seri')}</small></div></div>
+        ${!top && !ogrenilen ? '' : `<div class="c-istat"><div><b>${ogrenilen}</b><small>${t('harf öğrendin')}</small></div><div><b>${DURAK.filter(d => starsOf(d.id) === 3).length}</b><small>${t('üç yıldızlı durak')}</small></div><div><b>🔥 ${S().seri.gun || 0}</b><small>${t('gün seri')}</small></div></div>`}
         <h2 class="baslik">${t('Adalarım')}</h2>
         ${adalar.map(x => `<article class="kart c-ada-kart" style="--ada:${x.a.renk}"><span class="c-ada-ikon">${x.a.ikon}</span><div><b>${x.a.ad}</b><div class="c-cubuk"><div style="width:${Math.round(x.b / x.n * 100)}%"></div></div><small>${t('{0}/{1} durak · {2} yıldız', x.b, x.n, x.y)}</small></div></article>`).join('')}
         <h2 class="baslik">${t('Bu hafta')}</h2>
