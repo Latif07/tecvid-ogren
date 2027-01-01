@@ -55,6 +55,7 @@ function chestCard() {
     ${v.reward ? `<p class="bo-reward"><span aria-hidden="true">🎁</span><span><small>${t('Annemle babamın seçtiği ödül')}</small><b>${esc(v.reward)}</b></span></p>` : ''}
     ${full ? `<button class="bo-given" id="pearlGiven">🔒 ${t('Ödülü verdik (anne-baba)')}</button>` : ''}</section>`;
 }
+let rewardDraft = null;   // typed but not saved: the screen can be redrawn meanwhile (font or account loaded)
 function bindChest() {
   const b = document.getElementById('pearlGiven'); if (!b) return;
   b.onclick = async () => {
@@ -169,8 +170,9 @@ EKRAN.reciteToElder = function (n) {
     if (!isChildProfile() || !limit) return r;
     const v = loadPearls();
     limit.insertAdjacentHTML('afterend', `<section class="kart bo-reward-set"><h3>${t('İnci sandığı ödülü')}</h3><p class="soluk kucukyazi">${t('Sandık {0} inciyle dolar. Ödülü siz seçin; çocuk sandığın altında görür. Yalnız bu cihazda saklanır.', PEARLS_PER_CHEST)}</p>
-      <label class="alan"><span>${t('Ödül')}</span><input id="pearlReward" maxlength="${REWARD_MAX_LENGTH}" value="${esc(v.reward)}" autocomplete="off"></label><div class="satir sola"><button class="btn" id="pearlSave">${t('Kaydet')}</button></div></section>`);
-    $('#pearlSave').onclick = () => { const x = loadPearls(); x.reward = $('#pearlReward').value.trim().slice(0, REWARD_MAX_LENGTH); if (savePearls(x)) toast(t('Kaydedildi ✓')); };
+      <label class="alan"><span>${t('Ödül')}</span><input id="pearlReward" maxlength="${REWARD_MAX_LENGTH}" value="${esc(rewardDraft === null ? v.reward : rewardDraft)}" autocomplete="off"></label><div class="satir sola"><button class="btn" id="pearlSave">${t('Kaydet')}</button></div></section>`);
+    $('#pearlReward').oninput = e => { rewardDraft = e.target.value; };
+    $('#pearlSave').onclick = () => { const x = loadPearls(); x.reward = $('#pearlReward').value.trim().slice(0, REWARD_MAX_LENGTH); if (savePearls(x)) { rewardDraft = null; toast(t('Kaydedildi ✓')); } };
     return r;
   };
 }

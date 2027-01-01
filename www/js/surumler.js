@@ -7,6 +7,7 @@
     { s: '1.0.146', t: '2027-01-01', sa: '00:00', l: [
       'Kur\'an dinlerken kilit ekranından ve kulaklık düğmesinden durdurma, önceki ve sonraki âyete geçme',
       'Telefon çalınca ya da kulaklık çıkınca duran ses, ekranda da durmuş görünür ve kaldığı yerden devam eder',
+      'İnci sandığına yazdığın ödül, kaydetmeden önce artık kaybolmaz',
     ] },
     { s: '1.0.145', t: '2027-01-01', sa: '17:10', l: [
       'Ses kaydı sürerken geri çıkınca mikrofon hemen kapanır; geri dönünce kayıt düğmesi ilk dokunuşta çalışır',

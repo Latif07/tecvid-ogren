@@ -30,9 +30,9 @@ Ekranlar: cocukOyun:62 pearlDiver:72 ayahTrain:135 letterSky:234 letterGarden:30
 Ekranlar: parentGate:11
 Üst düzey: PARENT_GATE:4 CHILD_ISLANDS:5 CHILD_LIMITS:6 parentGateOpen:7 askParentLock:9 profileScreen:18 childUsedSeconds:26 childLimitSeconds:27 childLimitSection:28 main:29 cur:30 childTickCount:39 childGuardTick:40 childLimitCheck:47 limit:48 box:49
 
-## child-recite.js (177 satır)
-Ekranlar: reciteToElder:74
-Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 RECITE_REPEATS:10 REWARD_MAX_LENGTH:11 pearlKey:12 loadPearls:13 savePearls:17 removePearls:21 awardPearls:26 chestPearls:32 parentConfirm:35 pearlIcon:43 chestIcon:46 chestCard:50 bindChest:58 reciteList:69 reciteState:70 recitePlaying:71 openRecite:72 title:80 times:97 steps:98 guide:99 hidden:100 rows:101 besmele:109 goStep:119 next:121 playRepeated:123 all:134 stop:136 hint:139 stillHere:142 surahScreen:155 profileScreen:166
+## child-recite.js (179 satır)
+Ekranlar: reciteToElder:75
+Üst düzey: PEARLS_PER_CHEST:8 RECITE_MAX_AYAHS:9 RECITE_REPEATS:10 REWARD_MAX_LENGTH:11 pearlKey:12 loadPearls:13 savePearls:17 removePearls:21 awardPearls:26 chestPearls:32 parentConfirm:35 pearlIcon:43 chestIcon:46 chestCard:50 rewardDraft:58 bindChest:59 reciteList:70 reciteState:71 recitePlaying:72 openRecite:73 title:81 times:98 steps:99 guide:100 hidden:101 rows:102 besmele:110 goStep:120 next:122 playRepeated:124 all:135 stop:137 hint:140 stillHere:143 surahScreen:156 profileScreen:167
 
 ## cocuk.js (1270 satır)
 Üst düzey: DIL:6 COCUK_EN:9 Konfeti:24 sonTik:78 tik:79 Sesli:93 CLIP_LETTERS:140 letterClipUrl:141 HarfSes:142 MASCOT_COLORS:213 mascotColor:214 MASKOT:215 PIN_KEY:224 acikKadar:225 pinOzet:226 pinAl:227 pinYaz:228 sayiYazi:229 lockDialog:241 ebeveynKilidi:283 pinDegistir:288 LETTER_INFO:295 reducedMotion:305 NON_CONNECTING:306 SIMILAR_LETTERS:307 VOWEL_MARKS:308 VOWEL_NAMES:309 VOWEL_PLACES:311 THIN_LETTERS:312 readSyllable:313 bareLetterSound:318 longVowel:319 randomInt:322 pickOne:323 karistir:324 esc:325 arabicSpan:326 BASMALA:327 SPOKEN_READING:329 spokenInstruction:331 ICON_READ:332 WORD_EXAMPLES:334 PRAISE:338
@@ -122,5 +122,5 @@ Ekranlar: ramadanPath:149
 ## special-days.js (42 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 dayDiff:23 specialDayNow:25 homeSpecialDayCard:32 hit:33 homeSpecialDayBind:38
 
-## surumler.js (591 satır)
+## surumler.js (592 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

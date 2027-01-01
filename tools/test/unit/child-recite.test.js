@@ -133,7 +133,9 @@ run(async () => {
   await check('chest: parent sets the reward, a full chest is marked given behind the lock and extra pearls carry over', async () => {
     const p = await open({}, { storage: { [KEY]: { total: 29, given: 0, reward: '', days: {} } } });
     await p.go('profil'); await p.page.waitForSelector('#pgOpen'); await p.page.click('#pgOpen'); await p.pin();
-    await p.page.fill('#pearlReward', '  Park <b>turu</b>  '); await p.page.click('#pearlSave');
+    await p.page.fill('#pearlReward', '  Park <b>turu</b>  ');
+    await p.page.evaluate(() => renderScreen());   // a late font or account redraw must not lose what was typed
+    await p.page.click('#pearlSave');
     assert.strictEqual((await p.pearls()).reward, 'Park <b>turu</b>');
     await p.toRecite();
     assert.strictEqual(await p.page.textContent('.bo-reward b'), 'Park <b>turu</b>', 'shown as text');
