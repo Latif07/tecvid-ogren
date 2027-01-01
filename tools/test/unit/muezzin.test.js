@@ -42,6 +42,16 @@ run(async () => {
     await context.close();
   });
 
+  await check('texts no teacher has approved say so to everyone, not only in the test version', async () => {
+    const { page, context, go } = await open();
+    assert.ok(!/TEST_SURUM/.test(await page.evaluate(() => fetch('js/muezzinlik.js').then(r => r.text())))); // localhost is a test version, so the switch itself must be gone
+    await page.evaluate(() => { const m = [...DUALAR.M, ...MUEZZIN.M]; m.forEach(x => { x.onay = true; }); DUALAR.M[0].onay = false; });
+    await go('muezzin', 'dua'); assert.equal(await page.locator('.bolum', { hasText: 'Hoca onayı bekliyor' }).count(), 1);
+    await go('muezzinMetin', await page.evaluate(() => DUALAR.M[0].id)); await page.waitForSelector('.rozet.uyari');
+    await page.evaluate(() => { DUALAR.M[0].onay = true; });
+    await go('muezzin', 'dua'); assert.ok(!/Hoca onayı bekliyor/.test(await page.evaluate(() => document.querySelector('main').textContent)));
+    await context.close();
+  });
   await check('steps: listen, read while looking, half hidden, from memory; all lines right marks it memorised', async () => {
     const { page, context, go, S, errors } = await open();
     const id = await page.evaluate(async () => {

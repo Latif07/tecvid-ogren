@@ -1,12 +1,12 @@
 # Oturum devir notu (handoff)
 
-> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2026-12-31, sürüm 1.0.143.
+> Yeni oturum: önce bu dosya, sonra `CLAUDE.md` ve `docs/kod-haritasi.md`. Büyük yayından sonra ve kullanıcı "devir notu" deyince güncelle. Kısa tut. Son güncelleme: 2027-01-01, sürüm 1.0.144.
 
 ## Hedef
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an ve Arapça harf/hecelerde yalnız insan sesi (yapay ses yok; Türkçe sesli yönergeler cihaz sesi).
 
 ## Son durum
-- Yayında: **1.0.143** (web + APK, 2026-12-31). `[apk]` başlıklı birleştirme APK üretir.
+- Yayında: **1.0.144** (web + APK, 2027-01-01). `[apk]` başlıklı birleştirme APK üretir.
 - İzin: küçük düzeltmeler testler geçince sormadan yayınlanır; yeni özellik, dinî içerik, veri ve izin işleri sorulur.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
 - Smoke: `node tools/test/smoke.js`.
