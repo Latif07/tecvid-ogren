@@ -76,11 +76,14 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## kuran-sheet.js (105 satır)
 Üst düzey: READER_SHEET:4 closeReaderSheet:5 sheetWordHTML:7 readerSheet:9 cur:11 onKey:14 playFromSheet:17 draw:19 reciterSheet:87
 
-## kuran.js (815 satır)
-Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 readerRukuToday:16 markAyahRead:17 checkAyahGoal:22 READER_COLORS:27 koSure:28 markPageRead:29 saveLastReaderPosition:40 findBookmark:45 readerTopCard:47 REVELATION_ORDER:96 ayahScreenNoMeal:97 NOTE_VOICE_SECONDS:142 NOTE_VOICE:143 notesList:150 findNote:151 noteLocationName:152 refreshNotes:156 noteDialog:158 goToNote:201 readerTitle:242 surahPlayback:624 surahSettingsOpen:625 RECITER_OPEN:783 reciterHeader:784 bindReciterTab:790 RECITER_IN_TAB:791
+## kuran.js (825 satır)
+Üst düzey: KAYDIR_ENG:9 READER_THEMES:11 quranState:12 readerToday:13 readerAyahToday:15 readerRukuToday:16 markAyahRead:17 checkAyahGoal:22 READER_COLORS:27 koSure:28 markPageRead:29 saveLastReaderPosition:40 findBookmark:45 readerTopCard:47 REVELATION_ORDER:96 ayahScreenNoMeal:97 NOTE_VOICE_SECONDS:142 NOTE_VOICE:143 notesList:150 findNote:151 noteLocationName:152 refreshNotes:156 noteDialog:158 goToNote:201 readerTitle:242 surahPlayback:625 surahSettingsOpen:626 RECITER_OPEN:793 reciterHeader:794 bindReciterTab:800 RECITER_IN_TAB:801
 
 ## letter-recording.js (290 satır)
 Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 duaTexts:34 duaItems:35 items:36 rec:43 starting:44 onRecordingScreen:45 redraw:46 redrawText:48 toggleRecording:49 cancelLine:83 playOwn:90 loaded:97 waitForRecordings:98 CRC:106 crc32:107 buildZip:109 extensionOf:123 packRecordings:124 base64:135 sending:136 sendRecordings:137 warningHTML:163 lineCard:164 bindCells:172 jumpTo:198 counts:200 current:233 playable:234 openRecordingLink:281
+
+## lock-controls.js (25 satır)
+Üst düzey: set:5 state:6 track:8 clear:19
 
 ## mahrec.js (47 satır)
 Üst düzey: KANAL:6 WORDS:21 WORD_PAGE:26 VIDEO_NAMES:27 FEEL:29 PAGE:41 LETTER_ORDER:42 zaman:43 kelime:44
@@ -110,7 +113,7 @@ Ekranlar: ramadanPath:149
 ## ruku.js (9 satır)
 Üst düzey: findRuku:4 isRukuEnd:6 rukuInSurah:8
 
-## sinif-ezber.js (1076 satır)
+## sinif-ezber.js (1079 satır)
 Üst düzey: safeClassData:5 safeStudent:11 safeRecording:13 studentClasses:16 homeworkDueString:18 prepareSummary:19 recentReadingDays:32 readingDayCount:33 readingWeek:34 sendSummary:35 fetchClassInfo:39 childHomework:50 fillHomeworkCard:55 applyReadingHomework:72 readingHomeworkCard:76 SIRALA:84 rankingHTML:85 bindRanking:93 classGoalHTML:98 requireSignIn:103 busyFlag:108 classUsedByOtherProfile:154 ISLAND_NAMES:204 stationLabel:205 homeworkName:206 homeworkDone:207 SURAH_NICKNAMES:368 searchKey:370 surahSearchText:371 duaSearchText:373 duaScore:374 cleanSurahQuery:376 consonants:377 surahScore:379 rankSurahs:389 ayahRef:391 surahRow:392 quranTabs:394 bindQuranTabs:395 isRootScreen:396 goToFields:399 goToCard:404 fillGoToSurah:405 bindGoTo:406 goToDialog:421 memoState:499 ayahCount:500 STARTER_SURAHS:501 starterSurahsHTML:502 bindStarterSurahs:503 addMemorization:504 markMemorized:505 markRepeated:511 startOfToday:518 normalizeMemo:521 memorizationPlan:522 hDue:530 nextSuggestion:532 memoTodayTasks:534 startTodayMemo:545 khatmStatus:551 advanceKhatm:558 once:566 findPart:567 findPage:568 findJuz:569 findHizb:570 pageAyahs:572 isMemorized:579 MEAL:582 loadMeal:583 MEAL_SOURCES:586 WORD_MEAL_SOURCES:592 wordMealData:594 loadWordMeal:595 MUSHAF_IMAGE:597 mealSources:598 selectedMeals:599 primaryMeal:600 mealData:601 loadMealSource:602 ayahScreen:607 loadSimilar:654 plainArabic:655 diffHTML:657 truncateText:667 memorizationPool:668 memorizationQuestion:671 struggleList:708 memorizationKeys:716 startMemorizationQuiz:731 memorizedPages:763 pageQuestion:768 startPageQuiz:778 REPEAT_DEFAULTS:879 REPEAT_COUNTS:880 repeatSettings:881 writeRepeatSetting:882 repeatSpeedFactor:883 repeatState:884 repeatPicker:885
 
 ## sorular-ekranlar.js (975 satır)
@@ -119,5 +122,5 @@ Ekranlar: ramadanPath:149
 ## special-days.js (42 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 dayDiff:23 specialDayNow:25 homeSpecialDayCard:32 hit:33 homeSpecialDayBind:38
 
-## surumler.js (587 satır)
+## surumler.js (591 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

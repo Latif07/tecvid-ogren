@@ -1716,6 +1716,7 @@ window.__EN_SOZLUK = {
  "▶ Tamamını dinle": "▶ Listen to all",
  "🔍 Kural bul testi": "🔍 Find-the-rule test",
  "Her ayeti kaç kez çalsın?": "How many times should each āyah play?",
+ "▶ Devam et": "▶ Continue",
  "⏹ Durdur": "⏹ Stop",
 
  "⏹ Kaydı durdur": "⏹ Stop recording",
