@@ -82,8 +82,8 @@ Ekranlar: ebAlistirma:31 kitapSayfa:121
 ## letter-recording.js (290 satır)
 Üst düzey: PROBLEMS:5 checkSamples:12 checkRecording:24 duaTexts:34 duaItems:35 items:36 rec:43 starting:44 onRecordingScreen:45 redraw:46 redrawText:48 toggleRecording:49 cancelLine:83 playOwn:90 loaded:97 waitForRecordings:98 CRC:106 crc32:107 buildZip:109 extensionOf:123 packRecordings:124 base64:135 sending:136 sendRecordings:137 warningHTML:163 lineCard:164 bindCells:172 jumpTo:198 counts:200 current:233 playable:234 openRecordingLink:281
 
-## lock-controls.js (25 satır)
-Üst düzey: set:5 state:6 track:8 clear:19
+## lock-controls.js (50 satır)
+Üst düzey: set:6 state:7 native:8 press:29 track:31 clear:44
 
 ## mahrec.js (47 satır)
 Üst düzey: KANAL:6 WORDS:21 WORD_PAGE:26 VIDEO_NAMES:27 FEEL:29 PAGE:41 LETTER_ORDER:42 zaman:43 kelime:44

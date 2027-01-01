@@ -70,4 +70,26 @@ run(async () => {
       await page.click('#koMiniKapat'); assert.deepEqual(errors, []); await context.close();
     }
   });
+  await check('Android app: the plugin shows the notification, is stopped late, and is never started in the background', async () => {
+    const { page, context, go, errors } = await open(() => {
+      Object.defineProperty(navigator, 'mediaSession', { configurable: true, value: undefined });
+      const P = window.__plugin = { calls: [], on: {} };
+      P.setActionHandler = ({ action }, fn) => { P.on[action] = fn; return Promise.resolve('1'); };
+      P.setMetadata = async m => { P.calls.push(m.title); }; P.setPlaybackState = async s => { P.calls.push(s.playbackState); };
+      let real; Object.defineProperty(window, 'capEklenti', { configurable: true, get: () => n => n === 'MediaSession' ? P : real ? real(n) : null, set: f => { real = f; } });
+    });
+    const calls = () => page.evaluate(() => window.__plugin.calls.splice(0)), act = a => page.evaluate(x => window.__plugin.on[x](), a);
+    await go('sayfa', 603); await page.click('#koDinle'); await page.waitForSelector('#koMini');
+    let c = await calls(); assert.match(c[0], /1\. ayet/); assert.equal(c[1], 'playing');
+    await act('pause'); assert.equal(await page.textContent('#koMiniOyna'), '▶'); assert.ok((await calls()).includes('paused'));
+    await act('play'); await calls(); await act('nexttrack'); c = await calls(); assert.match(c[0], /2\. ayet/); assert.ok(!c.includes('none'));
+    await page.click('#koMiniKapat'); assert.deepEqual(await calls(), []);   // a quick start after this must not meet a half-started service
+    await page.waitForFunction(() => window.__plugin.calls.includes('none'), null, { timeout: 7000 }); await calls();
+    await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, value: true }));
+    await page.click('#koDinle'); await page.waitForSelector('#koMini'); assert.deepEqual(await calls(), []);
+    await page.click('#koMiniKapat'); await page.evaluate(() => Object.defineProperty(document, 'hidden', { configurable: true, value: false }));
+    await go('tekrarla', 112); await page.click('#tkBasla'); await page.waitForFunction(() => window.__plugin.calls.includes('playing'));
+    assert.ok(await page.evaluate(() => !window.__plugin.on.nexttrack && !!window.__plugin.on.pause));
+    assert.deepEqual(errors, []); await context.close();
+  });
 });

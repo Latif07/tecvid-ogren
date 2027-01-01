@@ -5,7 +5,7 @@
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
     { s: '1.0.146', t: '2027-01-01', sa: '00:00', l: [
-      'Tarayıcıda dinlerken kilit ekranından ve kulaklık düğmesinden durdurma, önceki ve sonraki âyete geçme',
+      'Kur\'an dinlerken kilit ekranından ve kulaklık düğmesinden durdurma, önceki ve sonraki âyete geçme',
       'Telefon çalınca ya da kulaklık çıkınca duran ses, ekranda da durmuş görünür ve kaldığı yerden devam eder',
     ] },
     { s: '1.0.145', t: '2027-01-01', sa: '17:10', l: [
