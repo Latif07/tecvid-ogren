@@ -6,7 +6,7 @@
 Tecvid + Kur'an öğreten Türkçe uygulama (Capacitor/Android APK + PWA, saf JS, derleme yok, `www/`). Kullanıcı telefon/tablette (Samsung) deniyor; eşi gerçek kullanıcı gözlemi veriyor. Sade, kullanıcı dostu okuma/ezber/tecvid; Kur'an ve Arapça harf/hecelerde yalnız insan sesi (yapay ses yok; Türkçe sesli yönergeler cihaz sesi).
 
 ## Son durum
-- Yayında: **1.0.147** (web + APK, 2027-01-01). `[apk]` başlıklı birleştirme APK üretir.
+- Yayında: **1.0.148** (web + APK, 2027-01-01). `[apk]` başlıklı birleştirme APK üretir.
 - İzin: küçük düzeltmeler testler geçince sormadan yayınlanır; yeni özellik, dinî içerik, veri ve izin işleri sorulur.
 - Kilit ekranı denetimi: `lock-controls.js`; APK'da `@capgo/capacitor-media-session` eklentisi (ön plan servisi izni). Hizmet arka planda başlatılmaz ve hemen durdurulmaz, yoksa uygulama çöker.
 - Sürüm/değişiklik geçmişi **`www/js/surumler.js` LISTE**'de — oraya bak.
