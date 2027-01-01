@@ -54,7 +54,7 @@
       <article class="kart"><h2>${t('Dış hizmetler')}</h2><ul>
         <li>${t('Bu hizmetlere bağlanınca IP adresin ve cihaz/tarayıcı bilgin onlara ulaşır:')}</li>
         ${PLAY_BUILD ? '' : `<li>${t('Google Firebase: hesap, eşitleme, sınıf ve yorumlar.')}</li>`}
-        <li>${t('everyayah.com, qurancdn.com ve Diyanet sunucusu: Kur’an sesleri; Diyanet sunucusu ayrıca mushaf yazı tipi.')}</li>
+        <li>${t('everyayah.com, qurancdn.com, quranicaudio.com ve Diyanet sunucusu: Kur’an sesleri; Diyanet sunucusu ayrıca mushaf yazı tipi.')}</li>
         <li>${t('YouTube: mahreç videolarının bulunduğu sayfa açılınca önizleme resmi, oynatınca video yüklenir.')}</li>
         ${PLAY_BUILD ? '' : `<li>${t('GitHub Pages: web sürümünün yayınlandığı yer.')}</li>`}
         ${PLAY_BUILD ? `<li>${t('Geri bildirim ve yedek yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.')}</li>` : `<li>${t('Geri bildirim, yedek ve kayıt paylaşımı yalnızca sen paylaşırsan, seçtiğin uygulamaya gider. Geri bildirime cihaz bilgisi ve son hata kayıtları eklenir.')}</li>`}

@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.146';
+  const SURUM = '1.0.147';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.147', t: '2027-01-01', sa: '00:00', l: [
+      'Çocuk modunda kısa sûrelerin âyetlerini çocuklar okuyor; istersen hocaya çevirebilirsin',
+      'Çocuk modunda konuşan ses inceldi; Görünüm panelinden telefonun sesine dönebilirsin',
+    ] },
     { s: '1.0.146', t: '2027-01-01', sa: '00:00', l: [
       'Kur\'an dinlerken kilit ekranından ve kulaklık düğmesinden durdurma, önceki ve sonraki âyete geçme',
       'Telefon çalınca ya da kulaklık çıkınca duran ses, ekranda da durmuş görünür ve kaldığı yerden devam eder',

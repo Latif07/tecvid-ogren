@@ -888,7 +888,7 @@
     d.onclick = kapat; setTimeout(kapat, kisa ? 1000 : 2600);
   }
   // Çocuk modu (cocuk.js) bağlanır
-  const CHILD_MODE = window.CocukModu ? window.CocukModu({ EKRAN, git: navigateTo, anaSayfa: homePage, ust: pageHeader, kaydet: saveState, bugun: isoToday, seriGuncelle: updateStreak, toast, S: () => S, profil: AKTIF, ciz: () => renderScreen(), ekranDegistir: switchScreen, buyugeGec: s_ => switchToAdult(s_), sureSes: n => surahAudioStatus(n), ayetCal: (r, btn, bitince) => cal(ayahUrl(r), btn, ayahUrl(r, RECITERS[0].klasor), bitince), odevler: () => childHomework(), sure: n => SURAH(n), sureYukle: n => loadSurah(n), kelimeCal: (r, w, btn) => cal(wordUrl(r, w), btn), ayetOku: async (n, a, blob) => (await prepareReading()).ayetRaporu(n, a, blob) }) : null;
+  const CHILD_MODE = window.CocukModu ? window.CocukModu({ EKRAN, git: navigateTo, anaSayfa: homePage, ust: pageHeader, kaydet: saveState, bugun: isoToday, seriGuncelle: updateStreak, toast, S: () => S, profil: AKTIF, ciz: () => renderScreen(), ekranDegistir: switchScreen, buyugeGec: s_ => switchToAdult(s_), sureSes: n => surahAudioStatus(n), ayetCal: (r, btn, bitince) => cal(KidsRecitation.url(r), btn, ayahUrl(r, RECITERS[0].klasor), bitince), odevler: () => childHomework(), sure: n => SURAH(n), sureYukle: n => loadSurah(n), kelimeCal: (r, w, btn) => cal(wordUrl(r, w), btn), ayetOku: async (n, a, blob) => (await prepareReading()).ayetRaporu(n, a, blob) }) : null;
   // ------------------------------------------------------------ MEŞK MODU (özel: Ayarlar'dan açılır)
   // Geleneksel meşk: hoca parça parça okur, öğrenci tekrar eder, hata düzeltilir; parça yeterince doğru
   // okununca sonrakine geçilir, sonunda ayetin tamamı birlikte okunur.

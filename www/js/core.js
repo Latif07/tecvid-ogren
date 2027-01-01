@@ -296,6 +296,7 @@
   const pad = (n, k = 3) => String(n).padStart(k, '0');
   const ayahUrl = (r, klasor) => { const [s, a] = r.split(':').map(Number), k = klasor || currentReciter().klasor; return k.startsWith('ar_') ? `https://webdosya.diyanet.gov.tr/kuran/kuranikerim/Sound/${k}/${s}_${a}.mp3` : `https://everyayah.com/data/${k}/${pad(s)}${pad(a)}.mp3`; };
   const wordUrl = (r, w) => { const [s, a] = r.split(':').map(Number); return `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`; };
+  const newAudio = url => url.startsWith('kids:') ? KidsRecitation.audio(url.slice(5)) : new Audio(audioSource(url));
   let ses = null;
   // ---- çalan düğme: çalarken "⏹ Durdur" olur, tekrar dokununca ses durur (bütün dinle düğmelerinde)
   let playingButton = null, stopPlayingState = null;
@@ -327,7 +328,7 @@
     if (btn && btn === playingButton) { stopAudio(); return; }
     if (!btn && ses && ses._url === url && !ses._bitti) { stopAudio(); return; }
     stopAudio(); if (window.HarfSes && HarfSes.dur) HarfSes.dur(); if (window.Sesli) Sesli.sus();
-    const a = ses = new Audio(audioSource(url)); a._url = url; a.playbackRate = S.ayar.hiz || 1;
+    const a = ses = newAudio(url); a._url = url; a.playbackRate = S.ayar.hiz || 1;
     setButtonPlaying(btn);
     const bitir = () => { if (ses === a) ses = null; if (btn) releaseButton(btn); };
     const hata = () => {
@@ -494,7 +495,7 @@
     const done = () => { if (onStep) onStep(-1); onStep = null; };
     setButtonPlaying(btn, () => { is.iptal = true; done(); });
     const play = (url, backup) => {
-      const a = ses = new Audio(audioSource(url)); a.playbackRate = S.ayar.hiz || 1;
+      const a = ses = newAudio(url); a.playbackRate = S.ayar.hiz || 1;
       a.onended = () => setTimeout(sonraki, 600);
       const fail = () => {   // the error event and the rejected play() both arrive here; act once
         if (a._iptal || is.iptal || a._failed) return; a._failed = true;

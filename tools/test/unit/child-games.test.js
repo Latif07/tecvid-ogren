@@ -20,6 +20,8 @@ const wrongWagon = p => p.page.evaluate(() => {
   return trainState.order.find(i => !trainState.placed.includes(i) && x.ayet[i] !== x.ayet[trainState.next]);
 });
 const hitch = async (p, i) => { await p.page.waitForTimeout(520); await p.page.click(`.trn-wagon[data-w="${i}"] .trn-put`); };
+// The children's voice is fetched first, so a sound starts a moment after the tap
+const playedAtLeast = (p, n) => p.page.waitForFunction(x => window.__media.played.length >= x, n);
 const placedCount = p => p.page.evaluate(() => trainState.next);
 
 run(async () => {
@@ -33,7 +35,7 @@ run(async () => {
     const texts = await p.page.evaluate(() => trainState.order.map(i => SURAH(109).ayet[i]));
     const shown = await p.page.$$eval('.trn-wagon .trn-ar', l => l.map(e => e.textContent.replace(/\s/g, '').length));
     assert.strictEqual(shown.length, texts.length);
-    await p.page.click('.trn-listen >> nth=0');
+    await p.page.click('.trn-listen >> nth=0'); await playedAtLeast(p, 1);
     assert.strictEqual(await p.played(), 1);
     await hitch(p, await wrongWagon(p)); await hitch(p, await wrongWagon(p));
     assert.strictEqual(await placedCount(p), 0);
@@ -43,7 +45,7 @@ run(async () => {
     await hitch(p, 0); await hitch(p, 1); await hitch(p, 4);
     assert.strictEqual(await placedCount(p), 3);
     await p.page.click('.trn-slot.full >> nth=2');
-    assert.ok((await p.page.evaluate(() => window.__media.played.at(-1))).endsWith('109005.mp3'));
+    await p.page.waitForFunction(() => window.__media.played.at(-1).endsWith('109005.mp3'));
     for (const i of [3, 2, 5]) await hitch(p, i);
     await p.page.waitForSelector('#trnPlayAll');
     assert.strictEqual(await p.stars('train'), 2, 'one mistake is two stars from age seven');
@@ -88,7 +90,7 @@ run(async () => {
     await p.page.waitForSelector('.trn-offline:not([hidden])');
     await p.page.evaluate(() => { window.__media.fail = false; });
     const before = await p.played();
-    await p.page.click('#trnRetry');
+    await p.page.click('#trnRetry'); await playedAtLeast(p, before + 1);
     assert.strictEqual(await p.played(), before + 1);
     assert.strictEqual(await p.page.isVisible('.trn-offline'), false);
     await p.page.evaluate(() => { window.__media.fail = true; });

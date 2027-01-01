@@ -103,7 +103,7 @@ EKRAN.reciteToElder = function (n) {
     const a = i + 1, r = n + ':' + a; let o = 0;
     const words = ayah.split(' ').map((w, wi) => { const html = wordHTML(r, w, o); o += w.length + 1; return `<span class="kelime${hidden(wi) ? ' gizli' : ''}">${html}</span>`; }).join(' ');
     const number = recite ? `<span class="bo-no">${a}</span>`
-      : `<button class="bo-no bo-play" ${repeating ? `data-bo-play="${a}"` : `data-ses="${ayahUrl(r)}" data-yedek="${ayahUrl(r, RECITERS[0].klasor)}"`} aria-label="${t('{0}. ayeti dinle', a)}"><span aria-hidden="true">▶</span>${a}</button>`;
+      : `<button class="bo-no bo-play" ${repeating ? `data-bo-play="${a}"` : `data-ses="${KidsRecitation.url(r)}" data-yedek="${ayahUrl(r, RECITERS[0].klasor)}"`} aria-label="${t('{0}. ayeti dinle', a)}"><span aria-hidden="true">▶</span>${a}</button>`;
     const got = v.days[r] === today;
     return `<div class="bo-ayah">${number}<div class="bo-words ayet" dir="rtl" lang="ar">${words}</div><span class="bo-dot" role="img" aria-label="${got ? t('Bugünün incisi alındı') : t('Bu ayetin incisi bekliyor')}">${pearlIcon(28, !got)}</span></div>`;
   }).join('');
@@ -124,7 +124,7 @@ EKRAN.reciteToElder = function (n) {
   const playRepeated = (ayahs, button) => {
     const items = ayahs.flatMap(a => a ? Array.from({ length: times }, (_, k) => ({ a, k: k + 1, r: n + ':' + a })) : [{ a: 0, r: '1:1' }]);
     const bar = $('#boNow'), count = $('#boCount');
-    playSequence(items.map(it => ayahUrl(it.r)), button, items.map(it => ayahUrl(it.r, RECITERS[0].klasor)), i => {
+    playSequence(items.map(it => KidsRecitation.url(it.r)), button, items.map(it => ayahUrl(it.r, RECITERS[0].klasor)), i => {
       app.querySelectorAll('.bo-ayah.playing').forEach(row => row.classList.remove('playing'));
       recitePlaying = i >= 0; bar.hidden = i < 0; if (i < 0) return;
       const it = items[i], row = it.a ? app.querySelectorAll('.bo-ayah')[it.a - 1] : null;

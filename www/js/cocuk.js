@@ -93,6 +93,7 @@
   const Sesli = {
     acik: true,
     hiz: .9,   // speech rate, chosen by the child in the appearance panel
+    pitch: 1,   // raised in child mode, so the phone's voice sounds like a child
     soyle(metin) {
       if (!this.acik || !metin) return;
       metin = String(metin).replace(/<[^>]+>/g, '').replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+/g, '')
@@ -109,8 +110,8 @@
       const no = ++this._no, bitti = () => { if (this._no === no) { this.konusuyor = false; this._dugme && this._dugme(); this._dugme = null; } };
       this.konusuyor = true;
       // Flush: yeni konuşma öncekini keser; sıra numarası eski isteklerin sonradan başlamasını engeller
-      if (TTS) { TTS.speak({ text: metin, lang, rate: Sesli.hiz, queueStrategy: 0 }).then(bitti, bitti); return; }
-      try { const ss = window.speechSynthesis; if (!ss) return bitti(); ss.cancel(); const u = new SpeechSynthesisUtterance(metin); u.lang = lang; u.rate = Sesli.hiz; u.onend = bitti; u.onerror = bitti; ss.speak(u); } catch (e) { bitti(); }
+      if (TTS) { TTS.speak({ text: metin, lang, rate: Sesli.hiz, pitch: Sesli.pitch, queueStrategy: 0 }).then(bitti, bitti); return; }
+      try { const ss = window.speechSynthesis; if (!ss) return bitti(); ss.cancel(); const u = new SpeechSynthesisUtterance(metin); u.lang = lang; u.rate = Sesli.hiz; u.pitch = Sesli.pitch; u.onend = bitti; u.onerror = bitti; ss.speak(u); } catch (e) { bitti(); }
     },
     // Konuşma motoru için okunuş düzeltmesi: yazıdaki â/î/û ve dinî terimler motorun doğal okuyacağı hâle getirilir (ekranda yazı değişmez)
     okunus(metin) {
@@ -344,7 +345,8 @@
     const isYoungChild = () => profil().yas === 'kucuk';
     // Sessize al: kendiliğinden çıkan sesler (yönerge, övgü, tık, otomatik harf/ayet) susar; çocuğun bastığı Dinle düğmeleri çalar
     const isMuted = () => !!S().ayar.sessiz;
-    const applySoundSettings = () => { window.__sessiz = isMuted(); Sesli.acik = !isMuted() && S().ayar.sesliYonerge !== false; Sesli.hiz = S().ayar.konusmaHizi || .9; };
+    const CHILD_PITCH = 1.35;
+    const applySoundSettings = () => { window.__sessiz = isMuted(); Sesli.acik = !isMuted() && S().ayar.sesliYonerge !== false; Sesli.hiz = S().ayar.konusmaHizi || .9; Sesli.pitch = S().ayar.speechVoice === 'phone' ? 1 : CHILD_PITCH; };
     const muteButton = () => `<button class="c-sessiz ${isMuted() ? 'kapali' : ''}" data-sessiz aria-pressed="${isMuted()}" aria-label="${isMuted() ? t('Sesi aç') : t('Sessize al')}">${isMuted() ? '🔇' : '🔊'}</button>`;
     // Appearance panel for the child: theme, text size, star colour (no parent gate needed)
     const appearanceButton = () => `<button class="c-sessiz c-gorunum" data-c-gorunum aria-label="${t('Görünüm')}">🎨</button>`;
@@ -359,12 +361,16 @@
           <p class="kucukyazi soluk">${t('Yazı boyu')}</p><div class="c-gor-satir">${[[1, 'A'], [1.15, 'A+'], [1.3, 'A++']].map(([v, ad]) => `<button class="c-gor-btn ${yazi === v ? 'secili' : ''}" data-c-yazi="${v}">${ad}</button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Avatarım')}</p><div class="c-gor-satir c-avatarlar">${['🦁', '🐱', '🐰', '🐻', '🦊', '🐼', '🐯', '🐸', '🦄', '🐥', '🐢', '🐬'].map(e => `<button class="c-gor-btn c-avatar ${C().avatar === e ? 'secili' : ''}" data-c-avatar="${e}" aria-label="${e}"><span>${e}</span></button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Konuşma hızı')}</p><div class="c-gor-satir">${[[.7, '🐢', t('Yavaş')], [.9, '🙂', t('Normal')], [1.1, '🐇', t('Hızlı')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${(S().ayar.konusmaHizi || .9) === v ? 'secili' : ''}" data-c-hiz="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
+          <p class="kucukyazi soluk">${t('Konuşma sesi')}</p><div class="c-gor-satir">${[['child', '🎈', t('Çocuk sesi')], ['phone', '📱', t('Telefonun sesi')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${(S().ayar.speechVoice || 'child') === v ? 'secili' : ''}" data-c-voice="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
+          <p class="kucukyazi soluk">${t('Âyetleri kim okusun?')}</p><div class="c-gor-satir">${[['kids', '🌱', t('Çocuklar')], ['teacher', '🎙️', t('Hoca')]].map(([v, ik, ad]) => `<button class="c-gor-btn ${(S().ayar.childReciter || 'kids') === v ? 'secili' : ''}" data-c-reciter="${v}"><span>${ik}</span>${ad}</button>`).join('')}</div>
           <p class="kucukyazi soluk">${t('Yıldızımın rengi')}</p><div class="c-renkler">${Object.entries(MASCOT_COLORS).map(([k, r]) => { const ac = top >= r[4]; return `<button class="c-renk ${C().renk === k || (!C().renk && k === 'altin') ? 'secili' : ''}" data-c-renk="${k}" ${ac ? '' : 'disabled'} aria-label="${k}">${MASKOT(36, '', k)}${ac ? '' : `<small>🔒 ${r[4]}★</small>`}</button>`; }).join('')}</div>
           <div class="satir"><button class="btn genis" id="cGorKapat">${t('Tamam')}</button></div></div>`;
         d.querySelectorAll('[data-c-tema]').forEach(b => b.onclick = () => { S().ayar.tema = b.dataset.cTema; if (typeof applyTheme === 'function') applyTheme(); kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-yazi]').forEach(b => b.onclick = () => { S().ayar.yazi = +b.dataset.cYazi; if (typeof applyTheme === 'function') applyTheme(); kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-avatar]').forEach(b => b.onclick = () => { C().avatar = b.dataset.cAvatar; kaydet(); ciz_(); });
         d.querySelectorAll('[data-c-hiz]').forEach(b => b.onclick = () => { S().ayar.konusmaHizi = +b.dataset.cHiz; Sesli.hiz = +b.dataset.cHiz; kaydet(); ciz_(); Sesli.soyle(t('Merhaba! Ben böyle konuşuyorum.')); });
+        d.querySelectorAll('[data-c-voice]').forEach(b => b.onclick = () => { S().ayar.speechVoice = b.dataset.cVoice; kaydet(); applySoundSettings(); ciz_(); Sesli.soyle(t('Merhaba! Ben böyle konuşuyorum.')); });
+        d.querySelectorAll('[data-c-reciter]').forEach(b => b.onclick = () => { S().ayar.childReciter = b.dataset.cReciter; kaydet(); ciz_(); Sesli.sus(); api.ayetCal('112:1'); });
         d.querySelectorAll('[data-c-renk]').forEach(b => b.onclick = () => { C().renk = b.dataset.cRenk; mascotColor = C().renk; kaydet(); ciz_(); });
         d.querySelector('#cGorKapat').onclick = kapat;
       };
