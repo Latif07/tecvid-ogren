@@ -45,7 +45,7 @@ run(async () => {
     await hitch(p, 0); await hitch(p, 1); await hitch(p, 4);
     assert.strictEqual(await placedCount(p), 3);
     await p.page.click('.trn-slot.full >> nth=2');
-    assert.ok((await p.page.evaluate(() => window.__media.played.at(-1))).endsWith('109005.mp3'));
+    await p.page.waitForFunction(() => window.__media.played.at(-1).endsWith('109005.mp3'));
     for (const i of [3, 2, 5]) await hitch(p, i);
     await p.page.waitForSelector('#trnPlayAll');
     assert.strictEqual(await p.stars('train'), 2, 'one mistake is two stars from age seven');
