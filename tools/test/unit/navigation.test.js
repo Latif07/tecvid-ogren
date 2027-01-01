@@ -1,5 +1,6 @@
 // Back (header arrow, browser/phone Back), windows that Back closes first, scroll position, tappable card edges.
 const { run, openPage, profile, check, assert } = require('./harness');
+const fakeMedia = require('./fake-media');
 
 const STATE = { ayar: { tur: 1, seviye: 'okur' }, gecmis: [], ilerleme: {} };
 const open = async (yas = 'buyuk', opts = {}) => {
@@ -50,6 +51,39 @@ run(async () => {
     await page.click('#koAyar'); await page.waitForSelector('.ko-menu'); await back();
     assert.deepStrictEqual(await page.evaluate(() => [!!document.querySelector('.ko-menu'), !!document.querySelector('.ko-sayfa')]), [false, true]);
     await context.close();
+  });
+
+  // Every screen that records: Back while recording closes the microphone, and the button works on the first tap after coming back
+  const MIC = { scripts: [fakeMedia] };
+  const fakeReading = () => { prepareReading = async () => ({ modelAc: async () => { }, hazir: () => true }); };
+  const RECORDING_SCREENS = [
+    ['letter card', () => navigateTo('harfKarti', TC.HARFLER[0][0]), '[data-hk-oku]'],
+    ['find my reciter', () => navigateTo('hocamiBul'), '#hbOku'],
+    ['level reading', () => navigateTo('seviyeOkuma'), '#svOku'],
+    ['practice a rule', () => navigateTo('pekistir', TC.U.find(u => !u.ara && (u.ornek || []).length && !u.elifba && u.id !== TC.U[0].id).id, 0), '#pkOku'],
+    ['muezzin text', () => { const id = MUEZZIN.M.find(x => x.satir).id; S.mzAdim = { [id]: 1 }; navigateTo('muezzinMetin', id); }, '[data-mzoku]'],
+    ['child reads to me', async () => { navigateTo('cocukDurak', __cocukTest.DURAK.find(d => d.tur === 'sure' && d.n === 112).id); await new Promise(r => setTimeout(r, 300)); const b = document.querySelector('#cIleri'); if (b && !document.querySelector('[data-bana]')) b.click(); }, '[data-bana]', 'cocuk'],
+    ['surah page', () => navigateTo('sure', 1), '[data-oku]'],
+    ['repeat with the teacher', () => navigateTo('mesk', 1, 1), '#meskOku'],
+  ];
+  for (const [name, openScreen, button, age = 'buyuk'] of RECORDING_SCREENS) await check('recording and Back: ' + name, async () => {
+    const { page, context, back, errors } = await open(age, MIC); await page.evaluate(fakeReading);
+    const tap = () => page.evaluate(s => document.querySelector(s).click(), button), count = () => page.evaluate(() => window.__media.recorders.filter(r => r.state === 'recording').length);
+    await page.evaluate(openScreen); await page.waitForSelector(button, { state: 'attached' }); await tap(); await page.waitForTimeout(100); assert.strictEqual(await count(), 1, 'recording started');
+    await back(); assert.strictEqual(await count(), 0, 'microphone closed on leaving');
+    await page.evaluate(openScreen); await page.waitForSelector(button, { state: 'attached' }); await tap(); await page.waitForTimeout(100); assert.strictEqual(await count(), 1, 'first tap records again');
+    // leaving while the phone still asks for permission
+    await back(); await page.evaluate(() => { const ask = navigator.mediaDevices.getUserMedia; navigator.mediaDevices.getUserMedia = async c => { await new Promise(r => setTimeout(r, 400)); return ask(c); }; });
+    const before = await page.evaluate(() => window.__media.recorders.length);
+    await page.evaluate(openScreen); await page.waitForSelector(button, { state: 'attached' }); await tap(); await back(); await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => window.__media.recorders.length), before, 'no recording after leaving'); assert.deepStrictEqual(errors, []); await context.close();
+  });
+
+  await check('a message at the bottom does not block the button under it; only the newest one shows', async () => {
+    const { page, context } = await open(); await page.evaluate(() => { toast('bir'); toast('iki'); });
+    assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.toast')].map(x => x.textContent + getComputedStyle(x).pointerEvents)), ['ikinone']);
+    await page.evaluate(() => undoToast('silindi', () => { window.__undone = true; }, () => { })); await page.click('.toast.geri-al button');
+    assert.strictEqual(await page.evaluate(() => window.__undone), true); await context.close();
   });
 
   await check('Back returns to the same place in a long list', async () => {

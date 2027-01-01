@@ -148,7 +148,7 @@ select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid 
 .bar div { height: 100%; } .bar .iyi { background: var(--iyi); } .bar .orta { background: var(--orta); } .bar .kotu { background: var(--kotu); }
 textarea { width: 100%; font: .8rem/1.4 ui-monospace, monospace; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--bg); color: var(--metin); padding: 8px; }
 .kaynak { padding-left: 18px; font-size: .88rem; } .kaynak li { margin: 4px 0; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 99; font-size: .9rem; max-width: 90vw; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: #222; color: #fff; padding: 10px 16px; border-radius: 12px; z-index: 99; font-size: .9rem; max-width: 90vw; pointer-events: none; }   /* a message never blocks the button under it */
 
 /* --- hesap --- */
 .hesapbtn { margin-left: auto; background: rgba(255,255,255,.16); border: 0; color: #fff; border-radius: 99px; padding: 7px 14px; font-weight: 650; font-size: .88rem; }
@@ -870,7 +870,7 @@ html[data-yazim="tr"][data-hfont="1"] .ayet:not(.mz-kart .ayet), html[data-yazim
 .gs-govde { margin-top: 10px; border-top: 1px solid var(--cizgi); padding-top: 8px; }
 /* PIN girişi */
 .modal input.pin-gir { letter-spacing: .6em; font-size: 1.8rem; padding-left: .6em; }
-.toast.geri-al { display: flex; align-items: center; gap: 14px; z-index: 120; }
+.toast.geri-al { pointer-events: auto; display: flex; align-items: center; gap: 14px; z-index: 120; }
 .toast.geri-al .link { color: #ffd166; font-weight: 700; background: none; border: 0; font: inherit; padding: 4px; cursor: pointer; }
 
 /* Ders başı: ders metni üstte; kısa anlatım ve teste gir ince satırlar */
@@ -884,6 +884,7 @@ html[data-yazim="tr"][data-hfont="1"] .ayet:not(.mz-kart .ayet), html[data-yazim
 .sesbtn, .lejant-ac, .filtre button, .cip, .hesapbtn, .secenek-liste button { min-height: 44px; }
 .sesbtn.mini { min-height: 0; }
 .lejant-ac, .filtre button, .cip { display: inline-flex; align-items: center; }
+.lejant-ac > .emo, .filtre button > .emo, .cip > .emo { margin-inline-end: 6px; }   /* a flex box drops the space between icon and text */
 /* Uzun sûreler: ekranda görünmeyen ayet kartları çizilmez (Bakara yavaş telefonda 2,8 sn idi) */
 .ayet-kart { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 details.kural-ara summary { min-height: 44px; display: flex; align-items: center; }

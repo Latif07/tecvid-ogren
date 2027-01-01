@@ -223,9 +223,10 @@
     if (ARTICULATION_RECORDING) { ARTICULATION_RECORDING.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
-    let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    if (!akis) return;
     stopAudio();
-    const parca = [], rec = new MediaRecorder(akis); ARTICULATION_RECORDING = rec;
+    const parca = [], rec = new MediaRecorder(akis); ARTICULATION_RECORDING = rec; dropOnLeave(rec, akis, () => { ARTICULATION_RECORDING = null; });
     btn.textContent = t('⏹ Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor');
     sonuc.innerHTML = `<p class="soluk">${t('🎙️ Dinliyorum… Kelimeyi oku.')}</p>`;
     O.modelAc().catch(() => { });
@@ -512,7 +513,8 @@
       if (MESHK_STATE.kayit) { MESHK_STATE.kayit.state !== 'inactive' && MESHK_STATE.kayit.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
       let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      let akis; try { akis = await openScreenMic(true, ok); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      if (!akis) return;
       if (ses) { ses.pause(); ses = null; }
       const parca = [], rec = new MediaRecorder(akis); MESHK_STATE.kayit = rec;
       O.modelAc(p => { const e = document.getElementById('modelYuzde'); if (e) e.textContent = t('(yapay zekâ modeli ilk kez hazırlanıyor: {0})', percentString(Math.round(p * 100))); }).catch(() => { });

@@ -157,6 +157,15 @@ run(async () => {
     await context.close();
   });
 
+  await check('recording for the teacher survives a redraw of the same surah and is dropped on leaving it', async () => {
+    const { page, context, go } = await open();
+    await go('sure', 112); await page.waitForSelector('[data-ayet-cal]');
+    await page.evaluate(() => { const d = document.createElement('div'); d.id = 'dinletKutu'; document.querySelector('#app').appendChild(d); d.innerHTML = listeningHTML(); bindListening(112, 4); document.querySelector('#dinletBas').click(); });
+    await page.waitForSelector('#dinletDur'); const state = () => page.evaluate(() => [!!DINLET.kayitci, window.__media.recorders.at(-1).state]);
+    await page.evaluate(() => { screenStack[screenStack.length - 1] = ['sure', ['112', '2']]; renderScreen(); }); assert.deepStrictEqual(await state(), [true, 'recording']);
+    await go('ayarlar'); assert.deepStrictEqual(await state(), [false, 'inactive']); await context.close();
+  });
+
   await check('recording for the teacher: record, confirm, send, with size limit and server error', async () => {
     const { page, context, errors } = await open();
     await page.evaluate(() => {

@@ -70,8 +70,9 @@
       if (TEACHER_MATCH_RECORDING) { TEACHER_MATCH_RECORDING.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
       loadTeacherMatchData().catch(() => { });
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofon iznini aç.')); }
-      const parca = [], rec = new MediaRecorder(akis); TEACHER_MATCH_RECORDING = rec; const bas = Date.now();
+      let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofon iznini aç.')); }
+      if (!akis) return;
+      const parca = [], rec = new MediaRecorder(akis); TEACHER_MATCH_RECORDING = rec; dropOnLeave(rec, akis, () => { TEACHER_MATCH_RECORDING = null; }); const bas = Date.now();
       btn.textContent = '⏹ ' + t('Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor'); durum.textContent = t('🎙️ Dinliyorum… Fâtiha\'yı oku, bitince "Bitir"e dokun.');
       const z = setTimeout(() => rec.state !== 'inactive' && rec.stop(), 120000);
       rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };
@@ -517,8 +518,9 @@
     if (SVO.kayit) { SVO.kayit.stop(); return; }
     if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     let O; try { O = await prepareReading(); } catch (e) { return toast(e.message); }
-    let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
-    const kutu = $('#svOkuSonuc'), parca = [], rec = new MediaRecorder(akis); SVO.kayit = rec; O.modelAc().catch(() => { });
+    let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    if (!akis) return;
+    const kutu = $('#svOkuSonuc'), parca = [], rec = new MediaRecorder(akis); SVO.kayit = rec; dropOnLeave(rec, akis, () => { SVO.kayit = null; }); O.modelAc().catch(() => { });
     btn.textContent = t('⏹ Bitir'); btn.classList.add('kirmizi-btn', 'kaydediyor'); kutu.innerHTML = `<p class="soluk">${t('🎙️ Dinliyorum… Ayeti oku, bitince "Bitir"e dokun.')}</p>`;
     const z = setTimeout(() => rec.state !== 'inactive' && rec.stop(), 25000);
     rec.ondataavailable = e => { if (e.data && e.data.size) parca.push(e.data); };

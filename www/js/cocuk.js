@@ -811,9 +811,10 @@
     async function readToMe(d, i, btn) {
       if (READ_TO_ME) { if (READ_TO_ME.btn === btn) READ_TO_ME.rec.stop(); return; }
       const a = i + 1, x = getSurah(d.n), kelime = x.ayet[i].split(' ').length, kutu = document.getElementById('cOkuSonuc' + i);
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Bir büyüğünden telefon ayarlarından izin vermesini iste.')); }
+      let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, btn); } catch (e) { return toast(t('Mikrofon izni verilmedi. Bir büyüğünden telefon ayarlarından izin vermesini iste.')); }
+      if (!akis) return;
       Sesli.sus(); if (window.stopAudio) window.stopAudio();
-      const parca = [], rec = new MediaRecorder(akis); READ_TO_ME = { rec, btn };
+      const parca = [], rec = new MediaRecorder(akis); READ_TO_ME = { rec, btn }; dropOnLeave(rec, akis, () => { READ_TO_ME = null; });
       btn.textContent = '⏹ ' + t('Bitti'); btn.classList.add('kayitta');
       kutu.hidden = false; kutu.innerHTML = `<p>🎙️ ${t('Dinliyorum… Ayeti oku, bitince ⏹ düğmesine dokun.')}</p>`;
       const sure = Math.min(30, Math.round(kelime * 1.4 + 4)), zaman = setTimeout(() => rec.state !== 'inactive' && rec.stop(), sure * 1000);

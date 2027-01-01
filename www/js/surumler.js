@@ -1,9 +1,14 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.144';
+  const SURUM = '1.0.145';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.145', t: '2027-01-01', sa: '00:00', l: [
+      'Ses kaydı sürerken geri çıkınca mikrofon hemen kapanır; geri dönünce kayıt düğmesi ilk dokunuşta çalışır',
+      'Alttaki kısa bildirimler artık altındaki düğmeye dokunmayı engellemez',
+      'Bazı düğmelerde simge ile yazı arasındaki boşluk düzeltildi',
+    ] },
     { s: '1.0.144', t: '2027-01-01', sa: '11:30', l: [
       'Kur\'an okurken, dinlerken ve ezber yaparken ekran kapanmaz; on dakika dokunulmazsa telefon yine uyuyabilir',
       'Hocanın henüz onaylamadığı dua ve müezzinlik metinlerinde bunu söyleyen bir not görünür',

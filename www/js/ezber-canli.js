@@ -57,7 +57,8 @@
     if (!navigator.mediaDevices || !window.AudioContext && !window.webkitAudioContext) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
     const bar = $('#canliBar'); bar.hidden = false; bar.querySelector('.canli-durum').textContent = t('Hazırlanıyor…');
     let O; try { O = await prepareReading(); await O.modelAc(p => { const e = bar.querySelector('.canli-durum'); if (e) e.textContent = t('Yapay zekâ modeli hazırlanıyor: {0}', percentString(Math.round(p * 100))); }); } catch (e) { bar.hidden = true; return toast(modelErrText(e)); }
-    let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } }); } catch (e) { bar.hidden = true; return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    let akis; try { akis = await openScreenMic({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 }, bar); } catch (e) { bar.hidden = true; return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+    if (!akis) return;
     stopAudio(); const mn = app.querySelector('main'); if (mn) mn.classList.add('canli-mod');
     const fon = await O.fonetik(n), x = SURAH(n), son_ = x.ayet.length;
     // Beklenen fonetik yazı: başlangıç ayetinden sûre sonuna kadar art arda
@@ -95,6 +96,7 @@
     const kuyruk = { p: Promise.resolve() }; const sirala = f => (kuyruk.p = kuyruk.p.then(f, f));   // model çağrıları tek tek
     // Fâtiha ve Tevbe dışında 1. ayetten başlanırsa okuyucu önce besmele çekebilir: duyulana göre karar verilir
     const besmele = basAyet === 1 && n !== 1 && n !== 9 ? (await O.fonetik(1))[0].p : '';
+    if (!bar.isConnected) { akis.getTracks().forEach(x => x.stop()); ctx.close(); return; }   // the reader left while the listener was being prepared
     LIVE = { n, onek: ops.onek || null, besmele, besmeleKarar: besmele && !ops.onek ? null : 'yok', akis, ctx, isl, kaynak, G, W, AY, c: 0, bas: 0, acilan: 0, bitenAyet: 0, ayetBas: 0, sonuc: {}, bakilan: new Set(), mesgul: false, bitti: false, sirala, al, O, toplam: () => toplam, bitince: ops.bitince, ayetBitti: ops.ayetBitti, hataKaydet: ops.hataKaydet, elBul: ops.elBul, rms: rmsL, sonIlerleme: Date.now(), tani: [], t0: Date.now(), cihaz: { ua: navigator.userAgent, ctxHz: ctx.sampleRate, worklet: !!(isl && isl.port) } };
     // takılınca kelimeye dokunup bakma
     W.forEach(w => { const el = liveElement(w.a, w.wi); if (el) { el.classList.toggle('gizli', !ops.gizle || ops.gizle(w.a, w.wi)); el.classList.remove('canli-acik', 'canli-okundu', 'canli-bakildi', 'r-iyi', 'r-orta', 'r-kotu', 'hata-alt', 'canli-atlandi'); el.onclick = ev => { if (!LIVE || !el.classList.contains('gizli')) return; ev.stopPropagation(); el.classList.remove('gizli'); el.classList.add('canli-bakildi'); LIVE.bakilan.add(w.a + ':' + w.wi); }; } });
@@ -661,7 +663,8 @@
       if (READING_RECORDS.r) { if (READING_RECORDS.a === a) READING_RECORDS.r.state !== 'inactive' && READING_RECORDS.r.stop(); return; }
       if (!navigator.mediaDevices || !window.MediaRecorder) return toast(t('Bu cihazda ses kaydı desteklenmiyor.'));
       let O; try { O = await prepareReading(); } catch (e) { return toast(modelErrText(e)); }
-      let akis; try { akis = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      let akis; try { akis = await openScreenMic(true, b); } catch (e) { return toast(t('Mikrofon izni verilmedi. Telefon ayarlarından Kur\'an Yolum için mikrofona izin ver.')); }
+      if (!akis) return;
       if (ses) { ses.pause(); ses = null; }
       const parca = []; const r = new MediaRecorder(akis); Object.assign(READING_RECORDS, { r, n, a });
       b.classList.add('kirmizi-btn', 'kaydediyor'); b.textContent = t('⏹ Bitir');
