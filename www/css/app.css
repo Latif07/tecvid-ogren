@@ -1812,6 +1812,7 @@ details.ko-hata > summary { min-height: 44px; display: flex; align-items: center
 /* Phone fit: Tekrarla bottom bar must not clip the + button; Ezber toolbar takes less height */
 .tk-alt-satir { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
 @media (max-width: 420px) { .tk-yuv { width: 40px; height: 40px; } .tk-say > div { gap: 4px; } .tk-say b { min-width: 22px; } .tk-basla { min-width: 100px; } }
+@media (max-width: 375px) { .tk-alt { padding-left: 8px; padding-right: 8px; } .tk-basla { min-width: 88px; padding: 0 8px; font-size: .92rem; } }
 .ez-tekrar-sec { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
 .ez-tekrar-sec .cip { min-width: 44px; padding: 0 8px; }
 .ez-arac .cip, .ez-tekrar-sec .cip, .tk-hizli .cip { min-height: 40px; font-size: .9rem; }
@@ -2570,3 +2571,15 @@ details.kart:not([open]) > summary::before { content: ''; position: absolute; in
 .stc .stc-bilgi .satir > button, .stc .sesler > button { min-height: 48px; height: 48px; margin-block: 0; }
 .stc .stc-bilgi .satir, .stc .sesler { align-items: center; }
 .first-lesson p { margin: 4px 0 0; }
+
+/* Tab bar on the screens inside a section. Screens with their own bottom bar: that bar sits on top of a slimmer tab bar */
+body.has-tabs:not(.sekmeli) #app { padding-bottom: var(--tabs-h, 72px); }
+body.has-tabs:not(.sekmeli) .toast { bottom: calc(20px + var(--tabs-h, 72px)); }
+body.has-tabs:not(.sekmeli) .sozluk-pencere { bottom: calc(14px + var(--tabs-h, 72px)); }
+body.has-tabs :is(.ez-alt, .mz-alt, .pk-alt, .tk-alt, .ak-alt) { bottom: var(--tabs-h, 72px); padding-bottom: 8px; }
+body.has-tabs .canli-bar { bottom: var(--tabs-h, 72px); padding-bottom: 12px; }
+body.has-tabs:has(.ez-alt, .mz-alt, .pk-alt, .tk-alt, .ak-alt) .toast { bottom: calc(86px + var(--tabs-h, 72px)); }
+body:has(.ez-alt, .mz-alt, .pk-alt, .tk-alt, .ak-alt) .alt-menu { padding-top: 2px; padding-bottom: calc(2px + env(safe-area-inset-bottom)); }
+body:has(.ez-alt, .mz-alt, .pk-alt, .tk-alt, .ak-alt) .alt-menu button { min-height: 48px; gap: 0; padding: 2px 0; }
+/* While the microphone listens, a stray touch must not leave the screen */
+body:has(.ez-alt.dinliyor, .canli-bar.dinliyor) .alt-menu { opacity: .35; pointer-events: none; }

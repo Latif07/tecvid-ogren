@@ -109,6 +109,26 @@ const EKRANLAR = [
     kontrol('İlerleme/Okuma/Hatalar sekmeleri birbirine geçiyor', nav.ilerlemeSekme === true);
     kontrol('alt menü: sekmeye dokununca her kök ekranda görünür (yetişkin 5, çocuk 4 sekme); Ezber kökte geri oku yok', nav.adultTabs.join() === 'ana,ezber,sureler,tecvid,profil' && nav.ezber === 5 && nav.sureler === 5 && nav.tecvid === 5 && !nav.ezberBack && nav.hizliTekrarla && nav.zayifSekme && nav.sekmeYukseklik >= 44 && nav.gecmisGeri && nav.childTabs.join() === 'cocuk,cocukSure,cocukOyun,cocukIlerleme' && nav.cocukSure === 4 && nav.cocukIlerleme === 4, JSON.stringify(nav));
   } catch (e) { kontrol('alt menü sekme testi çalıştı', false, String(e).slice(0, 160)); }
+  // The tab bar inside the sections: opened from a home shortcut, after a screen redraws itself, above the screen's own bottom bar
+  try {
+    const look = (ad, ...arg) => sayfa.evaluate(async ([a, g]) => {
+      const T = window.__TECVID; T.ana(); T.git(a, ...g); await new Promise(r => setTimeout(r, 350));
+      const nav = document.querySelector('.alt-menu'), own = document.querySelector('.ez-alt, .tk-alt'); if (!nav) return 'none';
+      const gap = own ? Math.round(nav.getBoundingClientRect().top - own.getBoundingClientRect().bottom) : 0;
+      return (nav.querySelector('.aktif') || { dataset: {} }).dataset.sekmeGit + (Math.abs(gap) > 1 ? ' gap ' + gap : '');
+    }, [ad, arg]);
+    await sayfa.evaluate(() => { const T = window.__TECVID, pr = T.PR(), x = pr.liste.find(y => y.id === pr.aktif) || pr.liste[0]; x.yas = 'buyuk'; });
+    const want = { ezber: 'ezber', ezberEkle: 'ezber', muezzin: 'ezber', sureler: 'sureler', yerImleri: 'sureler', tecvid: 'tecvid', testler: 'tecvid', elifba: 'tecvid', ayarlar: 'profil', gizlilik: 'profil', gunluk: 'ana', seviyeTespit: 'none', hosgeldin: 'none' }, wrong = [];
+    for (const [ad, tab] of Object.entries(want)) { const got = await look(ad); if (got !== tab) wrong.push(ad + ': ' + got); }
+    for (const [ad, arg, tab] of [['ezberCalis', 112, 'ezber'], ['tekrarla', 112, 'ezber'], ['sure', 1, 'sureler'], ['sayfa', 1, 'none']]) { const got = await look(ad, arg); if (got !== tab) wrong.push(ad + ': ' + got); }
+    kontrol('alt menü: bölüm içi ekranlarda da görünür, doğru sekme yanar; soru ve ilk kurulumda yok', !wrong.length, wrong.join(' | '));
+    await look('ezberCalis', 112);
+    const redraw = await sayfa.evaluate(async () => { const a = document.querySelector('#app'); a.innerHTML = a.innerHTML.replace(/<nav class="alt-menu[\s\S]*?<\/nav>/, ''); await new Promise(r => setTimeout(r, 50)); return document.querySelectorAll('.alt-menu').length; });
+    kontrol('alt menü: ekran kendini yeniden çizince geri gelir (tek menü)', redraw === 1, String(redraw));
+    await look('ezberCalis', 112); await sayfa.click('.alt-menu [data-sekme-git="ezber"]'); await sayfa.waitForTimeout(300);
+    const up = await sayfa.evaluate(() => [!!document.querySelector('.ust .geri'), document.querySelector('.alt-menu .aktif').dataset.sekmeGit, document.body.classList.contains('sekmeli')]);
+    kontrol('alt menü: çalışırken Ezber sekmesine dokununca Ezber ana ekranı açılır', up.join() === 'false,ezber,true', up.join());
+  } catch (e) { kontrol('bölüm içi alt menü testi çalıştı', false, String(e).slice(0, 160)); }
 
   for (const [ad, ...arg] of EKRANLAR) {
     const once = hatalar.length;
