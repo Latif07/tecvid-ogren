@@ -4,7 +4,7 @@
   const SURUM = '1.0.145';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
-    { s: '1.0.145', t: '2027-01-01', sa: '00:00', l: [
+    { s: '1.0.145', t: '2027-01-01', sa: '17:10', l: [
       'Ses kaydı sürerken geri çıkınca mikrofon hemen kapanır; geri dönünce kayıt düğmesi ilk dokunuşta çalışır',
       'Alttaki kısa bildirimler artık altındaki düğmeye dokunmayı engellemez',
       'Bazı düğmelerde simge ile yazı arasındaki boşluk düzeltildi',
