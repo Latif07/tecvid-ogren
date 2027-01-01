@@ -146,7 +146,7 @@ EKRAN.ayahTrain = function () {
     return;
   }
   if (!G.order) { G.order = trainOrder(x.ayet); G.placed = x.ayet.map(() => null); }
-  const url = i => ayahUrl(G.n + ':' + (i + 1)), title = `<h2 class="trn-name">${esc(surahNumberName(G.n))}</h2>`;
+  const url = i => KidsRecitation.url(G.n + ':' + (i + 1)), title = `<h2 class="trn-name">${esc(surahNumberName(G.n))}</h2>`;
   if (G.done && G.shown) {
     app.innerHTML = `${header}<main class="cocuk-ekran">${gameDoneHTML(G)}<section class="trn-done">${title}<button class="btn genis c-btn" id="trnPlayAll">▶ ${t('Treni dinle')}</button>
       ${x.ayet.map((a, i) => `<p><b>${i + 1}</b>${trainAyahHTML(G.n, a, i)}</p>`).join('')}</section>${gameEndButtons()}</main>`;
