@@ -96,11 +96,11 @@
           ${dua ? '' : `<button class="btn ikincil" data-git="muezzinProva|0">🎭 ${t('Namaz sonrası provası')}</button>`}</div>
       </section>
       <div class="bolumler">${l.map((x, i) => { const d = muezzinStatus(x.id);
-        const durum = d.tam ? (muezzinDue(d) ? t('🔁 Tekrar zamanı') : t('✓ Ezberlendi')) : x.onay || !TEST_SURUM ? '' : t('Hoca onayı bekliyor');
+        const durum = d.tam ? (muezzinDue(d) ? t('🔁 Tekrar zamanı') : t('✓ Ezberlendi')) : x.onay ? '' : t('Hoca onayı bekliyor');
         return `<button class="bolum" data-git="muezzinMetin|${x.id}"><span class="ikon">${d.tam ? '✅' : x.ikon}</span><span class="bad"><small>${[`${i + 1}.${x.alt ? ' ' + esc(x.alt) : ''}`, durum].filter(Boolean).join(' · ')}</small>${esc(x.ad)}</span><span class="rozet">›</span></button>`; }).join('')}</div>
       <p class="soluk kucukyazi" style="margin-top:12px">${dua ? t('Doğru okuyuşu bir hocadan dinleyerek öğren. Buradaki metinler sözleri ezberlemen içindir.') : t('Ezan, kamet ve selâ makamla okunur; makamı ve doğru okuyuşu bir hocadan öğren. Buradaki metinler sözleri ezberlemen içindir.')}</p>
       <details class="kural-ara"><summary>${t('Kaynaklar')}</summary><ul class="kucukyazi">${MZ(k).KAYNAKLAR.map(([ad, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(ad)}</a></li>`).join('')}</ul>
-        ${TEST_SURUM ? `<p class="soluk kucukyazi">${t('Okunuşlar ve anlamlar bu uygulama için yazıldı. "Hoca onayı bekliyor" yazan metinler bir hoca tarafından kontrol edildikten sonra onaylanacak.')}</p>` : ''}</details>
+        ${l.some(x => !x.onay) ? `<p class="soluk kucukyazi">${t('Okunuşlar ve anlamlar bu uygulama için yazıldı. "Hoca onayı bekliyor" yazan metinler bir hoca tarafından kontrol edildikten sonra onaylanacak.')}</p>` : ''}</details>
     </main>`;
     app.querySelectorAll('[data-mz-sekme]').forEach(b => b.onclick = () => { screenStack[screenStack.length - 1] = ['muezzin', b.dataset.mzSekme ? [b.dataset.mzSekme] : []]; renderScreen(); });
   };
@@ -135,7 +135,7 @@
       <nav class="ez-adimlar" aria-label="${t('Adımlar')}" style="--n:4">${ADIM.map((ad, j) => { return `<button class="ez-adim ${j < adim || (d.tam && j === 3) ? 'tamam' : j === adim ? 'aktif' : ''}" data-mzadim="${j}" ${j === adim ? 'aria-current="step"' : ''}><span></span>${ad}</button>`; }).join('')}</nav>
       <main class="${sesler.length ? 'mz-dinlemeli' : ''}">
       <section class="kart ezber-ust">
-        <p class="soluk kucukyazi">${i + 1}/${l.length}${x.alt ? ' · ' + esc(x.alt) : ''} ${x.onay || !TEST_SURUM ? '' : `· <span class="rozet uyari">${t('Hoca onayı bekliyor')}</span>`}</p>
+        <p class="soluk kucukyazi">${i + 1}/${l.length}${x.alt ? ' · ' + esc(x.alt) : ''} ${x.onay ? '' : `· <span class="rozet uyari">${t('Hoca onayı bekliyor')}</span>`}</p>
         ${x.not ? `<p class="mz-not">ℹ️ ${esc(x.not)}</p>` : ''}
         <p>${yonerge}</p>
         ${adim >= 1 ? `<p class="kucukyazi"><b>${t('{0}/{1} satır doğru', dogruSay, satirlar.length)}</b></p>` : ''}

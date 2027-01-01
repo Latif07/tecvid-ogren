@@ -116,7 +116,8 @@
   // ------------------------------------------------------------ bulut eşitleme
   const PLAY_BUILD = window.PLAY_EDITION === true;   // Google Play edition, see edition.js
   const B = () => PLAY_BUILD ? undefined : window.Bulut;
-  // İç notlar ("Hoca onayı bekliyor") yalnız test sürümünde görünür: localhost ya da adreste ?test
+  // İç notlar ("Hoca onayı bekliyor") yalnız test sürümünde görünür: localhost ya da adreste ?test.
+  // Dua ve müezzinlik metinlerinde ise herkese görünür (muezzinlik.js).
   const TEST_SURUM = location.hostname === 'localhost' || /[?&]test\b/.test(location.search);
   const signedIn = () => !!(B() && B().kullanici());
   function birlestir(a, b) {
