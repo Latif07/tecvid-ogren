@@ -318,7 +318,7 @@
   }
   // Çalan sesi durdur (düğmeyi eski hâline getirir)
   function stopAudio() {
-    const d = stopPlayingState; if (ses) { ses.pause(); ses._iptal = true; ses = null; } releaseButton(); if (d) d();
+    const d = stopPlayingState; LockControls.clear(); if (ses) { ses.pause(); ses._iptal = true; ses = null; } releaseButton(); if (d) d();
   }
   // (genel kapsamda function sesDurdur zaten window.sesDurdur'dur)
   window.SesDugme = { caliyor: setButtonPlaying, birak: releaseButton, calan: () => playingButton };

@@ -978,7 +978,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       const v = liste[Math.min(liste.length - 1, Math.max(0, i + yon))]; writeRepeatSetting(ad, v); $(ad === 'tekrar' ? '#tkTekrar' : '#tkBekle').textContent = v;
     });
     // ---- oynatma
-    const bekle = (ms, is) => new Promise(coz => { const bit_ = Date.now() + ms / repeatSpeedFactor(), tik = () => (is.iptal || !document.body.contains(kart) || Date.now() >= bit_) ? coz() : setTimeout(tik, 40); tik(); });
+    const bekle = (ms, is) => new Promise(coz => { const bit_ = Date.now() + ms / repeatSpeedFactor(), tik = () => (is.iptal || !document.body.contains(kart) || (!is.hold && Date.now() >= bit_)) ? coz() : setTimeout(tik, 40); tik(); });
     const oynat = (a, is) => new Promise(coz => {
       const o = repeatSettings(), words = x.ayet[a - 1].split(' ').length;
       repeatState.log.push(a);
@@ -986,14 +986,17 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       const el = document.getElementById('ayet-' + a); if (el) { el.classList.add('calan'); if (o.kaydir && !window.__TECVID_HIZLI) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       if (!o.ses) return bekle(Math.max(1500, words * 600 / o.hiz), is).then(coz);
       const au = new Audio(audioSource(ayahUrl(`${n}:${a}`))); ses = au; au.playbackRate = o.hiz;
+      LockControls.track(au, { title: `${surahNumberName(n)} · ${t('{0}. ayet', a)}`, paused: () => is.hold, pause: () => hold(is, true), play: () => hold(is, false), next: null, prev: null });
       au.onended = () => coz(); au.onerror = () => { is.hata = true; coz(); };
-      au.play().catch(() => { is.hata = true; coz(); });
+      au.play().catch(() => { if (is.hold) return; is.hata = true; coz(); });
       const izle = () => { if (is.iptal || !document.body.contains(kart)) { au.pause(); coz(); } else if (!au.ended && !au.error) setTimeout(izle, 200); }; izle();
     });
+    // Paused from the lock screen or the headset: the big button then goes on from the same place
+    const hold = (is, on) => { is.hold = on; if (on) { if (ses) ses.pause(); } else if (ses && !ses.ended) ses.play().catch(() => { }); const b = $('#tkBasla'); if (b && repeatState.calma === is) b.textContent = on ? t('▶ Devam et') : '⏹ ' + t('DURDUR'); LockControls.state(on); };
     const tkDur = () => { if (repeatState.calma) { repeatState.calma.iptal = true; repeatState.calma = null; } stopAudio(); document.querySelectorAll('.tk-ayet.calan').forEach(y => y.classList.remove('calan')); const b = $('#tkBasla'); if (b) { b.textContent = '▶ ' + t('BAŞLA'); b.classList.remove('caliyor'); } };
     async function tkBasla() {
       if (LIVE) await stopLive(true);
-      const is = { iptal: false, hata: false }; repeatState.calma = is; repeatState.log = [];
+      const is = { iptal: false, hata: false, hold: false }; repeatState.calma = is; repeatState.log = [];
       const b = $('#tkBasla'); b.textContent = '⏹ ' + t('DURDUR'); b.classList.add('caliyor');
       const plan = [], ters = repeatSettings().yon === 'geri', aralik_ = (x1, x2) => Array.from({ length: x2 - x1 + 1 }, (_, i) => x1 + i);
       if (repeatSettings().basamak) { if (ters) for (let k = bit; k >= bas; k--) plan.push(aralik_(k, bit)); else for (let k = bas; k <= bit; k++) plan.push(aralik_(bas, k)); }   // sondan başa basamak: son ayet, son iki ayet, …
@@ -1014,7 +1017,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       } while (repeatSettings().oto && !is.iptal && document.body.contains(kart));
       tkDur(); durum(t('Bitti. Tekrar başlatabilirsin.'));
     }
-    $('#tkBasla').onclick = () => { if (repeatState.calma) { tkDur(); durum(t('Durdu')); } else tkBasla(); };
+    $('#tkBasla').onclick = () => { if (repeatState.calma && repeatState.calma.hold) hold(repeatState.calma, false); else if (repeatState.calma) { tkDur(); durum(t('Durdu')); } else tkBasla(); };
     // ---- gizle ve oku (mikrofon takip motoru)
     $('#tkGizleOku').onclick = async () => {
       if (LIVE) return stopLive();
