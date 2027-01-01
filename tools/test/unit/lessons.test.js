@@ -72,6 +72,9 @@ run(async () => {
   await check('letter cards: articulation diagram, every letter has a card with video, comparisons and lesson links', async () => {
     const { page, context, go, real } = await open();
     await go('harfKartlari'); await page.waitForSelector('[data-mno]');
+    const spot = await page.evaluate(() => { const c = document.querySelector('[data-mno="12"] .ms-hit'); c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top - 4]; });
+    await page.mouse.click(...spot); assert.strictEqual(await page.evaluate(() => screenStack[screenStack.length - 1][1][0]), 12, 'a tap beside a number picks it');
+    await go('harfKartlari'); await page.waitForSelector('[data-mno]');
     await page.evaluate(() => document.querySelector('[data-mno="2"]').dispatchEvent(new MouseEvent('click', { bubbles: true })));
     await page.waitForSelector('#hkSecili');
     await page.evaluate(() => document.querySelector('[data-mno="3"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));

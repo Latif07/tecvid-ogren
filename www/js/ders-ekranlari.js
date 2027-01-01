@@ -8,7 +8,7 @@
   function labelRule(r, s, e, k, sonKelimeMi, kelimeSonu) {
     const a = AYAH[r] || '', ch = a.slice(s, e), ilk = ch[0];
     const ozel = (ad, ack, unit) => ({ ad, ack, unit });
-    const kural = (id, unit) => R[id] ? { ad: R[id].ad, ack: R[id].ozet + (R[id].elif ? ` · ${R[id].elif}` : ''), unit } : ozel(LEJ_AD[k], LEJ_ACIKLAMA[k] || '', unit);
+    const kural = (id, unit) => R[id] ? { ad: R[id].ad, ack: R[id].ozet + (R[id].elif && !R[id].ozet.includes(R[id].elif) ? ` · ${R[id].elif}` : ''), unit } : ozel(LEJ_AD[k], LEJ_ACIKLAMA[k] || '', unit);
     switch (k) {
       case 'm2': {
         if (/[ۥۦ]/.test(ch)) return kural('sila', 'u6');
@@ -259,10 +259,17 @@
   const articulationPointName = m => DIL === 'en' && HKV().EN ? HKV().EN.ad[m.no - 1] : m.ad;
   const articulationPointDesc = m => DIL === 'en' && HKV().EN ? HKV().EN.aciklama[m.no - 1] : m.aciklama;
   const letterCardButton = h => `<button class="hkt-harf ${HKV().kalinMi(h) ? 'kalin' : ''}" data-git="harfKarti|${h}" aria-label="${esc(HKV().AD[h])}"><span class="ar">${h}</span><small>${esc(HKV().AD[h])}</small>${window.HarfSes && HarfSes.hasSound('h:' + h) ? `<i class="hkt-hop" data-hkses="${h}" role="button" aria-label="${t('Harfi dinle')}">🔊</i>` : ''}</button>`;
+  // A tap anywhere on the drawing picks the nearest number, so the small dots act as large targets
   function bindLetterDiagram(kok, secince) {
+    const svg = kok.querySelector('.msema');
+    if (svg) svg.addEventListener('click', e => {
+      const box = svg.getBoundingClientRect(), scale = svg.viewBox.baseVal.width / box.width, x = (e.clientX - box.left) * scale, y = (e.clientY - box.top) * scale;
+      const near = [...svg.querySelectorAll('.ms-hit')].map(c => [Math.hypot(c.cx.baseVal.value - x, c.cy.baseVal.value - y), c.parentNode]).sort((a, b) => a[0] - b[0])[0];
+      const region = e.target.closest('[data-mno]'), g = near[0] <= 24 ? near[1] : region || (near[0] <= 44 ? near[1] : null);
+      if (g) { e.stopPropagation(); secince(+g.dataset.mno); }
+    });
     kok.querySelectorAll('[data-mno]').forEach(g => {
       const f = e => { e.stopPropagation(); secince(+g.dataset.mno); };
-      g.addEventListener('click', f);
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(e); } });
     });
   }

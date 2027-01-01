@@ -84,7 +84,7 @@
   }
   EKRAN.muezzin = function (k) {
     const dua = k === 'dua', l = MZ(k).M, tamam = l.filter(x => muezzinStatus(x.id).tam).length;
-    const sonraki = l.find(x => !muezzinStatus(x.id).tam), vadeli = l.filter(x => muezzinDue(muezzinStatus(x.id)));
+    const sonraki = l.find(x => !muezzinStatus(x.id).tam), vadeli = l.filter(x => muezzinDue(muezzinStatus(x.id))), waiting = l.filter(x => !x.onay).length;
     app.innerHTML = `${pageHeader(t('🤲 Dualar') + ' · ' + t('Müezzinlik'))}<main>
       <div class="ez-sekme" role="tablist">${[['dua', t('🤲 Dualar')], ['', t('🕌 Müezzinlik')]].map(([id, ad]) => `<button role="tab" aria-selected="${dua === !!id}" class="${dua === !!id ? 'aktif' : ''}" data-mz-sekme="${id}">${ad}</button>`).join('')}</div>
       <section class="kart">
@@ -95,8 +95,9 @@
         <div class="satir sola">${vadeli.length ? `<button class="btn" data-git="muezzinMetin|${vadeli[0].id}">${t('Tekrar et')}</button>` : sonraki ? `<button class="btn" data-git="muezzinMetin|${sonraki.id}">${t('Sıradaki: {0}', esc(sonraki.ad))}</button>` : ''}
           ${dua ? '' : `<button class="btn ikincil" data-git="muezzinProva|0">🎭 ${t('Namaz sonrası provası')}</button>`}</div>
       </section>
+      ${waiting ? `<p class="not mz-waiting">${waiting === l.length ? t('Bu metinler hoca onayı bekliyor.') : t('{0} metin hoca onayı bekliyor. Onaylananlarda "Hoca onaylı" yazar.', waiting)}</p>` : ''}
       <div class="bolumler">${l.map((x, i) => { const d = muezzinStatus(x.id);
-        const durum = d.tam ? (muezzinDue(d) ? t('🔁 Tekrar zamanı') : t('✓ Ezberlendi')) : x.onay ? '' : t('Hoca onayı bekliyor');
+        const durum = d.tam ? (muezzinDue(d) ? t('🔁 Tekrar zamanı') : t('✓ Ezberlendi')) : x.onay && waiting ? t('Hoca onaylı') : '';
         return `<button class="bolum" data-git="muezzinMetin|${x.id}"><span class="ikon">${d.tam ? '✅' : x.ikon}</span><span class="bad"><small>${[`${i + 1}.${x.alt ? ' ' + esc(x.alt) : ''}`, durum].filter(Boolean).join(' · ')}</small>${esc(x.ad)}</span><span class="rozet">›</span></button>`; }).join('')}</div>
       <p class="soluk kucukyazi" style="margin-top:12px">${dua ? t('Doğru okuyuşu bir hocadan dinleyerek öğren. Buradaki metinler sözleri ezberlemen içindir.') : t('Ezan, kamet ve selâ makamla okunur; makamı ve doğru okuyuşu bir hocadan öğren. Buradaki metinler sözleri ezberlemen içindir.')}</p>
       <details class="kural-ara"><summary>${t('Kaynaklar')}</summary><ul class="kucukyazi">${MZ(k).KAYNAKLAR.map(([ad, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(ad)}</a></li>`).join('')}</ul>

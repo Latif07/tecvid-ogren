@@ -412,23 +412,25 @@
   // Tecvid sekmesi: kısayollar + bölüm grupları (açılır); Testler sekmesi buraya taşındı
   // Shared page for the Tecvid tab and the home-page shortcut to it: shortcuts + collapsible section groups. katla: fold sections for complete beginners.
   function tajweedPage(baslik, katla) {
-    const gecilen = U.filter(u => isPassed(u.id)).length, siradaki = U.find(u => !isPassed(u.id));
+    const gecilen = U.filter(u => isPassed(u.id)).length, siradaki = U.find(u => !isPassed(u.id)), onElifBa = !!siradaki && siradaki.id === 'e1';
     const kutu = (git_, ik, ad) => `<button class="tecvid-kutu" data-git="${git_}"><span>${ik}</span>${ad}</button>`;
     const beginnerTecvid = katla && homeType() === 'sifirdan' && !isPassed('e1');   // complete beginners: tajweed sections stay folded until Elif-Ba is done
     app.innerHTML = `${pageHeader(baslik)}<main>
-      <p class="soluk tecvid-ozet">${t('{0} / {1} bölüm geçildi', gecilen, U.length)}</p>
-      <button class="ders-ince eb-giris" data-git="elifba"><span>${IKON.filiz} ${t('Elif-Ba odak modu: sıfırdan, adım adım')}</span><b>›</b></button>
+      ${siradaki ? `<section class="kart tecvid-devam"><small class="soluk">${t('{0} / {1} bölüm geçildi', gecilen, U.length)}</small><h2>${esc(siradaki.ad)}</h2>
+        <button class="btn genis ${onElifBa ? 'eb-giris' : ''}" data-git="${onElifBa ? 'elifba' : (siradaki.ara ? 'sinavGiris|' : 'ders|') + siradaki.id}">${gecilen ? t('Devam et') : t('Başla')}</button></section>`
+        : `<p class="soluk tecvid-ozet">${t('{0} / {1} bölüm geçildi', gecilen, U.length)}</p>`}
       <nav class="tecvid-kutular">
         ${window.KARTLAR ? kutu('kartlar', IKON.kart, t('Özet kartlar')) : ''}
         ${kutu('testler', IKON.test, t('Testler'))}
         ${kutu('sureTecvidSec', IKON.pusula, t('Sûre sûre tecvid'))}
+        ${kutu('kuralAra', IKON.ara, t('Kural ara'))}
       </nav>
-      <button class="ders-ince" data-git="kuralAra"><span>${IKON.ara} ${t('Kural ara: bir kuralın Kur\'an\'da nerede geçtiğini bul')}</span><b>›</b></button>
       ${beginnerTecvid ? `<details class="kart tecvid-hepsi"><summary><b>${t('Tüm tecvid bölümleri')}</b> <small class="soluk">${t('Elif-Ba\'dan sonra')}</small></summary>` : ''}
       ${SECTION_GROUPS.map(([ad, idler]) => { const l = idler.map(unitById).filter(Boolean), g = l.filter(u => isPassed(u.id)).length, simdi = siradaki && idler.includes(siradaki.id);
         return `<details class="kart bolum-grup ${simdi ? 'simdi' : ''}" data-grup-ad="${esc(ad)}" ${(EKRAN.tecvid._acik ? EKRAN.tecvid._acik.has(ad) : simdi) ? 'open' : ''}><summary><span class="bad"><b>${ad}</b>${simdi ? `<small>${t('Şu an buradasın')}</small>` : ''}</span><span class="${g === l.length ? 'yesil' : 'soluk'} kucukyazi">${g} / ${l.length}${g === l.length ? ' ✓' : ''}</span></summary>
           ${idler.includes('m1') ? letterCardsEntry() : ''}<div class="bolumler">${sectionList(l)}</div></details>`; }).join('')}
       <p class="soluk kucukyazi">${t('🔒 Kilitli bölümleri de açabilirsin: konuyu biliyorsan doğrudan testine gir, {0} alınca bölüm açılır.', percentString(PASS_RATIO))}</p>${beginnerTecvid ? '</details>' : ''}
+      ${onElifBa ? '' : `<button class="ders-ince eb-giris" data-git="elifba"><span>${IKON.filiz} ${t('Elif-Ba odak modu: sıfırdan, adım adım')}</span><b>›</b></button>`}
     </main>`;
     app.querySelectorAll('details.bolum-grup').forEach(d => d.addEventListener('toggle', () => {
       if (!EKRAN.tecvid._acik) EKRAN.tecvid._acik = new Set(Array.from(app.querySelectorAll('details.bolum-grup[open]')).map(x => x.dataset.grupAd));
@@ -800,20 +802,27 @@
       <p class="mujde-kaynak">${m.tur === 'ayet' ? '📖 ' : '🌹 '}${esc(DIL === 'en' ? m.ken : m.ktr)}</p></section>`;
   }
 
+  // Quick test: up to two of the learner's weakest questions, the rest at random
+  function quickTestKeys(all) {
+    const open = new Set(all), weak = Object.keys(S.srs).filter(k => open.has(k) && (S.srs[k].yanlis || 0) > 0).sort((a, b) => weakness(b) - weakness(a)).slice(0, 2);
+    return shuffle([...weak, ...sec(all.filter(k => !weak.includes(k)), 5 - weak.length, false)]);
+  }
   EKRAN.testler = function () {
     const acik = unlockedLessons();
     app.innerHTML = `${pageHeader(t('Testler'))}<main>
-      <nav class="hizli iki"><button data-git="gecmis">📈<span>${t('Geçmiş ve ilerleme')}</span></button><button data-git="gecmis|zayifKonu">🎯<span>${t('Zayıf konular')}</span></button></nav>
-      <article class="kart"><h2>${t('⚡ Hızlı test')}</h2><p>${t('Açık bölümlerden 5 karışık soru.')}</p><button class="btn" id="hizli">${t('Başla')}</button></article>
-      <article class="kart"><h2>${t('🔀 Karma test')}</h2><p>${t('Bölümleri ve soru sayısını sen seç.')}</p>
+      <section class="kart test-start"><p>${t('5 soru. Yanlış yaptığın konular önce gelir.')}</p><button class="btn genis" id="hizli">${t('Teste başla')}</button></section>
+      <details class="kart test-more" id="testCustom"><summary><b>${t('Kendin seç')}</b><small class="soluk">${t('Bölüm, soru sayısı, zayıf konular')}</small></summary>
+      <h2>${t('🔀 Karma test')}</h2><p>${t('Bölümleri ve soru sayısını sen seç.')}</p>
         <div class="secimler">${acik.map(u => `<label><input type="checkbox" value="${u.id}" checked> ${u.ikon} ${esc(u.ad)}</label>`).join('')}</div>
         <div class="satir sola"><label>${t('Soru sayısı:')} <select id="adet"><option>10</option><option selected>20</option><option>30</option><option>50</option></select></label></div>
-        <button class="btn ikincil" id="karma">${t('Başla')}</button></article>
-      <article class="kart"><h2>${t('🎯 Zayıf konular testi')}</h2><p>${t('En çok yanlış yaptığın 15 soru.')}</p><button class="btn ikincil" id="zayifT">${t('Başla')}</button></article>
-      <article class="kart"><h2>${t('🏁 Ara sınavlar ve final')}</h2>${U.filter(u => u.ara).map(u => `<button class="bolum ${isUnlocked(u) ? '' : 'kilitli'}" data-git="sinavGiris|${u.id}"><span class="ikon">${u.ikon}</span><span class="bad">${esc(u.ad)}</span>${isPassed(u.id) ? `<span class="rozet ok">✓ ${percentString(S.ilerleme[u.id].en)}</span>` : isUnlocked(u) ? '' : '<span class="rozet kilit">🔒</span>'}</button>`).join('')}</article>
+        <button class="btn ikincil" id="karma">${t('Başla')}</button>
+      <h2>${t('🎯 Zayıf konular testi')}</h2><p>${t('En çok yanlış yaptığın 15 soru.')}</p><button class="btn ikincil" id="zayifT">${t('Başla')}</button></details>
+      <details class="kart test-more" id="testExams"><summary><b>${t('Ara sınavlar ve final')}</b><small class="soluk">${U.filter(u => u.ara && isPassed(u.id)).length} / ${U.filter(u => u.ara).length}</small></summary>${U.filter(u => u.ara).map(u => `<button class="bolum ${isUnlocked(u) ? '' : 'kilitli'}" data-git="sinavGiris|${u.id}"><span class="ikon">${u.ikon}</span><span class="bad">${esc(u.ad)}</span>${isPassed(u.id) ? `<span class="rozet ok">✓ ${percentString(S.ilerleme[u.id].en)}</span>` : isUnlocked(u) ? '' : '<span class="rozet kilit">🔒</span>'}</button>`).join('')}</details>
+      <button class="ders-ince" data-git="gecmis"><span>${IKON.grafik} ${t('Geçmiş ve ilerleme')}</span><b>›</b></button>
+      <button class="ders-ince" data-git="gecmis|zayifKonu"><span>${IKON.test} ${t('Zayıf konular')}</span><b>›</b></button>
     </main>`;
     const tum = () => acik.flatMap(questionKeys);
-    $('#hizli').onclick = () => startSession({ tur: 'hizli', kimlik: 'hizli', baslik: t('Hızlı test'), anahtarlar: sec(tum(), 5, false), puanli: true });
+    $('#hizli').onclick = () => startSession({ tur: 'hizli', kimlik: 'hizli', baslik: t('Hızlı test'), anahtarlar: quickTestKeys(tum()), puanli: true });
     $('#karma').onclick = () => {
       const sec_ = [...app.querySelectorAll('.secimler input:checked')].map(i => unitById(i.value));
       if (!sec_.length) return toast(t('En az bir bölüm seç.'));

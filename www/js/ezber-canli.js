@@ -454,12 +454,14 @@
       ${Z.adim > 0 || Z.mod === 'tekrar' ? `<p class="ortala"><button class="link" id="ezAtla">${Z.mod === 'tekrar' ? t('Mikrofonsuz okudum, bitir ›') : Z.adim === adimSay - 1 ? t('Okumadan bitir ›') : t('Bu adımı atla ›')}</button></p>` : ''}
     </main>
     <div class="ez-alt" id="canliBar"><p class="canli-durum">${Z.adim === 0 ? t('Dinledikten sonra sonraki adıma geç.') : t('Mikrofona dokun ve oku.')}</p>
-      ${listening ? `<div class="ez-repeat" role="group" aria-label="${t('Her ayet kaç kez okunsun?')}"><span>${t('Her ayet kaç kez okunsun?')}</span><div>${repeatChips}</div></div>` : ''}
-      <div class="ez-alt-dugmeler">
-        ${Z.adim === 0 ? `<button class="ez-yan" id="ezIleriAlt"><span aria-hidden="true">›</span>${t('Sonraki')}</button>` : `<button class="ez-dinle" id="ezDinle">▶ ${t('Dinle')}</button>`}
-        ${Z.adim === 0 ? `<button class="ez-mik ez-ileri" id="ezDinle">▶ ${t('Dinle')}</button>` : `<div class="ez-mik-kap"><button class="ez-mik" id="canliDur" aria-label="${t('Oku')}">🎙️</button><span class="ez-mik-yazi" id="ezMikYazi">${t('Oku')}</span></div>`}
+      ${listening ? `<div class="ez-repeat" id="ezRepeatBox" role="group" aria-label="${t('Her ayet kaç kez okunsun?')}" hidden><span>${t('Her ayet kaç kez okunsun?')}</span><div>${repeatChips}</div></div>` : ''}
+      ${Z.adim === 0 ? `<button class="ez-mik ez-ileri" id="ezDinle">▶ ${t('Dinle')}</button>
+      <div class="ez-listen-row">${listening ? `<button class="ez-yan" id="ezRepeatOpen" aria-expanded="false" aria-controls="ezRepeatBox">${IKON.tekrar} ${t('Her ayet {0}×', tekrar)}</button>` : '<span></span>'}<button class="ez-yan" id="ezIleriAlt">${t('Sonraki adım')} ›</button></div>`
+      : `<div class="ez-alt-dugmeler">
+        <button class="ez-dinle" id="ezDinle">▶ ${t('Dinle')}</button>
+        <div class="ez-mik-kap"><button class="ez-mik" id="canliDur" aria-label="${t('Oku')}">🎙️</button><span class="ez-mik-yazi" id="ezMikYazi">${t('Oku')}</span></div>
         ${gizliAdim ? `<button class="ez-yan" id="ezGoz"><span aria-hidden="true">👁</span>${t('Göz at')}</button>` : '<span class="ez-yan bos"></span>'}
-      </div></div>`;
+      </div>`}</div>`;
     // ---- olaylar
     const ileri = () => {
       stopListening(); stopAudio();
@@ -470,6 +472,7 @@
     app.querySelectorAll('[data-ez-adim]').forEach(b => b.onclick = () => { if (LIVE) return; stopListening(); Z.adim = +b.dataset.ezAdim; renderScreen(); });
     const stopListening = () => { if (!Z.calma) return; Z.calma.iptal = true; clearTimeout(Z.calma.bekle); if (Z.calma.durdur) Z.calma.durdur(); Z.calma = null; stopAudio(); };
     app.querySelectorAll('[data-ez-tekrar]').forEach(b => b.onclick = () => { if (LIVE) return; stopListening(); S.ayar.ezTekrar = +b.dataset.ezTekrar; saveState(); renderScreen(); });
+    const repeatOpen = $('#ezRepeatOpen'); if (repeatOpen) repeatOpen.onclick = () => { const box = $('#ezRepeatBox'); box.hidden = !box.hidden; repeatOpen.setAttribute('aria-expanded', String(!box.hidden)); };
     app.querySelectorAll('[data-ez-giz]').forEach(b => b.onclick = () => { if (LIVE) return; Z.gizKademe = +b.dataset.ezGiz; renderScreen(); });
     const ezSet = app.querySelector('.ez-ayarlar'); if (ezSet) ezSet.ontoggle = () => { ezSettingsOpen = ezSet.open; };
     app.querySelectorAll('[data-ez-yontem]').forEach(b => b.onclick = () => { if (LIVE) return; stopAudio(); S.ayar.tk = Object.assign({}, S.ayar.tk || {}, b.dataset.ezYontem === 'geri' ? { yon: 'geri', basamak: false } : { yon: 'ileri', basamak: true }); saveState(); navigateTo('tekrarla', n, Z.bas, Z.bit); });

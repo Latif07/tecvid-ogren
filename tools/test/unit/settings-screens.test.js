@@ -234,7 +234,7 @@ run(async () => {
   await check('level test: all right skips every topic; all wrong stops after two topics; results can be changed by hand', async () => {
     for (const right of [true, false]) {
       const { page, context, go, S, errors } = await open();
-      await go('seviyeTespit'); await page.click('#svBasla'); await page.waitForSelector('#svOkumaAtla'); await page.click('#svOkumaAtla');
+      await go('seviyeUzun'); await page.click('#svBasla'); await page.waitForSelector('#svOkumaAtla'); await page.click('#svOkumaAtla');
       await page.waitForSelector('.secenek');
       await answerAll(page, () => right);
       await page.waitForSelector('[data-sv-cevir]');
@@ -252,7 +252,7 @@ run(async () => {
 
   await check('level test: "I have never seen this" moves on, mixed answers ask two more questions', async () => {
     const { page, context, go, S } = await open();
-    await go('seviyeTespit'); await page.click('#svBasla'); await page.click('#svOkumaAtla');
+    await go('seviyeUzun'); await page.click('#svBasla'); await page.click('#svOkumaAtla');
     await page.waitForSelector('#svGormedim'); await page.click('#svGormedim');
     await page.waitForSelector('#svGormedim');
     assert.strictEqual(await page.evaluate(() => window.__test.oturum().sv.sonuc[0]), 'gormedim');
@@ -269,7 +269,7 @@ run(async () => {
   await check('level test reading step: records each ayah, grades it and passes the first topic for a good reader', async () => {
     const { page, context, go, S } = await open();
     await page.evaluate(() => { window.__jali = 0; window.Okuma = { modelAc: async () => { }, ayetRaporu: async () => ({ heard: 'abcdefghij', kelimeler: Array.from({ length: 3 }, (_, i) => ({ notes: i < window.__jali ? [{ severity: 'jali' }] : [] })) }) }; });
-    await go('seviyeTespit'); await page.click('#svBasla');
+    await go('seviyeUzun'); await page.click('#svBasla');
     for (const [jali, text] of [[0, /Güzel okudun/], [1, /İyi okudun/], [3, /hata var/]]) {
       await page.waitForSelector('#svOku'); await page.evaluate(j => { window.__jali = j; }, jali);
       await page.click('#svOku'); await page.click('#svOku');
@@ -283,11 +283,29 @@ run(async () => {
   await check('level test reading step: denied microphone and failed check say so', async () => {
     const { page, context, go } = await open();
     await page.evaluate(() => { window.Okuma = { modelAc: async () => { }, ayetRaporu: async () => { throw new Error('model yok'); } }; });
-    await go('seviyeTespit'); await page.click('#svBasla'); await page.waitForSelector('#svOku');
+    await go('seviyeUzun'); await page.click('#svBasla'); await page.waitForSelector('#svOku');
     await page.evaluate(() => { window.__media.deny = true; }); await page.click('#svOku'); await toast(page, /Mikrofon izni verilmedi/);
     await page.evaluate(() => { window.__media.deny = false; }); await page.click('#svOku'); await page.click('#svOku');
     await page.waitForFunction(() => /model yok/.test(document.querySelector('#svOkuSonuc').textContent));
     await context.close();
+  });
+
+  await check('level questions: each answer gives its starting point, Back returns to the previous question, the long test stays available', async () => {
+    const { page, context, go, S, errors } = await open(), screen = () => page.evaluate(() => screenStack[screenStack.length - 1][0]);
+    const step = () => page.evaluate(() => +(screenStack[screenStack.length - 1][1][0] || 0));
+    const skipped = () => S("s => ['e1', 'u0'].filter(id => s.ilerleme[id] && s.ilerleme[id].atla)");
+    await page.evaluate(() => { S.ilerleme = {}; });
+    await go('seviyeTespit'); await page.click('#levelYes'); assert.strictEqual(await step(), 1);
+    await page.evaluate(() => goBack()); assert.strictEqual(await step(), 0);
+    await page.click('#levelYes'); await page.click('#levelYes'); await page.click('#levelNo');
+    assert.deepStrictEqual([await skipped(), await S('s => s.ayar.seviye')], [['e1', 'u0'], 'okur']);
+    await go('seviyeTespit'); await page.click('#levelYes'); await page.click('#levelNo');
+    assert.deepStrictEqual([await skipped(), await S('s => s.ayar.seviye')], [['e1'], 'harf'], 'a skip stated earlier is undone');
+    await page.evaluate(() => { S.ilerleme.u0 = { en: 90, deneme: 1, gecti: true }; });
+    await go('seviyeTespit'); await page.click('#levelNo'); assert.strictEqual(await screen(), 'elifba');
+    assert.deepStrictEqual([await skipped(), await S('s => s.ilerleme.u0.en')], [[], 90], 'a section passed by its own test stays passed');
+    await go('seviyeTespit', 3); await page.click('#levelLong'); await page.waitForSelector('#svBasla');
+    assert.deepStrictEqual(errors, []); await context.close();
   });
 
   await check('progress screen: figures, weekly goal, groups, mastery and badges follow the stored data', async () => {

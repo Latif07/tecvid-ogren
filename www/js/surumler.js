@@ -8,6 +8,11 @@
       'Ses kaydı sürerken geri çıkınca mikrofon hemen kapanır; geri dönünce kayıt düğmesi ilk dokunuşta çalışır',
       'Alttaki kısa bildirimler artık altındaki düğmeye dokunmayı engellemez',
       'Bazı düğmelerde simge ile yazı arasındaki boşluk düzeltildi',
+      'Tecvid: sıradaki dersin en üstte, tek büyük düğmeyle',
+      'Ezber: ilk açılışta tek dokunuşla başlanan üç kısa sûre; çalışma ekranında geniş Dinle düğmesi',
+      'Seviye belirleme üç kısa soruyla; uzun test isteyene',
+      'Testler: tek "Teste başla" düğmesi',
+      'Mahreç şemasında numaralar büyüdü; yakınına dokunman yeter',
     ] },
     { s: '1.0.144', t: '2027-01-01', sa: '11:30', l: [
       'Kur\'an okurken, dinlerken ve ezber yaparken ekran kapanmaz; on dakika dokunulmazsa telefon yine uyuyabilir',

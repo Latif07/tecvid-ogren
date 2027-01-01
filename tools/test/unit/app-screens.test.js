@@ -38,15 +38,15 @@ run(async () => {
   await check('tests screen: quick test, mixed test, weak-topics review, daily review, results and history with chart', async () => {
     const { page, context, go, S, click, screen, errors } = await open({ ilerleme: { giris: { gecti: true, en: 90, deneme: 1 } } });
     await go('testler'); await page.waitForSelector('#hizli');
-    await click('#zayifT'); await toast(page, /Henüz yanlış yaptığın soru yok/);
+    await page.click('.test-more summary'); await click('#zayifT'); await toast(page, /Henüz yanlış yaptığın soru yok/);
     await click('#hizli'); await page.waitForSelector('.secenek'); await solve(page, i => i % 2 === 0);
     assert.strictEqual(await screen(), 'sonuc'); assert.match(await page.textContent('main'), /ilk kez/);
-    await go('testler'); await page.evaluate(() => document.querySelectorAll('.secimler input').forEach(x => { x.checked = false; })); await click('#karma'); await toast(page, /En az bir bölüm seç/);
+    await go('testler'); await page.click('.test-more summary'); await page.evaluate(() => document.querySelectorAll('.secimler input').forEach(x => { x.checked = false; })); await click('#karma'); await toast(page, /En az bir bölüm seç/);
     await page.evaluate(() => { document.querySelector('.secimler input').checked = true; document.querySelector('#adet').value = '10'; });
     await click('#karma'); await page.waitForSelector('.secenek'); await solve(page, () => false); assert.strictEqual(await screen(), 'sonuc');
     await go('testler'); await click('#hizli'); await page.waitForSelector('.secenek'); await solve(page);
     assert.strictEqual(await S('s => s.gecmis.length'), 3);
-    await go('testler'); await click('#zayifT'); await page.waitForSelector('.secenek'); await solve(page);
+    await go('testler'); await page.click('.test-more summary'); await click('#zayifT'); await page.waitForSelector('.secenek'); await solve(page);
     await page.evaluate(() => { Object.values(S.srs).forEach(v => { v.vade = 1; v.due = 1; v.sonraki = 1; }); });
     await go('tekrarBasla'); await page.waitForSelector('main');
     if (await page.locator('.secenek').count()) await solve(page);
