@@ -1,9 +1,13 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.143';
+  const SURUM = '1.0.144';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.144', t: '2027-01-01', sa: '11:30', l: [
+      'Kur\'an okurken, dinlerken ve ezber yaparken ekran kapanmaz; on dakika dokunulmazsa telefon yine uyuyabilir',
+      'Hocanın henüz onaylamadığı dua ve müezzinlik metinlerinde bunu söyleyen bir not görünür',
+    ] },
     { s: '1.0.143', t: '2026-12-31', sa: '13:00', l: [
       'Geri tuşu her ekranda çalışır: önce açık pencereyi kapatır, sonra bir adım geri gider',
       'Geri dönünce listede kaldığın yer korunur',
