@@ -9,8 +9,8 @@ Otomatik üretilir (`node tools/build_kod_haritasi.js`). Önce buraya bak, sonra
 Ekranlar: anaDuzenle:97
 Üst düzey: HOME_TYPES:5 HOME_CARDS:7 HOME_DEFAULTS:9 HOME_QUICK:14 homeQuickTargets:18 homeTypeAuto:25 homeType:30 homeLayout:31 sira:33 gizli:34 homeCardHTML:37 homeQuickName:80 homeHeroFirst:82 homeCards:83 bindHomeCards:87 yaz:108 tasi:111 greetingByTime:123 STREAK_MILESTONES:124 homeStreakCard:125 days:126 homeStreakBind:130
 
-## app-tour.js (73 satır)
-Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:5 closeAppTour:18 appTourWait:22 openAppTour:23 steps:25 tour:28 show:42 maybeOpenAppTour:68
+## app-tour.js (67 satır)
+Üst düzey: APP_TOUR:3 APP_TOUR_STEPS:5 closeAppTour:11 appTourWait:15 openAppTour:16 steps:18 tour:21 show:36 maybeOpenAppTour:62
 
 ## app.js (145 satır)
 Üst düzey: profileData:5 topMixed:10 childWeek:11 weekDateText:21 weekSums:22 childAdvice:23 childWeekText:25 WEEK_ID:73 setupWeeklySummary:74 weeklySummaryCard:96 surahAudioStatus:105 switchToAdult:111 introCard:119 startApp:130
@@ -128,5 +128,5 @@ Ekranlar: ramadanPath:149
 ## special-days.js (42 satır)
 Üst düzey: SPECIAL_DAYS:6 SPECIAL_LEAD_DAYS:22 dayDiff:23 specialDayNow:25 homeSpecialDayCard:32 hit:33 homeSpecialDayBind:38
 
-## surumler.js (602 satır)
+## surumler.js (605 satır)
 Üst düzey: SURUM:4 YAYIN:5 LISTE:6

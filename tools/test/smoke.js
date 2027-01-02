@@ -1410,7 +1410,7 @@ const EKRANLAR = [
     }
     const bitti = await sayfa.evaluate(() => ({ kapali: !document.querySelector('.tur-arka'), gordu: window.__TECVID.S().ayar.tur === 1 }));
     const gosterilen = adim.filter(a => a.vur).length;
-    kontrol('uygulama turu: ' + adim.length + ' adım, ' + gosterilen + ' hedef gösterildi, kartlar ekran içinde, Bitir ile kapanır', adim.length >= 8 && gosterilen >= 6 && adim.every(a => a.ic) && bitti.kapali && bitti.gordu, JSON.stringify({ adim: adim.map(a => a.h + (a.vur ? '◎' : '') + (a.ic ? '' : '!')), bitti }));
+    kontrol('uygulama turu: ' + adim.length + ' adım, ' + gosterilen + ' hedef gösterildi, kartlar ekran içinde, Bitir ile kapanır', adim.length === 4 && gosterilen === 4 && adim.every(a => a.ic) && bitti.kapali && bitti.gordu, JSON.stringify({ adim: adim.map(a => a.h + (a.vur ? '◎' : '') + (a.ic ? '' : '!')), bitti }));
   } catch (e) { kontrol('uygulama turu', false, e.message.split('\n')[0]); }
   // Reader echo mode: the reciter reads an ayah, then it stays silent for the user to repeat, then the next ayah
   try {

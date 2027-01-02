@@ -3,16 +3,9 @@
 let APP_TOUR = null;   // { el, onKey, stop }
 // Each step: screen to open (go), CSS selector to point at (sel, optional: no sel = centred card), title and text. Steps whose target is missing are skipped.
 const APP_TOUR_STEPS = () => [
-  { title: t('Hoş geldin'), text: t('Şimdi uygulamayı ekran ekran gezeceğiz ve nereye dokunacağını göstereceğim. İstediğin an atlayabilirsin.') },
-  { go: ['ana'], sel: '.gunluk-kart', title: t('Bugünkü dersim'), text: t('Her gün buradan başla. Bu karta dokununca tekrar, yeni ders ve alıştırma sırayla gelir.') },
-  { go: ['ana'], sel: '.ana-hizli', title: t('Hızlı erişim'), text: t('En çok kullandığın yerlere buradan tek dokunuşla git. Ana sayfayı kendine göre düzenleyebilirsin.') },
-  { go: ['ana'], sel: '.alt-menu [data-sekme-git="tecvid"]', title: t('Tecvid sekmesi'), text: t('Dersler ve testler burada. Bölümler sırayla açılır; biliyorsan doğrudan teste girebilirsin.') },
-  { go: ['sureler'], sel: '.alt-menu [data-sekme-git="sureler"]', title: t('Kur\'an sekmesi'), text: t('Okuma ve dinleme burada. Okumaya başlamak için bir sûre seç.') },
-  { go: ['sureler'], sel: '#sureAra', title: t('Sûre bul'), text: t('Sûrenin adını ya da numarasını yaz; açılan listeden dokun, okuma başlar.') },
-  { go: ['sayfa', 1], sel: '.ko-sayfa .kelime', title: t('Kelimeye dokun'), text: t('Bir kelimeye dokununca kelime kartı açılır: tecvid renkleri, dinleme ve ayetin anlamı.') },
-  { go: ['sayfa', 1], sel: '.ko-no', title: t('Ayet numarasına dokun'), text: t('Ayetin mealini görürsün; oradan dinleyebilir, yer imi koyabilir ve "Buradan sen oku" ile yapay zekâya okuyuşunu kontrol ettirebilirsin.') },
+  { go: ['ana'], sel: '.gunluk-kart', title: t('Her gün buradan başla'), text: t('Bu karta dokununca tekrar, yeni ders ve alıştırma sırayla gelir.') },
+  { go: ['sayfa', 1], sel: '.ko-sayfa .kelime', title: t('Kur\'an okurken kelimeye dokun'), text: t('Tecvidi, sesi ve anlamı açılır. Ayet numarasına dokunursan meali görür, okuyuşunu kontrol ettirirsin.') },
   { go: ['ezber'], sel: '.alt-menu [data-sekme-git="ezber"]', title: t('Ezber sekmesi'), text: t('Sûreler ve namaz duaları burada. Ezberledikçe tekrar günleri otomatik planlanır.') },
-  { go: ['ezber'], sel: '.ez-bugun', title: t('Ezber planı'), text: t('Bugün ne ezberleyeceğin ve neleri tekrar edeceğin burada. Başla\'ya basman yeter.') },
   { go: ['profil'], sel: '.alt-menu [data-sekme-git="profil"]', title: t('Ben sekmesi'), text: PLAY_BUILD ? t('Ayarlar ve ilerleme burada. Bu turu bu sekmedeki "Uygulama turu" düğmesiyle tekrar açabilirsin.') : t('Ayarlar, ilerleme, hocan ve sınıf burada. Bu turu bu sekmedeki "Uygulama turu" düğmesiyle tekrar açabilirsin.') },
 ];
 function closeAppTour(done) {
@@ -36,6 +29,7 @@ function openAppTour() {
     const alt = r.top + r.height / 2 > vh / 2;   // target in the lower half: card goes above it
     k.style.transform = 'none';
     if (alt) { k.style.top = 'auto'; k.style.bottom = Math.min(vh - 8, vh - r.top + pad + 18) + 'px'; } else { k.style.bottom = 'auto'; k.style.top = Math.min(vh - 8, r.bottom + pad + 18) + 'px'; }
+    const kb = k.getBoundingClientRect(); if (kb.bottom > vh - 8) k.style.top = Math.max(8, vh - 8 - kb.height) + 'px'; else if (kb.top < 8) k.style.bottom = Math.max(8, vh - 8 - kb.height) + 'px';   // small phones: the card stays whole
     const ok = el.querySelector('.tur-ok'); if (ok) { ok.className = 'tur-ok ' + (alt ? 'asagi' : 'yukari'); ok.style.left = Math.min(window.innerWidth - 24, Math.max(24, r.left + r.width / 2)) + 'px'; const kr = k.getBoundingClientRect(); ok.style.top = (alt ? kr.bottom : kr.top - 12) + 'px'; }
   };
   window.addEventListener('resize', tour.place); window.addEventListener('scroll', tour.place, true);
