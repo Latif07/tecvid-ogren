@@ -143,8 +143,13 @@ run(async () => {
     const menu = async () => { await click('#koAyar'); await page.waitForSelector('.ko-menu'); };
     const pick = async (group, value) => { await menu(); await page.evaluate(([g, v]) => document.querySelector(`.ko-menu [data-grup="${g}"] [data-ka="${v}"]`).click(), [group, value]); };
     for (const v of ['mushaf', 'meal', 'sadecemeal', 'modern']) { await pick('gorunum', v); await page.waitForSelector(`.oku-ekran.gor-${v}`); }
-    for (const [g, v] of [['renkli', '0'], ['renkli', '1'], ['durak', '1'], ['durakisik', '0'], ['ar', '1.2'], ['hedef', '5'], ['ayhedef', '10'], ['rukuhedef', '2'], ['otokaydir', '3']]) await pick(g, v);
+    for (const [g, v] of [['renkli', '0'], ['renkli', '1'], ['durak', '1'], ['durakisik', '0'], ['ar', '1.2'], ['otokaydir', '3']]) await pick(g, v);
     assert.deepStrictEqual(await S('s => [s.ayar.arYazi, s.ayar.durakGrup, s.ayar.otoKaydir]'), [1.2, true, 3]);
+    const goal = 's => [s.kuran.goalKind, s.kuran.ayetHedef, s.kuran.hedef, s.kuran.rukuHedef]';
+    await menu(); await click('.ko-menu [data-goal-open]'); await page.waitForSelector('.goal-dialog');
+    await click('[data-goal-kind="sayfa"]'); await click('[data-goal-size="5"]'); assert.deepStrictEqual(await S(goal), ['sayfa', 0, 5, 0]);
+    await click('[data-goal-kind="ruku"]'); await click('[data-goal-size="2"]'); assert.deepStrictEqual(await S(goal), ['ruku', 0, 0, 2], 'only one goal at a time');
+    await click('.goal-ok'); assert.match(await page.textContent('.ko-serit'), /Bugün \d+\/2 rükû/);
     await page.waitForSelector('#koOto'); await click('#koOto'); await page.waitForFunction(() => scrollY > 10); await click('#koOto');
     assert.match(await page.textContent('#koOto'), /Kaydır/);
     await menu(); await page.evaluate(() => { document.querySelector('#koSayfaGit').value = '50'; }); await click('#koSayfaTamam'); assert.match(await screen(), /^sayfa:50/);
