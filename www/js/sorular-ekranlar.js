@@ -283,17 +283,43 @@
   const SEKMELER_B = [['ana', IKON.bugun, 'Bugün'], ['ezber', IKON.filiz, 'Ezber'], ['sureler', IKON.kuran, 'Kur\'an', ['kuranDinle']], ['tecvid', IKON.tecvid, 'Tecvid'], ['profil', IKON.ben, 'Ben']];
   const SEKMELER_C = [['cocuk', '🗺️', 'Yolculuk'], ['cocukSure', '🕌', 'Sûrelerim'], ['cocukOyun', '🎮', 'Oyunlar'], ['cocukIlerleme', '⭐', 'Yıldızlarım']];
   const currentTabs = () => isChildProfile() ? SEKMELER_C : SEKMELER_B;
+  // The tab bar stays on every screen, so the way to the other sections is never lost. Without it: one question at a time,
+  // children's games and stories, first-run questions, and the reading page (it has its own Menü button).
+  const NO_TABS = new Set(['soru', 'sayfa', 'hosgeldin', 'kimCalisiyor', 'seviyeTespit', 'seviyeOkuma', 'seviyeUzun', 'hesapSil', 'hikaye',
+    'cocukSeviye', 'cocukYoklama', 'cocukDurak', 'reciteToElder', 'letterReview', 'duaRecord', 'pearlDiver', 'ayahTrain', 'letterSky', 'letterGarden', 'twinLetters', 'wordBridge', 'ayahHunt']);
+  const tabOf = ad => currentTabs().find(x => x[0] === ad || (x[3] || []).includes(ad));
+  // Which tab lights up inside a section, however the screen was opened (home shortcuts open them too)
+  const SECTION = Object.fromEntries(Object.entries({
+    ana: 'gunluk anaDuzenle',
+    ezber: 'ezberTest ezberTakildi ezberCalis ezberEkle tekrarla mesk muezzin muezzinMetin muezzinProva',
+    sureler: 'sure ayetAra ayetKart yerImleri notlar hatim kariSec hocamiBul kuranDinle',
+    tecvid: 'ders elifba ebAlistirma kitapSayfa harfKartlari harfKarti testler sinavGiris sonuc pekistir kartlar kart kartYazdir kuralAra sureTecvid sureTecvidSec sureTest',
+    profil: 'ayarlar profiller hesap feedback gizlilik yenilikler ilerleme gecmis okumaRaporu kuranIstatistik ebeveynOzet indir',
+  }).flatMap(([tab, names]) => names.split(' ').map(n => [n, tab])));
+  const openTab = ad => {
+    if (tabOf(ad)) return tabOf(ad)[0];
+    if (!isChildProfile() && SECTION[ad]) return SECTION[ad];
+    for (let i = screenStack.length - 1; i >= 0; i--) { const x = tabOf(screenStack[i][0]); if (x) return x[0]; }
+    return '';
+  };
+  // Its height depends on the font and the screen; bars above it and the page end follow it
+  const tabsSize = new ResizeObserver(([e]) => { const h = e.target.getBoundingClientRect().height; if (h) document.body.style.setProperty('--tabs-h', h + 'px'); });
   function bottomNav(ad) {
-    const SEKMELER = currentTabs();
     document.body.classList.toggle('cocuk-modu', isChildProfile());
-    const sekmeMi = x => x[0] === ad || (x[3] || []).includes(ad);
-    const kok = screenStack.length === 1 && SEKMELER.some(sekmeMi) && !practiceSession;
-    document.body.classList.toggle('sekmeli', kok);
+    const shown = !NO_TABS.has(ad), root = shown && screenStack.length === 1 && !!tabOf(ad);
+    document.body.classList.toggle('sekmeli', root);
+    document.body.classList.toggle('has-tabs', shown);
     document.body.classList.remove('reader-nav-open');
-    if (!kok) return;
-    const g = app.querySelector('.ust .geri'); if (g) g.outerHTML = '<img class="logo" src="icons/icon-192.png" alt="">';
-    mountTabs(ad);
+    if (!shown) return;
+    const g = root && app.querySelector('.ust .geri'); if (g) g.outerHTML = '<img class="logo" src="icons/icon-192.png" alt="">';
+    if (!app.querySelector('.alt-menu')) mountTabs(ad);
+    tabsSize.disconnect(); tabsSize.observe(app.querySelector('.alt-menu'));
   }
+  // Some screens draw themselves again without renderScreen (a next step, a filter): the bar comes back with them
+  new MutationObserver(() => {
+    const top = screenStack[screenStack.length - 1];
+    if (top && document.body.classList.contains('has-tabs') && !NO_TABS.has(top[0]) && !app.querySelector('.alt-menu') && app.querySelector('main')) bottomNav(top[0]);
+  }).observe(app, { childList: true });
   // The reading page has no tab bar by default (more room for the text). It is opened on demand:
   // the Menü button in the page controls, or swiping back up the text; reading on closes it.
   function setReaderNav(open) {
@@ -306,17 +332,17 @@
     btn.setAttribute('aria-expanded', String(open));
   }
   function mountTabs(ad, extraClass = '') {
-    const SEKMELER = currentTabs();
-    const sekmeMi = x => x[0] === ad || (x[3] || []).includes(ad) || (ad === 'sayfa' && x[0] === 'sureler');
+    const SEKMELER = currentTabs(), open = ad === 'sayfa' ? 'sureler' : openTab(ad);
+    const sekmeMi = x => x[0] === open;
     app.insertAdjacentHTML('beforeend', `<nav class="alt-menu n${SEKMELER.length} ${extraClass}">${SEKMELER.map(x => `<button class="${sekmeMi(x) ? 'aktif' : ''}" data-sekme-git="${x[0]}" ${sekmeMi(x) ? 'aria-current="page"' : ''}><span>${x[1]}</span>${t(x[2])}</button>`).join('')}</nav>`);
     app.querySelectorAll('[data-sekme-git]').forEach(b => b.onclick = async () => {
       const tab = b.dataset.sekmeGit;
       if (b.classList.contains('aktif') && tab === ad) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (isChildProfile() && tab === 'profil' && !(await window.ebeveynKilidi())) return;   // büyükler bölümü kilitli
-      DAILY_STEPS = null;
+      DAILY_STEPS = null; practiceSession = null;
       // Kur'an sekmesi: son sayfa varsa içindekiler listesinin üstünde o sayfa açılır (ilk kez açana yalnız liste)
       // the page always sits on top of the contents list, like every other way of opening it: no tab bar over the page controls, Back returns to the list
-      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = ad !== 'sayfa' && son && M.sayfa.length ? [['sureler', []], ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']]] : [['sureler', []]]; }
+      if (tab === 'sureler') { const s = quranState(), son = s.son || (S.sonSayfa ? { p: S.sonSayfa } : null); screenStack = ad !== 'sayfa' && !b.classList.contains('aktif') && son && M.sayfa.length ? [['sureler', []], ['sayfa', [son.p, son.n ? son.n + ':' + son.a : '']]] : [['sureler', []]]; }
       else screenStack = [[tab, []]];
       renderScreen(); window.scrollTo(0, 0);
     });
