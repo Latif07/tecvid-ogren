@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.150';
+  const SURUM = '1.0.151';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.151', t: '2027-01-02', sa: '15:00', l: [
+      'Günlük okuma hedefini sen seçiyorsun: ayet, sayfa, rükû\' ya da hedefsiz. Her ekranda aynı tek hedef görünür',
+    ] },
     { s: '1.0.150', t: '2027-01-02', sa: '12:00', l: [
       'İlk açılıştaki uygulama turu 11 adımdan 4 adıma indi',
     ] },

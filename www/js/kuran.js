@@ -9,7 +9,40 @@
   const KAYDIR_ENG = { f: null };
   window.addEventListener('scroll', () => { if (KAYDIR_ENG.f) KAYDIR_ENG.f(); }, { passive: true });
   const READER_THEMES = [['acik', 'Açık'], ['yumusak', 'Yumuşak aydınlık'], ['sepya', 'Saman kâğıdı'], ['gece', 'Karanlık'], ['galaksi', 'Galaksi'], ['gunbatimi', 'Gün batımı'], ['amber', 'Amber gece']];
-  const quranState = () => { const k = S.kuran = S.kuran || {}; for (const [a, v] of Object.entries({ hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik' })) if (k[a] == null) k[a] = v; k.gun = k.gun || {}; k.ay = k.ay || {}; k.imler = k.imler || []; return k; };
+  // One daily reading goal, chosen by the user: k.goalKind is 'ayet', 'sayfa', 'ruku' or '' (none). The number stays in its old field and the other two fields are 0.
+  const READING_GOALS = { ayet: { field: 'ayetHedef', sizes: [5, 10, 20, 50, 100], first: 10 }, sayfa: { field: 'hedef', sizes: [1, 2, 5, 10, 20], first: 5 }, ruku: { field: 'rukuHedef', sizes: [1, 2, 3], first: 1 } };
+  function oneReadingGoal(k) {
+    if (k.goalKind == null) k.goalKind = k.odevSayfa || (k.hedef && k.hedef !== 5 && !k.rukuHedef) ? 'sayfa' : k.rukuHedef ? 'ruku' : k.ayetHedef ? 'ayet' : k.hedef ? 'sayfa' : '';   // data from before the choice: a goal the user had set wins over the defaults
+    for (const [kind, g] of Object.entries(READING_GOALS)) k[g.field] = kind === k.goalKind ? k[g.field] || g.first : 0;
+  }
+  function setReadingGoal(kind, size) { const k = quranState(); k.goalKind = kind; if (kind) k[READING_GOALS[kind].field] = size || READING_GOALS[kind].first; oneReadingGoal(k); saveState(); scheduleReminder(false); }
+  // Today's progress towards the chosen goal; size 0 = no goal (read ayahs are still counted)
+  function readingGoal() {
+    const k = quranState(), kind = k.goalKind, size = kind ? k[READING_GOALS[kind].field] : 0, done = kind === 'sayfa' ? readerToday() : kind === 'ruku' ? readerRukuToday() : readerAyahToday();
+    const text = !size ? t('Bugün {0} ayet', done) : kind === 'sayfa' ? t('Bugün {0}/{1} sayfa', done, size) : kind === 'ruku' ? t('Bugün {0}/{1} rükû\'', done, size) : t('Bugün {0}/{1} ayet', done, size);
+    return { kind, size, done, text, percent: size ? Math.min(100, Math.round(done / size * 100)) : 0 };
+  }
+  function readingGoalDialog() {
+    const d = document.createElement('div'), before = document.activeElement; d.className = 'modal-arka goal-dialog';
+    const chips = (attr, list, now) => `<div class="ko-secim">${list.map(([v, name]) => `<button class="${v === now ? 'aktif' : ''}" aria-pressed="${v === now}" data-${attr}="${v}">${name}</button>`).join('')}</div>`;
+    const draw = () => {
+      const g = readingGoal();
+      d.innerHTML = `<div class="modal kart" role="dialog" aria-modal="true" aria-label="${t('Günlük okuma hedefi')}"><div class="reciter-head"><h2>${t('Günlük okuma hedefi')}</h2><button class="offline-close" data-close aria-label="${t('Kapat')}">✕</button></div>
+        <p class="kucukyazi soluk ko-menu-et">${t('Neyle sayalım?')}</p>${chips('goal-kind', [['ayet', t('Ayet')], ['sayfa', t('Sayfa')], ['ruku', t('Rükû\'')], ['', t('Yok')]], g.kind)}
+        ${g.kind ? `<p class="kucukyazi soluk ko-menu-et">${t('Günde kaç tane?')}</p>${chips('goal-size', READING_GOALS[g.kind].sizes.concat(READING_GOALS[g.kind].sizes.includes(g.size) ? [] : g.size).sort((a, b) => a - b).map(n => [n, n]), g.size)}` : ''}
+        <button class="btn goal-ok" data-close>${t('Tamam')}</button></div>`;
+    };
+    const close = () => { d.remove(); document.removeEventListener('keydown', key); renderScreen(); if (before && before.isConnected) before.focus(); }, key = e => { if (e.key === 'Escape') close(); };
+    d.onclick = e => {
+      if (e.target === d || e.target.closest('[data-close]')) return close();
+      const b = e.target.closest('[data-goal-kind], [data-goal-size]'); if (!b) return;
+      const byKind = 'goalKind' in b.dataset, v = byKind ? b.dataset.goalKind : b.dataset.goalSize;
+      if (byKind) setReadingGoal(v); else setReadingGoal(readingGoal().kind, +v);
+      draw(); const again = d.querySelector(`[data-goal-${byKind ? 'kind' : 'size'}="${v}"]`); if (again) again.focus();
+    };
+    draw(); document.addEventListener('keydown', key); document.body.appendChild(d); d.querySelector('[data-close]').focus();
+  }
+  const quranState = () => { const k = S.kuran = S.kuran || {}; for (const [a, v] of Object.entries({ hedef: 5, ayetHedef: 10, gorunum: 'mushaf', tema: 'acik' })) if (k[a] == null) k[a] = v; k.gun = k.gun || {}; k.ay = k.ay || {}; k.imler = k.imler || []; oneReadingGoal(k); return k; };
   const readerToday = () => (quranState().gun[isoToday()] || []).length;
   // Ayet bazlı okuma: k.ay = { 'YYYY-MM-DD': ['n:a', ...] } (son 60 gün), k.ayetHedef: günlük ayet hedefi (0: yok). Sayfa hedefi ve hoca ödevi sayfa bazlı kalır.
   const readerAyahToday = () => (quranState().ay[isoToday()] || []).length;
@@ -45,22 +78,18 @@
   const findBookmark = (n, a) => quranState().imler.find(x => x.n === n && x.a === a);
   // Kur'an sekmesinin başı: kaldığın yer, bugünkü hedef, yer imleri
   function readerTopCard() {
-    const k = quranState(), son = k.son || (S.sonSayfa ? { p: S.sonSayfa } : null), bu = readerToday(), h = k.hedef;
-    const yuzde = h ? Math.min(100, Math.round(bu / h * 100)) : 0;
+    const k = quranState(), son = k.son || (S.sonSayfa ? { p: S.sonSayfa } : null), goal = readingGoal();
     const devam = son
       ? `<button class="ko-devam" data-git="sayfa|${son.p}|${son.n ? son.n + ':' + son.a : ''}"><span class="ko-devam-ikon" aria-hidden="true">📖</span><span class="ko-devam-yazi"><small>${t('Kaldığın yer')}</small><b>${son.n ? `${esc(surahNumberName(son.n))} ${son.a}` : t('Sayfa {0}', son.p)}</b><small>${t('Sayfa {0}', son.p)} · ${t('Cüz {0}', findJuz(...(son.n ? [son.n, son.a] : M.sayfa[son.p - 1] || [1, 1])))}</small></span><span class="ko-devam-ok">${t('Devam et ›')}</span></button>`
       : `<button class="ko-devam" data-git="sayfa|1|1:1"><span class="ko-devam-ikon" aria-hidden="true">📖</span><span class="ko-devam-yazi"><b>${t('Kur\'an okumaya başla')}</b><small>${t('Fâtiha · Sayfa 1')}</small></span><span class="ko-devam-ok">${t('Başla ›')}</span></button>`;
-    const ayBu = readerAyahToday(), rkBu = readerRukuToday(), ayH = k.ayetHedef, ayY = ayH ? Math.min(100, Math.round(ayBu / ayH * 100)) : 0;
     const konum = son && son.p ? (son.n ? [son.n, son.a] : M.sayfa[son.p - 1]) : null, cuzNo = konum ? findJuz(...konum) : 0, yuz = son && son.p ? Math.round(son.p / 604 * 100) : 0;
     const bn = son && son.n ? [son.n, son.a] : [1, 1];
     return `<section class="kart ko-ust">${devam}
-      <div class="ko-ay-hedef"><div class="ko-ay-satir"><span>${ayH ? t('Bugün {0}/{1} ayet', ayBu, ayH) : t('Bugün {0} ayet', ayBu)}</span>${ayH ? `<span class="soluk">${ayBu >= ayH ? '✓' : t('{0} ayet kaldı', ayH - ayBu)}</span>` : ''}</div>${ayH ? `<div class="ko-ay-bar"><i style="width:${ayY}%"></i></div>` : ''}
-        ${k.rukuHedef ? `<div class="ko-ay-satir"><span>${t('Bugün {0}/{1} rükû\'', rkBu, k.rukuHedef)}</span><span class="soluk">${rkBu >= k.rukuHedef ? '✓' : t('{0} kaldı', k.rukuHedef - rkBu)}</span></div><div class="ko-ay-bar"><i style="width:${Math.min(100, Math.round(rkBu / k.rukuHedef * 100))}%"></i></div>` : ''}
+      <div class="ko-ay-hedef"><div class="ko-ay-satir"><span>${goal.text}${goal.size && goal.done >= goal.size ? ' ✓' : ''}</span><button class="link goal-change" data-goal-open>${goal.size ? t('Hedefi değiştir') : t('Hedef koy')}</button></div>${goal.size ? `<div class="ko-ay-bar"><i style="width:${goal.percent}%"></i></div>` : ''}
         ${cuzNo ? `<div class="ko-ay-satir"><span>${t('Cüz {0}/30', cuzNo)}</span><span class="soluk">%${yuz}</span></div><div class="ko-ay-bar cuz"><i style="width:${Math.max(1, yuz)}%"></i></div>` : ''}</div>
       <details class="ko-daha"><summary>${t('Daha fazla')}</summary><div class="ko-ust-alt">
         <button class="ko-imler" data-git="ayetKart|${bn[0]}|${bn[1]}">📖 ${t('Ayet ayet oku')}</button>
         <button class="ko-imler" data-git="kuranIstatistik">📊 ${t('İstatistik')}</button>
-        ${h ? `<div class="ko-hedef" title="${t('Bugünkü hedef')}"><span class="ko-halka" style="--p:${yuzde}"><b>${bu}/${h}</b></span><span><b>${bu >= h ? t('Bugünkü hedef tamam') : t('Bugün {0} sayfa kaldı', h - bu)}</b><small>${t('Günlük hedef: {0} sayfa', h)}</small></span></div>` : `<div class="ko-hedef"><span><b>${t('Bugün {0} sayfa okudun', bu)}</b><small>${t('Günlük hedef yok')}</small></span></div>`}
         <button class="ko-imler" data-git="ayetAra">${IKON.ara} ${t('Ayet ara')}</button>
         <button class="ko-imler" data-git="notlar">${IKON.yerimi} ${t('Yer imleri ve notlar')}${k.imler.length + notesList().length ? ` <span class="rozet">${k.imler.length + notesList().length}</span>` : ''}</button>
       </div></details></section>`;
@@ -105,13 +134,13 @@
       return;
     }
     const top = x.ayet.length; a = Math.min(top, Math.max(1, +a || 1));
-    const k = quranState(), p = findPage(n, a), bu = readerAyahToday(), h = k.ayetHedef, r = `${n}:${a}`, okundu = (k.ay[isoToday()] || []).includes(r);
+    const k = quranState(), p = findPage(n, a), goal = readingGoal(), r = `${n}:${a}`, okundu = (k.ay[isoToday()] || []).includes(r);
     const OKU = (window.OKUNUS || {})[DIL === 'en' ? 'en' : 'tr'] || {};
     let ofs = 0; const kel = x.ayet[a - 1].split(' ').map((w, wi) => { const ic = pauseLight(wordHTML(r, w, ofs)); ofs += w.length + 1; return `<span class="kelime" data-ses="${wordUrl(r, wi + 1)}">${ic}</span>`; }).join(' ');
     const meal = selectedMeals().map(z => [z, (mealData(z, n) || [])[a - 1]]).filter(z => z[1]);
     const besmele = a === 1 && n !== 1 && n !== 9 ? `<div class="besmele" dir="rtl" lang="ar">${esc(trBasmala() || window.BESMELE || '')}</div>` : '';
     app.innerHTML = `${pageHeader(`${esc(surahNumberName(n))} · ${t('Ayet')} ${a}/${top}`)}<main class="ak-ekran">
-      <div class="ak-ilerleme">${h ? `<span>${t('Bugün {0}/{1} ayet', bu, h)}</span><div class="ko-ay-bar"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></div>` : `<span>${t('Bugün {0} ayet', bu)}</span>`}</div>
+      <div class="ak-ilerleme"><span>${goal.text}</span>${goal.size ? `<div class="ko-ay-bar"><i style="width:${goal.percent}%"></i></div>` : ''}</div>
       <div class="ko-ay-bar sure"><i style="width:${Math.round(a / top * 100)}%"></i></div>
       <p class="kucukyazi soluk ortala">${t('Sayfa {0}', p)} · ${t('Cüz {0}', findJuz(n, a))} · ${t('Hizb {0}', findHizb(n, a))}${okundu ? ` · ✓ ${t('bugün okundu')}` : ''}</p>
       <p class="kucukyazi soluk ortala">${(() => { const rk = rukuInSurah(n, a); return rk ? `${t('Rükû\' {0}/{1}', rk.no, rk.of)} · ` : ''; })()}${t('İniş sırası: {0}', REVELATION_ORDER.indexOf(n) + 1)}</p>
@@ -279,13 +308,13 @@
         govde += `<div class="ko-ayet ko-a" data-ayet="${n}:${a}"><div class="ayet" dir="rtl" lang="ar">${kelimeler(n, a)} ${noDugme(n, a)}</div>${mealler.map(([k, m]) => `<p class="ko-meal"><span class="ko-meal-no">${a}.</span> ${esc(m)}${mealler.length > 1 ? ` <small class="soluk">· ${esc(k.ad)}</small>` : ''}</p>`).join('')}</div>`;
       });
     }
-    const bu = readerToday(), h = k.hedef, okundu = (k.gun[isoToday()] || []).includes(p);
+    const goal = readingGoal(), okundu = (k.gun[isoToday()] || []).includes(p);
     const hd = khatmStatus(), hatimSirasi = hd && !hd.bitti && hd.h.sayfa + 1 === p;
     const baslikN = hedef && /^\d+:\d+$/.test(hedef) ? +String(hedef).split(':')[0] : k.son && k.son.p === p && sureler_.includes(k.son.n) ? k.son.n : n0;
     if (!(S.sonSureler || [])[0] || S.sonSureler[0] !== baslikN) { S.sonSureler = [baslikN].concat((S.sonSureler || []).filter(x => x !== baslikN)).slice(0, 6); saveState(); }
     const kokOkuma = isRootScreen();   // Kur'an sekmesinden doğrudan açıldıysa: geri oku yok, Sûreler düğmesi + alt sekme çubuğu
     app.innerHTML = `${pageHeader(readerTitle(baslikN, p), !kokOkuma, `${kokOkuma ? `<button class="hesapbtn ko-ayar-btn" id="koSureler" aria-label="${t('Sûreler')}">📖</button>` : ''}<button class="hesapbtn ko-ayar-btn" id="koGitBtn" aria-label="${t('Git')}">📍</button><button class="hesapbtn ko-ayar-btn" id="koAyar" aria-label="${t('Görünüm')}">Aa</button>`)}
-      <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))} · ${t('Hizb {0}', findHizb(n0, a0))}</span>${h ? `<span class="ko-serit-bar" aria-label="${t('Bugün {0}/{1} sayfa', bu, h)}"><i style="width:${Math.min(100, Math.round(bu / h * 100))}%"></i></span><span>${t('Bugün {0}/{1}', bu, h)}</span>` : `<span>${t('Bugün {0} sayfa', bu)}</span>`}</div>
+      <div class="ko-serit"><span>${t('Cüz {0}', findJuz(n0, a0))} · ${t('Hizb {0}', findHizb(n0, a0))}</span>${goal.size ? `<span class="ko-serit-bar" aria-hidden="true"><i style="width:${goal.percent}%"></i></span>` : ''}<span>${goal.text}</span></div>
       <main class="oku-ekran tema-${k.tema} gor-${gor}" id="okuEkran">
         <div class="ko-kaydir" id="koKaydir" hidden aria-hidden="true"><i id="koKaydirTut"></i></div>
         <article class="ko-sayfa">${govde}<p class="ko-sayfa-no">${p}</p></article>
@@ -601,9 +630,7 @@
         <div data-grup="durak">${sec(t('Durak grupları (cümle cümle)'), S.ayar.durakGrup ? 1 : 0, [[1, t('Açık')], [0, t('Kapalı')]])}</div>
         <div data-grup="durakisik">${sec(t('Durak ışıkları'), S.ayar.durakIsik === false ? 0 : 1, [[1, t('Açık')], [0, t('Kapalı')]])}${pauseLegend()}</div>
         <div data-grup="otokaydir">${sec(t('Otomatik kaydırma'), S.ayar.otoKaydir || 0, [[0, t('Kapalı')], [1, t('Yavaş')], [2, t('Orta')], [3, t('Hızlı')]])}</div>
-        <div data-grup="ayhedef">${sec(t('Günlük ayet hedefi'), k.ayetHedef, [[5, '5'], [10, '10'], [20, '20'], [50, '50'], [100, '100'], [0, t('Yok')]])}</div>
-        <div data-grup="rukuhedef">${sec(t('Günlük rükû\' hedefi'), k.rukuHedef || 0, [[1, '1'], [2, '2'], [3, '3'], [0, t('Yok')]])}</div>
-        <div data-grup="hedef">${sec(t('Günlük hedef'), k.hedef, [[1, '1'], [2, '2'], [5, '5'], [10, '10'], [20, '20'], [0, t('Yok')]])}</div>
+        <p class="kucukyazi soluk ko-menu-et">${t('Günlük okuma hedefi')}</p><div class="ko-secim"><button data-goal-open>${readingGoal().text} · ${t('Hedefi değiştir')}</button></div>
         </details>
         <p class="kucukyazi soluk ko-menu-et">${t('Sayfaya git')}</p><div class="satir sola"><input id="koSayfaGit" type="number" min="1" max="604" value="${p}" inputmode="numeric" aria-label="${t('Sayfaya git')}"><button class="btn ikincil" id="koSayfaTamam">${t('Git')}</button></div>
         <div class="satir sola" style="margin-top:10px"><button class="btn ikincil" id="koTekrarSayfa">${IKON.tekrar} ${t('Bu sayfayı tekrarla')}</button><button class="btn ikincil" id="koTekrarSure">${IKON.tekrar} ${t('Bu sûreyi tekrarla')}</button></div>
@@ -612,12 +639,13 @@
       const kapat = () => { m.remove(); document.removeEventListener('click', disari, true); };
       const disari = e => { if (!m.contains(e.target) && e.target.id !== 'koAyar') kapat(); }; setTimeout(() => document.addEventListener('click', disari, true), 0);
       m.querySelectorAll('[data-git]').forEach(x => x.addEventListener('click', kapat));
+      m.querySelector('[data-goal-open]').onclick = () => { kapat(); readingGoalDialog(); };
       m.querySelector('#koTekrarSayfa').onclick = () => { kapat(); navigateTo('tekrarla', parcalar[0].n, parcalar[0].bas, parcalar[0].bit); };
       m.querySelector('#koTekrarSure').onclick = () => { kapat(); navigateTo('tekrarla', n0); };
       m.querySelector('#koSayfaTamam').onclick = () => { const q = +m.querySelector('#koSayfaGit').value; if (q >= 1 && q <= 604) { kapat(); git_(q); } };
       m.querySelectorAll('[data-grup] [data-ka]').forEach(x => x.onclick = () => {
         const g = x.closest('[data-grup]').dataset.grup, v = x.dataset.ka;
-        if (g === 'gorunum') k.gorunum = v; else if (g === 'tema') k.tema = v; else if (g === 'ar') { S.ayar.arYazi = +v; applyTheme(); } else if (g === 'renkli') S.ayar.renkli = v === '1'; else if (g === 'durak') S.ayar.durakGrup = v === '1'; else if (g === 'durakisik') S.ayar.durakIsik = v === '1'; else if (g === 'hedef') { k.hedef = +v; scheduleReminder(false); } else if (g === 'rukuhedef') k.rukuHedef = +v; else if (g === 'ayhedef') { k.ayetHedef = +v; } else if (g === 'otokaydir') { S.ayar.otoKaydir = +v; } else if (g === 'mealler') { const l = selectedMeals().map(z => z.id), y = l.includes(v) ? l.filter(i => i !== v) : l.concat(v); if (y.length) S.ayar.mealler = y; }
+        if (g === 'gorunum') k.gorunum = v; else if (g === 'tema') k.tema = v; else if (g === 'ar') { S.ayar.arYazi = +v; applyTheme(); } else if (g === 'renkli') S.ayar.renkli = v === '1'; else if (g === 'durak') S.ayar.durakGrup = v === '1'; else if (g === 'durakisik') S.ayar.durakIsik = v === '1'; else if (g === 'otokaydir') { S.ayar.otoKaydir = +v; } else if (g === 'mealler') { const l = selectedMeals().map(z => z.id), y = l.includes(v) ? l.filter(i => i !== v) : l.concat(v); if (y.length) S.ayar.mealler = y; }
         saveState(); kapat(); renderScreen();
       });
     };

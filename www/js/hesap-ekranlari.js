@@ -410,7 +410,7 @@
     const basliklar = isChildProfile()
       ? [t('Harf Yolculuğu seni bekliyor'), t('Bugün bir durak, bir yıldız'), t('Bugün Kur\'an\'a 5 dakika ayır')]
       : [siradaki ? t('Bugünkü dersin: {0}', siradaki.ad) : t('Bugün bir sûre dinle ve oku'), t('Bugün Kur\'an\'a 10 dakika ayır'),
-        vade ? t('Tekrar zamanı: {0} soru seni bekliyor', vade) : t('Bir ayet oku, bir kural öğren'), ezVade ? t('Ezber tekrarın seni bekliyor') : t('Bugün bir ayet ezberle')].concat(quranState().hedef ? [t('Bugünkü Kur\'an okuman: {0} sayfa', quranState().hedef)] : []);
+        vade ? t('Tekrar zamanı: {0} soru seni bekliyor', vade) : t('Bir ayet oku, bir kural öğren'), ezVade ? t('Ezber tekrarın seni bekliyor') : t('Bugün bir ayet ezberle')].concat(quranState().hedef ? [t('Bugünkü Kur\'an okuman: {0} sayfa', quranState().hedef)] : quranState().ayetHedef ? [t('Bugünkü Kur\'an okuman: {0} ayet', quranState().ayetHedef)] : []);
     const sozler = reminderPhrases(), soz = sozler[i % Math.max(1, sozler.length)];
     const en = DIL === 'en', yazi = soz && (en ? soz.en : soz.tr), kun = soz && (en ? soz.ken : soz.ktr);
     // içinde tırnak olan (ör. “Rabbim, ilmimi artır!”) metin ikinci kez tırnağa alınmaz; "…" âyetin bir kısmı olduğunu gösterir, korunur

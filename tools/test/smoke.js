@@ -463,8 +463,18 @@ const EKRANLAR = [
       kontrol('istatistik: Hafta ve Son 60 gün sekmeleri çalışıyor', true);
       // Aa menüsünden ayet hedefi
       await sayfa.evaluate(() => window.__TECVID.git('sayfa', 1)); await sayfa.waitForSelector('#koAyar'); await sayfa.click('#koAyar');
-      await sayfa.evaluate(() => { document.querySelector('.ko-daha').open = true; }); await sayfa.click('[data-grup="ayhedef"] [data-ka="20"]');
-      kontrol('ayet hedefi: Aa menüsünden 20 seçilebiliyor', (await S_()).hedef === 20);
+      await sayfa.evaluate(() => { document.querySelector('.ko-ayar .ko-daha').open = true; }); await sayfa.click('.ko-ayar [data-goal-open]'); await sayfa.click('[data-goal-size="20"]');
+      kontrol('okuma hedefi: Aa menüsünden 20 ayet seçilebiliyor', (await S_()).hedef === 20);
+      // One goal, chosen by the user, shown the same everywhere
+      const goalText = sel => sayfa.evaluate(s => document.querySelector(s).textContent.replace(/\s+/g, ' '), sel), goalNumbers = () => sayfa.evaluate(() => { const k = quranState(); return [k.ayetHedef, k.hedef, k.rukuHedef].join(); });
+      await sayfa.click('[data-goal-kind="sayfa"]'); await sayfa.click('[data-goal-size="2"]'); await sayfa.click('.goal-ok');
+      kontrol('okuma hedefi: 2 sayfa seçilince tek hedef o, okuma şeridinde görünür', await goalNumbers() === '0,2,0' && /Bugün 1\/2 sayfa/.test(await goalText('.ko-serit')), await goalText('.ko-serit'));
+      await sayfa.evaluate(() => window.__TECVID.git('sureler')); await sayfa.waitForSelector('.ko-ust');
+      kontrol('okuma hedefi: Kur\'an sekmesi aynı hedefi gösterir, ayet hedefi yok', /Bugün 1\/2 sayfa/.test(await goalText('.ko-ust')) && !/\/\d+ ayet/.test(await goalText('.ko-ust')));
+      await sayfa.click('.ko-ust [data-goal-open]'); await sayfa.click('[data-goal-kind=""]'); await sayfa.keyboard.press('Escape');
+      kontrol('okuma hedefi: Yok seçilince yalnız okunan sayılır, "Hedef koy" çıkar', await goalNumbers() === '0,0,0' && /Bugün 7 ayet ?Hedef koy/.test(await goalText('.ko-ust')) && await sayfa.evaluate(() => !document.querySelector('.goal-dialog')), await goalText('.ko-ust'));
+      const moved = old => sayfa.evaluate(o => { const k = Object.assign({}, o); oneReadingGoal(k); return [k.goalKind, k.ayetHedef, k.hedef, k.rukuHedef].join(); }, old);
+      kontrol('okuma hedefi: eski kayıtta kullanıcının koyduğu hedef kalır', await moved({ hedef: 5, ayetHedef: 10 }) === 'ayet,10,0,0' && await moved({ hedef: 2, ayetHedef: 10 }) === 'sayfa,0,2,0' && await moved({ hedef: 5, ayetHedef: 10, rukuHedef: 2 }) === 'ruku,0,0,2' && await moved({ hedef: 5, ayetHedef: 0 }) === 'sayfa,0,5,0' && await moved({ hedef: 0, ayetHedef: 0 }) === ',0,0,0');
       kontrol('ayet hedefi, okuma kartı ve istatistik hatasız', hatalar.length === once, hatalar.slice(once).join(' | '));
     } catch (e) { kontrol('okuma kartı / istatistik', false, e.message.split('\n')[0]); }
   }

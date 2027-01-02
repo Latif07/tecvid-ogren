@@ -62,7 +62,7 @@ function homeCardHTML(id, c) {
         <button class="btn" data-git="elifba">${ok ? t('▶ Devam et') : t('▶ Başla')}</button></section>`;
     }
     case 'kuran': return `<section class="kart ana-ozel ana-kuran"><div><h2><span class="ana-ik-satir">${IKON.kuran}</span>${t('Kur\'an')}</h2><p class="soluk">${s.n ? t('Kaldığın yer: {0} {1}. ayet · Sayfa {2}', esc(surahNumberName(s.n)), s.a, s.p || S.sonSayfa || 1) : t('Okumaya başla: Fâtiha')}</p>
-      <small class="soluk">${t('Bugün {0}/{1} sayfa', readerToday(), k.hedef || 0)}</small></div>
+      <small class="soluk">${readingGoal().text}</small></div>
       <button class="btn" data-git="${s.n ? homeQuickTargets('kaldim') : 'sayfa|1'}">${s.n ? t('▶ Kaldığım yerden oku') : t('▶ Oku')}</button></section>`;
     case 'hizli': return `<div class="ana-hizli" role="navigation" aria-label="${t('Hızlı erişim')}">${c.hizli.map(h => `<button class="ana-hizli-oge" data-git="${esc(homeQuickTargets(h))}"><span class="ana-ik" aria-hidden="true">${HOME_QUICK[h][0]}</span><small>${esc(t(homeQuickName(h)))}</small></button>`).join('')}</div>`;
     case 'hizliAyar': {
