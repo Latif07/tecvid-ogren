@@ -1,9 +1,12 @@
 // Sürüm ve yenilikler. Yeni sürümde: SURUM'u artır, LISTE'nin başına ekle.
 // APK derlemesi versionName'i ve Releases notunu buradan alır; web yayını YAYIN_YER'i yayın numarasıyla değiştirir.
 (function () {
-  const SURUM = '1.0.149';
+  const SURUM = '1.0.150';
   const YAYIN = 'YAYIN_YER';
   const LISTE = [
+    { s: '1.0.150', t: '2027-01-02', sa: '12:00', l: [
+      'İlk açılıştaki uygulama turu 11 adımdan 4 adıma indi',
+    ] },
     { s: '1.0.149', t: '2027-01-02', sa: '00:00', l: [
       'Alt menü artık Ezber, dersler, sûreler ve ayarların içinde de duruyor; bulunduğun bölüm yanık görünür',
     ] },
