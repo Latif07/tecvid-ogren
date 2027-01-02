@@ -70,8 +70,8 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
   }
   // Hocanın günlük Kur'an okuma ödevi: öğrencinin günlük hedefi ödevden az olamaz
   function applyReadingHomework(s) {
-    const k = quranState(), n = s.okuma.sayfa; if (k.odevSayfa === n && k.hedef >= n) return;
-    k.odevSayfa = n; if (k.hedef < n) { k.hedef = n; toast(t('Hocanın ödevine göre günlük okuma hedefin {0} sayfa oldu.', n)); } saveState();
+    const k = quranState(), n = s.okuma.sayfa; if (k.odevSayfa === n) return;   // a homework sets the goal once; after that the choice is the student's
+    k.odevSayfa = n; if (k.hedef < n) { setReadingGoal('sayfa', n); toast(t('Hocanın ödevine göre günlük okuma hedefin {0} sayfa oldu.', n)); } saveState();
   }
   function readingHomeworkCard(s) {
     const n = s.okuma.sayfa, bu = readerToday(), tamam = bu >= n, son = quranState().son;
@@ -439,6 +439,7 @@ const safeRecording = d => ({ ...d, id: String(d.id).replace(/[^\w-]/g, ''), ses
       <section class="kart offline-quran" id="offlineQuran" data-place="tab" hidden></section>
       <div id="tumSureler"><p class="soluk">${t('Yükleniyor…')}</p></div>
     </main>`;
+    const goalButton = app.querySelector('[data-goal-open]'); if (goalButton) goalButton.onclick = readingGoalDialog;
     bindQuranTabs(); bindGoTo('git', (q, h) => navigateTo('sayfa', q, h)); showOfflineQuran();
     quranIndex().then(l => {
       fillGoToSurah('git', l || []);
